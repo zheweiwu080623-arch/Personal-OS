@@ -34,6 +34,23 @@ backups/
 *.tmp
 *.pyc
 __pycache__/
+.venv/
+.venv-*/
+dist/
+build/
+coverage/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Additional key and credential shapes
+*.ppk
+*.jks
+*.keystore
+*.age
+id_rsa
+id_ed25519
+.netrc

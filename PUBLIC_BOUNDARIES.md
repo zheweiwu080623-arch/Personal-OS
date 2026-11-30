@@ -8,6 +8,7 @@ This repository is intentionally narrower than the local Personal OS workspace.
 - ownership rules;
 - public release notes;
 - public verification evidence;
+- screenshots captured from a running build with isolated synthetic data;
 - security and contribution guidance.
 
 ## Excluded
@@ -28,7 +29,10 @@ Before publishing a change:
 3. check all links and version references;
 4. separate verified facts from plans and limitations;
 5. do not claim autonomous external execution without a real receipt and
-   independently checked evidence.
+   independently checked evidence;
+6. use the status labels and definitions in `project-status.md`;
+7. do not publish screenshots that expose personal data, credentials, local
+   paths, live runtime databases, or a private wallpaper.
 
 The public documentation may describe a capability without distributing the
 private adapter that implements it on a particular machine.

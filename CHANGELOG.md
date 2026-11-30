@@ -1,6 +1,19 @@
 # Changelog
 
-## v1.0.0 — 2026-10-28
+## Unreleased
+
+### Portfolio preparation
+
+- Added an implementation-status view and explicit status vocabulary.
+- Added an architecture diagram separating implemented, partial, prototype and
+  planned components.
+- Added concise module descriptions, setup guidance and verification evidence.
+- Added four screenshots from an isolated local build with synthetic data.
+- Added release-safety and third-party dependency notices.
+- Documented the remaining dependency-audit advisories without changing the
+  linked Cairn runtime.
+
+## v1.0.0 - 2026-10-28
 
 Initial public architecture and release-documentation edition.
 

@@ -1,73 +1,109 @@
 # Personal OS
 
-Personal OS is an architecture for a user-controlled personal AI environment. It
-separates external information, personal state, evidence, and authorized action
-instead of placing everything in one opaque assistant or database.
+**A local-first personal AI infrastructure prototype that separates external
+information, personal state, agent reasoning, evidence, and authorized action.**
 
-This repository is the public v1.0.0 documentation and release surface. The
-working implementation remains private so that personal data, credentials,
-runtime configuration, and environment-specific integrations cannot leak through
-a public source tree.
+![Cairn Today overview](screenshots/01-today-overview.png)
 
-## Core model
+This repository is the public engineering portfolio and documentation surface
+for the project. The working Cairn source is available separately; personal
+state, credentials, runtime databases, and machine-specific execution adapters
+remain private.
+
+Portfolio snapshot: **30 November 2026**
+
+## Why this project exists
+
+Most personal assistants collapse external facts, personal context, memory,
+plans, tool calls, and completed actions into one opaque conversation or
+database. Personal OS instead makes the boundaries explicit:
 
 ```text
-User authority
-    |
-    +-- External information plane
-    |      source collection -> normalization -> presentation
-    |
-    +-- Personal state and evidence plane
-    |      context -> goals -> tasks -> evidence -> briefings
-    |
-    +-- Agent
-           selection, reasoning, planning, and proposals
-    |
-    +-- Authorized execution boundary
-           action proposal -> approval -> receipt -> evidence
+external world -> Cairn -> bounded context -> Agent proposal
+                                      -> user approval
+                                      -> authorized execution
+                                      -> receipt -> independent evidence
 ```
 
-The model has four invariants:
+The design target is a system that can help with real work without silently
+owning the user's goals, inventing completion, or treating a tool response as
+proof that a real-world outcome happened.
 
-1. The user is the final authority for goals, commitments, and consequential
-   actions.
-2. External facts and personal state have different owners and failure semantics.
-3. `ActionProposal`, `ExecutionReceipt`, and `Evidence` are distinct objects.
-4. A successful tool call is not, by itself, proof that an outcome was achieved.
+## What is working now
 
-## Components in v1.0.0
-
-| Component | Public status | Responsibility |
+| Area | Status | Public evidence |
 | --- | --- | --- |
-| Cairn v1.2.0 | Source public | External information collection and presentation |
-| University OS | Documentation only in this edition | Personal state, evidence, briefings, and read-only Agent contracts |
-| Execution integrations | Not included | Private, environment-specific action adapters |
+| Cairn local web application | **Implemented** | Runnable source, live UI, local API and SQLite store |
+| Tasks, calendar, notifications and weekly schedule | **Implemented** | Real browser screenshots and route tests |
+| External source ingestion | **Partially Implemented** | Canvas, IMAP email, arXiv, RSS, ICS, JSON APIs and local files; OAuth-only sources are still planned |
+| Module and capability runtime | **Implemented** | Manifest-driven modules, capability execution and bounded file/notification actions |
+| Learning workspace | **Implemented as a local product slice** | Projects, units, sessions, evidence, course portfolio and versioned handbooks |
+| Research workspace | **Implemented for setup and run governance** | Literature, questions, protocol/run gates and empty-result discipline |
+| University OS state and evidence plane | **Implemented privately, documented publicly** | The source tree is not redistributed in this repository |
+| Read-only agent interface | **Partially Implemented** | Local contracts and adapters exist; broad third-party client compatibility is not claimed |
+| Authorized external execution | **Prototype** | Pigeon paths exist in the private workspace; they are not part of this public edition |
+| Fully autonomous operation | **Planned / not claimed** | Consequential actions still require explicit authority |
 
-The public Cairn source is available at
-[zheweiwu080623-arch/Cairn](https://github.com/zheweiwu080623-arch/Cairn).
+See [project-status.md](project-status.md) for the detailed status and
+[docs/verification.md](docs/verification.md) for exact commands and results.
 
-## What is public in this repository
+## Explore the engineering evidence
 
-- product scope and architecture;
-- ownership and trust boundaries;
-- release notes and compatibility expectations;
-- verification evidence and known limitations;
-- contribution and security policies.
+- [Architecture and ownership](ARCHITECTURE.md)
+- [Architecture diagram](architecture/overview.md)
+- [Core modules](docs/core-modules.md)
+- [Interface screenshots](screenshots/README.md)
+- [Setup and local run](docs/setup-and-run.md)
+- [Verification results](docs/verification.md)
+- [Release safety review](docs/release-safety.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-## What is intentionally excluded
+## Run the public Cairn implementation
 
-- personal contexts, goals, tasks, observations, and reports;
-- credentials, tokens, cookies, private keys, and account configuration;
-- runtime databases, caches, mail, attachments, and browser profiles;
-- device identifiers and local filesystem paths;
-- private execution adapters and environment-specific launch scripts.
+This repository itself is documentation-only and has no build or test script.
+To inspect the public Cairn application:
 
-## Status
+```bash
+git clone https://github.com/zheweiwu080623-arch/Cairn.git cairn
+cd cairn
+npm install
+npm start
+```
 
-Personal OS v1.0.0 is a public architecture release. It documents a working local
-prototype and a verified Cairn integration; it does not claim fully autonomous or
-irreversible external execution.
+Open `http://localhost:3210`. Node.js 22 or newer is required.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md),
-[RELEASE_NOTES_v1.0.0.md](RELEASE_NOTES_v1.0.0.md), and
+For a disposable local demo, point the data directory somewhere isolated:
+
+```powershell
+$env:PLANNER_DATA_DIR = "$PWD\.demo-data"
+npm start
+```
+
+The public edition does not include University OS source, private execution
+adapters, or the data needed to reproduce the full personal workflow.
+
+## Important limitations
+
+- The project is a working local prototype, not a hosted or multi-user service.
+- Some UI panels expose `PARTIAL` or unavailable states when a local companion
+  service is missing; these states are intentional rather than hidden.
+- The Research Workspace can prepare literature, protocols and immutable run
+  manifests, but no LongMemEval benchmark was executed for this portfolio.
+- OAuth-only sources, OCR for unreadable PDFs, cloud databases, and fully
+  automatic end-to-end scheduling are not implemented.
+- The current dependency audit reports one moderate DOMPurify vulnerability
+  (with multiple upstream advisories) and one low KaTeX vulnerability in the
+  linked Cairn working tree. See
+  [docs/verification.md](docs/verification.md) for versions and status.
+
+## Public/private boundary
+
+This repository must not contain personal goals, schedules, mail, observations,
+credentials, cookies, private keys, runtime databases, logs, or local absolute
+paths. The screenshots use isolated demonstration data and were captured from a
+running local build. See [PUBLIC_BOUNDARIES.md](PUBLIC_BOUNDARIES.md) and
 [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

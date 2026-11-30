@@ -1,5 +1,8 @@
 # Security Policy
 
+The most recent repository safety review is documented in
+[docs/release-safety.md](docs/release-safety.md).
+
 ## Reporting
 
 Use GitHub's private vulnerability reporting for this repository. Do not post
@@ -24,3 +27,11 @@ documentation receives corrections through normal pull requests.
 If personal data is committed accidentally, do not merely delete the working-tree
 file. Treat the commit as compromised, rotate exposed credentials, and rewrite
 history only after preserving the necessary audit evidence privately.
+
+## Dependency audit
+
+The public documentation repository has no runtime dependencies. The linked
+Cairn application has three direct runtime dependencies; their versions,
+licenses and current audit status are recorded in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
+[docs/verification.md](docs/verification.md).
