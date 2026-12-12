@@ -1,0 +1,29 @@
+{
+  "schema": "personal-os.schedule-loop.config.v1",
+  "roles": {
+    "ingest": "deepseek",
+    "planner": "deepseek",
+    "critic": "deepseek"
+  },
+  "providers": {
+    "deepseek": {
+      "type": "deepseek",
+      "note": "wired through UNIVERSITY_OS_LLM_CMD / SCHEDULE_LOOP_LLM_CMD (stdin JSON, stdout text or JSON)"
+    },
+    "openai": {
+      "type": "openai-compatible",
+      "enabled": false,
+      "note": "reserved for future switch; not wired yet"
+    },
+    "gemini": {
+      "type": "openai-compatible",
+      "enabled": false,
+      "note": "reserved for future switch; not wired yet"
+    },
+    "claude": {
+      "type": "openai-compatible",
+      "enabled": false,
+      "note": "reserved for future switch; not wired yet"
+    }
+  }
+}
