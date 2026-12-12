@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-12T10:11:20.314Z",
+  "generated_at": "2026-12-12T10:23:38.935Z",
   "entry_count": 1417,
   "source_target_expected_tree_sha256": "19A91C4CBDA1B1D802FC3FB13437E6D1B2562E0DD6D94F374C696FEDF2914DE0",
   "entries": [
@@ -3858,9 +3858,9 @@
     },
     {
       "path": "components.json",
-      "blob_oid": "8f1649175df1c8aebec73d741586928fa43c7592",
+      "blob_oid": "b3f5e6509d164ebeda2d5a2c807dcad6b4979d90",
       "bytes": 17507,
-      "sha256": "14E4FD117728A64977F3D804709D5A687CE746FD7712FD5A3327D04DA1824C78"
+      "sha256": "3777F8F1B47606B6834508642400EA3E6D885E05ECB867D3985231B1EC87783E"
     },
     {
       "path": "components.v3.example.json",
@@ -4026,9 +4026,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "8b1a4ed7a9188f0779b059f17e82cee2b11c48bb",
+      "blob_oid": "74d82a30e3e101a2c106883162bf07a6318a67c2",
       "bytes": 28974,
-      "sha256": "76CF932A5BB075A804E58BE537BF07730A1EF8EEBD5E904B346C5D94CD8A61FA"
+      "sha256": "2E251D96794812C6D4FCA23A60569BE6AE909399552371A7E6E36A6AC832B4C6"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",

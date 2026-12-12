@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.proposed-asset-freeze.v1",
-  "generated_at": "2026-12-12T10:11:08.816Z",
+  "generated_at": "2026-12-12T10:23:35.811Z",
   "asset_count": 114,
   "entries": [
     {
@@ -43,7 +43,7 @@
       "source_path": "components.json",
       "target_path": "components.json",
       "content_type": "text",
-      "source_sha256": "14E4FD117728A64977F3D804709D5A687CE746FD7712FD5A3327D04DA1824C78"
+      "source_sha256": "3777F8F1B47606B6834508642400EA3E6D885E05ECB867D3985231B1EC87783E"
     },
     {
       "source_path": "components.v3.example.json",
