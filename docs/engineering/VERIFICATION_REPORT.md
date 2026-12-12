@@ -66,7 +66,7 @@ public push gate: Blocked
 | Changed-file syntax/behavior matrix | 168 distinct changed paths; 167 PASS checks and 2 declared NOT_RUN checks (169 check events); `PASS_WITH_DECLARED_NOT_RUN` and machine-readable C# evidence |
 | Source-target hashes (public branch) | `1,301/1,301` |
 | Final tracked-tree manifest | `1,389/1,389` |
-| Proposed-asset source and target freeze | `110/110` |
+| Proposed-asset source and target freeze | `111/111` |
 | Root verification idempotence | two structurally identical `PARTIAL_PUBLICATION_BLOCKED` runs |
 
 The preview uses a disposable validation commit only. It is not the final

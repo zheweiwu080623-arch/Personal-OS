@@ -1,7 +1,7 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-12T04:12:45.804Z",
-  "entry_count": 1383,
+  "generated_at": "2026-12-12T04:14:23.788Z",
+  "entry_count": 1389,
   "source_target_expected_tree_sha256": "C0EAA90927B6AC8E28A7723B81A44589EA1D1CC424A6AF11F99333B24F00923D",
   "entries": [
     {
@@ -3828,9 +3828,9 @@
     },
     {
       "path": "components.json",
-      "blob_oid": "621f1297c2597f2ee8cfc59639a98aeaf9a15c6d",
-      "bytes": 15042,
-      "sha256": "4F1A581BD3AEC0AEE6471791DB5E11992425117D7FAC48533DD1AFD42AE4AF8C"
+      "blob_oid": "09b48302e6fdc660b0e5e6dabd81c4048052e70c",
+      "bytes": 15049,
+      "sha256": "BF716E7574E67AA0EC045EA1FAE42C68E5FDBF08EFCC6DEC8C143AEB71F542E4"
     },
     {
       "path": "components.v3.example.json",
@@ -3990,9 +3990,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "39159a8c08c75f4c879f520484ca87f2735e5a75",
-      "bytes": 27956,
-      "sha256": "6FA68C3359960C6C6D050DD81664D6E802D53DDC9BDC4E86BF180EF100AAEDE8"
+      "blob_oid": "cc365e3ef504e0d04e3eb7eb5e4a059db06d6661",
+      "bytes": 550268,
+      "sha256": "5E2DADB0E1CC03474E9BFE2F491EF9391FECF8BCB7B8A7A6CEAD810BF19D4CB4"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4014,27 +4014,27 @@
     },
     {
       "path": "docs/engineering/SANITIZED_SOURCE_STAGE.zip",
-      "blob_oid": "7a710902218fe9f48ad9bc0d54b8650ac0f22507",
-      "bytes": 6862933,
-      "sha256": "5184AAC1648DF157DCE01B9712E4884855E3A710EACF34086A6D090F953A1AC8"
+      "blob_oid": "a1b4a6a7727d82f6400f915689c7605dfa39a89e",
+      "bytes": 6852708,
+      "sha256": "680930F089AEB95B95190C4107F263DDF6581E89A8B49D03CA5480043F195092"
     },
     {
       "path": "docs/engineering/SOURCE_LINEAGE.md",
-      "blob_oid": "fbf2a5f9ef2ac064a37efbc72b093b2562a25d2d",
-      "bytes": 3088,
-      "sha256": "36FC13FDB1CC932C897EBAE8B3745524F0235807062272FADE7280CFFB0C6C85"
+      "blob_oid": "3904abb0bbc3cfde3eb59e272409355b81342b4e",
+      "bytes": 3158,
+      "sha256": "6C69824FE7AE001BA23402F048B1EEEF56715035B93B4A06EC3FC16EA1F1394F"
     },
     {
       "path": "docs/engineering/source-target-manifest.json",
-      "blob_oid": "205b3a8cdaad4bbd281ba1ef8479f6ef91392f44",
-      "bytes": 1172583,
-      "sha256": "D5D91523060C4444B9CF012B1770606DC11DD7070871DC296A808A4DE0328BEB"
+      "blob_oid": "07d676343f060a6ed7cfd809946a495345019b68",
+      "bytes": 1169593,
+      "sha256": "BB878F2EEE2742FC711EFC5A645BE4EC023B5D99B5DFB2EEDE3CE09D068F755F"
     },
     {
       "path": "docs/engineering/VERIFICATION_REPORT.md",
-      "blob_oid": "2b84d609d8aa51e49f2e83c48052d815414c448f",
-      "bytes": 3741,
-      "sha256": "81535031786940F83BAC7820C089F0955E5946F0DC2A1E044DDF8C92603D514D"
+      "blob_oid": "4553c780a8b754e1aec707f22a3d2b1f4fa94f80",
+      "bytes": 4001,
+      "sha256": "93B856CB6C409AE39774A30EF0EF1EA1B997161F9701934A096AF64D52CEEC06"
     },
     {
       "path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -4098,9 +4098,9 @@
     },
     {
       "path": "LICENSE_SCOPE.md",
-      "blob_oid": "f5442e88b0f975c1863fb2896b4bcc795901852b",
-      "bytes": 797,
-      "sha256": "23A0F9A5063CC98EDC416375B86FB9C1E83B829615F60AB6DD345C6F6907B3B8"
+      "blob_oid": "6d71bcc2f0ce7368387ac79c8a86a76e79b3efae",
+      "bytes": 1094,
+      "sha256": "EAE3128AD883957975320E3393747751F317DF40CCB62029973D224F3B6D32CA"
     },
     {
       "path": "package.json",
@@ -4311,6 +4311,12 @@
       "blob_oid": "1eb90a9672940e712210e325273b8f068ec13769",
       "bytes": 3543,
       "sha256": "BCABBEF2D690543D65D67722C4F0B2FC4853D6A47203496864C441F4D7F62947"
+    },
+    {
+      "path": "platform/f1-baseline/LICENSE",
+      "blob_oid": "feda55d1db3931ee5d9dc28d4a7e02948c06caba",
+      "bytes": 319,
+      "sha256": "1E5AAA5E6AB89A73AC48A40D876E4394B7991CC51A9455E6C86F80E6BD0BA949"
     },
     {
       "path": "platform/f1-baseline/MANIFEST.json",
@@ -4691,6 +4697,12 @@
       "sha256": "9073B69D73D652392424E8264E00D6DE2A0D88EBD4C7CA00646C8A6F47B03A7D"
     },
     {
+      "path": "platform/LICENSE",
+      "blob_oid": "9e669a10ea16a9a6f18719e7fd38597668ee613e",
+      "bytes": 319,
+      "sha256": "5D01E742B651100139851D6E84F50E36C25D6206FFCCD95E54449EE7B74CD620"
+    },
+    {
       "path": "platform/README.md",
       "blob_oid": "af4f8aaa4e61d230040adcfdd387f72b039e89b9",
       "bytes": 1513,
@@ -4926,9 +4938,9 @@
     },
     {
       "path": "PUBLIC_BOUNDARIES.md",
-      "blob_oid": "abde912825ad928e5d3b86b5ee9f945e47fde3a5",
-      "bytes": 2961,
-      "sha256": "7E3A321D4A3650159F17CA357672A1BAD09E16BC7FB54659984B37ACEDA6708C"
+      "blob_oid": "4cb6d422bad6813131a42a6df14e49aae70471f9",
+      "bytes": 3032,
+      "sha256": "24C010BC8D6D3D7EA2DE0DAB849FE5E3A8BBD4C7F32201CDBDF3B00008DFB82D"
     },
     {
       "path": "README.md",
@@ -5010,9 +5022,9 @@
     },
     {
       "path": "scripts/scan-private-data.mjs",
-      "blob_oid": "3be1556e65e68b7c6a92e46e07b9243ba944966a",
-      "bytes": 16457,
-      "sha256": "9108E6FA029B0C9024907F25012C4DCD2E99F80AD78FF041BDB17ED236189AFD"
+      "blob_oid": "f42b0f71366267f9b2b7fa8b2f1b24488f3e93ce",
+      "bytes": 17194,
+      "sha256": "F3F93F702D228F79FF47EA66B49561A7BD27174F3F9C310E9A21A24C489D44EE"
     },
     {
       "path": "scripts/validate-docs.mjs",
@@ -5022,9 +5034,9 @@
     },
     {
       "path": "scripts/validate-publication-approval.mjs",
-      "blob_oid": "e426fd0ed04234fe0e19ed88d9d609d74ca3babb",
-      "bytes": 5883,
-      "sha256": "BA285FA19DD86B8B4D472A0FE743AE99DD6E874E66C85711AB7E6EABA64C4EE0"
+      "blob_oid": "bd75296fb4d667aa677e1dd6095034a59819cd8a",
+      "bytes": 5885,
+      "sha256": "6070C2CE8F8F003186307357319CEC19C1E2F698D00D3ED236ECFB35D90F1A84"
     },
     {
       "path": "scripts/verify-all.ps1",
@@ -5076,15 +5088,15 @@
     },
     {
       "path": "scripts/verify-publication-gate.mjs",
-      "blob_oid": "de71c510d33b24bd50a59b7a249195414ecb746d",
-      "bytes": 5982,
-      "sha256": "2C08D4C70093F72D02E252C3FB7220CAB2A19E666503612CC317A5AD82A5A88A"
+      "blob_oid": "efc2c1097180ef1a1a96bff5e50d204dcdb92d90",
+      "bytes": 5984,
+      "sha256": "AF449F92133A6DC5A89A2C9A52BA5AA128403606780452C84D73818C358D2271"
     },
     {
       "path": "scripts/verify-repo.mjs",
-      "blob_oid": "ec82639a619f510a17d20d7a77ac1ff0e3def7c9",
-      "bytes": 4738,
-      "sha256": "0E98BFB192F9C7FB9C5723761C30D5402117E6327D65437716DE5F99640C3C08"
+      "blob_oid": "299ffe6316dbcef03378ac2bac9e9eaebe398c9d",
+      "bytes": 4859,
+      "sha256": "AFEE075378BEAD0CF554FD475318484045AAEF9D773E0D68ED52763E46EBB8AA"
     },
     {
       "path": "scripts/verify-sanitized-source.mjs",
@@ -5175,6 +5187,12 @@
       "blob_oid": "01dc87187e91053d5265f303fbc5e0950dc03497",
       "bytes": 15831,
       "sha256": "D01D89FCB1705DEAAA2604F9FE99196B147F98D094E09860AC0C8AA0B5A6752D"
+    },
+    {
+      "path": "services/agent-relay/LICENSE",
+      "blob_oid": "e92caad075a79f2690910138c2ec99f6c69e3ee8",
+      "bytes": 310,
+      "sha256": "B5C6FC71BC2DCE47D217074D7287D154AB72AADB61BEBE788CAFD72830C49E15"
     },
     {
       "path": "services/agent-relay/pipeline.py",
@@ -5424,9 +5442,9 @@
     },
     {
       "path": "services/pigeon/chat-bridge/astrbot/data/plugins/qq_bridge_audit/PROVENANCE.md",
-      "blob_oid": "c1616858cae34a2d51c264ba5dce45f5d30c00c1",
-      "bytes": 1074,
-      "sha256": "A6BD730ECDE0B05BF014BFCD5A5C72250E78BC03389D51A8BD18E2721F99D526"
+      "blob_oid": "42d5a9c756f14150dfc2062db8c590dfbb874c6d",
+      "bytes": 1096,
+      "sha256": "F42E7EA2512CC1CE05F673A0DEB0EF76DA174D5BB8FDB1A3C72967B680370E8D"
     },
     {
       "path": "services/pigeon/chat-bridge/astrbot/data/plugins/qq_bridge_audit/README.md",
@@ -6423,6 +6441,12 @@
       "blob_oid": "89bbc881f8ab62a60893607f876aab90f767c289",
       "bytes": 504,
       "sha256": "03A222F7E184F07FDE3EF813E38237CDE9FEFF1FD945D804D8144A79B0BFB4A8"
+    },
+    {
+      "path": "systems/university-os/LICENSE",
+      "blob_oid": "61cb93e3789b0c3400f2491d9b201e77ff71cb7d",
+      "bytes": 312,
+      "sha256": "45AACE71A8F3FF6ADECA7895D0151582D736FFF05D81F91C81B4C9F08DA1F3FC"
     },
     {
       "path": "systems/university-os/MORNING_EVENING_REPORT.md",
@@ -8105,6 +8129,12 @@
       "sha256": "705F53184593F164F33F1A95646DF3544B937E0EC75DEE507C2970DD799B020C"
     },
     {
+      "path": "tools/dataset-recorder/LICENSE",
+      "blob_oid": "cc1798fb477f24db25a7a6e84312db6cf7f78c65",
+      "bytes": 315,
+      "sha256": "0EE46E6D703E6AFC27ACCA1EBD878D42C606AD89A2FCB6DA966190173405058E"
+    },
+    {
       "path": "tools/dataset-recorder/README.md",
       "blob_oid": "6dc0de22a3d482461153eba3a9bff459ae21070a",
       "bytes": 6044,
@@ -8151,6 +8181,12 @@
       "blob_oid": "4cdbea8cc41ee6010519a7d90f5f417d943c1de5",
       "bytes": 3920,
       "sha256": "2F17F7EA3F064E97386D064C6E58A7BDF25FCC302E94F6C88A8C9605E2A20438"
+    },
+    {
+      "path": "tools/uos-metadata-projection/LICENSE",
+      "blob_oid": "c41bd61dabfcf54f89b237f9cb0eb0174695454a",
+      "bytes": 322,
+      "sha256": "1FE80EB4F0A220D754393734478DC6BF11494AA18D493A2851C1288020C6D330"
     },
     {
       "path": "tools/uos-metadata-projection/owner_projector/allowlist.json",
