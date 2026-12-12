@@ -1,7 +1,7 @@
 {
   "schema": "personal-os.proposed-asset-freeze.v1",
-  "generated_at": "2026-12-12T08:10:31.088Z",
-  "asset_count": 111,
+  "generated_at": "2026-12-12T10:11:08.816Z",
+  "asset_count": 114,
   "entries": [
     {
       "source_path": ".gitattributes",
@@ -43,7 +43,7 @@
       "source_path": "components.json",
       "target_path": "components.json",
       "content_type": "text",
-      "source_sha256": "BF716E7574E67AA0EC045EA1FAE42C68E5FDBF08EFCC6DEC8C143AEB71F542E4"
+      "source_sha256": "14E4FD117728A64977F3D804709D5A687CE746FD7712FD5A3327D04DA1824C78"
     },
     {
       "source_path": "components.v3.example.json",
@@ -202,6 +202,12 @@
       "source_sha256": "17B433CFD3A508B4232A4559E3BF841C7F9A4D686DEC272B02DC967A13485968"
     },
     {
+      "source_path": "docs/engineering/PHASE_B_SCHEDULE_LOOP.md",
+      "target_path": "docs/engineering/PHASE_B_SCHEDULE_LOOP.md",
+      "content_type": "text",
+      "source_sha256": "21A35B0145D59408136EF20EB39E6CCFB9556800887F99A25938820CDB10DC5A"
+    },
+    {
       "source_path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
       "target_path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
       "content_type": "text",
@@ -229,19 +235,19 @@
       "source_path": "docs/engineering/SOURCE_LINEAGE.md",
       "target_path": "docs/engineering/SOURCE_LINEAGE.md",
       "content_type": "text",
-      "source_sha256": "766DC08AB9A42C8B5BACF2305486EA2B107D3A6371FDD0735F487D7FDBA45475"
+      "source_sha256": "B9BF6FA9AD23B16DD24154CAB8E3450D9AE14C2F0729EAC8BA01F682A409BDAC"
     },
     {
       "source_path": "docs/engineering/source-target-manifest.json",
       "target_path": "docs/engineering/source-target-manifest.json",
       "content_type": "text",
-      "source_sha256": "0DCA1F9E2BD555B9D18CA6B2AAEC61A17BCD9F16F48239AC4E611E0E8B661DAA"
+      "source_sha256": "AADDCC05F1593AF1156E2C2551B24446041FF673DA1432DAC34948092421571C"
     },
     {
       "source_path": "docs/engineering/VERIFICATION_REPORT.md",
       "target_path": "docs/engineering/VERIFICATION_REPORT.md",
       "content_type": "text",
-      "source_sha256": "5C62D64DFC625222818FE11BCC8F8B4F8189334BD4C0DB2E3E9CE230890ABB9B"
+      "source_sha256": "9AF7E9F061C61F56DCB6CF0CE9985C143063BEAE82FBF7F029066023BE5C922E"
     },
     {
       "source_path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -361,7 +367,7 @@
       "source_path": "PUBLIC_BOUNDARIES.md",
       "target_path": "PUBLIC_BOUNDARIES.md",
       "content_type": "text",
-      "source_sha256": "24C010BC8D6D3D7EA2DE0DAB849FE5E3A8BBD4C7F32201CDBDF3B00008DFB82D"
+      "source_sha256": "7D3B09F57C5A2D41A9EFD9BCEA682B0B91FBDF224E2CA4DFF61B4EF794A53BB1"
     },
     {
       "source_path": "README.md",
@@ -418,6 +424,18 @@
       "source_sha256": "5694A1A508040F8A2D6651BF38C5D2CDC2432887BB4B991C4C734A06D6E81D7A"
     },
     {
+      "source_path": "scripts/eval-fixtures/schedule-loop-scenarios.json",
+      "target_path": "scripts/eval-fixtures/schedule-loop-scenarios.json",
+      "content_type": "text",
+      "source_sha256": "C05F574DA37661B9833ABCECF64DFEED5D99C25E2D810334915F60A211F58033"
+    },
+    {
+      "source_path": "scripts/eval-schedule-loop.py",
+      "target_path": "scripts/eval-schedule-loop.py",
+      "content_type": "text",
+      "source_sha256": "5BEEC4AD7245CF7A3071CFA8C2C68D39A6FE1737AD59FEDE00156F6EB5A73B5D"
+    },
+    {
       "source_path": "scripts/finalize-f1-baseline.mjs",
       "target_path": "scripts/finalize-f1-baseline.mjs",
       "content_type": "text",
@@ -451,7 +469,7 @@
       "source_path": "scripts/validate-publication-approval.mjs",
       "target_path": "scripts/validate-publication-approval.mjs",
       "content_type": "text",
-      "source_sha256": "A4B96680BEB350897033D69731BCCF4999E1CE07ACF33B7AD0AC1D3917BCC41E"
+      "source_sha256": "9BC3A4CFFD701B1A751F682676312F00D78EAC9EFC2520627E0A0DD0E779EEE7"
     },
     {
       "source_path": "scripts/verify-all.ps1",

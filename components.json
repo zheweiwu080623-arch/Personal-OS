@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.monorepo-components.v3",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "snapshot_at": "2026-12-10",
   "repository": {
     "name": "Personal-OS",
@@ -14,10 +14,21 @@
       "name": "Cairn",
       "path": "apps/cairn",
       "type": "application",
-      "language": ["JavaScript", "Node.js"],
+      "language": [
+        "JavaScript",
+        "Node.js"
+      ],
       "entrypoints": [
-        {"name": "server", "path": "server.mjs", "kind": "http"},
-        {"name": "cli", "path": "bin/cairn.mjs", "kind": "cli"}
+        {
+          "name": "server",
+          "path": "server.mjs",
+          "kind": "http"
+        },
+        {
+          "name": "cli",
+          "path": "bin/cairn.mjs",
+          "kind": "cli"
+        }
       ],
       "status": {
         "design": "Defined",
@@ -39,18 +50,36 @@
         ],
         "scope": "Cairn-owned code is MIT; vendored dependencies retain their upstream licenses.",
         "third_party": [
-          {"name": "DOMPurify", "license": "MPL-2.0 OR Apache-2.0", "path": "public/vendor/dompurify/LICENSE"},
-          {"name": "KaTeX", "license": "MIT", "path": "public/vendor/katex/LICENSE"},
-          {"name": "marked", "license": "MIT", "path": "public/vendor/marked/LICENSE.md"}
+          {
+            "name": "DOMPurify",
+            "license": "MPL-2.0 OR Apache-2.0",
+            "path": "public/vendor/dompurify/LICENSE"
+          },
+          {
+            "name": "KaTeX",
+            "license": "MIT",
+            "path": "public/vendor/katex/LICENSE"
+          },
+          {
+            "name": "marked",
+            "license": "MIT",
+            "path": "public/vendor/marked/LICENSE.md"
+          }
         ]
       },
-      "data_ownership": ["external source records", "local operational tasks"],
+      "data_ownership": [
+        "external source records",
+        "local operational tasks"
+      ],
       "dependencies": [],
       "verification": {
         "commands": [
           {
             "executable": "node",
-            "args": ["tests/run-portable.mjs", "--json"],
+            "args": [
+              "tests/run-portable.mjs",
+              "--json"
+            ],
             "cwd": "apps/cairn",
             "expected_exit_code": 0,
             "expected_count": 149,
@@ -83,8 +112,16 @@
       "name": "University OS",
       "path": "systems/university-os",
       "type": "system",
-      "language": ["Python"],
-      "entrypoints": [{"name": "cli", "path": "run.py", "kind": "cli"}],
+      "language": [
+        "Python"
+      ],
+      "entrypoints": [
+        {
+          "name": "cli",
+          "path": "run.py",
+          "kind": "cli"
+        }
+      ],
       "status": {
         "design": "Defined",
         "contract": "Defined",
@@ -94,14 +131,39 @@
         "public_reproducible": "Not Verified"
       },
       "visibility": "Public",
-      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
-      "data_ownership": ["personal state", "evidence", "observations", "learning", "research"],
-      "dependencies": [{"component": "cairn", "kind": "read-adapter"}, {"component": "pigeon", "kind": "read-adapter"}],
+      "license": {
+        "spdx": "LicenseRef-Owner-AllRightsReserved",
+        "status": "Declared",
+        "paths": [
+          "LICENSE"
+        ]
+      },
+      "data_ownership": [
+        "personal state",
+        "evidence",
+        "observations",
+        "learning",
+        "research"
+      ],
+      "dependencies": [
+        {
+          "component": "cairn",
+          "kind": "read-adapter"
+        },
+        {
+          "component": "pigeon",
+          "kind": "read-adapter"
+        }
+      ],
       "verification": {
         "commands": [
           {
             "executable": "python",
-            "args": ["-X", "utf8", "tests/run_tests.py"],
+            "args": [
+              "-X",
+              "utf8",
+              "tests/run_tests.py"
+            ],
             "cwd": "systems/university-os",
             "expected_exit_code": 0,
             "expected_count": 825,
@@ -112,7 +174,9 @@
           }
         ],
         "expected_result": "825/825",
-        "known_gaps": ["published without a redistribution license (all rights reserved)"]
+        "known_gaps": [
+          "published without a redistribution license (all rights reserved)"
+        ]
       },
       "source_lineage": {
         "original_repository": null,
@@ -126,8 +190,16 @@
       "name": "Pigeon",
       "path": "services/pigeon",
       "type": "service",
-      "language": ["Python"],
-      "entrypoints": [{"name": "service", "path": "pigeon.py", "kind": "service"}],
+      "language": [
+        "Python"
+      ],
+      "entrypoints": [
+        {
+          "name": "service",
+          "path": "pigeon.py",
+          "kind": "service"
+        }
+      ],
       "status": {
         "design": "Defined",
         "contract": "Defined",
@@ -137,14 +209,34 @@
         "public_reproducible": "Not Verified"
       },
       "visibility": "Public",
-      "license": {"spdx": "MIT", "status": "Declared", "paths": ["LICENSE"]},
-      "data_ownership": ["communication transport facts", "execution receipts"],
+      "license": {
+        "spdx": "MIT",
+        "status": "Declared",
+        "paths": [
+          "LICENSE"
+        ]
+      },
+      "data_ownership": [
+        "communication transport facts",
+        "execution receipts"
+      ],
       "dependencies": [],
       "verification": {
         "commands": [
           {
             "executable": "python",
-            "args": ["-X", "utf8", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py", "-v"],
+            "args": [
+              "-X",
+              "utf8",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_*.py",
+              "-v"
+            ],
             "cwd": "services/pigeon",
             "expected_exit_code": 0,
             "expected_count": 23,
@@ -155,7 +247,9 @@
           }
         ],
         "expected_result": "23/23",
-        "known_gaps": ["t2i_templates excluded from the public candidate pending provenance/license confirmation"]
+        "known_gaps": [
+          "t2i_templates excluded from the public candidate pending provenance/license confirmation"
+        ]
       },
       "source_lineage": {
         "original_repository": null,
@@ -169,8 +263,16 @@
       "name": "Agent Relay",
       "path": "services/agent-relay",
       "type": "service",
-      "language": ["Python"],
-      "entrypoints": [{"name": "relay", "path": "relay.py", "kind": "cli"}],
+      "language": [
+        "Python"
+      ],
+      "entrypoints": [
+        {
+          "name": "relay",
+          "path": "relay.py",
+          "kind": "cli"
+        }
+      ],
       "status": {
         "design": "Defined",
         "contract": "Defined",
@@ -180,14 +282,33 @@
         "public_reproducible": "Not Verified"
       },
       "visibility": "Public",
-      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
-      "data_ownership": ["development task receipts"],
+      "license": {
+        "spdx": "LicenseRef-Owner-AllRightsReserved",
+        "status": "Declared",
+        "paths": [
+          "LICENSE"
+        ]
+      },
+      "data_ownership": [
+        "development task receipts"
+      ],
       "dependencies": [],
       "verification": {
         "commands": [
           {
             "executable": "python",
-            "args": ["-X", "utf8", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py", "-v"],
+            "args": [
+              "-X",
+              "utf8",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_*.py",
+              "-v"
+            ],
             "cwd": "services/agent-relay",
             "expected_exit_code": 0,
             "expected_count": 63,
@@ -198,7 +319,9 @@
           }
         ],
         "expected_result": "63/63",
-        "known_gaps": ["published without a redistribution license (all rights reserved)"]
+        "known_gaps": [
+          "published without a redistribution license (all rights reserved)"
+        ]
       },
       "source_lineage": {
         "original_repository": null,
@@ -212,10 +335,21 @@
       "name": "F1 Contract Baseline",
       "path": "platform/f1-baseline",
       "type": "contract",
-      "language": ["JSON Schema", "Markdown"],
+      "language": [
+        "JSON Schema",
+        "Markdown"
+      ],
       "entrypoints": [
-        {"name": "accepted-contract-baseline", "path": "README.md", "kind": "documentation"},
-        {"name": "manifest", "path": "MANIFEST.json", "kind": "manifest"}
+        {
+          "name": "accepted-contract-baseline",
+          "path": "README.md",
+          "kind": "documentation"
+        },
+        {
+          "name": "manifest",
+          "path": "MANIFEST.json",
+          "kind": "manifest"
+        }
       ],
       "status": {
         "design": "AcceptedWithFindings",
@@ -226,13 +360,24 @@
         "public_reproducible": "Not Verified"
       },
       "visibility": "Public",
-      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
-      "data_ownership": ["accepted contract design baseline"],
+      "license": {
+        "spdx": "LicenseRef-Owner-AllRightsReserved",
+        "status": "Declared",
+        "paths": [
+          "LICENSE"
+        ]
+      },
+      "data_ownership": [
+        "accepted contract design baseline"
+      ],
       "dependencies": [],
       "verification": {
         "commands": [],
         "expected_result": "DERIVED_PACKAGE_VALIDATED_RUNTIME_NOT_RUN",
-        "known_gaps": ["raw DSH review logs removed from derived package", "published without a redistribution license (all rights reserved)"]
+        "known_gaps": [
+          "raw DSH review logs removed from derived package",
+          "published without a redistribution license (all rights reserved)"
+        ]
       },
       "source_lineage": {
         "original_repository": null,
@@ -246,8 +391,17 @@
       "name": "Personal OS Platform Contracts",
       "path": "platform",
       "type": "platform",
-      "language": ["JSON Schema", "Python"],
-      "entrypoints": [{"name": "acceptance", "path": "tests/run_acceptance.py", "kind": "cli"}],
+      "language": [
+        "JSON Schema",
+        "Python"
+      ],
+      "entrypoints": [
+        {
+          "name": "acceptance",
+          "path": "tests/run_acceptance.py",
+          "kind": "cli"
+        }
+      ],
       "status": {
         "design": "Defined",
         "contract": "Defined",
@@ -257,14 +411,37 @@
         "public_reproducible": "Not Verified"
       },
       "visibility": "Public",
-      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
-      "data_ownership": ["platform contracts and acceptance evidence"],
-      "dependencies": [{"component": "f1-contract-baseline", "kind": "contract-input"}],
+      "license": {
+        "spdx": "LicenseRef-Owner-AllRightsReserved",
+        "status": "Declared",
+        "paths": [
+          "LICENSE"
+        ]
+      },
+      "data_ownership": [
+        "platform contracts and acceptance evidence"
+      ],
+      "dependencies": [
+        {
+          "component": "f1-contract-baseline",
+          "kind": "contract-input"
+        }
+      ],
       "verification": {
         "commands": [
           {
             "executable": "python",
-            "args": ["-X", "utf8", "tests/run_acceptance.py", "--f1-package", "f1-baseline", "--f1-derived-json", "f1-derived-package.json", "--report-dir", "../artifacts/verify/platform-acceptance"],
+            "args": [
+              "-X",
+              "utf8",
+              "tests/run_acceptance.py",
+              "--f1-package",
+              "f1-baseline",
+              "--f1-derived-json",
+              "f1-derived-package.json",
+              "--report-dir",
+              "../artifacts/verify/platform-acceptance"
+            ],
             "cwd": "platform",
             "expected_exit_code": 0,
             "expected_count": 33,
@@ -275,7 +452,10 @@
           }
         ],
         "expected_result": "PARTIAL: 33 fixtures and 4/4 exit codes; F1 full semantic validator NOT RUN",
-        "known_gaps": ["F1 full semantic validator NOT RUN", "published without a redistribution license (all rights reserved)"]
+        "known_gaps": [
+          "F1 full semantic validator NOT RUN",
+          "published without a redistribution license (all rights reserved)"
+        ]
       },
       "source_lineage": {
         "original_repository": null,
@@ -289,8 +469,16 @@
       "name": "Dataset Recorder",
       "path": "tools/dataset-recorder",
       "type": "tool",
-      "language": ["Python"],
-      "entrypoints": [{"name": "recorder", "path": "recorder.py", "kind": "cli"}],
+      "language": [
+        "Python"
+      ],
+      "entrypoints": [
+        {
+          "name": "recorder",
+          "path": "recorder.py",
+          "kind": "cli"
+        }
+      ],
       "status": {
         "design": "Defined",
         "contract": "Defined",
@@ -300,14 +488,27 @@
         "public_reproducible": "Not Verified"
       },
       "visibility": "Public",
-      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
-      "data_ownership": ["synthetic dataset capture and provenance"],
+      "license": {
+        "spdx": "LicenseRef-Owner-AllRightsReserved",
+        "status": "Declared",
+        "paths": [
+          "LICENSE"
+        ]
+      },
+      "data_ownership": [
+        "synthetic dataset capture and provenance"
+      ],
       "dependencies": [],
       "verification": {
         "commands": [
           {
             "executable": "python",
-            "args": ["-B", "-X", "utf8", "tests/run_tests.py"],
+            "args": [
+              "-B",
+              "-X",
+              "utf8",
+              "tests/run_tests.py"
+            ],
             "cwd": "tools/dataset-recorder",
             "expected_exit_code": 0,
             "expected_count": 44,
@@ -318,7 +519,10 @@
           }
         ],
         "expected_result": "44/44",
-        "known_gaps": ["synthetic-only prototype", "published without a redistribution license (all rights reserved)"]
+        "known_gaps": [
+          "synthetic-only prototype",
+          "published without a redistribution license (all rights reserved)"
+        ]
       },
       "source_lineage": {
         "original_repository": null,
@@ -332,8 +536,16 @@
       "name": "UOS Metadata Projection",
       "path": "tools/uos-metadata-projection",
       "type": "tool",
-      "language": ["Python"],
-      "entrypoints": [{"name": "prototype", "path": "RUN_PROTOTYPE.py", "kind": "cli"}],
+      "language": [
+        "Python"
+      ],
+      "entrypoints": [
+        {
+          "name": "prototype",
+          "path": "RUN_PROTOTYPE.py",
+          "kind": "cli"
+        }
+      ],
       "status": {
         "design": "Defined",
         "contract": "Defined",
@@ -343,14 +555,32 @@
         "public_reproducible": "Not Verified"
       },
       "visibility": "Public",
-      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
-      "data_ownership": ["owner-side metadata projection"],
-      "dependencies": [{"component": "dataset-recorder", "kind": "consumer"}],
+      "license": {
+        "spdx": "LicenseRef-Owner-AllRightsReserved",
+        "status": "Declared",
+        "paths": [
+          "LICENSE"
+        ]
+      },
+      "data_ownership": [
+        "owner-side metadata projection"
+      ],
+      "dependencies": [
+        {
+          "component": "dataset-recorder",
+          "kind": "consumer"
+        }
+      ],
       "verification": {
         "commands": [
           {
             "executable": "python",
-            "args": ["-B", "-X", "utf8", "tests/run_tests.py"],
+            "args": [
+              "-B",
+              "-X",
+              "utf8",
+              "tests/run_tests.py"
+            ],
             "cwd": "tools/uos-metadata-projection",
             "expected_exit_code": 0,
             "expected_count": 40,
@@ -361,7 +591,10 @@
           }
         ],
         "expected_result": "40/40",
-        "known_gaps": ["process boundary is not OS isolation", "published without a redistribution license (all rights reserved)"]
+        "known_gaps": [
+          "process boundary is not OS isolation",
+          "published without a redistribution license (all rights reserved)"
+        ]
       },
       "source_lineage": {
         "original_repository": null,
@@ -386,10 +619,20 @@
         "public_reproducible": "Not Verified"
       },
       "visibility": "Not Located",
-      "license": {"spdx": null, "status": "Not Located", "paths": []},
+      "license": {
+        "spdx": null,
+        "status": "Not Located",
+        "paths": []
+      },
       "data_ownership": [],
       "dependencies": [],
-      "verification": {"commands": [], "expected_result": "NOT_RUN", "known_gaps": ["repository/source not located"]},
+      "verification": {
+        "commands": [],
+        "expected_result": "NOT_RUN",
+        "known_gaps": [
+          "repository/source not located"
+        ]
+      },
       "source_lineage": {
         "original_repository": null,
         "original_commit": null,
