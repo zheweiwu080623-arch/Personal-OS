@@ -1,7 +1,7 @@
 {
   "schema": "personal-os.proposed-asset-freeze.v1",
-  "generated_at": "2026-12-12T04:14:23.085Z",
-  "asset_count": 111,
+  "generated_at": "2026-12-12T04:30:07.340Z",
+  "asset_count": 110,
   "entries": [
     {
       "source_path": ".gitattributes",
@@ -187,7 +187,7 @@
       "source_path": "docs/engineering/LICENSE_FILE_HASHES.json",
       "target_path": "docs/engineering/LICENSE_FILE_HASHES.json",
       "content_type": "text",
-      "source_sha256": "C2BE1F62C9FB52E7CAC1489CBE54CE089881566CC4B281391D39E4CF5BB6EFC7"
+      "source_sha256": "151E46EFD6B0C5CDE82527E87B7539C055D0585BDA049F3721E0D8B35361FB54"
     },
     {
       "source_path": "docs/engineering/MIGRATION_MATRIX.md",
@@ -200,12 +200,6 @@
       "target_path": "docs/engineering/MONOREPO_MIGRATION_REPORT.md",
       "content_type": "text",
       "source_sha256": "17B433CFD3A508B4232A4559E3BF841C7F9A4D686DEC272B02DC967A13485968"
-    },
-    {
-      "source_path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "target_path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "content_type": "text",
-      "source_sha256": "6FA68C3359960C6C6D050DD81664D6E802D53DDC9BDC4E86BF180EF100AAEDE8"
     },
     {
       "source_path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -235,19 +229,19 @@
       "source_path": "docs/engineering/SOURCE_LINEAGE.md",
       "target_path": "docs/engineering/SOURCE_LINEAGE.md",
       "content_type": "text",
-      "source_sha256": "36FC13FDB1CC932C897EBAE8B3745524F0235807062272FADE7280CFFB0C6C85"
+      "source_sha256": "EB31EEA344148DFA77E81995DDEE3E4DA9D2CF557A76BC7917ED6E851130146F"
     },
     {
       "source_path": "docs/engineering/source-target-manifest.json",
       "target_path": "docs/engineering/source-target-manifest.json",
       "content_type": "text",
-      "source_sha256": "BB878F2EEE2742FC711EFC5A645BE4EC023B5D99B5DFB2EEDE3CE09D068F755F"
+      "source_sha256": "6F981148EF47004B127A9833B529B6669B5D65F7E21BE055C58C647852989AB1"
     },
     {
       "source_path": "docs/engineering/VERIFICATION_REPORT.md",
       "target_path": "docs/engineering/VERIFICATION_REPORT.md",
       "content_type": "text",
-      "source_sha256": "AF4EAB5B0BEAB0E54DAA06C83524954215FE526F0045831F5585D3D093B807CD"
+      "source_sha256": "6D9A0395E92D3DE63149BD0866EF89D76BB6EC514F9DAA0553D385926EB3DFE2"
     },
     {
       "source_path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -343,7 +337,7 @@
       "source_path": "overrides/services/pigeon/chat-bridge/astrbot/data/plugins/qq_bridge_audit/PROVENANCE.md",
       "target_path": "services/pigeon/chat-bridge/astrbot/data/plugins/qq_bridge_audit/PROVENANCE.md",
       "content_type": "text",
-      "source_sha256": "A6BD730ECDE0B05BF014BFCD5A5C72250E78BC03389D51A8BD18E2721F99D526"
+      "source_sha256": "F42E7EA2512CC1CE05F673A0DEB0EF76DA174D5BB8FDB1A3C72967B680370E8D"
     },
     {
       "source_path": "overrides/services/pigeon/chat-bridge/astrbot/data/plugins/qq_bridge_audit/README.md",
@@ -625,13 +619,13 @@
       "source_path": "tests/integration/publication-gate.test.mjs",
       "target_path": "tests/integration/publication-gate.test.mjs",
       "content_type": "text",
-      "source_sha256": "81DF2453D131E0480A0A7790E22C609D9B05D69CB39D91794F6C97E7500A4520"
+      "source_sha256": "819F48EA332089F506092D9CAF00930267DFCDADC9C3E21903467E3A3703D95B"
     },
     {
       "source_path": "tests/integration/publication-guard.test.mjs",
       "target_path": "tests/integration/publication-guard.test.mjs",
       "content_type": "text",
-      "source_sha256": "FA996E1EE8C77D57C9BB321285EA5C57C2530D9DFDCE4A7C3885AB689E9132E8"
+      "source_sha256": "9564158C30FD21AEC2A685560C8235440320267185035AFD47ABFBEF4ABD98A7"
     },
     {
       "source_path": "tests/integration/registry-layout.test.mjs",

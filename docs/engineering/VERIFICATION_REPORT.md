@@ -23,11 +23,11 @@ All suites were re-executed from the original workspace on 2026-12-10:
 | Derived sanitized source scan | PASS: 0 unallowlisted hits, 1,304 files |
 
 Derived source manifest:
-`78373D09D59474CDA196E913FE8863D846332576962B9E9B09CECCE4CDF625C4`.
+`CC13708FA18D0C42C5F0ABB2AF7BBA29776E4C77A5A64E04227334440A8066AD`.
 Sanitized target:
-`07D18AB3DEDEC4E343D85EED8FECBD8414523BD3BED91E4C3AB211FFA60E81E7`.
+`88ED5CDF88B2BD507E838B437017CE35F0FD5F54F09AA5550B51250A27B56B43`.
 Expected target manifest:
-`C0EAA90927B6AC8E28A7723B81A44589EA1D1CC424A6AF11F99333B24F00923D`.
+`028F4A4FD3214A3E8C22E2DB5D24D4493A5B7E95AD26638F537F283C1497C0D5`.
 
 The pre-migration failures are expected and are not rewritten away. The
 derived tree applies 168 content changes across 60 path-containing files, then
@@ -66,7 +66,7 @@ public push gate: Blocked
 | Changed-file syntax/behavior matrix | 168 distinct changed paths; 167 PASS checks and 2 declared NOT_RUN checks (169 check events); `PASS_WITH_DECLARED_NOT_RUN` and machine-readable C# evidence |
 | Source-target hashes (public branch) | `1,301/1,301` |
 | Final tracked-tree manifest | `1,389/1,389` |
-| Proposed-asset source and target freeze | `111/111` |
+| Proposed-asset source and target freeze | `110/110` |
 | Root verification idempotence | two structurally identical `PARTIAL_PUBLICATION_BLOCKED` runs |
 
 The preview uses a disposable validation commit only. It is not the final

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const VALIDATOR = join(ROOT, 'scripts', 'validate-publication-approval.mjs');
-const TARGET_BRANCH = 'feat/monorepo-consolidation-2026-12-10';
+const TARGET_BRANCH = 'feat/monorepo-public-snapshot-2026-12-12';
 const REPOSITORY = 'zheweiwu080623-arch/Personal-OS';
 
 function run(command, args, options = {}) {

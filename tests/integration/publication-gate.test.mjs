@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = join(ROOT, 'scripts', 'verify-publication-gate.mjs');
 const REPOSITORY = 'zheweiwu080623-arch/Personal-OS';
-const BRANCH = 'feat/monorepo-consolidation-2026-12-10';
+const BRANCH = 'feat/monorepo-public-snapshot-2026-12-12';
 
 function fixture(gate, withApproval = false, blockedPaths = []) {
   const root = mkdtempSync(join(tmpdir(), 'personal-os-publication-gate-'));

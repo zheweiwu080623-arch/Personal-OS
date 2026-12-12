@@ -1,8 +1,8 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-12T04:14:23.788Z",
+  "generated_at": "2026-12-12T04:30:24.234Z",
   "entry_count": 1389,
-  "source_target_expected_tree_sha256": "C0EAA90927B6AC8E28A7723B81A44589EA1D1CC424A6AF11F99333B24F00923D",
+  "source_target_expected_tree_sha256": "028F4A4FD3214A3E8C22E2DB5D24D4493A5B7E95AD26638F537F283C1497C0D5",
   "entries": [
     {
       "path": ".gitattributes",
@@ -3972,9 +3972,9 @@
     },
     {
       "path": "docs/engineering/LICENSE_FILE_HASHES.json",
-      "blob_oid": "56e88c9b90e83c0917081b1bb13a0b7cdead2a03",
+      "blob_oid": "fa9728793c3710d06e0fa4a43caa6023c9605a6c",
       "bytes": 1053,
-      "sha256": "C2BE1F62C9FB52E7CAC1489CBE54CE089881566CC4B281391D39E4CF5BB6EFC7"
+      "sha256": "151E46EFD6B0C5CDE82527E87B7539C055D0585BDA049F3721E0D8B35361FB54"
     },
     {
       "path": "docs/engineering/MIGRATION_MATRIX.md",
@@ -3990,9 +3990,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "cc365e3ef504e0d04e3eb7eb5e4a059db06d6661",
-      "bytes": 550268,
-      "sha256": "5E2DADB0E1CC03474E9BFE2F491EF9391FECF8BCB7B8A7A6CEAD810BF19D4CB4"
+      "blob_oid": "782c4ac730159751384b821eb1a532dc7683aaa5",
+      "bytes": 27956,
+      "sha256": "A0A1FBE1DBEE11A4402FE45A812B9694AEDF09034F13EDB2A9EDE30C959D0C24"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4020,21 +4020,21 @@
     },
     {
       "path": "docs/engineering/SOURCE_LINEAGE.md",
-      "blob_oid": "3904abb0bbc3cfde3eb59e272409355b81342b4e",
+      "blob_oid": "33081ce235826f12857f64c0eafb32965c7b3e12",
       "bytes": 3158,
-      "sha256": "6C69824FE7AE001BA23402F048B1EEEF56715035B93B4A06EC3FC16EA1F1394F"
+      "sha256": "EB31EEA344148DFA77E81995DDEE3E4DA9D2CF557A76BC7917ED6E851130146F"
     },
     {
       "path": "docs/engineering/source-target-manifest.json",
-      "blob_oid": "07d676343f060a6ed7cfd809946a495345019b68",
-      "bytes": 1169593,
-      "sha256": "BB878F2EEE2742FC711EFC5A645BE4EC023B5D99B5DFB2EEDE3CE09D068F755F"
+      "blob_oid": "a0c96990a77b98ac1229594fcf388cb87942031b",
+      "bytes": 1169595,
+      "sha256": "6F981148EF47004B127A9833B529B6669B5D65F7E21BE055C58C647852989AB1"
     },
     {
       "path": "docs/engineering/VERIFICATION_REPORT.md",
-      "blob_oid": "4553c780a8b754e1aec707f22a3d2b1f4fa94f80",
+      "blob_oid": "649363dcb05a48e5b6969025a4dd456130f33950",
       "bytes": 4001,
-      "sha256": "93B856CB6C409AE39774A30EF0EF1EA1B997161F9701934A096AF64D52CEEC06"
+      "sha256": "6D9A0395E92D3DE63149BD0866EF89D76BB6EC514F9DAA0553D385926EB3DFE2"
     },
     {
       "path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -8046,15 +8046,15 @@
     },
     {
       "path": "tests/integration/publication-gate.test.mjs",
-      "blob_oid": "5a87a9335ad15720cf66b2eae373f5233a90b410",
-      "bytes": 4892,
-      "sha256": "81DF2453D131E0480A0A7790E22C609D9B05D69CB39D91794F6C97E7500A4520"
+      "blob_oid": "5bee3909b849e1f8f8e48fefc985e0aaf54d42d6",
+      "bytes": 4894,
+      "sha256": "819F48EA332089F506092D9CAF00930267DFCDADC9C3E21903467E3A3703D95B"
     },
     {
       "path": "tests/integration/publication-guard.test.mjs",
-      "blob_oid": "36310f33f770657bcd3d83cb401ebe50bf3a9392",
-      "bytes": 5202,
-      "sha256": "FA996E1EE8C77D57C9BB321285EA5C57C2530D9DFDCE4A7C3885AB689E9132E8"
+      "blob_oid": "0a5de8f4cdf587c46428da79909ec097e94a7868",
+      "bytes": 5204,
+      "sha256": "9564158C30FD21AEC2A685560C8235440320267185035AFD47ABFBEF4ABD98A7"
     },
     {
       "path": "tests/integration/registry-layout.test.mjs",
