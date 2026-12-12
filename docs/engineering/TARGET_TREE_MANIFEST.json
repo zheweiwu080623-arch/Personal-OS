@@ -1,8 +1,8 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-12T10:23:38.935Z",
+  "generated_at": "2026-12-12T10:36:36.645Z",
   "entry_count": 1417,
-  "source_target_expected_tree_sha256": "19A91C4CBDA1B1D802FC3FB13437E6D1B2562E0DD6D94F374C696FEDF2914DE0",
+  "source_target_expected_tree_sha256": "B7E6E28C17A12836CB4C10EAAA96F0FFBF279600C70C8757FAEE21F1E23DC0D2",
   "entries": [
     {
       "path": ".gitattributes",
@@ -4026,9 +4026,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "74d82a30e3e101a2c106883162bf07a6318a67c2",
+      "blob_oid": "0623d6fd1b5274dc9e8d710b28c237fd3b83a371",
       "bytes": 28974,
-      "sha256": "2E251D96794812C6D4FCA23A60569BE6AE909399552371A7E6E36A6AC832B4C6"
+      "sha256": "9B495816C73570B45FC472ED95798E6938F7ACA4E6076DA2B14FF0D61D9F6B5B"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4056,21 +4056,21 @@
     },
     {
       "path": "docs/engineering/SOURCE_LINEAGE.md",
-      "blob_oid": "c8e406f1972769a21e7285718b4d9051db7c10fb",
+      "blob_oid": "d9e6fc88b26fbbe956cd81fc8d62bfef44c44da7",
       "bytes": 3158,
-      "sha256": "B9BF6FA9AD23B16DD24154CAB8E3450D9AE14C2F0729EAC8BA01F682A409BDAC"
+      "sha256": "5BF0BF347F56DB236DC10660C1743D0F8036956A52F868B9CDD1A27D36943433"
     },
     {
       "path": "docs/engineering/source-target-manifest.json",
-      "blob_oid": "43ca84f0257d9e117b6eb46dc68536c8f8c3f1be",
+      "blob_oid": "e6a48bbd309d0c4f8a40735dd199a7d7b5d584a3",
       "bytes": 1169619,
-      "sha256": "AADDCC05F1593AF1156E2C2551B24446041FF673DA1432DAC34948092421571C"
+      "sha256": "88713EB9303F217118AFD5FF6665684E1BBDAE22AF7A181A86F30B26CB053435"
     },
     {
       "path": "docs/engineering/VERIFICATION_REPORT.md",
-      "blob_oid": "b370765909a91361e261839d8ad8b84994ece162",
+      "blob_oid": "c930a26fbeefbe71e0a7d3db85d0d1ae03e4b41b",
       "bytes": 4001,
-      "sha256": "9AF7E9F061C61F56DCB6CF0CE9985C143063BEAE82FBF7F029066023BE5C922E"
+      "sha256": "3C6A0735A98389E05B69EF4341F7E4C38DF58729E05EAF6AE8C65451913F0CE5"
     },
     {
       "path": "docs/IMPLEMENTATION_MATRIX.md",

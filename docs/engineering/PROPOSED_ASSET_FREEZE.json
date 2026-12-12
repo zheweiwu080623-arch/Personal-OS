@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.proposed-asset-freeze.v1",
-  "generated_at": "2026-12-12T10:23:35.811Z",
+  "generated_at": "2026-12-12T10:36:33.479Z",
   "asset_count": 114,
   "entries": [
     {
@@ -235,19 +235,19 @@
       "source_path": "docs/engineering/SOURCE_LINEAGE.md",
       "target_path": "docs/engineering/SOURCE_LINEAGE.md",
       "content_type": "text",
-      "source_sha256": "B9BF6FA9AD23B16DD24154CAB8E3450D9AE14C2F0729EAC8BA01F682A409BDAC"
+      "source_sha256": "5BF0BF347F56DB236DC10660C1743D0F8036956A52F868B9CDD1A27D36943433"
     },
     {
       "source_path": "docs/engineering/source-target-manifest.json",
       "target_path": "docs/engineering/source-target-manifest.json",
       "content_type": "text",
-      "source_sha256": "AADDCC05F1593AF1156E2C2551B24446041FF673DA1432DAC34948092421571C"
+      "source_sha256": "88713EB9303F217118AFD5FF6665684E1BBDAE22AF7A181A86F30B26CB053435"
     },
     {
       "source_path": "docs/engineering/VERIFICATION_REPORT.md",
       "target_path": "docs/engineering/VERIFICATION_REPORT.md",
       "content_type": "text",
-      "source_sha256": "9AF7E9F061C61F56DCB6CF0CE9985C143063BEAE82FBF7F029066023BE5C922E"
+      "source_sha256": "3C6A0735A98389E05B69EF4341F7E4C38DF58729E05EAF6AE8C65451913F0CE5"
     },
     {
       "source_path": "docs/IMPLEMENTATION_MATRIX.md",

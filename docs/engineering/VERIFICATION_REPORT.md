@@ -27,7 +27,7 @@ Derived source manifest:
 Sanitized target:
 `07D18AB3DEDEC4E343D85EED8FECBD8414523BD3BED91E4C3AB211FFA60E81E7`.
 Expected target manifest:
-`19A91C4CBDA1B1D802FC3FB13437E6D1B2562E0DD6D94F374C696FEDF2914DE0`.
+`B7E6E28C17A12836CB4C10EAAA96F0FFBF279600C70C8757FAEE21F1E23DC0D2`.
 
 The pre-migration failures are expected and are not rewritten away. The
 derived tree applies 168 content changes across 60 path-containing files, then
