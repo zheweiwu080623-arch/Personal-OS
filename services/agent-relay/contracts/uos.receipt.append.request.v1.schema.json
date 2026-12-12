@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos.receipt.append.request.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "status",
+    "created_at",
+    "idempotency_key",
+    "task_id",
+    "action_ref",
+    "uos_task_ref",
+    "tool",
+    "approval",
+    "arguments",
+    "source_receipt",
+    "request_hash"
+  ],
+  "properties": {
+    "schema": {"const": "uos.receipt.append.request.v1"},
+    "status": {"const": "PENDING_USER_APPROVAL"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "idempotency_key": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "task_id": {"type": "string", "pattern": "^relay_[0-9a-f]{16}$"},
+    "action_ref": {"type": "string", "pattern": "^agent-relay:relay_[0-9a-f]{16}$"},
+    "uos_task_ref": {"type": ["string", "null"]},
+    "tool": {"const": "uos.receipt.append"},
+    "approval": {
+      "type": "object",
+      "required": ["required", "level", "reason"],
+      "properties": {
+        "required": {"const": true},
+        "level": {"const": "YELLOW"},
+        "reason": {"type": "string"}
+      }
+    },
+    "arguments": {
+      "type": "object",
+      "required": ["executor", "action_ref", "result", "status", "raw_ref"],
+      "properties": {
+        "executor": {"const": "agent-relay"},
+        "action_ref": {"type": "string"},
+        "result": {"type": "string"},
+        "status": {"enum": ["completed", "failed"]},
+        "raw_ref": {"type": "string"}
+      }
+    },
+    "source_receipt": {"type": "object"},
+    "request_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false
+}

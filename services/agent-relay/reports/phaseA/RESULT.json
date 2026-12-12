@@ -1,0 +1,68 @@
+{
+  "schema": "agent_relay.phase_a.result.v1",
+  "date": "2026-11-04",
+  "baseline_commit": "f2e9646697c9b6fef2f79f6f62088016226b41c3",
+  "status": "PARTIAL",
+  "synthetic_pipeline": "PASS",
+  "unattended_dsh": "SECURITY_BLOCKED",
+  "real_dsh_review_claimed": false,
+  "tests": {
+    "passed": 58,
+    "total": 58,
+    "evidence": "evidence/phase4-clean-tests-20261104-011917.json",
+    "sha256": "32D4F7C50CC2A10C74252099CAFDFDB35C2F24D2C8EE8F1BA1EE1F8D50E06F81"
+  },
+  "pipeline_e2e": {
+    "status": "PASS",
+    "evidence": "evidence/phaseA-pipeline-20261104-011649/result.json",
+    "sha256": "7E341BCF294D098263D0B7FD1A6F039661567067D6882195C2CA1D7E1EBD30FE",
+    "acceptance": {
+      "A_review_requested": true,
+      "B_parallel_with_review": true,
+      "C_changes_required_creates_repair": true,
+      "D_independent_second_review": true,
+      "E_repair_passes": true,
+      "F_dependent_waits_for_pass": true,
+      "G_reviewer_cannot_modify_official_source": true,
+      "H_snapshots_and_hashes_traceable": true
+    }
+  },
+  "real_supervised_example": {
+    "status": "PASS",
+    "mode": "foreground_manual_supervised",
+    "codex": "real",
+    "dsh": "real",
+    "final_task_state": "INTEGRATION_READY",
+    "review_verdict": "PASS",
+    "source_unchanged": true,
+    "evidence": "evidence/phaseA-real-supervised-20261104-011330/result.json",
+    "sha256": "C2307B3B1C2A1E7B296E8B5A821850AE5CD207DC68F11208AFBDEA1C7A34FC02"
+  },
+  "security": {
+    "status": "SECURITY_BLOCKED",
+    "outside_review_root_read_succeeded": true,
+    "os_path_sandbox": false,
+    "auto_dsh_allowed": false,
+    "evidence": "evidence/phase4-dsh-path-probe-20261104-004818.json",
+    "sha256": "B2310CAD0F75E3247E75C9019493F768D8C2F79C05BE1390275A99BD9FCB8811"
+  },
+  "phase_a_queue": {
+    "queue_id": "phase-a-truth-safety-gate",
+    "task_ids": [
+      "P0-001",
+      "P0-002",
+      "P0-003",
+      "P0-004",
+      "P0-005"
+    ],
+    "status": "READY",
+    "enabled": false,
+    "product_implementation_started": false
+  },
+  "known_risks": [
+    "Real DSH OS-level read isolation is not proven.",
+    "The synthetic reviewer verifies protocol behavior, not real DSH judgment quality.",
+    "The Phase A queue requires explicit user approval before enablement.",
+    "Increasing beyond one Codex worker requires file-level write claims."
+  ]
+}

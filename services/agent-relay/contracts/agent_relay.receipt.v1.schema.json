@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent_relay.receipt.v1",
+  "title": "Agent Relay Execution Receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "receipt_id",
+    "created_at",
+    "task_id",
+    "objective",
+    "uos_task_ref",
+    "repo",
+    "diff_sha256",
+    "iterations",
+    "repository_ref",
+    "base_commit",
+    "resulting_commit",
+    "patch_ref",
+    "test_result",
+    "dsh_verdict",
+    "quality_status",
+    "status",
+    "reason",
+    "producer",
+    "artifact_refs",
+    "timestamp",
+    "idempotency_key"
+  ],
+  "properties": {
+    "schema": {
+      "const": "agent_relay.receipt.v1"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "uos_task_ref": {
+      "type": ["string", "null"]
+    },
+    "repo": {
+      "type": "object",
+      "required": ["path", "branch", "base_commit", "head_commit", "worktree_dirty"],
+      "properties": {
+        "path": {"type": ["string", "null"]},
+        "branch": {"type": ["string", "null"]},
+        "base_commit": {"type": ["string", "null"]},
+        "head_commit": {"type": ["string", "null"]},
+        "worktree_dirty": {"type": "boolean"}
+      }
+    },
+    "diff_sha256": {
+      "type": ["string", "null"]
+    },
+    "iterations": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "repository_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_commit": {
+      "type": ["string", "null"]
+    },
+    "resulting_commit": {
+      "type": ["string", "null"]
+    },
+    "patch_ref": {
+      "type": ["string", "null"]
+    },
+    "test_result": {
+      "type": "object",
+      "required": ["command", "exit_code", "timed_out", "passed", "artifact_refs"],
+      "properties": {
+        "command": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          }
+        },
+        "exit_code": {
+          "type": ["integer", "null"]
+        },
+        "timed_out": {
+          "type": ["boolean", "null"]
+        },
+        "passed": {
+          "type": ["boolean", "null"]
+        },
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "dsh_verdict": {
+      "type": "object",
+      "required": ["verdict", "session_id", "summary", "artifact_refs"],
+      "properties": {
+        "verdict": {
+          "type": ["string", "null"]
+        },
+        "session_id": {
+          "type": ["string", "null"]
+        },
+        "summary": {
+          "type": ["string", "null"]
+        },
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "quality_status": {
+      "type": "object",
+      "required": ["status", "checks", "artifact_refs"],
+      "properties": {
+        "status": {
+          "type": ["string", "null"]
+        },
+        "checks": {
+          "type": "object"
+        },
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "string"
+    },
+    "process_exit_code": {
+      "type": ["integer", "null"]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "producer": {
+      "type": "object",
+      "required": ["relay_version", "codex_version", "dsh_version"],
+      "properties": {
+        "relay_version": {"type": "string"},
+        "codex_version": {"type": ["string", "null"]},
+        "dsh_version": {"type": ["string", "null"]}
+      }
+    },
+    "artifact_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

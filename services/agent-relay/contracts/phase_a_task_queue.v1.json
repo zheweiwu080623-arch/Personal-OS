@@ -1,0 +1,122 @@
+{
+  "schema": "agent_relay.phase_a_task_queue.v1",
+  "queue_id": "phase-a-truth-safety-gate",
+  "phase": "A",
+  "source_document": "audit/personal-os-full-audit-2026-11-02/STRATEGIC_DECISION.md#phase-a--truth-and-safety-gate",
+  "enabled": false,
+  "approval_required": true,
+  "exit_criteria": [
+    "A user can tell what is current, what is unavailable and what is stale.",
+    "No ordinary email becomes an overdue task without an explicit action signal.",
+    "The home shows one completion result through the supported contract."
+  ],
+  "tasks": [
+    {
+      "task_id": "P0-001",
+      "title": "Cairn email acquisition semantics",
+      "repository_id": "cairn",
+      "source_repo": "../cairn",
+      "dependencies": [],
+      "objective": "Fix mail acquisition semantics so ordinary email remains information and becomes a task only with an explicit action signal.",
+      "acceptance_criteria": [
+        "A user can distinguish current, unavailable, and stale mail acquisition state.",
+        "Ordinary email does not become an overdue task without an explicit action signal."
+      ],
+      "test_commands": [
+        ["node", "tests/run-portable.mjs"]
+      ],
+      "constraints": [
+        "Limit work to the Cairn mail acquisition semantic gap named in Phase A.",
+        "Do not start or modify Pigeon execution behavior.",
+        "Preserve existing uncommitted work and data."
+      ]
+    },
+    {
+      "task_id": "P0-002",
+      "title": "UOS source truth and memory freshness",
+      "repository_id": "university-os",
+      "source_repo": "../university-os",
+      "dependencies": [],
+      "objective": "Fix missing-directory source truth and synchronize long-term memory into University OS with visible drift and freshness.",
+      "acceptance_criteria": [
+        "Missing or unavailable sources are reported as unavailable, never as zero content.",
+        "Long-term memory drift and freshness are visible through the supported read contract."
+      ],
+      "test_commands": [
+        ["python", "tests/run_tests.py"]
+      ],
+      "constraints": [
+        "Limit work to Phase A source truth and memory freshness.",
+        "Do not introduce a second canonical personal-data store.",
+        "Preserve existing uncommitted work and data."
+      ]
+    },
+    {
+      "task_id": "P0-003",
+      "title": "External task count and ownership truth",
+      "repository_id": "university-os",
+      "source_repo": "../university-os",
+      "dependencies": [
+        "P0-001",
+        "P0-002"
+      ],
+      "objective": "Make external task totals, pagination truth, and task ownership explicit without copying Cairn tasks into a second canonical store.",
+      "acceptance_criteria": [
+        "External task totals are distinguished from returned page size.",
+        "Cairn remains the owner of external operational tasks and University OS exposes only a read projection."
+      ],
+      "test_commands": [
+        ["python", "tests/run_tests.py"]
+      ],
+      "constraints": [
+        "Do not modify Cairn in this task; consume its read contract from University OS.",
+        "Do not create a local copy of Cairn tasks.",
+        "Preserve existing uncommitted work and data."
+      ]
+    },
+    {
+      "task_id": "P0-004",
+      "title": "MCP, Task ID, Job Health and completion-view contracts",
+      "repository_id": "cairn",
+      "source_repo": "../cairn",
+      "dependencies": [
+        "P0-003"
+      ],
+      "objective": "Align Cairn MCP priority data, canonical task IDs, job health, and the supported UOS completion-view contract.",
+      "acceptance_criteria": [
+        "MCP task and priority responses expose canonical IDs without rendering object placeholders.",
+        "Job health and the home completion view expose one supported result each."
+      ],
+      "test_commands": [
+        ["node", "tests/run-portable.mjs"]
+      ],
+      "constraints": [
+        "Limit work to the Phase A contract defects named in the strategic decision.",
+        "Do not create a second completion authority.",
+        "Preserve existing uncommitted work and data."
+      ]
+    },
+    {
+      "task_id": "P0-005",
+      "title": "Single first-screen owner",
+      "repository_id": "cairn",
+      "source_repo": "../cairn",
+      "dependencies": [
+        "P0-004"
+      ],
+      "objective": "Establish one first-screen completion-result owner in the Cairn interface.",
+      "acceptance_criteria": [
+        "The first screen shows one completion result through the supported contract.",
+        "No second screen component independently claims completion authority."
+      ],
+      "test_commands": [
+        ["node", "tests/run-portable.mjs"]
+      ],
+      "constraints": [
+        "Limit work to first-screen ownership and its contract test.",
+        "Do not add unrelated UI features.",
+        "Preserve existing uncommitted work and data."
+      ]
+    }
+  ]
+}
