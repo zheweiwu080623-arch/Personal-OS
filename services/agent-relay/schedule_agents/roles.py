@@ -20,6 +20,18 @@ from .providers import ModelProvider
 JSON_TEXT_RE = re.compile(r"(\{.*\}|\[.*\])", re.S)
 
 
+def parse_iso(value):
+    if not value:
+        return None
+    text = str(value).strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        return dt.datetime.fromisoformat(text)
+    except ValueError:
+        return None
+
+
 def extract_json(text: str):
     if not text:
         return None
@@ -141,11 +153,22 @@ class PlannerAgent:
             and task.get("execution_status", "Pending") in ("Pending", "InProgress", "Blocked")
         ]
         added: list[dict] = []
+        occupied_end = None
+        for block in blocks:
+            end = parse_iso(block.get("end_time"))
+            if end and (occupied_end is None or end > occupied_end):
+                occupied_end = end
+        base = occupied_end + dt.timedelta(minutes=10) if occupied_end else (
+            dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)
+        )
         cursor = None
         for task in pending:
             minutes = max(int(task.get("estimated_minutes") or 30), 15)
-            start = cursor or (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1))
-            start = start.replace(minute=0, second=0, microsecond=0)
+            start = cursor or base
+            if start.minute or start.second:
+                start = (start + dt.timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
+            else:
+                start = start.replace(second=0, microsecond=0)
             end = start + dt.timedelta(minutes=minutes)
             added.append(
                 {
