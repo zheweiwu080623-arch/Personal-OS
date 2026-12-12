@@ -1,0 +1,12 @@
+{
+  "schema": "personal-os.integration-example.v1",
+  "synthetic": true,
+  "task_id": "synthetic-add-function",
+  "title": "Implement and verify a deterministic add function",
+  "acceptance_criteria": [
+    "the function returns the sum of two integers",
+    "the focused test exits zero"
+  ],
+  "execution_mode": "offline-demonstration",
+  "expected_terminal_state": "EVIDENCE_PRESENT"
+}

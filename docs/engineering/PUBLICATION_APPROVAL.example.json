@@ -1,0 +1,15 @@
+{
+  "schema": "personal-os.publication-approval.v1",
+  "status": "NOT_APPROVED",
+  "approval_id": null,
+  "repository": "zheweiwu080623-arch/Personal-OS",
+  "target_branch": "feat/monorepo-consolidation-2026-12-10",
+  "approved_commit": null,
+  "candidate_tree_oid": null,
+  "source_target_expected_tree_sha256": null,
+  "source_scope": [],
+  "license_scope": [],
+  "dsh_final_review_ref": null,
+  "approved_by": null,
+  "approved_at": null
+}

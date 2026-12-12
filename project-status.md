@@ -1,60 +1,75 @@
 # Project Status
 
-Snapshot date: **30 November 2026**
+Snapshot date: **2026-12-10**
 
-Status describes what is actually present in the current working implementation,
-not the intended end-state. Public documentation alone does not make a feature
-`Implemented`.
+Status describes actual implementation, tests and public reproducibility. A
+design document or a module name alone does not make a feature `Implemented`.
 
 ## Status definitions
 
-| Status | Meaning |
-| --- | --- |
-| **Implemented** | A usable path exists and has been exercised by tests or a real local run |
-| **Partially Implemented** | A meaningful subset exists, with explicit missing sources, workflows, or compatibility |
-| **Prototype** | Contracts or a narrow workflow exist, but the component is not production-general |
-| **Planned** | Design intent only; no deployed or reproducible path is claimed |
+This page uses the same stage vocabulary as the
+[Implementation Matrix](docs/IMPLEMENTATION_MATRIX.md):
+
+`Conceptualized`, `Designed`, `Contract Defined`, `Implemented`, `Tested`,
+`End-to-End Verified`, and `Publicly Reproducible`.
+
+`Partial`, `Prototype`, `Private`, `Local-only`, `Blocked`, `Unknown`,
+`Deprecated`, and `Planned` are qualifiers. A qualifier never replaces a stage.
 
 ## Current capability matrix
 
-| Capability | Status | Evidence and boundary |
-| --- | --- | --- |
-| Cairn local server and web UI | Implemented | Live `GET /api/health`; portable suite `149/149` |
-| Tasks, calendar, notifications and weekly schedule | Implemented | Browser screenshots and route tests |
-| Canvas and IMAP ingestion | Implemented for configured accounts | Source-specific behavior requires user credentials and network access |
-| arXiv, RSS/Atom, ICS, JSON API and local-file ingestion | Implemented | Tested connector paths in public Cairn source |
-| OAuth-only source onboarding | Planned | Not included in the verified connector set |
-| Module registry and capability runtime | Implemented | Manifest discovery, bounded execution and permission checks |
-| Today attention and briefing UI | Partially Implemented | UI renders working data and explicit degraded/partial states; complete ranking depends on available local services |
-| Learning Workspace | Implemented as a local product slice | Projects, units, sessions, evidence, course lifecycle, teaching/evaluation and handbook versions |
-| Research Workspace | Implemented for literature, questions, protocols and run governance | Run registry and approval gates exist; no benchmark execution is claimed |
-| LongMemEval retrieval benchmark | Planned | Dataset approval and run approval are still separate user decisions |
-| University OS state/evidence plane | Implemented privately | Source is not distributed in this public repository |
-| Read-only agent context and proposal boundary | Partially Implemented | Local contract/adapter path exists; broad third-party compatibility is not claimed |
-| Pigeon communication/execution | Prototype | Receipt, retry and redaction semantics tested; environment adapters remain private |
-| Fully autonomous consequential action | Planned / not claimed | The system requires explicit authority and evidence |
-| Hosted multi-user service | Not offered | Personal OS is a local-first system |
+| Capability | Design | Contract | Implementation | Tests | Publicly Reproducible | Qualifier / boundary |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cairn local server and web UI | Designed | Contract Defined | Implemented | Tested | Public baseline reproducible | Public `7a8c82d`: 126/126; internal candidate overlay: 149/149, not yet public |
+| Cairn connectors and capability runtime | Designed | Contract Defined | Implemented | Tested | Partial / public subset | Public baseline subset only; internal connector additions are candidate-only |
+| Tasks, calendar, notifications and schedule | Designed | Contract Defined | Implemented | Tested | Partial / public subset | Public baseline product surface only |
+| Today attention / briefing | Designed | Contract Defined | Implemented | Tested | Partial / public subset | Public baseline ranking and degraded states only |
+| Learning workspace | Designed | Contract Defined | Implemented | Tested | Not Reproducible | private source in `systems/university-os` |
+| Research workspace | Designed | Contract Defined | Implemented | Tested | Not Reproducible | private source in `systems/university-os` |
+| LongMemEval benchmark execution | Designed | Contract Defined | Not Implemented | Not Run | Not Reproducible | Planned |
+| University OS state/evidence plane | Designed | Contract Defined | Implemented | Tested | Not Reproducible | `systems/university-os` / Private |
+| Read-only Agent context/proposals | Designed | Contract Defined | Implemented | Tested | Not Reproducible | Partial / Private source |
+| Unified approval and transaction chain | Designed | Contract Defined | Not Implemented as unified runtime | Component tests only | Not Reproducible | Design accepted; F1 implementation unauthorized |
+| Pigeon communication/execution | Designed | Contract Defined | Implemented | Tested | Not Reproducible | `services/pigeon` / Private prototype |
+| Agent Relay engineering loop | Designed | Contract Defined | Implemented | Tested | Not Reproducible | `services/agent-relay` / Private prototype |
+| Platform contract harness | Designed | Contract Defined | Implemented harness only | Partial | Not Reproducible | `platform/`; 33 fixtures + 4/4 exit codes; F1 full validator NOT RUN |
+| F1 contract baseline | Accepted with findings | Contract Defined | Not Applicable | Derived package Validated; runtime NOT RUN | Not Reproducible | Contract/design artifacts only; no implementation authorization |
+| Dataset Recorder | Designed | Contract Defined | Implemented | Tested | Not Reproducible | `tools/dataset-recorder` / Local-only |
+| UOS Metadata Projection | Designed | Contract Defined | Implemented | Tested | Not Reproducible | `tools/uos-metadata-projection` / Local-only |
+| CWP / Collaboration Kernel | Conceptualized | Not Defined | Not Implemented | Not Run | Not Reproducible | Unknown / repository not located |
+| Fully autonomous consequential action | Conceptualized | Not Defined | Not Implemented | Not Run | Not Reproducible | Planned / not claimed |
+| Hosted multi-user service | Conceptualized | Not Defined | Not Implemented | Not Run | Not Reproducible | Not offered |
 
 ## Verification summary
 
-- Cairn portable tests: **149/149 PASS**.
-- University OS tests: **825 tests, 0 failures, 0 errors** after clearing an
-  invalid inherited Git test environment.
-- Pigeon tests: **23 PASS**.
-- Cairn syntax checks: **PASS**.
-- Screenshot server health: **PASS**.
+- Public Cairn `v1.2.0` / `7a8c82d`: **126/126** test-file invocations passed
+  in a clean worktree.
+- GitHub Actions for `7a8c82d`: 9/9 jobs succeeded in the latest CI run.
+- Local Cairn `92727a6` with protected worktree changes: **149/149** passed;
+  23 additional test-file entries.
+- `105` is a stale CI comment, not the executed public list size.
+- University OS private: **825 tests**, zero failures and errors.
+- Pigeon private: **23 tests**.
+- Agent Relay private: **63 tests**.
+- Dataset Recorder: **44 tests**.
+- UOS Metadata Projection: **40 tests**.
 
-Exact commands and caveats are in [docs/verification.md](docs/verification.md).
+These are test-file or unittest counts. They are not a universal assertion count.
+See [Verification](docs/verification.md).
 
 ## Open risks
 
-1. Cairn's dependency audit reports one moderate DOMPurify vulnerability (with
-   multiple upstream advisories) and one low KaTeX vulnerability. The versions
-   are not part of this documentation repository, but should be upgraded and
-   regression-tested before production deployment.
-2. University OS source is not publicly reproducible from this repository.
-3. OAuth-only integrations and OCR remain incomplete.
-4. The current research snapshot demonstrates governance and experiment
-   readiness, not empirical results.
-5. Pigeon execution remains a prototype and is intentionally outside the public
-   runtime surface.
+1. The dirty local Cairn working tree reports one high-severity aggregate
+   DOMPurify finding and one low KaTeX finding. Public `v1.2.0` does not declare
+   these npm dependencies. Upgrade the local worktree in a separate,
+   regression-tested code change.
+2. Public path scans cannot prove that no personal data exists in private
+   components.
+3. University OS, Pigeon, Relay, Platform and local prototypes are not publicly
+   reproducible.
+4. The Master Architecture source PDF is missing; plan sync is `Needs Review`.
+5. DSH read-only mode is not an OS-level sandbox.
+6. The complete approval → execution → receipt → verification workflow is not
+   implemented.
+7. The combined repository cannot be pushed to the current Public GitHub target
+   until component licenses and publication scope are approved.

@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Repository and engineering-portfolio remediation
+
+- Split local, public-repository and CI verification counts and explained the
+  `149`, `126` and stale `105` values.
+- Added a public repository map, component registry schema and eight-component
+  snapshot.
+- Added a structured To-Be architecture plan with source-sync status.
+- Added As-Is / To-Be repository and module diagrams.
+- Added an implementation matrix, E0-E6 roadmap and Engineering Loop EL0-EL7.
+- Added ADRs for architecture separation, public boundary, repository topology
+  and missing Master Plan source handling.
+- Added a synthetic demo guide and three-minute demonstration script.
+- Added deterministic documentation and component-registry CI.
+- Corrected the Cairn dependency summary to one high aggregate DOMPurify
+  finding and one low KaTeX finding.
+
 ### Portfolio preparation
 
 - Added an implementation-status view and explicit status vocabulary.

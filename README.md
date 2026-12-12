@@ -1,109 +1,242 @@
 # Personal OS
 
-**A local-first personal AI infrastructure prototype that separates external
-information, personal state, agent reasoning, evidence, and authorized action.**
+**A local-first personal AI infrastructure prototype that keeps external
+information, personal state, Agent reasoning, evidence and authorized execution
+separate.**
 
 ![Cairn Today overview](screenshots/01-today-overview.png)
 
-This repository is the public engineering portfolio and documentation surface
-for the project. The working Cairn source is available separately; personal
-state, credentials, runtime databases, and machine-specific execution adapters
-remain private.
+This branch is the candidate Canonical Personal OS engineering workspace. After
+the migration and verification gates pass, it contains the component source,
+contracts, tests, architecture and engineering evidence under bounded module
+directories. Personal data, credentials and runtime stores remain outside Git.
 
-Portfolio snapshot: **30 November 2026**
+The target GitHub repository is currently **Public**, while University OS and
+several prototype licenses, plus the complete component publication scope, are
+unresolved. The branch therefore remains under a publication gate: local
+migration work is permitted, but a public Push is blocked until the repository
+owner chooses the private/subset visibility model or explicitly approves the
+complete publication scope.
 
-## Why this project exists
+Current engineering snapshot: **2026-12-10**
 
-Most personal assistants collapse external facts, personal context, memory,
-plans, tool calls, and completed actions into one opaque conversation or
-database. Personal OS instead makes the boundaries explicit:
+## Problem and motivation
+
+General assistants often collapse external facts, personal context, model
+reasoning, tool calls, and completed actions into one opaque conversation or
+database. That makes it difficult to answer:
+
+- What did the external world actually report?
+- What does the user's current state and evidence support?
+- What did the Agent propose?
+- Who authorized the action?
+- What did the executor actually do?
+- Was the target independently checked afterward?
+
+Personal OS makes those boundaries explicit:
 
 ```text
-external world -> Cairn -> bounded context -> Agent proposal
-                                      -> user approval
-                                      -> authorized execution
-                                      -> receipt -> independent evidence
+external information
+  -> bounded personal context
+  -> Agent proposal
+  -> exact user authority where required
+  -> bounded execution
+  -> execution receipt
+  -> independent evidence / verification
 ```
 
-The design target is a system that can help with real work without silently
-owning the user's goals, inventing completion, or treating a tool response as
-proof that a real-world outcome happened.
+The project is an engineering prototype, not a claim that this full chain is
+already deployed as one autonomous product.
 
-## What is working now
+## What it is and is not
 
-| Area | Status | Public evidence |
+**It is**
+
+- a mixed-language monorepo for a local-first platform;
+- a working local information and work-surface prototype through Cairn;
+- a private personal-state and evidence implementation through University OS,
+  with partial local approval paths and a separate F1 design whose unified
+  implementation is not authorized;
+- an engineering-loop prototype using Codex, tests, DSH review and deterministic
+  evidence;
+- a publication-gated engineering workspace whose public distribution boundary
+  is not yet approved.
+
+**It is not**
+
+- one omniscient Agent;
+- a hosted multi-user service;
+- a unified runtime where every component is currently connected;
+- a claim that private components are publicly reproducible;
+- a completed research result or autonomous external-execution product.
+
+## Current system overview
+
+```mermaid
+flowchart LR
+    User["User / final authority"] --> Cairn["Cairn<br/>external information + local UI"]
+    Cairn -->|bounded read bridge| UOS["University OS<br/>personal state + evidence<br/>private"]
+    UOS -->|bounded context| Agent["Agent / Codex<br/>reasoning + proposals"]
+    Agent -->|proposal| UOS
+    User -->|approval where required| UOS
+    Pigeon["Pigeon<br/>communication prototype<br/>private"] -->|transport facts| Cairn
+    Relay["Agent Relay<br/>engineering loop prototype<br/>private"] -->|development evidence| Portfolio["Personal-OS<br/>public portfolio"]
+    Platform["Platform contracts<br/>design / harness"] -. planned runtime .-> Agent
+```
+
+Solid edges are implemented component-specific paths. The platform-wide
+capability router, unified workflow runtime and full public end-to-end workflow
+remain planned.
+
+## Target architecture
+
+The long-term plan is kept separately from the current engineering structure:
+
+- [Master Architecture Plan](docs/architecture/master-architecture-plan.md)
+- [Plan synchronization status](docs/architecture/plan-sync.md)
+- [As-Is / To-Be glossary](docs/architecture/glossary.md)
+
+The Master Plan source PDF was not found during the 2026-12-09 audit. Its
+Markdown representation is therefore `Needs Review`, not a verified page-level
+transcription.
+
+## Repository map
+
+| Project | Visibility | Current role |
 | --- | --- | --- |
-| Cairn local web application | **Implemented** | Runnable source, live UI, local API and SQLite store |
-| Tasks, calendar, notifications and weekly schedule | **Implemented** | Real browser screenshots and route tests |
-| External source ingestion | **Partially Implemented** | Canvas, IMAP email, arXiv, RSS, ICS, JSON APIs and local files; OAuth-only sources are still planned |
-| Module and capability runtime | **Implemented** | Manifest-driven modules, capability execution and bounded file/notification actions |
-| Learning workspace | **Implemented as a local product slice** | Projects, units, sessions, evidence, course portfolio and versioned handbooks |
-| Research workspace | **Implemented for setup and run governance** | Literature, questions, protocol/run gates and empty-result discipline |
-| University OS state and evidence plane | **Implemented privately, documented publicly** | The source tree is not redistributed in this repository |
-| Read-only agent interface | **Partially Implemented** | Local contracts and adapters exist; broad third-party client compatibility is not claimed |
-| Authorized external execution | **Prototype** | Pigeon paths exist in the private workspace; they are not part of this public edition |
-| Fully autonomous operation | **Planned / not claimed** | Consequential actions still require explicit authority |
+| Personal-OS | Public repository; Push currently blocked | Canonical engineering entry |
+| Cairn | Public source | `apps/cairn` |
+| University OS | Private | Personal state, evidence, approvals and context |
+| Pigeon | Private | Communication and delivery/execution prototype |
+| Agent Relay | Private | Codex/test/DSH/Git engineering-loop prototype |
+| Personal OS Platform | Private / no runtime | Contracts and acceptance harness |
+| Dataset Recorder | Local prototype | Synthetic event capture and provenance |
+| UOS Metadata Projection | Local prototype | Owner-side metadata boundary |
+| CWP / Collaboration Kernel | Not located | No source or interface verified |
 
-See [project-status.md](project-status.md) for the detailed status and
-[docs/verification.md](docs/verification.md) for exact commands and results.
+See the full [Repository Map](docs/repository-map.md) and
+[Repository & Module Map](docs/architecture/repository-and-module-map.md).
 
-## Explore the engineering evidence
+## Implementation status
 
-- [Architecture and ownership](ARCHITECTURE.md)
-- [Architecture diagram](architecture/overview.md)
-- [Core modules](docs/core-modules.md)
-- [Interface screenshots](screenshots/README.md)
-- [Setup and local run](docs/setup-and-run.md)
-- [Verification results](docs/verification.md)
-- [Release safety review](docs/release-safety.md)
-- [Third-party notices](THIRD_PARTY_NOTICES.md)
+The authoritative status table is
+[docs/IMPLEMENTATION_MATRIX.md](docs/IMPLEMENTATION_MATRIX.md). It separates:
 
-## Run the public Cairn implementation
+- design;
+- contract definition;
+- implementation;
+- tests;
+- end-to-end verification;
+- public reproducibility.
 
-This repository itself is documentation-only and has no build or test script.
-To inspect the public Cairn application:
+The strongest public evidence is Cairn. Learning and Research have working
+local slices in the private University OS implementation. Several planned
+platform services are not implemented.
+
+## Screenshots
+
+The four screenshots were captured from an isolated synthetic-data build:
+
+- [Today and attention](screenshots/01-today-overview.png)
+- [Week schedule](screenshots/02-week-schedule.png)
+- [Learning workspace](screenshots/03-learning-workspace.png)
+- [Research readiness](screenshots/04-research-readiness.png)
+
+See [screenshot provenance](screenshots/README.md) for boundaries.
+
+## Quick start
+
+After a private staging or approved checkout is available, run Cairn from the
+repository root. Do not clone the feature branch from GitHub until the public
+publication gate has been approved.
 
 ```bash
-git clone https://github.com/zheweiwu080623-arch/Cairn.git cairn
-cd cairn
+cd apps/cairn
 npm install
+node tests/run-portable.mjs
 npm start
 ```
 
-Open `http://localhost:3210`. Node.js 22 or newer is required.
+Expected internal Cairn verification: `149/149` test-file invocations.
 
-For a disposable local demo, point the data directory somewhere isolated:
+For isolated state:
 
 ```powershell
 $env:PLANNER_DATA_DIR = "$PWD\.demo-data"
 npm start
 ```
 
-The public edition does not include University OS source, private execution
-adapters, or the data needed to reproduce the full personal workflow.
+Open `http://127.0.0.1:3210`. Node.js 22 or newer is required.
 
-## Important limitations
+Run all monorepo checks from the repository root:
 
-- The project is a working local prototype, not a hosted or multi-user service.
-- Some UI panels expose `PARTIAL` or unavailable states when a local companion
-  service is missing; these states are intentional rather than hidden.
-- The Research Workspace can prepare literature, protocols and immutable run
-  manifests, but no LongMemEval benchmark was executed for this portfolio.
-- OAuth-only sources, OCR for unreadable PDFs, cloud databases, and fully
-  automatic end-to-end scheduling are not implemented.
-- The current dependency audit reports one moderate DOMPurify vulnerability
-  (with multiple upstream advisories) and one low KaTeX vulnerability in the
-  linked Cairn working tree. See
-  [docs/verification.md](docs/verification.md) for versions and status.
+```powershell
+./scripts/verify-all.ps1
+```
 
-## Public/private boundary
+See [Setup and Local Run](docs/setup-and-run.md) and the
+[public demo guide](docs/demo/README.md).
 
-This repository must not contain personal goals, schedules, mail, observations,
-credentials, cookies, private keys, runtime databases, logs, or local absolute
-paths. The screenshots use isolated demonstration data and were captured from a
-running local build. See [PUBLIC_BOUNDARIES.md](PUBLIC_BOUNDARIES.md) and
+## Verification
+
+The test-count distinction is explicit:
+
+- **Public Cairn `v1.2.0` / `7a8c82d`**: `126/126` portable test-file
+  invocations passed in a clean worktree; the public CI matrix also passed.
+- **Local Cairn `92727a6` + dirty worktree**: `149/149` passed and contains 23
+  additional test-file entries.
+- **105**: stale CI comment only; it is not the executed list size.
+- University OS private suite: `825/825`.
+- Pigeon private suite: `23/23`.
+- Agent Relay private suite: `63/63`.
+- Personal OS Platform acceptance harness: 33 fixtures and 4/4 exit-code matrix
+  pass; F1 full semantic validator `NOT RUN`.
+- Dataset Recorder: `44/44`.
+- UOS Metadata Projection: `40/40`.
+
+These are test-file/unittest counts, not assertion counts. See
+[Verification](docs/verification.md) for commands, commit boundaries and
+environment details.
+
+The **local unreleased Cairn working tree** used for this audit reports one
+high-severity aggregate DOMPurify finding and one low KaTeX finding. Public
+Cairn `v1.2.0` does not declare these npm dependencies. A dependency upgrade is
+a separate code change and is not part of this documentation revision.
+
+## Documentation reading paths
+
+**Architecture reader**
+
+1. [Why and target architecture](docs/architecture/master-architecture-plan.md)
+2. [Repository relationships](docs/architecture/repository-and-module-map.md)
+3. [Implementation Matrix](docs/IMPLEMENTATION_MATRIX.md)
+4. [Roadmap](docs/ROADMAP.md)
+5. [Decision records](docs/decisions/README.md)
+
+**Engineer / developer**
+
+1. [Setup and run](docs/setup-and-run.md)
+2. [Core modules](docs/core-modules.md)
+3. [Verification](docs/verification.md)
+4. [Component registry](components.json)
+5. [Documentation validator](scripts/verify-docs.mjs)
+
+## Privacy and public boundary
+
+This repository must not contain personal plans, mail, observations, account
+data, credentials, private keys, runtime databases, logs or local absolute
+paths. See [PUBLIC_BOUNDARIES.md](PUBLIC_BOUNDARIES.md) and
 [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Public changes must keep architecture
+facts, implementation status and evidence distinct.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+The root MIT license covers only material that the component owner has
+explicitly placed under that scope. It does not automatically relicense imported
+component source. See [LICENSE_SCOPE.md](LICENSE_SCOPE.md),
+[the publication boundary audit](docs/engineering/PUBLICATION_BOUNDARY_AUDIT.md)
+and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

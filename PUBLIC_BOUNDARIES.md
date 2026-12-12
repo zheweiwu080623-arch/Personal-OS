@@ -1,37 +1,64 @@
 # Public Boundaries
 
-This repository is intentionally narrower than the local Personal OS workspace.
+This file controls what may be pushed to the **Public** GitHub remote. The local
+candidate monorepo may contain reviewed source that is not yet approved for
+public redistribution; directory co-location never grants publication authority.
 
-## Included
+The current `public_push_gate` is `Blocked`.
+
+## Included after component and license approval
 
 - architecture and design rationale;
 - ownership rules;
-- public release notes;
-- public verification evidence;
+- repository map and implementation matrix;
+- component registry and contract schema;
+- component source, tests, contracts and synthetic fixtures listed in
+  `SOURCE_DISPOSITION.json` and approved by the publication decision;
+- release notes and verification evidence;
+- synthetic demo instructions;
 - screenshots captured from a running build with isolated synthetic data;
 - security and contribution guidance.
 
-## Excluded
+## Always excluded
 
 - personal data and personal reports;
 - user goals, schedules, tasks, memories, observations, and evidence records;
 - email, calendar, browser, and attachment content;
 - credentials, tokens, cookies, private keys, and account IDs;
 - runtime databases, logs, caches, backups, and temporary files;
-- private execution adapters and machine-specific launch scripts.
+- unredacted private execution adapters and machine-specific configuration;
+- reviewed portable Cairn/Pigeon Windows launch scripts are allowed only after
+  machine paths and credentials are removed and static review passes; parser
+  and syntax checks for `.vbs`/`.cmd` launchers are explicitly declared
+  `NOT_RUN` because no side-effect-free parser is defined.
+
+## Blocked until explicit approval
+
+- University OS source: no component license was found during the audit;
+- Pigeon source: MIT metadata exists, but the owner's publication decision and
+  third-party scope review are still required;
+- Agent Relay source: no component license was found during the audit;
+- Platform contract baseline: no component license was found during the audit;
+- Dataset Recorder and UOS Metadata Projection prototypes: no component license
+  was found during the audit;
+- raw DSH traces, original private audit bundles, secrets and personal runtime
+  state.
 
 ## Publication rules
 
 Before publishing a change:
 
-1. run a secret and personal-information scan;
+1. run current-tree and full-candidate-history secret/personal-information
+   scans;
 2. verify that no generated state or runtime directory is tracked;
-3. check all links and version references;
-4. separate verified facts from plans and limitations;
-5. do not claim autonomous external execution without a real receipt and
+3. check component licenses, root-license scope and every source disposition;
+4. check all links and version references;
+5. separate verified facts from plans and limitations;
+6. do not claim autonomous external execution without a real receipt and
    independently checked evidence;
-6. use the status labels and definitions in `project-status.md`;
-7. do not publish screenshots that expose personal data, credentials, local
+7. use the status labels in `project-status.md` and the stage distinctions in
+   `docs/IMPLEMENTATION_MATRIX.md`;
+8. do not publish screenshots that expose personal data, credentials, local
    paths, live runtime databases, or a private wallpaper.
 
 The public documentation may describe a capability without distributing the

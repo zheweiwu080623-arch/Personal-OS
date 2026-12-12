@@ -2,33 +2,42 @@
 
 ## What this repository runs
 
-This repository contains documentation and screenshots only. It has no
-`package.json`, build step, or executable application.
-
-The public Cairn implementation is available at:
-
-<https://github.com/zheweiwu080623-arch/Cairn>
+The candidate Personal-OS tree is a mixed-language monorepo. Cairn is under `apps/cairn`,
+University OS under `systems/university-os`, Pigeon and Agent Relay under
+`services/`, Platform contracts under `platform/`, and local prototypes under
+`tools/`.
 
 ## Prerequisites
 
 - Node.js 22 or newer;
 - npm;
-- a current Chromium-based browser;
-- optional: a local University OS checkout for the read-only integration.
+- Git;
+- a current Chromium-based browser.
 
-## Start Cairn
+A Python 3.14 environment is required for the Python components.
+
+## Install and run Cairn
+
+The feature branch is not yet public. Use a reviewed private staging checkout,
+or a public checkout only after the publication gate is approved.
 
 ```bash
-git clone https://github.com/zheweiwu080623-arch/Cairn.git cairn
-cd cairn
+cd apps/cairn
 npm install
-npm start
 ```
 
-Open <http://localhost:3210>.
+## Verify before starting
 
-To avoid reading or writing an existing personal data directory, use an
-isolated demo location.
+```bash
+node tests/run-portable.mjs
+```
+
+Expected internal verification: `149/149` portable test-file invocations pass.
+
+Public Cairn `7a8c82d` has 126 file entries. The monorepo carries the internal
+149-entry suite; the two counts are not interchangeable.
+
+## Use isolated state
 
 PowerShell:
 
@@ -43,29 +52,27 @@ Bash:
 PLANNER_DATA_DIR="$PWD/.demo-data" npm start
 ```
 
-The first launch creates a local SQLite database and presents onboarding.
+Open <http://127.0.0.1:3210>. The first launch creates a local SQLite database.
 Credentials are optional for the empty local interface.
 
-## Verify Cairn
-
-The public Cairn repository uses a portable test entry point:
+## Validate the monorepo
 
 ```bash
-node tests/run-portable.mjs
+./scripts/verify-all.ps1
 ```
 
-The verified snapshot passed `149/149` tests on Node.js `24.20.0`.
+The root runner verifies docs, the v3 component registry, every selected
+component, structural integration and current/history privacy scans. Explicit
+partial results such as the Platform F1 full-validator state are retained.
 
 ## University OS integration
 
-University OS is a private source tree in this edition. To run the full
-cross-system workflow, a separate local checkout and its documented read-only
-adapter configuration are required. This repository intentionally does not
-include credentials, machine paths, runtime data, or private launch scripts.
+University OS source is under `systems/university-os`. Its runtime data,
+credentials and local configuration remain excluded from Git. Public source
+distribution remains blocked pending the component-license decision.
 
 ## Screenshot conditions
 
-The four published screenshots were captured on 30 November 2026 from a real
-local Cairn build using an isolated data directory. The dataset was synthetic,
-the Codex home and University OS stores were isolated, and the local wallpaper
-was disabled. No live personal database was used.
+The four published screenshots were captured from a real local Cairn build with
+an isolated data directory, synthetic data, an isolated Agent home and the local
+wallpaper disabled.

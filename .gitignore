@@ -1,56 +1,102 @@
-# Personal data and runtime state
-personal/
-data/
-outbox/
-workspace/
-cache/
-logs/
-*.log
+# Root generated/runtime state
+/artifacts/
+/backups/
+/logs/
+/.scratch/
+/.tmp-test/
+/.tmp-vendor-g1e/
+
+# Cairn runtime and local browser/test output
+/apps/cairn/data/
+!/apps/cairn/data/
+/apps/cairn/data/*
+!/apps/cairn/data/capabilities/
+!/apps/cairn/data/capabilities/*.mjs
+/apps/cairn/work/*
+!/apps/cairn/work/ops/
+!/apps/cairn/work/ops/**
+
+# University OS personal/runtime state
+/systems/university-os/personal/
+/systems/university-os/data/
+/systems/university-os/work/*
+!/systems/university-os/work/ops/
+!/systems/university-os/work/ops/**
+
+# Pigeon runtime state
+/services/pigeon/workspace/
+/services/pigeon/outbox/
+/services/pigeon/logs/
+/services/pigeon/codex-home/
+/services/pigeon/.uv-python/
+/services/pigeon/.uv-cache/
+/services/pigeon/chat-bridge/astrbot/data/logs/
+/services/pigeon/chat-bridge/astrbot/data/skills.json
+/services/pigeon/chat-bridge/astrbot/data/config/
+/services/pigeon/chat-bridge/astrbot/data/temp/
+/services/pigeon/chat-bridge/astrbot/data/webchat/
+/services/pigeon/chat-bridge/napcat/
+
+# Agent Relay runtime state
+/services/agent-relay/worktrees/
+/services/agent-relay/pipeline-state/
+/services/agent-relay/review-bundles/
+/services/agent-relay/artifacts/
+/services/agent-relay/tasks/
+/services/agent-relay/evidence/
+
+# Credentials and browser state
+.env
+.env.*
+auth.json
+credentials.json
+cookies*.json
+pigeon.config.json
+pigeon.auth-backup.json
+**/chrome-profile/
+**/edge-profile/
+**/Default/Cookies*
+**/Default/Login Data*
+**/Default/History*
+**/Profile/History*
+**/Session Storage/
+**/Local Storage/
+
+# Runtime and generated outputs
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm
 *.db
 *.db-wal
 *.db-shm
-*.eml
-*.msg
-
-# Credentials
-.env
-.env.*
-secrets/
+*.db-journal
+*.log
+*.ndjson
+*.jsonl
+!**/fixtures/**/*.jsonl
+!examples/synthetic/**/*.jsonl
+*.lock
 *.pem
 *.key
 *.pfx
 *.p12
-auth.json
-credentials.json
-integration*.json
-cookies*.json
-
-# Local and generated files
-backups/
+*.eml
+*.msg
 *.bak
 *.bak-*
 *.tmp
-*.pyc
+node_modules/
+**/node_modules/
 __pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache/
+**/.mypy_cache/
 .venv/
-.venv-*/
 dist/
 build/
 coverage/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-node_modules/
 .DS_Store
 Thumbs.db
-
-# Additional key and credential shapes
-*.ppk
-*.jks
-*.keystore
-*.age
-id_rsa
-id_ed25519
-.netrc

@@ -1,0 +1,62 @@
+{
+  "schema": "personal-os.monorepo-components.v3",
+  "release": "1.0.0",
+  "snapshot_at": "2026-12-10",
+  "repository": {
+    "name": "Personal-OS-Example",
+    "visibility": "Private",
+    "canonical_status": "Experimental",
+    "public_push_gate": "Blocked"
+  },
+  "components": [
+    {
+      "id": "example-component",
+      "name": "Example Component",
+      "path": "apps/example",
+      "type": "application",
+      "language": ["JavaScript"],
+      "entrypoints": [
+        {"name": "server", "path": "server.mjs", "kind": "http"}
+      ],
+      "status": {
+        "design": "Defined",
+        "contract": "Defined",
+        "implementation": "Prototype",
+        "tests": "Verified",
+        "end_to_end": "Not Verified",
+        "public_reproducible": "Not Verified"
+      },
+      "visibility": "Private",
+      "license": {
+        "spdx": "MIT",
+        "status": "Declared",
+        "paths": ["LICENSE"]
+      },
+      "data_ownership": ["example synthetic records"],
+      "dependencies": [],
+      "verification": {
+        "commands": [
+          {
+            "executable": "node",
+            "args": ["tests/run.mjs"],
+            "cwd": "apps/example",
+            "expected_exit_code": 0,
+            "expected_count": 1,
+            "count_unit": "test-file-invocations",
+            "count_regex": "passed=(\\d+)",
+            "expected_summary": "1/1 example test",
+            "required": true
+          }
+        ],
+        "expected_result": "1/1 synthetic example test",
+        "known_gaps": ["example only"]
+      },
+      "source_lineage": {
+        "original_repository": null,
+        "original_commit": null,
+        "migration_commit": null,
+        "dirty_overlay": false
+      }
+    }
+  ]
+}

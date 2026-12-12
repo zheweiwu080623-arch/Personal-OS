@@ -1,0 +1,88 @@
+# Verification Report
+
+> Status: baseline PASS; disposable migrated-preview verification PASS with
+> declared partial states
+
+## Baseline
+
+All suites were re-executed from the original workspace on 2026-12-10:
+
+| Component | Result |
+| --- | ---: |
+| Public Cairn | 126/126 test-file invocations |
+| Internal Cairn | 149/149 test-file invocations |
+| University OS | 825/825 |
+| Pigeon | 23/23 |
+| Agent Relay | 63/63 |
+| Platform acceptance | 33 fixtures, 4/4 exit codes; F1 full semantic validator NOT RUN |
+| Dataset Recorder | 44/44 |
+| UOS Metadata Projection | 40/40 |
+| Docs validator | PASS |
+| Component registry | PASS |
+| Pre-sanitization source scan | FAIL: 181 unallowlisted hits across 126 files in the 1,304-file include set |
+| Derived sanitized source scan | PASS: 0 unallowlisted hits, 1,304 files |
+
+Derived source manifest:
+`CC13708FA18D0C42C5F0ABB2AF7BBA29776E4C77A5A64E04227334440A8066AD`.
+Sanitized target:
+`88ED5CDF88B2BD507E838B437017CE35F0FD5F54F09AA5550B51250A27B56B43`.
+Expected target manifest:
+`16B982F0F2F0A2B637B4ECC79E10C6BE52D6BA2A30F17312282C02C8F687AB35`.
+
+The pre-migration failures are expected and are not rewritten away. The
+derived tree applies 168 content changes across 60 path-containing files, then
+rescans the complete 1,304-file include set. Final origin categories are 168
+sanitized, 32 overlaid/generated and 1,104 unchanged.
+
+## Migrated preview verification
+
+【实测】A disposable local Git preview built from the sanitized source and root
+assets completed the root verification pipeline:
+
+```text
+root verification: PARTIAL_PUBLICATION_BLOCKED
+component verification: PARTIAL
+public push gate: Blocked
+```
+
+| Component | Migrated result |
+| --- | --- |
+| Cairn | `149/149` test-file invocations |
+| University OS | `825/825` unittest tests |
+| Pigeon | `23/23` unittest tests |
+| Agent Relay | `63/63` unittest tests |
+| Platform acceptance | `33/33` fixture cases; F1 full validator `NOT RUN` |
+| Dataset Recorder | `44/44` unittest tests |
+| UOS Metadata Projection | `40/40` unittest tests |
+| F1 derived package | separate verifier `PASS`; runtime component `NOT_RUN` |
+| CWP | `NOT_RUN_EXPECTED`; source not located |
+| Current-tree privacy | `PASS`, 1,387/1,387 tracked files, zero unallowlisted hits |
+| Single-commit preview history privacy | `PASS`, 1,388 diff segments, zero unallowlisted hits |
+| Integration and negative controls | `54/54` |
+| Changed-file syntax/behavior matrix | 168 distinct changed paths; 167 PASS checks and 2 declared NOT_RUN checks (169 check events); `PASS_WITH_DECLARED_NOT_RUN` and machine-readable C# evidence |
+| Source-target hashes | `1,304/1,304` |
+| Final tracked-tree manifest | `1,386/1,386` |
+| Proposed-asset source and target freeze | `110/110` |
+| Root verification idempotence | two structurally identical `PARTIAL_PUBLICATION_BLOCKED` runs |
+
+The preview uses a disposable validation commit only. It is not the final
+canonical staging clone and cannot substitute for the subsequent DSH review.
+
+## Migrated-tree gate
+
+The final version now includes:
+
+- component source-to-target hash comparison;
+- line-ending-aware canonical comparison;
+- exact test-count parsing;
+- root verification summary;
+- CI job evidence;
+- security/history scans;
+- independent DSH final review.
+
+Platform remains `PARTIAL / F1_FULL_VALIDATOR_NOT_RUN`; it is not a full
+platform PASS. F1 is a validated derived package with runtime `NOT_RUN`.
+University OS, Agent Relay, the Platform, F1, Dataset Recorder and UOS Metadata
+Projection remain unlicensed for public redistribution. Actual staging-tree
+tests on the real subtree history and DSH final review remain required before
+this report can be promoted from preview evidence to final migration evidence.

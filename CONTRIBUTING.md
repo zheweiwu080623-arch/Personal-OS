@@ -10,11 +10,16 @@ Thanks for reviewing Personal OS.
 
 ## Pull requests
 
-1. Keep changes focused on public documentation or public component code.
+1. Keep changes focused on the affected component or repository-level
+   engineering assets.
 2. Preserve the ownership invariants in [ARCHITECTURE.md](ARCHITECTURE.md).
 3. Distinguish verified facts from proposals, estimates, and unknowns.
 4. Run available tests and include the exact command and result.
-5. Run a secret and personal-information scan before requesting review.
+5. Run `node scripts/verify-docs.mjs` before requesting review.
+6. Update `components.json` when component version, commit, public visibility or
+   verification changes.
+7. Run a secret and personal-information scan in addition to the deterministic
+   validator.
 
 ## Public-content gate
 

@@ -1,0 +1,38 @@
+{
+  "schema": "personal-os.public-demo-dataset.v1",
+  "synthetic": true,
+  "description": "Synthetic data for explaining the candidate monorepo engineering state without private runtime data.",
+  "tasks": [
+    {
+      "task_id": "demo-task-001",
+      "title": "Add a deterministic test for an input validator",
+      "acceptance": "The validator accepts a valid fixture and rejects an invalid fixture.",
+      "status": "planned"
+    },
+    {
+      "task_id": "demo-task-002",
+      "title": "Run the migrated Cairn portable suite",
+      "acceptance": "The test command exits with code 0 and reports all test files passing.",
+      "status": "ready"
+    },
+    {
+      "task_id": "demo-task-003",
+      "title": "Publish verification evidence",
+      "acceptance": "The result records commit, command, environment, count and exit code.",
+      "status": "planned"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "demo-artifact-001",
+      "kind": "test-log",
+      "revision": "synthetic-r1",
+      "contains_personal_data": false
+    }
+  ],
+  "non_claims": [
+    "This dataset was not ingested into a production Personal OS store.",
+    "No external Agent or private Executor is invoked.",
+    "No task completion is claimed."
+  ]
+}

@@ -1,0 +1,187 @@
+name: monorepo-ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: docs-and-registry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/verify-docs.mjs
+
+  public-privacy-gate:
+    name: public-tree-history-privacy
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify source and tree hashes
+        shell: pwsh
+        run: |
+          node scripts/verify-source-hashes.mjs
+          node scripts/verify-source-lineage.mjs
+          node scripts/verify-sanitized-stage-archive.mjs
+          node scripts/verify-source-target-committed.mjs
+          node scripts/verify-tree-manifest.mjs
+          node scripts/verify-assets-frozen.mjs --freeze docs/engineering/PROPOSED_ASSET_FREEZE.json --tree .
+      - name: Scan current tree and complete history
+        shell: pwsh
+        run: |
+          node scripts/scan-private-data.mjs --enforce-fixtures
+          node scripts/scan-private-data.mjs --history
+
+  publication-approval-gate:
+    name: publication-license-approval
+    needs: public-privacy-gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify registry, license scope and publication approval
+        run: node scripts/verify-publication-gate.mjs --repository-private "${{ github.event.repository.private }}"
+
+  component-suite-preflight:
+    name: component-suite-scope
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record execution boundary
+        shell: bash
+        run: |
+          if [[ "${{ github.event.repository.private }}" == "true" ]]; then
+            echo "Component suites will run: the target repository is private." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Component suites are SKIPPED, not passed: the target repository is public and the component publication decision is unresolved." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  components:
+    name: windows / ${{ matrix.component }}
+    if: github.event.repository.private == true
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component:
+          - cairn
+          - university-os
+          - pigeon
+          - agent-relay
+          - personal-os-platform
+          - dataset-recorder
+          - uos-metadata-projection
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Set local staging visibility boundary
+        shell: pwsh
+        run: echo "PERSONAL_OS_REPOSITORY_PRIVATE=true" >> $env:GITHUB_ENV
+      - name: Install Python verification dependencies
+        shell: pwsh
+        run: python -m pip install jsonschema PyYAML
+      - name: Install Cairn dependencies
+        if: matrix.component == 'cairn'
+        shell: pwsh
+        working-directory: apps/cairn
+        run: npm install
+      - name: Verify component
+        shell: pwsh
+        run: node scripts/verify-component.mjs "${{ matrix.component }}"
+      - name: Hash verification summary
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path artifacts/verify/summary.json) {
+            $hash = (Get-FileHash artifacts/verify/summary.json -Algorithm SHA256).Hash
+            "$hash  summary.json" | Set-Content artifacts/verify/summary.sha256
+          }
+      - name: Upload verification summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-${{ matrix.component }}
+          path: |
+            artifacts/verify/summary.json
+            artifacts/verify/summary.sha256
+          if-no-files-found: error
+
+  integration:
+    name: structural-integration-smoke
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/integration/registry-layout.test.mjs tests/integration/privacy-scanner-negative-control.test.mjs tests/integration/publication-guard.test.mjs tests/integration/publication-gate.test.mjs tests/integration/license-scope-negative-control.test.mjs tests/integration/docs-artifact-idempotence.test.mjs tests/integration/docs-stale-claim-negative-control.test.mjs tests/integration/docs-path-allowlist-negative-control.test.mjs tests/integration/docs-count-consistency.test.mjs tests/integration/source-lineage-binding-negative-control.test.mjs tests/integration/sanitized-stage-negative-control.test.mjs tests/integration/asset-freeze-negative-control.test.mjs tests/integration/bom-hash-negative-control.test.mjs tests/integration/tree-manifest-negative-control.test.mjs
+
+  monorepo-gate:
+    name: docs-schema-components-integration
+    if: github.event.repository.private == true
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Set local staging visibility boundary
+        shell: pwsh
+        run: echo "PERSONAL_OS_REPOSITORY_PRIVATE=true" >> $env:GITHUB_ENV
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install jsonschema PyYAML
+          Push-Location apps/cairn
+          npm install
+          Pop-Location
+      - shell: pwsh
+        run: ./scripts/verify-all.ps1
+      - name: Hash root summary
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path artifacts/verify/root-summary.json) {
+            $hash = (Get-FileHash artifacts/verify/root-summary.json -Algorithm SHA256).Hash
+            "$hash  root-summary.json" | Set-Content artifacts/verify/root-summary.sha256
+          }
+      - name: Upload root verification summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monorepo-root-verification
+          path: |
+            artifacts/verify/root-summary.json
+            artifacts/verify/root-summary.sha256
+          if-no-files-found: error

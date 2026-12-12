@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zheweiwu080623-arch/Personal-OS/schemas/public-components.v3.schema.json",
+  "title": "Personal OS canonical monorepo component registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "release", "snapshot_at", "repository", "components"],
+  "properties": {
+    "schema": {"const": "personal-os.monorepo-components.v3"},
+    "release": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "snapshot_at": {"type": "string", "format": "date"},
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "visibility", "canonical_status", "public_push_gate"],
+      "properties": {
+        "name": {"type": "string"},
+        "visibility": {"$ref": "#/$defs/visibility"},
+        "canonical_status": {"enum": ["Proposed", "Experimental", "Canonical"]},
+        "public_push_gate": {"enum": ["Allowed", "Blocked", "NeedsUserDecision"]}
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/component"}
+    }
+  },
+  "$defs": {
+    "visibility": {
+      "enum": ["Public", "Private", "Local-only", "Not Located"]
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "name", "path", "type", "language", "entrypoints", "status",
+        "visibility", "license", "data_ownership", "dependencies",
+        "verification", "source_lineage"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+        "name": {"type": "string"},
+        "path": {"type": ["string", "null"]},
+        "type": {"enum": ["application", "system", "service", "platform", "contract", "tool", "not-located"]},
+        "language": {"type": "array", "items": {"type": "string"}},
+        "entrypoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "path", "kind"],
+            "properties": {
+              "name": {"type": "string"},
+              "path": {"type": "string"},
+              "kind": {"type": "string"}
+            }
+          }
+        },
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["design", "contract", "implementation", "tests", "end_to_end", "public_reproducible"],
+          "properties": {
+            "design": {"type": "string"},
+            "contract": {"type": "string"},
+            "implementation": {"type": "string"},
+            "tests": {"type": "string"},
+            "end_to_end": {"type": "string"},
+            "public_reproducible": {"type": "string"}
+          }
+        },
+        "visibility": {"$ref": "#/$defs/visibility"},
+        "license": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["spdx", "status", "paths"],
+          "properties": {
+            "spdx": {"type": ["string", "null"]},
+            "status": {"enum": ["Declared", "Unlicensed", "Unknown", "Not Located"]},
+            "paths": {"type": "array", "items": {"type": "string"}},
+            "scope": {"type": "string"},
+            "third_party": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "license", "path"],
+                "properties": {
+                  "name": {"type": "string"},
+                  "license": {"type": "string"},
+                  "path": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "public_redistribution_blocked_paths": {"type": "array", "items": {"type": "string"}},
+        "data_ownership": {"type": "array", "items": {"type": "string"}},
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["component", "kind"],
+            "properties": {
+              "component": {"type": "string"},
+              "kind": {"type": "string"}
+            }
+          }
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commands", "expected_result", "known_gaps"],
+          "properties": {
+            "commands": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["executable", "args", "cwd", "expected_exit_code", "expected_count", "count_unit", "count_regex"],
+                "properties": {
+                  "executable": {"type": "string"},
+                  "args": {"type": "array", "items": {"type": "string"}},
+                  "cwd": {"type": "string"},
+                  "expected_exit_code": {"type": "integer"},
+                  "expected_count": {"type": "integer"},
+                  "count_unit": {"enum": ["test-file-invocations", "unittest-tests", "fixture-cases"]},
+                  "count_regex": {"type": "string"},
+                  "expected_summary": {"type": ["string", "null"]},
+                  "required": {"type": "boolean"}
+                }
+              }
+            },
+            "expected_result": {"type": "string"},
+            "known_gaps": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "source_lineage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["original_repository", "original_commit", "migration_commit", "dirty_overlay"],
+          "properties": {
+            "original_repository": {"type": ["string", "null"]},
+            "original_commit": {"type": ["string", "null"]},
+            "dirty_base_commit": {"type": ["string", "null"]},
+            "public_sanitization_commit": {"type": ["string", "null"]},
+            "public_tree_oid": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+            "public_tree_oid_algorithm": {"enum": ["git-tree-sha1"]},
+            "dry_run_bundle_sha256": {"type": ["string", "null"]},
+            "migration_commit": {"type": ["string", "null"]},
+            "dirty_overlay": {"type": "boolean"}
+          }
+        }
+      }
+    }
+  }
+}

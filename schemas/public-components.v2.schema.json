@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zheweiwu080623-arch/Personal-OS/schemas/public-components.v2.schema.json",
+  "title": "Personal OS public component registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "release", "snapshot_at", "components", "private_execution_adapters"],
+  "properties": {
+    "schema": {
+      "const": "personal-os.public-components.v2"
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "snapshot_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "private_execution_adapters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository_visibility", "public_source", "included_in_documentation", "included_in_public_runtime"],
+      "properties": {
+        "repository_visibility": {
+          "$ref": "#/$defs/visibility"
+        },
+        "public_source": {
+          "type": "boolean"
+        },
+        "included_in_documentation": {
+          "type": "boolean"
+        },
+        "included_in_public_runtime": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "visibility": {
+      "enum": ["public", "private", "local-only", "not-located"]
+    },
+    "status": {
+      "enum": [
+        "implemented",
+        "implemented-private",
+        "prototype-private",
+        "prototype-local",
+        "design-only",
+        "partial",
+        "planned",
+        "blocked",
+        "unknown",
+        "deprecated"
+      ]
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component_id",
+        "name",
+        "version",
+        "app_version",
+        "repository_url",
+        "repository_visibility",
+        "commit_sha",
+        "responsibility",
+        "dependencies",
+        "interfaces",
+        "verification_entry",
+        "verification_result",
+        "status",
+        "last_verified_at"
+      ],
+      "properties": {
+        "component_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "app_version": {
+          "type": ["string", "null"]
+        },
+        "repository_url": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^https://github\\.com/"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repository_visibility": {
+          "$ref": "#/$defs/visibility"
+        },
+        "commit_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "responsibility": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dependencies": {
+          "type": "array",
+          "description": "Component or runtime dependencies; not a package-lock substitute.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "verification_entry": {
+          "type": ["string", "null"]
+        },
+        "verification_result": {
+          "type": ["string", "null"]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "last_verified_at": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  }
+}

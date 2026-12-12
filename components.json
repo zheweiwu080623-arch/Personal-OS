@@ -1,25 +1,406 @@
 {
-  "schema": "personal-os.public-components.v1",
+  "schema": "personal-os.monorepo-components.v3",
   "release": "1.0.0",
+  "snapshot_at": "2026-12-10",
+  "repository": {
+    "name": "Personal-OS",
+    "visibility": "Public",
+    "canonical_status": "Experimental",
+    "public_push_gate": "Blocked"
+  },
   "components": [
     {
+      "id": "cairn",
       "name": "Cairn",
-      "version": "1.2.0",
-      "app_version": "Vol.2.6",
-      "source": "https://github.com/zheweiwu080623-arch/Cairn",
-      "release_tag": "v1.2.0",
-      "public_source": true
+      "path": "apps/cairn",
+      "type": "application",
+      "language": ["JavaScript", "Node.js"],
+      "entrypoints": [
+        {"name": "server", "path": "server.mjs", "kind": "http"},
+        {"name": "cli", "path": "bin/cairn.mjs", "kind": "cli"}
+      ],
+      "status": {
+        "design": "Defined",
+        "contract": "Defined",
+        "implementation": "Partial",
+        "tests": "Verified: public 126/126 baseline and internal 149/149 candidate",
+        "end_to_end": "Not Verified",
+        "public_reproducible": "Partial: public 126/126 baseline only"
+      },
+      "visibility": "Public",
+      "license": {
+        "spdx": "MIT AND (MPL-2.0 OR Apache-2.0)",
+        "status": "Declared",
+        "paths": [
+          "LICENSE",
+          "public/vendor/dompurify/LICENSE",
+          "public/vendor/katex/LICENSE",
+          "public/vendor/marked/LICENSE.md"
+        ],
+        "scope": "Cairn-owned code is MIT; vendored dependencies retain their upstream licenses.",
+        "third_party": [
+          {"name": "DOMPurify", "license": "MPL-2.0 OR Apache-2.0", "path": "public/vendor/dompurify/LICENSE"},
+          {"name": "KaTeX", "license": "MIT", "path": "public/vendor/katex/LICENSE"},
+          {"name": "marked", "license": "MIT", "path": "public/vendor/marked/LICENSE.md"}
+        ]
+      },
+      "data_ownership": ["external source records", "local operational tasks"],
+      "dependencies": [],
+      "verification": {
+        "commands": [
+          {
+            "executable": "node",
+            "args": ["tests/run-portable.mjs", "--json"],
+            "cwd": "apps/cairn",
+            "expected_exit_code": 0,
+            "expected_count": 149,
+            "count_unit": "test-file-invocations",
+            "count_regex": "\"passed\":\\s*(\\d+)",
+            "expected_summary": "149/149 test-file invocations",
+            "required": true
+          }
+        ],
+        "expected_result": "149/149 internal test-file invocations",
+        "known_gaps": [
+          "Public 7a8c82d baseline has 126 test-file invocations",
+          "Internal/candidate overlay has 149 test-file invocations but is not yet public"
+        ]
+      },
+      "source_lineage": {
+        "original_repository": "https://github.com/zheweiwu080623-arch/Cairn",
+        "original_commit": "7a8c82dfc3749b6fd4061091fdfff3290e256782",
+        "dirty_base_commit": "92727a6063c320162b1db22a53bb857059fc584a",
+        "public_sanitization_commit": "8804fdc",
+        "public_tree_oid": "8ce278e6f85a9e84726fe4e86bee4d187a997713",
+        "public_tree_oid_algorithm": "git-tree-sha1",
+        "dry_run_bundle_sha256": "A631B9F2E28E7089AB28A71FD0C3B50E6E4D0F3BDA606AE591D464FA73F30264",
+        "migration_commit": null,
+        "dirty_overlay": true
+      }
     },
     {
+      "id": "university-os",
       "name": "University OS",
-      "version": "2026-10-27-snapshot",
-      "source": "private workspace",
-      "public_source": false,
-      "documented_only": true
+      "path": "systems/university-os",
+      "type": "system",
+      "language": ["Python"],
+      "entrypoints": [{"name": "cli", "path": "run.py", "kind": "cli"}],
+      "status": {
+        "design": "Defined",
+        "contract": "Defined",
+        "implementation": "Partial",
+        "tests": "Verified",
+        "end_to_end": "Not Verified",
+        "public_reproducible": "Not Verified"
+      },
+      "visibility": "Private",
+      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "data_ownership": ["personal state", "evidence", "observations", "learning", "research"],
+      "dependencies": [{"component": "cairn", "kind": "read-adapter"}, {"component": "pigeon", "kind": "read-adapter"}],
+      "verification": {
+        "commands": [
+          {
+            "executable": "python",
+            "args": ["-X", "utf8", "tests/run_tests.py"],
+            "cwd": "systems/university-os",
+            "expected_exit_code": 0,
+            "expected_count": 825,
+            "count_unit": "unittest-tests",
+            "count_regex": "共 (\\d+) 项",
+            "expected_summary": "825/825",
+            "required": true
+          }
+        ],
+        "expected_result": "825/825",
+        "known_gaps": ["private source", "license decision required"]
+      },
+      "source_lineage": {
+        "original_repository": null,
+        "original_commit": "a83f57d74ee075a38fdd622f7e7fce408dc8d785",
+        "migration_commit": null,
+        "dirty_overlay": true
+      }
+    },
+    {
+      "id": "pigeon",
+      "name": "Pigeon",
+      "path": "services/pigeon",
+      "type": "service",
+      "language": ["Python"],
+      "entrypoints": [{"name": "service", "path": "pigeon.py", "kind": "service"}],
+      "status": {
+        "design": "Defined",
+        "contract": "Defined",
+        "implementation": "Partial",
+        "tests": "Verified",
+        "end_to_end": "Not Verified",
+        "public_reproducible": "Not Verified"
+      },
+      "visibility": "Private",
+      "license": {"spdx": "MIT", "status": "Declared", "paths": ["LICENSE"]},
+      "public_redistribution_blocked_paths": [
+        "services/pigeon/chat-bridge/astrbot/data/t2i_templates/base.html",
+        "services/pigeon/chat-bridge/astrbot/data/t2i_templates/astrbot_vitepress.html",
+        "services/pigeon/chat-bridge/astrbot/data/t2i_templates/astrbot_powershell.html"
+      ],
+      "data_ownership": ["communication transport facts", "execution receipts"],
+      "dependencies": [],
+      "verification": {
+        "commands": [
+          {
+            "executable": "python",
+            "args": ["-X", "utf8", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py", "-v"],
+            "cwd": "services/pigeon",
+            "expected_exit_code": 0,
+            "expected_count": 23,
+            "count_unit": "unittest-tests",
+            "count_regex": "Ran (\\d+) tests",
+            "expected_summary": "23/23",
+            "required": true
+          }
+        ],
+        "expected_result": "23/23",
+        "known_gaps": ["private source", "publication decision required", "t2i_templates included for private staging only; public redistribution blocked pending provenance/license"]
+      },
+      "source_lineage": {
+        "original_repository": null,
+        "original_commit": "d372fb06bd9676edb6fb11cefadcb5fab569eed3",
+        "migration_commit": null,
+        "dirty_overlay": true
+      }
+    },
+    {
+      "id": "agent-relay",
+      "name": "Agent Relay",
+      "path": "services/agent-relay",
+      "type": "service",
+      "language": ["Python"],
+      "entrypoints": [{"name": "relay", "path": "relay.py", "kind": "cli"}],
+      "status": {
+        "design": "Defined",
+        "contract": "Defined",
+        "implementation": "Partial",
+        "tests": "Verified",
+        "end_to_end": "Not Verified",
+        "public_reproducible": "Not Verified"
+      },
+      "visibility": "Private",
+      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "data_ownership": ["development task receipts"],
+      "dependencies": [],
+      "verification": {
+        "commands": [
+          {
+            "executable": "python",
+            "args": ["-X", "utf8", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py", "-v"],
+            "cwd": "services/agent-relay",
+            "expected_exit_code": 0,
+            "expected_count": 63,
+            "count_unit": "unittest-tests",
+            "count_regex": "Ran (\\d+) tests",
+            "expected_summary": "63/63",
+            "required": true
+          }
+        ],
+        "expected_result": "63/63",
+        "known_gaps": ["private source", "license decision required"]
+      },
+      "source_lineage": {
+        "original_repository": null,
+        "original_commit": "f2e9646697c9b6fef2f79f6f62088016226b41c3",
+        "migration_commit": null,
+        "dirty_overlay": true
+      }
+    },
+    {
+      "id": "f1-contract-baseline",
+      "name": "F1 Contract Baseline",
+      "path": "platform/f1-baseline",
+      "type": "contract",
+      "language": ["JSON Schema", "Markdown"],
+      "entrypoints": [
+        {"name": "accepted-contract-baseline", "path": "README.md", "kind": "documentation"},
+        {"name": "manifest", "path": "MANIFEST.json", "kind": "manifest"}
+      ],
+      "status": {
+        "design": "AcceptedWithFindings",
+        "contract": "Defined",
+        "implementation": "Not Applicable",
+        "tests": "Derived package Validated; runtime NOT_RUN",
+        "end_to_end": "Not Verified",
+        "public_reproducible": "Not Verified"
+      },
+      "visibility": "Private",
+      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "data_ownership": ["accepted contract design baseline"],
+      "dependencies": [],
+      "verification": {
+        "commands": [],
+        "expected_result": "DERIVED_PACKAGE_VALIDATED_RUNTIME_NOT_RUN",
+        "known_gaps": ["raw DSH review logs removed from derived package", "license/public scope decision required"]
+      },
+      "source_lineage": {
+        "original_repository": null,
+        "original_commit": null,
+        "migration_commit": null,
+        "dirty_overlay": true
+      }
+    },
+    {
+      "id": "personal-os-platform",
+      "name": "Personal OS Platform Contracts",
+      "path": "platform",
+      "type": "platform",
+      "language": ["JSON Schema", "Python"],
+      "entrypoints": [{"name": "acceptance", "path": "tests/run_acceptance.py", "kind": "cli"}],
+      "status": {
+        "design": "Defined",
+        "contract": "Defined",
+        "implementation": "Partial",
+        "tests": "Partial",
+        "end_to_end": "Not Verified",
+        "public_reproducible": "Not Verified"
+      },
+      "visibility": "Private",
+      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "data_ownership": ["platform contracts and acceptance evidence"],
+      "dependencies": [{"component": "f1-contract-baseline", "kind": "contract-input"}],
+      "verification": {
+        "commands": [
+          {
+            "executable": "python",
+            "args": ["-X", "utf8", "tests/run_acceptance.py", "--f1-package", "f1-baseline", "--f1-derived-json", "f1-derived-package.json", "--report-dir", "../artifacts/verify/platform-acceptance"],
+            "cwd": "platform",
+            "expected_exit_code": 0,
+            "expected_count": 33,
+            "count_unit": "fixture-cases",
+            "count_regex": "\"fixture_cases\":\\s*(\\d+)",
+            "expected_summary": "33 fixtures; 4/4 exit codes; F1_FULL_VALIDATOR_NOT_RUN",
+            "required": true
+          }
+        ],
+        "expected_result": "PARTIAL: 33 fixtures and 4/4 exit codes; F1 full semantic validator NOT RUN",
+        "known_gaps": ["F1 full semantic validator NOT RUN", "license/public scope decision required"]
+      },
+      "source_lineage": {
+        "original_repository": null,
+        "original_commit": null,
+        "migration_commit": null,
+        "dirty_overlay": true
+      }
+    },
+    {
+      "id": "dataset-recorder",
+      "name": "Dataset Recorder",
+      "path": "tools/dataset-recorder",
+      "type": "tool",
+      "language": ["Python"],
+      "entrypoints": [{"name": "recorder", "path": "recorder.py", "kind": "cli"}],
+      "status": {
+        "design": "Defined",
+        "contract": "Defined",
+        "implementation": "Partial",
+        "tests": "Verified",
+        "end_to_end": "Not Verified",
+        "public_reproducible": "Not Verified"
+      },
+      "visibility": "Local-only",
+      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "data_ownership": ["synthetic dataset capture and provenance"],
+      "dependencies": [],
+      "verification": {
+        "commands": [
+          {
+            "executable": "python",
+            "args": ["-B", "-X", "utf8", "tests/run_tests.py"],
+            "cwd": "tools/dataset-recorder",
+            "expected_exit_code": 0,
+            "expected_count": 44,
+            "count_unit": "unittest-tests",
+            "count_regex": "Ran (\\d+) tests",
+            "expected_summary": "44/44",
+            "required": true
+          }
+        ],
+        "expected_result": "44/44",
+        "known_gaps": ["synthetic-only prototype", "publication decision required"]
+      },
+      "source_lineage": {
+        "original_repository": null,
+        "original_commit": null,
+        "migration_commit": null,
+        "dirty_overlay": true
+      }
+    },
+    {
+      "id": "uos-metadata-projection",
+      "name": "UOS Metadata Projection",
+      "path": "tools/uos-metadata-projection",
+      "type": "tool",
+      "language": ["Python"],
+      "entrypoints": [{"name": "prototype", "path": "RUN_PROTOTYPE.py", "kind": "cli"}],
+      "status": {
+        "design": "Defined",
+        "contract": "Defined",
+        "implementation": "Prototype",
+        "tests": "Verified",
+        "end_to_end": "Not Verified",
+        "public_reproducible": "Not Verified"
+      },
+      "visibility": "Local-only",
+      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "data_ownership": ["owner-side metadata projection"],
+      "dependencies": [{"component": "dataset-recorder", "kind": "consumer"}],
+      "verification": {
+        "commands": [
+          {
+            "executable": "python",
+            "args": ["-B", "-X", "utf8", "tests/run_tests.py"],
+            "cwd": "tools/uos-metadata-projection",
+            "expected_exit_code": 0,
+            "expected_count": 40,
+            "count_unit": "unittest-tests",
+            "count_regex": "Ran (\\d+) tests",
+            "expected_summary": "40/40",
+            "required": true
+          }
+        ],
+        "expected_result": "40/40",
+        "known_gaps": ["process boundary is not OS isolation", "publication decision required"]
+      },
+      "source_lineage": {
+        "original_repository": null,
+        "original_commit": null,
+        "migration_commit": null,
+        "dirty_overlay": true
+      }
+    },
+    {
+      "id": "cwp",
+      "name": "CWP / Collaboration Kernel",
+      "path": null,
+      "type": "not-located",
+      "language": [],
+      "entrypoints": [],
+      "status": {
+        "design": "Conceptualized",
+        "contract": "Not Defined",
+        "implementation": "Not Implemented",
+        "tests": "Not Run",
+        "end_to_end": "Not Verified",
+        "public_reproducible": "Not Verified"
+      },
+      "visibility": "Not Located",
+      "license": {"spdx": null, "status": "Not Located", "paths": []},
+      "data_ownership": [],
+      "dependencies": [],
+      "verification": {"commands": [], "expected_result": "NOT_RUN", "known_gaps": ["repository/source not located"]},
+      "source_lineage": {
+        "original_repository": null,
+        "original_commit": null,
+        "migration_commit": null,
+        "dirty_overlay": false
+      }
     }
-  ],
-  "private_execution_adapters": {
-    "public_source": false,
-    "included_in_documentation": false
-  }
+  ]
 }

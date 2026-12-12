@@ -1,0 +1,16 @@
+{
+  "name": "personal-os",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Canonical Personal OS monorepo engineering workspace",
+  "type": "module",
+  "scripts": {
+    "verify:docs": "node scripts/verify-docs.mjs",
+    "verify:components": "node scripts/verify-component.mjs --all",
+    "test:integration": "node --test tests/integration/registry-layout.test.mjs tests/integration/privacy-scanner-negative-control.test.mjs tests/integration/publication-guard.test.mjs tests/integration/publication-gate.test.mjs tests/integration/license-scope-negative-control.test.mjs tests/integration/docs-artifact-idempotence.test.mjs tests/integration/docs-stale-claim-negative-control.test.mjs tests/integration/docs-path-allowlist-negative-control.test.mjs tests/integration/docs-count-consistency.test.mjs tests/integration/source-lineage-binding-negative-control.test.mjs tests/integration/sanitized-stage-negative-control.test.mjs tests/integration/asset-freeze-negative-control.test.mjs tests/integration/bom-hash-negative-control.test.mjs tests/integration/tree-manifest-negative-control.test.mjs",
+    "verify:all": "node scripts/verify-repo.mjs --all"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

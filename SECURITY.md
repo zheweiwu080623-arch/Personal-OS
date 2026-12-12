@@ -30,8 +30,15 @@ history only after preserving the necessary audit evidence privately.
 
 ## Dependency audit
 
-The public documentation repository has no runtime dependencies. The linked
-Cairn application has three direct runtime dependencies; their versions,
-licenses and current audit status are recorded in
+The monorepo root has no third-party runtime dependencies. Cairn under
+`apps/cairn` carries its own package dependencies and lockfile. Public Cairn
+`v1.2.0` declares no npm runtime dependencies; the internal Cairn tree has three
+direct dependencies. As of 2026-12-09,
+`npm audit --omit=dev` on that local tree reports one high-severity aggregate
+DOMPurify finding and one low KaTeX finding. Versions, licenses and audit status are recorded in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
 [docs/verification.md](docs/verification.md).
+
+The component CI installs only the dependencies required by the selected
+component. Dependency upgrades must be handled as separate code changes with
+regression tests.

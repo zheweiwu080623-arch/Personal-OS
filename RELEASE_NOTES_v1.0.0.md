@@ -1,5 +1,10 @@
 # Personal OS v1.0.0 Release Notes
 
+> **Historical snapshot**: test counts and component status in this file describe
+> the v1.0.0 release date. Current counts and boundaries are maintained in
+> [project-status.md](project-status.md) and
+> [docs/IMPLEMENTATION_MATRIX.md](docs/IMPLEMENTATION_MATRIX.md).
+
 Release date: 2026-10-28
 
 ## Summary

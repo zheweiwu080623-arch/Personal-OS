@@ -1,0 +1,30 @@
+{
+  "schema": "personal-os.license-file-hashes.v2",
+  "generated_at": "2026-11-08T13:37:32.1230080+08:00",
+  "entries": [
+    {
+      "id": "root",
+      "path": "LICENSE",
+      "sha256": "EA8A4E94C22B21DD83C7085505B5FE58BEB81767581EF1EE88502A8AA6D964A2",
+      "copyright_sha256": "7B5FF59CA4E502EC8094226D7A1AAC5137B624B9F7A8543689C700C6DDA32DB7"
+    },
+    {
+      "id": "cairn",
+      "path": "apps/cairn/LICENSE",
+      "sha256": "EA8A4E94C22B21DD83C7085505B5FE58BEB81767581EF1EE88502A8AA6D964A2",
+      "copyright_sha256": "7B5FF59CA4E502EC8094226D7A1AAC5137B624B9F7A8543689C700C6DDA32DB7"
+    },
+    {
+      "id": "pigeon",
+      "path": "services/pigeon/LICENSE",
+      "sha256": "EA8A4E94C22B21DD83C7085505B5FE58BEB81767581EF1EE88502A8AA6D964A2",
+      "copyright_sha256": "7B5FF59CA4E502EC8094226D7A1AAC5137B624B9F7A8543689C700C6DDA32DB7"
+    },
+    {
+      "id": "license_scope",
+      "path": "LICENSE_SCOPE.md",
+      "sha256": "23A0F9A5063CC98EDC416375B86FB9C1E83B829615F60AB6DD345C6F6907B3B8",
+      "copyright_sha256": null
+    }
+  ]
+}
