@@ -1,0 +1,191 @@
+{
+  "schema": "uos.task_supervision.v1",
+  "data": {
+    "date": "2026-01-15",
+    "checked": 3,
+    "by_verdict": {
+      "UNKNOWN": 2,
+      "COMPLETED": 1
+    },
+    "needs_contract": 2,
+    "rows": [
+      {
+        "ref": "ext:cairn:task:00000000-0000-4000-8000-000000000001",
+        "title": "Synthetic task alpha",
+        "due_at": "2026-01-08",
+        "days_left": -7,
+        "priority": 1,
+        "verdict": "UNKNOWN",
+        "why": "Synthetic task has no completion contract.",
+        "confidence": "LOW",
+        "basis": [
+          "No synthetic evidence is attached."
+        ],
+        "has_contract": false,
+        "machine_checked": false,
+        "criteria": [],
+        "evidence_ids": [],
+        "missing": [],
+        "completion_authority": null,
+        "claim": null,
+        "evaluated_at": "2026-01-15T12:00:00+00:00",
+        "state": "UNKNOWN",
+        "evidence_hits": 0,
+        "due_changes": 0,
+        "causes": [
+          {
+            "cause": "Synthetic prerequisite not recorded",
+            "evidence": "Synthetic fixture contains no real task or personal activity.",
+            "suggestion": "Add a reviewed completion contract before evaluating the item."
+          }
+        ]
+      },
+      {
+        "ref": "ext:cairn:task:00000000-0000-4000-8000-000000000002",
+        "title": "Synthetic task beta",
+        "due_at": "2026-01-10",
+        "days_left": -5,
+        "priority": 3,
+        "verdict": "UNKNOWN",
+        "why": "Synthetic task has no completion contract.",
+        "confidence": "LOW",
+        "basis": [
+          "No synthetic evidence is attached."
+        ],
+        "has_contract": false,
+        "machine_checked": false,
+        "criteria": [],
+        "evidence_ids": [],
+        "missing": [],
+        "completion_authority": null,
+        "claim": null,
+        "evaluated_at": "2026-01-15T12:00:00+00:00",
+        "state": "UNKNOWN",
+        "evidence_hits": 0,
+        "due_changes": 0,
+        "causes": [
+          {
+            "cause": "Synthetic prerequisite not recorded",
+            "evidence": "Synthetic fixture contains no real task or personal activity.",
+            "suggestion": "Add a reviewed completion contract before evaluating the item."
+          }
+        ]
+      },
+      {
+        "ref": "ext:cairn:task:00000000-0000-4000-8000-000000000003",
+        "title": "Synthetic completed task",
+        "due_at": "2026-01-12",
+        "days_left": -3,
+        "priority": 3,
+        "verdict": "COMPLETED",
+        "why": "All synthetic completion criteria have synthetic evidence.",
+        "confidence": "HIGH",
+        "basis": [
+          "ev_synthetic_0001 commit_created",
+          "ev_synthetic_0002 file_exists",
+          "ev_synthetic_0003 file_exists",
+          "ev_synthetic_0004 tests_passed"
+        ],
+        "has_contract": true,
+        "machine_checked": true,
+        "criteria": [
+          {
+            "id": "crit_synthetic_0001",
+            "description": "Synthetic commit exists",
+            "judgement": "SATISFIED",
+            "evidence": [
+              "ev_synthetic_0001"
+            ]
+          },
+          {
+            "id": "crit_synthetic_0002",
+            "description": "Synthetic artifact exists",
+            "judgement": "SATISFIED",
+            "evidence": [
+              "ev_synthetic_0002"
+            ]
+          },
+          {
+            "id": "crit_synthetic_0003",
+            "description": "Synthetic note exists",
+            "judgement": "SATISFIED",
+            "evidence": [
+              "ev_synthetic_0003"
+            ]
+          },
+          {
+            "id": "crit_synthetic_0004",
+            "description": "Synthetic tests pass",
+            "judgement": "SATISFIED",
+            "evidence": [
+              "ev_synthetic_0004"
+            ]
+          }
+        ],
+        "evidence_ids": [
+          "ev_synthetic_0001",
+          "ev_synthetic_0002",
+          "ev_synthetic_0003",
+          "ev_synthetic_0004"
+        ],
+        "missing": [],
+        "completion_authority": "machine_verified",
+        "claim": null,
+        "evaluated_at": "2026-01-15T12:00:00+00:00",
+        "state": "DONE",
+        "evidence_hits": 4,
+        "due_changes": 0,
+        "causes": []
+      }
+    ],
+    "contract_drafts": [
+      {
+        "ref": "ext:cairn:task:00000000-0000-4000-8000-000000000001",
+        "objective": "Synthetic task alpha",
+        "deadline": "2026-01-08",
+        "definition_of_done": [
+          "Synthetic completion artifact exists"
+        ],
+        "estimated_effort_hours": null,
+        "milestones": [],
+        "required_evidence": [
+          "Synthetic artifact reference"
+        ],
+        "permitted_completion_policy": "evidence_and_user",
+        "note": "Synthetic contract draft for tests only.",
+        "drafted_at": "2026-01-15T12:00:00+00:00"
+      },
+      {
+        "ref": "ext:cairn:task:00000000-0000-4000-8000-000000000002",
+        "objective": "Synthetic task beta",
+        "deadline": "2026-01-10",
+        "definition_of_done": [
+          "Synthetic completion artifact exists"
+        ],
+        "estimated_effort_hours": null,
+        "milestones": [],
+        "required_evidence": [
+          "Synthetic artifact reference"
+        ],
+        "permitted_completion_policy": "evidence_and_user",
+        "note": "Synthetic contract draft for tests only.",
+        "drafted_at": "2026-01-15T12:00:00+00:00"
+      }
+    ],
+    "task_source": {
+      "available": true,
+      "count": 3,
+      "id_basis": "synthetic-task-id",
+      "reason": null
+    },
+    "evidence_window_days": 14,
+    "no_screen_monitoring": true
+  },
+  "notes": [
+    "Synthetic fixture only; no real task, evidence, or user data."
+  ],
+  "unknowns": [
+    "2 synthetic tasks have no completion contract."
+  ],
+  "generated_at": "2026-01-15T12:00:00+00:00"
+}

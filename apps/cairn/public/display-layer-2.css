@@ -1,0 +1,209 @@
+
+/* ==========================================================================
+   安全动效（2026-10-21 实测修复）
+   切页动画的 0% 帧用了 opacity:0 / clip-path:inset(0 100% 0 0)。
+   实测在某些渲染状态下（headless CDP / 低功耗 GPU）动画会停在 pending
+   （startTime=null），整页就一直是 0% 的样子 —— **模块页整页空白**（收件箱、
+   University OS 都复现）。失败模式不可接受，所以：
+     · 起状态必须"看得见"：只留 4px 位移，不做透明度/裁剪；
+     · 卡片入场错峰动画关掉（它同样从 opacity:0 开始）——
+       层级靠版式与配色，不靠入场动画。
+   ========================================================================== */
+/* 说明：切页入场动画保持在 styles.css 原样（那是设计语言的一部分）。
+   截图/验收时若渲染是离屏无头环境，动画可能因为"没有帧"而停在起始帧；
+   那是采集环境问题，用注入 rAF 循环强制出帧解决，不改产品动画。 */
+
+/* ==========================================================================
+   display-layer-2.css —— Personal OS Display Layer 2.0 的设计基元
+   只用现有主题变量（--bg/--panel/--line/--accent/--muted…），不改主题本身。
+   原则：层级 > 卡片数量；P0/P1 压过 P2/P3；空状态要说明原因；一个主滚动。
+   命名空间一律 dl2-，避免与既有样式冲突。
+   ========================================================================== */
+
+.dl2 { color: var(--text); }
+
+/* ---- 区段：编号 + 标题 + 右侧元信息，左侧一条 3px 注意力脊 ---- */
+.dl2-sec {
+  position: relative;
+  margin: 0 0 14px;
+  padding: 12px 14px 14px 17px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 92%, transparent), var(--panel));
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line2);
+  border-radius: 3px var(--radius) var(--radius) 3px;
+}
+.dl2-sec::after { /* 斜切角：设计语言里的"切角"，只做视觉，不吃点击 */
+  content: ''; position: absolute; top: 0; right: 0; width: 22px; height: 22px;
+  background: linear-gradient(225deg, var(--bg) 50%, transparent 50%);
+  pointer-events: none;
+}
+.dl2-sec[data-accent="hot"] { border-left-color: var(--accent); }
+.dl2-sec[data-accent="warm"] { border-left-color: var(--yellow); }
+.dl2-sec[data-accent="calm"] { border-left-color: var(--line2); }
+.dl2-sec-h {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 10px; padding-right: 24px;
+}
+.dl2-kicker {
+  font: 800 10px/1.2 var(--font-head), var(--font);
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted);
+  padding: 3px 7px; border: 1px solid var(--line2); border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.dl2-sec[data-accent="hot"] .dl2-kicker { color: var(--accent2); border-color: color-mix(in srgb, var(--accent) 45%, var(--line2)); }
+.dl2-h2 {
+  font: 700 17px/1.25 var(--font-head), var(--font);
+  letter-spacing: .01em; margin: 0;
+}
+.dl2-sec-meta { margin-left: auto; font-size: 11px; color: var(--muted); }
+.dl2-sec-sub { font-size: 12px; color: var(--muted); margin: -4px 0 10px; }
+
+/* ---- 档位：P0 立即 / P1 重要 / P2 普通 / P3 背景 ---- */
+.dl2-tier {
+  display: inline-flex; align-items: center; gap: 4px;
+  font: 900 10px/1 var(--font-head), var(--font);
+  letter-spacing: .10em; text-transform: uppercase;
+  padding: 4px 7px; border-radius: 2px; white-space: nowrap;
+  border: 1px solid var(--line2); color: var(--muted); background: transparent;
+}
+.dl2-tier::before { content: ''; width: 5px; height: 5px; background: currentColor; transform: rotate(45deg); }
+[data-tier="p0"].dl2-tier { color: #fff; background: var(--accent); border-color: var(--accent); }
+[data-tier="p1"].dl2-tier { color: #1b1200; background: var(--yellow); border-color: var(--yellow); }
+[data-tier="p2"].dl2-tier { color: var(--text); border-color: var(--line2); }
+[data-tier="p3"].dl2-tier { color: var(--muted); border-color: var(--line); opacity: .75; }
+
+/* ---- 语义状态 chip：区分"用户确认 / 系统推断 / 已排期 / 等待 / 已解决 / 已归档 / 未知 / 机器核实" ---- */
+.dl2-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; line-height: 1; letter-spacing: .04em;
+  padding: 3px 6px; border-radius: 2px;
+  border: 1px dashed var(--line2); color: var(--muted); background: transparent;
+  white-space: nowrap;
+}
+.dl2-chip[data-state="confirmed"] { color: var(--text); border: 1px solid var(--line2); background: color-mix(in srgb, #ffffff 6%, transparent); }
+.dl2-chip[data-state="external"]  { color: var(--text); border: 1px solid color-mix(in srgb, #7aa2ff 55%, var(--line2)); background: color-mix(in srgb, #7aa2ff 10%, transparent); }
+.dl2-chip[data-state="inferred"]  { color: var(--yellow); border: 1px dashed color-mix(in srgb, var(--yellow) 60%, var(--line2)); background: color-mix(in srgb, var(--yellow) 8%, transparent); }
+.dl2-chip[data-state="scheduled"] { color: var(--text); border: 1px solid color-mix(in srgb, #7aa2ff 45%, var(--line2)); }
+.dl2-chip[data-state="waiting"]   { color: #d8b4ff; border: 1px dashed #7a5a9e; }
+.dl2-chip[data-state="resolved"]  { color: #6fe3b0; border: 1px solid #2f6b4f; }
+.dl2-chip[data-state="verified"]  { color: #06130d; background: #6fe3b0; border: 1px solid #6fe3b0; font-weight: 700; }
+.dl2-chip[data-state="archived"]  { color: var(--muted); border: 1px dotted var(--line2); opacity: .8; }
+.dl2-chip[data-state="unknown"]   { color: var(--muted); border: 1px dashed var(--line2); }
+
+/* ---- 条目：P0/P1 才有实底与左侧强调；P2/P3 退成行 ---- */
+.dl2-item {
+  display: grid;
+  grid-template-columns: minmax(70px, auto) 1fr auto;
+  gap: 4px 12px;
+  align-items: start;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel2);
+  margin: 0 0 7px;
+}
+.dl2-item[data-tier="p0"] {
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--line));
+  border-left: 3px solid var(--accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, var(--panel2)), var(--panel2) 60%);
+}
+.dl2-item[data-tier="p1"] {
+  border-color: color-mix(in srgb, var(--yellow) 40%, var(--line));
+  border-left: 3px solid var(--yellow);
+}
+.dl2-item[data-tier="p2"] { background: transparent; }
+.dl2-item[data-tier="p3"] { background: transparent; border-color: var(--line); opacity: .82; }
+.dl2-item-title { font-size: 13px; font-weight: 650; line-height: 1.35; }
+.dl2-item-title small { font-weight: 400; color: var(--muted); font-size: 11px; margin-left: 6px; }
+.dl2-item-why { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+.dl2-item-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+.dl2-item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.dl2-reasons { margin-top: 5px; }
+.dl2-reasons > summary {
+  cursor: pointer; font-size: 11px; color: var(--muted); list-style: none;
+  border-bottom: 1px dotted var(--line2); display: inline-block; padding-bottom: 1px;
+}
+.dl2-reasons > summary::-webkit-details-marker { display: none; }
+.dl2-reasons[open] > summary { color: var(--text); }
+.dl2-reasons ul { margin: 5px 0 0 14px; padding: 0; }
+.dl2-reasons li { font-size: 11px; color: var(--muted); line-height: 1.55; }
+.dl2-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+.dl2-actions .btn { padding: 3px 9px; font-size: 11px; }
+.dl2-btn-hot {
+  background: var(--accent) !important; color: #fff !important;
+  border-color: var(--accent) !important; font-weight: 700;
+}
+
+/* ---- 结论数字（"3 件需要你现在处理"，而不是"37 个任务"） ---- */
+.dl2-kpis { display: flex; gap: 10px; flex-wrap: wrap; }
+.dl2-kpi {
+  min-width: 116px; padding: 8px 11px;
+  border: 1px solid var(--line); border-left: 3px solid var(--line2);
+  border-radius: 3px; background: color-mix(in srgb, var(--panel2) 70%, transparent);
+}
+.dl2-kpi[data-tier="p0"] { border-left-color: var(--accent); }
+.dl2-kpi[data-tier="p1"] { border-left-color: var(--yellow); }
+.dl2-kpi[data-tier="p3"] { border-left-color: var(--line2); opacity: .8; }
+.dl2-kpi b { display: block; font: 800 26px/1 var(--font-head), var(--font); letter-spacing: -.02em; }
+.dl2-kpi span { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+/* ---- 空状态：必须说明"为什么空"，不是一句"无数据" ---- */
+.dl2-empty {
+  border: 1px dashed var(--line2); border-radius: 3px;
+  padding: 12px 14px; color: var(--muted); font-size: 12px; line-height: 1.6;
+  background: transparent;
+}
+.dl2-empty b { color: var(--text); display: block; font-size: 13px; margin-bottom: 2px; }
+.dl2-empty[data-tone="ok"] { border-color: color-mix(in srgb, #6fe3b0 40%, var(--line2)); }
+.dl2-empty[data-tone="bad"] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line2)); }
+
+/* ---- 分段筛选（生命周期 / 档位） ---- */
+.dl2-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 10px; }
+.dl2-tab {
+  cursor: pointer; font-size: 11px; padding: 5px 9px;
+  border: 1px solid var(--line2); border-radius: 2px;
+  background: transparent; color: var(--muted);
+}
+.dl2-tab[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.dl2-tab .n { margin-left: 5px; opacity: .75; font-variant-numeric: tabular-nums; }
+
+/* ---- 时间轴块（University OS TODAY 用；周视图的 .wk-* 在 styles.css） ---- */
+.dl2-timeline { position: relative; border-left: 1px solid var(--line); margin-left: 48px; }
+.dl2-hour { position: absolute; left: -48px; width: 42px; text-align: right; font-size: 10px; color: var(--muted); }
+.dl2-hour::after { content: ''; position: absolute; left: 46px; right: -12px; top: 50%; border-top: 1px solid var(--line); opacity: .5; }
+.dl2-block {
+  position: absolute; padding: 2px 6px; border-radius: 3px;
+  background: var(--panel2); border-left: 3px solid var(--line2);
+  overflow: hidden; cursor: pointer;
+}
+.dl2-block[data-origin="confirmed"] { border-left-style: solid; }
+.dl2-block[data-origin="external"]  { border-left-style: solid; background: color-mix(in srgb, #7aa2ff 10%, var(--panel2)); }
+.dl2-block[data-origin="inferred"]  { border-left-style: dashed; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--yellow) 9%, transparent) 0 6px, transparent 6px 12px); border: 1px dashed color-mix(in srgb, var(--yellow) 45%, var(--line2)); border-left-width: 3px; }
+.dl2-block .t { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl2-block .s { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl2-block.is-collapsed .s { display: none; }
+.dl2-block.is-collapsed { padding-top: 0; padding-bottom: 0; display: flex; align-items: center; }
+.dl2-nowline { position: absolute; left: -1px; right: 0; border-top: 2px solid var(--accent2); z-index: 3; }
+.dl2-nowline::before { content: ''; position: absolute; left: -4px; top: -4px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); }
+
+/* ---- 首页顶部注意力带 ---- */
+.dl2-band { margin: 0 0 12px; }
+/* 放进首页卡片网格（dashboard-cards.js 的 6 列 grid）时占整行、排在最前 */
+#dash-cards > .dl2-band { grid-column: 1 / -1; margin: 0; }
+.dl2-band .dl2-item { padding: 7px 10px; }
+.dl2-band .dl2-kpi { min-width: 104px; padding: 7px 10px; }
+.dl2-band .dl2-item-why { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dl2-band .dl2-sec { margin-bottom: 10px; }
+.dl2-since { display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; font-size: 12px; color: var(--muted); }
+.dl2-since b { font: 800 20px/1 var(--font-head), var(--font); color: var(--text); }
+.dl2-since b[data-tier="p0"] { color: var(--accent2); }
+.dl2-since b[data-tier="p1"] { color: var(--yellow); }
+
+/* ---- 单列排布（避免每张卡都争夺注意力） ---- */
+.dl2-col { display: flex; flex-direction: column; gap: 12px; }
+.dl2-row2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 1180px) { .dl2-row2 { grid-template-columns: 1fr; } }
+.dl2-muted { color: var(--muted); }
+.dl2-dim { opacity: .72; }
+.dl2-mono { font-variant-numeric: tabular-nums; }

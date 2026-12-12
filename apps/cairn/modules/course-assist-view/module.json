@@ -1,0 +1,20 @@
+{
+  "schema": "module.v1",
+  "id": "course-assist-view",
+  "name": "课程资料与巩固",
+  "sub": "课件 · 巩固 · 考前",
+  "version": "0.3.0",
+  "kind": "view",
+  "icon": "📚",
+  "order": 20,
+  "author": { "name": "OS Contributors" },
+  "license": "MIT",
+  "entry": { "view": "view.js", "readme": "README.md" },
+  "data": { "reads": ["course_materials", "study_files", "modules", "localdirs"], "writes": [], "tables": [] },
+  "permissions": [],
+  "config": [],
+  "settings": true,
+  "nav": false,
+  "merged_into": "learning-hub",
+  "requires": { "app": ">=1.0", "agent": false }
+}

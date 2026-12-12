@@ -1,0 +1,293 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "completion-authority.v1.schema.json",
+  "title": "completion-authority.v1 (Cairn normalized view model)",
+  "description": "The ONLY shape the Cairn tasks UI may consume for completion authority. Produced by normalizeSupervision()/normalizeRow() in public/completion-authority.js (Codex-owned) from the uos.task_supervision.v1 payload. Invariant: verified is true only when state=DONE AND authority in {machine_verified, machine_and_user} AND machineChecked=true AND evidenceIds is non-empty.",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "rows",
+    "counts",
+    "warnings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "completion-authority.v1"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "available",
+        "schema",
+        "transport"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "schema": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "generatedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transport": {
+          "enum": [
+            "capability",
+            "endpoint",
+            "injected",
+            "fixture",
+            "none"
+          ]
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/row"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "DONE",
+        "PARTIAL",
+        "BLOCKED",
+        "UNKNOWN",
+        "verified",
+        "claimed",
+        "unknownAuthority"
+      ],
+      "properties": {
+        "DONE": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "PARTIAL": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "BLOCKED": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "UNKNOWN": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "claimed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknownAuthority": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "definitions": {
+    "row": {
+      "type": "object",
+      "required": [
+        "ref",
+        "state",
+        "authority",
+        "verified",
+        "machineChecked",
+        "evidenceIds",
+        "missing",
+        "claim",
+        "degraded"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "enum": [
+            "DONE",
+            "PARTIAL",
+            "BLOCKED",
+            "UNKNOWN"
+          ]
+        },
+        "authority": {
+          "enum": [
+            "machine_verified",
+            "machine_and_user",
+            "user_claim",
+            "none",
+            "unknown"
+          ]
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "machineChecked": {
+          "type": "boolean"
+        },
+        "confidence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "claim": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "text",
+                "source",
+                "machineVerified"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "evidenceId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "machineVerified": {
+                  "const": false
+                }
+              }
+            }
+          ]
+        },
+        "hasContract": {
+          "type": "boolean"
+        },
+        "why": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "legacyAuthority": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "raw unknown authority value, kept for diagnostics; never renders as verified"
+        },
+        "degraded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "description": "Contract invariant: verified implies DONE + machine authority + machineChecked + evidence.",
+          "if": {
+            "properties": {
+              "verified": {
+                "const": true
+              }
+            },
+            "required": [
+              "verified"
+            ]
+          },
+          "then": {
+            "properties": {
+              "state": {
+                "const": "DONE"
+              },
+              "authority": {
+                "enum": [
+                  "machine_verified",
+                  "machine_and_user"
+                ]
+              },
+              "machineChecked": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "description": "Contract invariant: user_claim and none/unknown are never verified.",
+          "if": {
+            "properties": {
+              "authority": {
+                "enum": [
+                  "user_claim",
+                  "none",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "authority"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verified": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

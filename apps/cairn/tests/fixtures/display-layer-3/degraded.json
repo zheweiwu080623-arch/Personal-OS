@@ -1,0 +1,102 @@
+{
+  "schema": "attention.v1",
+  "generated_at": "2026-10-23T02:00:00.000Z",
+  "meta": {
+    "now": 1792720800000,
+    "now_key": "2026-10-23",
+    "tz": "local",
+    "window_hours": 72
+  },
+  "now": {
+    "total": 0,
+    "items": []
+  },
+  "today": {
+    "date": "2026-10-23",
+    "blocks": [],
+    "all_day": 0,
+    "conflicts": 0,
+    "undated_count": 0,
+    "load": {}
+  },
+  "inbox": {
+    "total": 0,
+    "active": 0,
+    "counts": {
+      "ACTIVE": 0,
+      "SCHEDULED": 0,
+      "WAITING": 0,
+      "RESOLVED": 0,
+      "ARCHIVED": 0
+    },
+    "tiers": {
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "tiers_active": {
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "items": []
+  },
+  "undated": {
+    "total": 20,
+    "counts": {
+      "triage": 8,
+      "needs_decision": 10,
+      "stale": 2,
+      "archived": 0
+    },
+    "items": []
+  },
+  "system": {
+    "state": "bad",
+    "sources": [
+      {
+        "id": "canvas",
+        "label": "canvas",
+        "state": "down",
+        "last_sync": 1792612800000,
+        "age_hours": 30,
+        "detail": "API 401 授权失败"
+      },
+      {
+        "id": "email",
+        "label": "email",
+        "state": "down",
+        "last_sync": 1792540800000,
+        "age_hours": 50,
+        "detail": "连接超时"
+      },
+      {
+        "id": "feishu",
+        "label": "feishu",
+        "state": "unknown",
+        "last_sync": null,
+        "age_hours": null,
+        "detail": ""
+      }
+    ],
+    "counts": {
+      "ok": 0,
+      "stale": 0,
+      "down": 2,
+      "unknown": 1
+    }
+  },
+  "counts": {
+    "p0": 0,
+    "p1": 0,
+    "overdue": 0,
+    "due_today": 0,
+    "undated": 0,
+    "inbox_active": 0,
+    "inbox_waiting": 0,
+    "inbox_archived": 0,
+    "conflicts": 0
+  }
+}

@@ -1,0 +1,337 @@
+{
+  "schema": "attention.v1",
+  "generated_at": "2026-10-23T02:00:00.000Z",
+  "meta": {
+    "now": 1792720800000,
+    "now_key": "2026-10-23",
+    "tz": "local",
+    "window_hours": 72
+  },
+  "now": {
+    "total": 6,
+    "items": [
+      {
+        "id": "task:fixture-ef1b1f",
+        "ref_kind": "task",
+        "ref_id": "canvas-a4",
+        "tier": "p0",
+        "title": "Canvas · Honors Mathematics II · Assignment 4（合成 fixture）",
+        "subtitle": "明天 23:59 截止",
+        "why": "明天 23:59 截止 · Canvas 显示未提交",
+        "reasons": [
+          {
+            "code": "due-1d",
+            "label": "明天内到期"
+          },
+          {
+            "code": "unsubmitted",
+            "label": "Canvas 未提交"
+          }
+        ],
+        "due_at": "2026-10-24T23:59",
+        "days_left": 1,
+        "source": "fixture:canvas",
+        "authority": "cairn",
+        "confidence": null,
+        "actions": [],
+        "meta": {},
+        "canonical_item_id": null,
+        "source_refs": null,
+        "evidence_refs": null
+      },
+      {
+        "id": "task:fixture-0ed18c",
+        "ref_kind": "notification",
+        "ref_id": "feishu-decision",
+        "tier": "p1",
+        "title": "飞书 · 需要你决定：周三组会是否改到周四（合成 fixture）",
+        "subtitle": "已等待 2 天",
+        "why": "等待你确认 · 已 2 天没有回复",
+        "reasons": [
+          {
+            "code": "needs-decision",
+            "label": "需要你决定"
+          }
+        ],
+        "due_at": null,
+        "days_left": null,
+        "source": "fixture:feishu",
+        "authority": "cairn",
+        "confidence": null,
+        "actions": [],
+        "meta": {},
+        "canonical_item_id": null,
+        "source_refs": null,
+        "evidence_refs": null
+      },
+      {
+        "id": "task:fixture-6e9798",
+        "ref_kind": "task",
+        "ref_id": "p1-other",
+        "tier": "p1",
+        "title": "P1 重要但不紧急的事项（合成 fixture）",
+        "subtitle": "",
+        "why": "3 天内到期",
+        "reasons": [
+          {
+            "code": "due-3d",
+            "label": "3 天内到期"
+          }
+        ],
+        "due_at": "2026-10-26T12:00",
+        "days_left": 3,
+        "source": "fixture",
+        "authority": "cairn",
+        "confidence": null,
+        "actions": [],
+        "meta": {},
+        "canonical_item_id": null,
+        "source_refs": null,
+        "evidence_refs": null
+      },
+      {
+        "id": "task:fixture-1f7d78",
+        "ref_kind": "task",
+        "ref_id": "p0-other",
+        "tier": "p0",
+        "title": "P0 逾期的另一件事（合成 fixture）",
+        "subtitle": "",
+        "why": "已逾期 2 天 · 优先级高",
+        "reasons": [
+          {
+            "code": "overdue",
+            "label": "已逾期 2 天"
+          }
+        ],
+        "due_at": "2026-10-21",
+        "days_left": -2,
+        "source": "fixture",
+        "authority": "cairn",
+        "confidence": null,
+        "actions": [],
+        "meta": {},
+        "canonical_item_id": null,
+        "source_refs": null,
+        "evidence_refs": null
+      },
+      {
+        "id": "task:fixture-6f1271",
+        "ref_kind": "event",
+        "ref_id": "conflict-1",
+        "tier": "p1",
+        "title": "P1 待确认的日程冲突（合成 fixture）",
+        "subtitle": "",
+        "why": "同一时间有两件事",
+        "reasons": [
+          {
+            "code": "conflict",
+            "label": "时间冲突"
+          }
+        ],
+        "due_at": null,
+        "days_left": null,
+        "source": "fixture",
+        "authority": "cairn",
+        "confidence": null,
+        "actions": [],
+        "meta": {},
+        "canonical_item_id": null,
+        "source_refs": null,
+        "evidence_refs": null
+      },
+      {
+        "id": "task:fixture-c9f303",
+        "ref_kind": "notification",
+        "ref_id": "p2-update",
+        "tier": "p2",
+        "title": "P2 普通更新：不应出现在 NOW（合成 fixture）",
+        "subtitle": "",
+        "why": "普通更新",
+        "reasons": [],
+        "due_at": null,
+        "days_left": null,
+        "source": "fixture:email",
+        "authority": "cairn",
+        "confidence": null,
+        "actions": [],
+        "meta": {},
+        "canonical_item_id": null,
+        "source_refs": null,
+        "evidence_refs": null
+      }
+    ]
+  },
+  "today": {
+    "date": "2026-10-23",
+    "blocks": [
+      {
+        "id": "course:fix-1",
+        "ref_kind": "course",
+        "ref_id": "fix-1",
+        "title": "高等数学（合成 fixture）",
+        "start": "2026-10-23T11:00",
+        "end": "2026-10-23T11:45",
+        "start_min": 660,
+        "end_min": 705,
+        "all_day": false,
+        "origin": "external",
+        "origin_label": "课表",
+        "color": "#64748b",
+        "source": "fixture:course",
+        "authority": "cairn",
+        "confidence": "HIGH",
+        "conflict": false
+      },
+      {
+        "id": "event:fix-2",
+        "ref_kind": "event",
+        "ref_id": "fix-2",
+        "title": "组会（你已确认，合成 fixture）",
+        "start": "2026-10-23T12:00",
+        "end": "2026-10-23T13:00",
+        "start_min": 720,
+        "end_min": 780,
+        "all_day": false,
+        "origin": "confirmed",
+        "origin_label": "手动日程",
+        "color": "#4f7cff",
+        "source": "fixture",
+        "authority": "cairn",
+        "confidence": "HIGH",
+        "conflict": false
+      },
+      {
+        "id": "event:fix-3",
+        "ref_kind": "event",
+        "ref_id": "fix-3",
+        "title": "系统建议的复习块（合成 fixture）",
+        "start": "2026-10-23T14:00",
+        "end": "2026-10-23T15:00",
+        "start_min": 840,
+        "end_min": 900,
+        "all_day": false,
+        "origin": "inferred",
+        "origin_label": "系统建议",
+        "color": "#f59e0b",
+        "source": "fixture",
+        "authority": "cairn",
+        "confidence": "MEDIUM",
+        "conflict": false
+      },
+      {
+        "id": "event:fix-past",
+        "ref_kind": "event",
+        "ref_id": "fix-past",
+        "title": "已结束的课（合成 fixture）",
+        "start": "2026-10-23T09:00",
+        "end": "2026-10-23T09:45",
+        "start_min": 540,
+        "end_min": 585,
+        "all_day": false,
+        "origin": "external",
+        "source": "fixture",
+        "conflict": false
+      },
+      {
+        "id": "event:fix-allday",
+        "ref_kind": "event",
+        "ref_id": "fix-allday",
+        "title": "全天事项（合成 fixture）",
+        "start": "2026-10-23",
+        "end": "2026-10-24",
+        "start_min": 0,
+        "end_min": 0,
+        "all_day": true,
+        "origin": "external",
+        "source": "fixture",
+        "conflict": false
+      }
+    ],
+    "all_day": 1,
+    "conflicts": 0,
+    "undated_count": 20,
+    "load": {
+      "total_min": 480
+    }
+  },
+  "inbox": {
+    "total": 47,
+    "active": 7,
+    "counts": {
+      "ACTIVE": 7,
+      "SCHEDULED": 3,
+      "WAITING": 12,
+      "RESOLVED": 5,
+      "ARCHIVED": 20
+    },
+    "tiers": {
+      "p0": 1,
+      "p1": 2,
+      "p2": 2,
+      "p3": 2
+    },
+    "tiers_active": {
+      "p0": 1,
+      "p1": 2,
+      "p2": 2,
+      "p3": 2
+    },
+    "items": []
+  },
+  "undated": {
+    "total": 20,
+    "counts": {
+      "triage": 8,
+      "needs_decision": 10,
+      "stale": 2,
+      "archived": 0
+    },
+    "items": []
+  },
+  "system": {
+    "state": "warn",
+    "sources": [
+      {
+        "id": "canvas",
+        "label": "canvas",
+        "state": "stale",
+        "last_sync": 1792659600000,
+        "age_hours": 17,
+        "detail": ""
+      },
+      {
+        "id": "email",
+        "label": "email",
+        "state": "ok",
+        "last_sync": 1792713600000,
+        "age_hours": 2,
+        "detail": ""
+      },
+      {
+        "id": "feishu",
+        "label": "feishu",
+        "state": "unknown",
+        "last_sync": null,
+        "age_hours": null,
+        "detail": ""
+      }
+    ],
+    "counts": {
+      "ok": 1,
+      "stale": 1,
+      "down": 0,
+      "unknown": 1
+    }
+  },
+  "counts": {
+    "p0": 1,
+    "p1": 2,
+    "overdue": 1,
+    "due_today": 1,
+    "undated": 20,
+    "inbox_active": 7,
+    "inbox_waiting": 12,
+    "inbox_archived": 25,
+    "conflicts": 0
+  }
+}

@@ -1,0 +1,116 @@
+/* ==========================================================================
+   display-layer-3-inbox.css —— 收件箱生命周期页（recommend-notifications）L3
+   命名空间 dl3i-；复用 display-layer-2.css 的 dl2- 基元与 display-layer-3.css
+   的 dl3-（gap / detail-grid / muted / src-chip）。只补这一页的版式：
+     · 来源状态带（stale/error 与“没有新内容”视觉分开）
+     · 生命周期导航（默认「需要我处理」）
+     · P0/P1 主列表 + P2/P3 默认折叠
+     · 条目详情（来源/更新时间/推断依据/证据/关联任务/契约缺口）
+     · 契约缺口表 + 空/降级状态
+   一个主滚动沿用 #main；这里不新增 overflow 容器。
+   ========================================================================== */
+
+/* ---------- 页头：结论条之后的来源状态带 ---------- */
+.dl3i-src {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line2);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--panel2) 75%, transparent);
+}
+.dl3i-src[data-src-tone="ok"] { border-left-color: #2f6b4f; }
+.dl3i-src[data-src-tone="warn"] {
+  border-left-color: var(--yellow);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--yellow) 7%, var(--panel2)), var(--panel2) 70%);
+}
+.dl3i-src[data-src-tone="bad"] {
+  border-left-color: var(--accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, var(--panel2)), var(--panel2) 70%);
+}
+.dl3i-src-head { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+.dl3i-src-line { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dl3i-src-note { margin-top: 5px; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+.dl3i-src[data-src-tone="warn"] .dl3i-src-note { color: var(--yellow); }
+.dl3i-src[data-src-tone="bad"] .dl3i-src-note { color: #ffb3b3; }
+
+/* ---------- 生命周期导航：默认 tab = 需要我处理 ---------- */
+.dl3i-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 8px; }
+.dl3i-tab { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 10px; }
+.dl3i-tab-hint { font-size: 9.5px; letter-spacing: .06em; opacity: .62; }
+.dl3i-tab[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
+.dl3i-gapn { color: var(--yellow); border: 1px dashed color-mix(in srgb, var(--yellow) 55%, var(--line2)); padding: 1px 5px; border-radius: 2px; font-size: 9.5px; }
+
+/* ---------- 默认「需要我处理」：主列表 + 折叠区 ---------- */
+#rn-focus .dl2-item { margin-bottom: 8px; }
+#rn-focus .dl2-item[data-tier="p0"] .dl2-item-title { font-size: 14px; }
+
+.dl3i-fold {
+  margin: 10px 0 0;
+  border: 1px dashed var(--line2);
+  border-radius: 2px;
+  background: color-mix(in srgb, #ffffff 1.5%, transparent);
+}
+.dl3i-fold > summary {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  padding: 8px 11px; cursor: pointer; list-style: none;
+}
+.dl3i-fold > summary::-webkit-details-marker { display: none; }
+.dl3i-fold > summary::before { content: '▸'; color: var(--muted); font-size: 10px; }
+.dl3i-fold[open] > summary::before { content: '▾'; }
+.dl3i-fold-title { font-size: 12px; font-weight: 650; color: var(--text); }
+.dl3i-fold-hint { font-size: 10.5px; color: var(--muted); }
+.dl3i-fold[data-dl3-fold="p3"] .dl3i-fold-title { opacity: .82; }
+.dl3i-fold-body { padding: 2px 11px 10px; }
+.dl3i-fold-body .dl2-item { margin-bottom: 6px; }
+
+/* ---------- 条目详情（来源 / 更新时间 / 推断依据 / 证据 / 关联任务） ---------- */
+.dl3i-detail { margin-top: 6px; }
+.dl3i-detail > summary { font-size: 11px; color: var(--muted); cursor: pointer; list-style: none; border-bottom: 1px dotted var(--line2); display: inline-block; padding-bottom: 1px; }
+.dl3i-detail > summary::-webkit-details-marker { display: none; }
+.dl3i-detail > summary::before { content: '▸ '; }
+.dl3i-detail[open] > summary::before { content: '▾ '; }
+.dl3i-detail[open] > summary { color: var(--text); }
+.dl3i-detail .dl3-detail-grid { margin-top: 7px; }
+.dl3i-detail .dl3-gap { margin: 1px 2px 1px 0; }
+
+/* ---------- 已合并到任务：契约缺口面板 ---------- */
+.dl3i-gapbox { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.dl3i-gap-list { margin: 4px 0 0 16px; padding: 0; }
+.dl3i-gap-list li { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin: 3px 0; }
+.dl3i-gap-list code, .dl3i-merged-ref code { font-size: 10.5px; color: var(--text); background: color-mix(in srgb, #ffffff 5%, transparent); padding: 1px 4px; border-radius: 2px; }
+.dl3i-merged-group { margin: 8px 0 0; }
+.dl3i-merged-ref { font-size: 11.5px; color: var(--muted); padding: 4px 0; border-bottom: 1px dotted var(--line2); }
+
+/* ---------- 字段需求表 ---------- */
+.dl3i-gap-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px; }
+.dl3i-gap-table th { text-align: left; font-weight: 600; color: var(--muted); padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); }
+.dl3i-gap-table td { padding: 4px 8px 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); vertical-align: top; }
+.dl3i-gap-table code { font-size: 10px; color: var(--muted); }
+
+/* ---------- 空 / 加载 / 降级 ---------- */
+.dl3i-loading { display: flex; flex-direction: column; gap: 4px; }
+.dl3i-empty-warn { margin-top: 6px; padding-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--accent) 40%, var(--line2)); color: #ffb3b3; }
+.dl3i-empty-ok { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line2); color: var(--muted); }
+
+
+/* ---------- 页头压缩（同一屏尽量多看到 P0/P1） ---------- */
+.dl3i-kpi-wrap.is-compact { margin-top: 2px; }
+.dl3i-kpi-wrap.is-compact .dl2-kpi { min-width: 0; padding: 4px 9px; }
+.dl3i-kpi-wrap.is-compact .dl2-kpi b { font-size: 18px; }
+.dl3i-kpi-wrap.is-compact .dl2-kpi span { font-size: 10px; margin-top: 2px; }
+#rn-head.dl2-sec { padding-top: 9px; padding-bottom: 9px; margin-bottom: 8px; }
+#rn-head .dl2-sec-h { margin-bottom: 5px; }
+#rn-head .dl2-sec-sub { margin: -1px 0 6px; }
+.dl3i-src { padding: 7px 10px; margin-bottom: 8px; }
+.dl3i-src-note { margin-top: 3px; }
+.dl3i-tabs { margin: 0 0 6px; }
+#rn-focus { padding-top: 9px; }
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 1400px) {
+  .dl3i-src-head { gap: 6px 10px; }
+  .dl3i-tab { padding: 5px 8px; }
+  .dl3i-tab-hint { display: none; }
+  .dl3i-fold > summary { padding: 7px 9px; }
+}

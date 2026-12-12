@@ -1,0 +1,163 @@
+/* ==========================================================================
+   display-layer-3-timeline.css —— Timeline / TODAY 的 L3 显示层（2026-10-23）
+   范围：日程页（月/周/日）与 TODAY 的「今天的安排」。
+   原则：
+     · 一页一个主滚动：本文件不新增任何 overflow:auto/scroll 容器；
+       .week-wrap / .week-days / .week-day / .wd-body / .timeline / .tl-body
+       都只负责几何裁切，不产生第二个滚动条。
+     · 事件矩形由 public/schedule-layout.js 决定；这里只负责长相与语义标签。
+     · 承诺/建议语义：data-cf = user_confirmed / calendar_fact / system_proposed /
+       inferred / unknown；缺契约字段时一律显示「确认未知」，绝不靠颜色暗示"已确认"。
+   CSS 只引用既有主题变量，不新增颜色体系。
+   ========================================================================== */
+
+/* ---- 单一滚动上下文守卫（只做防御，不制造滚动容器） ---- */
+.week-wrap, .week-days, .week-time, .week-day, .wd-body,
+.timeline, .tl-time, .tl-body { min-width: 0; }
+.week-wrap { max-width: 100%; }
+.tl-body, .wd-body { isolation: isolate; }
+
+/* ---- 契约缺口说明条（页面级） ---- */
+.dl3-sched-bar { margin: 0 0 12px; }
+.dl3-sched-note {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line2);
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  padding: 8px 11px 9px;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+/* 注意：.dl3-gap 是 Lead 的“未接入”chip（display-layer-3.css），这里不能复用那个类名，
+   否则说明条会继承 chip 的边框/黄色文字。容器用 .dl3-gap-note。 */
+.dl3-sched-note .dl3-gap-note {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  font-size: 11.5px; line-height: 1.55; color: var(--muted);
+}
+.dl3-gap-k {
+  flex: 0 0 auto;
+  font: 800 10px/1.2 var(--font-head), var(--font);
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--yellow);
+  border: 1px dashed color-mix(in srgb, var(--yellow) 55%, var(--line2));
+  padding: 3px 6px; border-radius: 2px;
+}
+.dl3-gap-note b { color: var(--text); font-weight: 650; }
+.dl3-legend {
+  display: flex; flex-wrap: wrap; gap: 4px 14px;
+  margin-top: 7px; padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-size: 10.5px; color: var(--muted);
+}
+.dl3-lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.dl3-sw { width: 14px; height: 8px; border-radius: 2px; display: inline-block; }
+.dl3-sw-fact { background: var(--panel2); border-left: 3px solid #7aa2ff; }
+.dl3-sw-proposed { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--yellow) 16%, transparent) 0 4px, transparent 4px 8px); border: 1px dashed color-mix(in srgb, var(--yellow) 60%, var(--line2)); }
+.dl3-sw-confirm { background: color-mix(in srgb, #6fe3b0 22%, var(--panel2)); border: 1px solid #6fe3b0; opacity: .9; }
+
+/* ---- 时间块里的确认状态小标签（data-cf 决定颜色/形状） ---- */
+.sched-cf, .tl-cf, .dl3-cf {
+  display: inline-flex; align-items: center;
+  margin-left: 5px; padding: 0 4px; border-radius: 2px;
+  font-size: 9.5px; line-height: 14px; height: 14px;
+  letter-spacing: .02em; white-space: nowrap;
+  border: 1px dashed var(--line2); color: var(--muted);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  vertical-align: middle;
+  pointer-events: none;              /* 点标签 = 点块，仍打开编辑 */
+  max-width: 92px; overflow: hidden; text-overflow: ellipsis;
+}
+.tl-title .sched-cf, .tl-title .tl-cf {
+  display: inline-block; max-width: 96px; overflow: hidden;
+  text-overflow: ellipsis; vertical-align: 1px;
+}
+[data-cf="calendar_fact"] > .sched-cf,
+[data-cf="calendar_fact"] .tl-cf,
+.dl3-cf[data-cf="calendar_fact"] {
+  color: #a8c4ff; border-style: solid; border-color: color-mix(in srgb, #7aa2ff 55%, var(--line2));
+  background: color-mix(in srgb, #7aa2ff 12%, transparent);
+}
+[data-cf="system_proposed"] > .sched-cf,
+[data-cf="system_proposed"] .tl-cf,
+.dl3-cf[data-cf="system_proposed"] {
+  color: var(--yellow); border-style: dashed; border-color: color-mix(in srgb, var(--yellow) 55%, var(--line2));
+  background: color-mix(in srgb, var(--yellow) 9%, transparent);
+}
+[data-cf="inferred"] > .sched-cf,
+[data-cf="inferred"] .tl-cf,
+.dl3-cf[data-cf="inferred"] {
+  color: var(--yellow); border-style: dotted; border-color: color-mix(in srgb, var(--yellow) 55%, var(--line2));
+}
+[data-cf="user_confirmed"] > .sched-cf,
+[data-cf="user_confirmed"] .tl-cf,
+.dl3-cf[data-cf="user_confirmed"] {
+  color: #062018; background: #6fe3b0; border: 1px solid #6fe3b0; font-weight: 700;
+}
+[data-cf="unknown"] > .sched-cf,
+[data-cf="unknown"] .tl-cf,
+.dl3-cf[data-cf="unknown"],
+[data-contract="0"] > .sched-cf {
+  color: var(--muted); border-style: dashed; border-color: var(--line2);
+  background: transparent;
+}
+
+/* ---- 极短时间块（< 30 分钟）：折叠成一行，确认状态退成一个小圆点（文字仍在 DOM/无障碍树里） ---- */
+.wk-event.is-collapsed .sched-cf,
+.wk-course.is-collapsed .sched-cf,
+.tl-item.is-collapsed .tl-cf {
+  display: inline-block; width: 7px; height: 7px; min-width: 7px;
+  height: 7px; padding: 0; margin-left: 4px;
+  border-radius: 50%; overflow: hidden; text-indent: -999px;
+  border: 1px solid currentColor; background: currentColor;
+  opacity: .85; vertical-align: 1px;
+}
+.wk-event.is-collapsed, .wk-course.is-collapsed, .tl-item.is-collapsed {
+  cursor: pointer;
+}
+
+/* ---- 键盘可达 + 焦点可见（AC D：键盘焦点） ---- */
+.wk-course[data-key], .wk-event[data-key], .tl-item[data-key] { cursor: pointer; }
+.wk-course[data-key]:focus-visible,
+.wk-event[data-key]:focus-visible,
+.tl-item[data-key]:focus-visible,
+.wd-body [data-key]:focus-visible,
+.tl-body [data-key]:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 2px;
+  z-index: 7;
+}
+.wk-course[data-key]:focus, .wk-event[data-key]:focus, .tl-item[data-key]:focus { outline: none; }
+
+/* ---- 不进时间网格的事项：只在页脚计数，不伪装成日程 ---- */
+.dl3-outside {
+  margin-top: 10px; padding: 7px 10px;
+  border: 1px dashed var(--line2); border-radius: 3px;
+  font-size: 11px; color: var(--muted); line-height: 1.5;
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+}
+
+/* ---- TODAY「今天的安排」：确认状态与来源类别分开显示 ---- */
+.today-slot .dl3-cf { pointer-events: none; }
+.today-slot[data-cf="unknown"] .dl3-cf { color: var(--muted); }
+.today-slot[data-contract="0"] .dl3-cf { border-style: dashed; }
+#view-today .dl3-sched-note { margin-bottom: 8px; }
+#view-today .dl3-sched-note .dl3-legend { font-size: 10px; }
+
+/* ---- 1366×768 / 窄窗口：收紧留白，但保持 7 列同一条时间线 ---- */
+@media (max-width: 1440px) {
+  .week-days { gap: 4px; }
+  .week-time { width: 40px; flex-basis: 40px; }
+  .dl3-legend { gap: 3px 10px; }
+  .dl3-lg { font-size: 10px; }
+  .dl3-sched-note { padding: 7px 9px; }
+  .sched-cf { max-width: 74px; }
+}
+@media (max-width: 1180px) {
+  .dl3-sw { display: none; }
+  .dl3-legend { gap: 2px 8px; }
+  .week-time { width: 36px; flex-basis: 36px; }
+}
+
+/* 打印/截图不因动画停在起始帧：本文件不引入动画。 */
+@media (prefers-reduced-motion: reduce) {
+  .wk-course, .wk-event, .tl-item { transition: none; }
+}

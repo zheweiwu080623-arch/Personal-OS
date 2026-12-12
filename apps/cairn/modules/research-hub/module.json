@@ -1,0 +1,21 @@
+{
+  "schema": "module.v1",
+  "id": "research-hub",
+  "name": "研究",
+  "sub": "文献 · 问题 · 实验 · Memo",
+  "version": "0.4.0",
+  "kind": "view",
+  "icon": "🔬",
+  "order": 19,
+  "author": { "name": "OS Contributors" },
+  "license": "MIT",
+  "entry": { "view": "view.js", "readme": "README.md" },
+  "data": {
+    "reads": ["research_workspace", "learning_workspace", "course_materials", "localdirs"],
+    "writes": ["research_workspace"],
+    "tables": []
+  },
+  "permissions": [],
+  "config": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}

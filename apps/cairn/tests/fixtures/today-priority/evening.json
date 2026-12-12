@@ -1,0 +1,29 @@
+{
+  "brief": {
+    "schema": "digest.v1",
+    "kind": "evening",
+    "title": "晚报 · 10月31日",
+    "generated_at": "2026-10-31T12:00:00.000Z",
+    "date": "2026-10-31",
+    "weekday": "周六",
+    "counts": {
+      "high": 5,
+      "normal": 80,
+      "low": 40
+    },
+    "stats": {
+      "overdue": 2,
+      "today_due": 3,
+      "today_done": 9,
+      "open_tasks": 140
+    },
+    "advice": [
+      {
+        "id": "evening-only",
+        "level": "high",
+        "text": "晚报结论：先复盘今天完成的实验。"
+      }
+    ],
+    "advice_source": "rules"
+  }
+}

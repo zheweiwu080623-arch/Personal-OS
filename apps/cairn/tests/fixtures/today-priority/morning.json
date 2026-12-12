@@ -1,0 +1,29 @@
+{
+  "brief": {
+    "schema": "digest.v1",
+    "kind": "morning",
+    "title": "早报 · 10月30日",
+    "generated_at": "2026-10-30T00:00:00.000Z",
+    "date": "2026-10-30",
+    "weekday": "周五",
+    "counts": {
+      "high": 8,
+      "normal": 102,
+      "low": 90
+    },
+    "stats": {
+      "overdue": 4,
+      "today_due": 7,
+      "today_done": 4,
+      "open_tasks": 153
+    },
+    "advice": [
+      {
+        "id": "morning-only",
+        "level": "high",
+        "text": "早报结论：先处理课程提交。"
+      }
+    ],
+    "advice_source": "rules"
+  }
+}

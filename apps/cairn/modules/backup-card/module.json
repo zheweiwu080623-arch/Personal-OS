@@ -1,0 +1,17 @@
+{
+  "schema": "module.v1",
+  "id": "backup-card",
+  "name": "数据备份",
+  "version": "0.1.0",
+  "kind": "gadget",
+  "mount_into": "stats",
+  "icon": "💾",
+  "order": 5,
+  "author": { "name": "OS Contributors" },
+  "license": "MIT",
+  "entry": { "view": "view.js", "readme": "README.md" },
+  "data": { "reads": ["backups"], "writes": ["backups"], "tables": [] },
+  "permissions": [],
+  "config": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}

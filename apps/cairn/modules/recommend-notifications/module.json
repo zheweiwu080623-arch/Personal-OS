@@ -1,0 +1,21 @@
+{
+  "schema": "module.v1",
+  "id": "recommend-notifications",
+  "name": "推荐通知",
+  "sub": "收件箱 · 生命周期 · 档位",
+  "version": "0.2.0",
+  "kind": "view",
+  "icon": "📣",
+  "order": 17,
+  "author": { "name": "OS Contributors" },
+  "license": "MIT",
+  "entry": { "view": "view.js", "readme": "README.md" },
+  "data": {
+    "reads": ["notifications", "tasks", "events", "milestones", "academic", "courses", "goals"],
+    "writes": ["notifications", "tasks", "decision_log"],
+    "tables": []
+  },
+  "permissions": [],
+  "config": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}

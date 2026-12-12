@@ -1,0 +1,19 @@
+{
+  "schema": "module.v1",
+  "id": "uos-today",
+  "name": "University OS 摘要",
+  "sub": "今天最值得关注的 3 件事（只读）",
+  "version": "0.1.0",
+  "kind": "gadget",
+  "mount_into": "today",
+  "icon": "🎓",
+  "order": 3,
+  "author": { "name": "OS Contributors" },
+  "license": "MIT",
+  "privacy": "只读 University OS 的摘要（今日重点/截止/风险/缺口），不写任何数据、不发通知。",
+  "entry": { "view": "view.js", "readme": "README.md" },
+  "data": { "reads": [], "writes": [], "tables": [] },
+  "permissions": ["exec:shell"],
+  "config": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}

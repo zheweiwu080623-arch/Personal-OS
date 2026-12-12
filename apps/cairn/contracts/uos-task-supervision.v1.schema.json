@@ -1,0 +1,288 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "uos-task-supervision.v1.schema.json",
+  "title": "uos.task_supervision.v1 (producer payload, as consumed by Cairn)",
+  "description": "University OS supervision.supervise() output (uos.task_supervision.v1). Source of truth: university_os/supervision.py row construction + CAIRN_TASK_STATE_CONTRACT.md. Only ref+state are hard requirements for a consumer: legacy payloads may omit optional fields, and those MUST degrade to unverified in Cairn, never to verified.",
+  "type": "object",
+  "required": [
+    "schema",
+    "data",
+    "generated_at",
+    "notes",
+    "unknowns"
+  ],
+  "properties": {
+    "schema": {
+      "const": "uos.task_supervision.v1"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "rows",
+        "checked",
+        "by_verdict",
+        "needs_contract",
+        "task_source",
+        "contract_drafts",
+        "evidence_window_days",
+        "date"
+      ],
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_verdict": {
+          "type": "object"
+        },
+        "needs_contract": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "contract_drafts": {
+          "type": "array"
+        },
+        "evidence_window_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "no_screen_monitoring": {
+          "type": "boolean"
+        },
+        "task_source": {
+          "type": "object",
+          "required": [
+            "available"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "id_basis": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/row"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "row": {
+      "type": "object",
+      "required": [
+        "ref",
+        "state"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "pattern": "^(ext:cairn:task:|uos:task:)"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "due_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "days_left": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "priority": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "verdict": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Producer internal verdict (COMPLETED/PARTIALLY_COMPLETED/BLOCKED/NO_VERIFIABLE_PROGRESS/UNKNOWN). Diagnostic only; Cairn must not re-derive state from it."
+        },
+        "state": {
+          "enum": [
+            "DONE",
+            "PARTIAL",
+            "BLOCKED",
+            "UNKNOWN"
+          ]
+        },
+        "why": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "basis": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "has_contract": {
+          "type": "boolean"
+        },
+        "machine_checked": {
+          "type": "boolean",
+          "description": "true only when the deterministic evaluator actually ran the criteria. Absent in legacy payloads."
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/criterion"
+          }
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "completion_authority": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "null unless the verdict is COMPLETED. Known values: machine_verified (evidence_only) and machine_and_user (evidence_and_user). Unknown future strings are possible and MUST render as unverified/unknown in Cairn, never as verified."
+        },
+        "claim": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/claim"
+            }
+          ]
+        },
+        "evaluated_at": {
+          "type": "string"
+        },
+        "evidence_hits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "due_changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "causes": {
+          "type": "array"
+        }
+      }
+    },
+    "criterion": {
+      "type": "object",
+      "required": [
+        "id",
+        "judgement"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "judgement": {
+          "enum": [
+            "SATISFIED",
+            "UNSATISFIED",
+            "UNKNOWN",
+            "CONFLICTED"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "required": [
+        "authority",
+        "source",
+        "text",
+        "machine_verified"
+      ],
+      "properties": {
+        "authority": {
+          "const": "user_declared"
+        },
+        "source": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "evidence_id": {
+          "type": "string"
+        },
+        "machine_verified": {
+          "const": false
+        }
+      }
+    }
+  }
+}

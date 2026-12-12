@@ -1,0 +1,17 @@
+{
+  "schema": "module.v1",
+  "id": "getting-started",
+  "name": "从这里开始",
+  "version": "0.1.0",
+  "kind": "gadget",
+  "mount_into": "today",
+  "icon": "🚀",
+  "order": 0,
+  "author": { "name": "OS Contributors" },
+  "license": "MIT",
+  "entry": { "view": "view.js", "readme": "README.md" },
+  "data": { "reads": ["prefs", "brand", "connectors", "agent"], "writes": ["prefs"], "tables": [] },
+  "permissions": [],
+  "config": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}

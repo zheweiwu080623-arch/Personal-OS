@@ -1,0 +1,105 @@
+/* ==========================================================================
+   display-layer-4.css —— Briefing-first Home 布局（Lead 维护）
+   两栏：main（briefing hero / now / system / changes）+ side（upcoming / evening）
+   底部通栏 source strip；沿用现有主题变量，避免新彩色边框堆叠。
+   ========================================================================== */
+#attention-band { display:block; width:100%; grid-column:1 / -1; }
+
+.dl4-home {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(320px, 1fr);
+  gap: 12px;
+  align-items: start;
+  color: var(--text);
+}
+.dl4-main, .dl4-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dl4-slot { min-width: 0; }
+.dl4-slot:empty { display: none; }
+.dl4-source-slot { grid-column: 1 / -1; min-width: 0; }
+
+/* 通用区段（now / upcoming 由 Lead 渲染；面板内部用自己的前缀） */
+.dl4-sec {
+  position: relative;
+  padding: 9px 12px 10px 15px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 94%, transparent), var(--panel));
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line2);
+  border-radius: 3px var(--radius) var(--radius) 3px;
+}
+.dl4-sec[data-accent="hot"] { border-left-color: var(--accent); }
+.dl4-sec-h { display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; margin:0 0 5px; }
+.dl4-kicker {
+  font: 800 9.5px/1.2 var(--font-head), var(--font); letter-spacing:.14em; text-transform:uppercase;
+  color: var(--muted); padding:2px 6px; border:1px solid var(--line2); border-radius:2px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.dl4-h2 { font: 700 15.5px/1.25 var(--font-head), var(--font); margin:0; }
+.dl4-meta { margin-left:auto; font-size:10.5px; color:var(--muted); display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.dl4-muted { color:var(--muted); font-size:10.5px; }
+.dl4-empty { padding:9px 10px; border:1px dashed var(--line2); color:var(--muted); font-size:11.5px; line-height:1.55; }
+.dl4-empty b { color:var(--text); }
+.dl4-empty[data-tone="bad"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--line2)); color:#ffb3b3; }
+
+/* NOW 条目（两条；每条紧凑两行 + 可展开详情） */
+.dl4-now-list { display:flex; flex-direction:column; gap:4px; }
+.dl4-now-item { padding:4px 7px; border:1px solid var(--line); border-radius:3px; background:var(--panel2); }
+.dl4-now-item[data-tier="p0"] { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); border-left:3px solid var(--accent); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, var(--panel2)), var(--panel2) 65%); }
+.dl4-now-item[data-tier="p1"] { border-color: color-mix(in srgb, var(--yellow) 38%, var(--line)); border-left:3px solid var(--yellow); }
+.dl4-now-row1 { display:flex; align-items:baseline; gap:7px; min-width:0; }
+.dl4-now-title { flex:1 1 auto; min-width:0; font-size:12.8px; font-weight:650; line-height:1.35; overflow-wrap:anywhere; }
+.dl4-now-title[data-edit] { cursor:pointer; }
+.dl4-now-title[data-edit]:hover { text-decoration:underline; text-underline-offset:3px; }
+.dl4-now-row2 { display:flex; flex-wrap:wrap; gap:2px 8px; align-items:baseline; margin-top:1px; font-size:10.5px; color:var(--muted); }
+.dl4-now-row2 b { color:var(--text); font-weight:600; }
+.dl4-now-row3 { display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:2px; }
+.dl4-now-details { margin-top:3px; }
+.dl4-now-details > summary { font-size:9.5px; color:var(--muted); cursor:pointer; list-style:none; display:inline-block; }
+.dl4-now-details > summary::-webkit-details-marker { display:none; }
+.dl4-now-details > summary::before { content:'▸ '; }
+.dl4-now-details[open] > summary::before { content:'▾ '; }
+.dl4-detail-grid { display:grid; grid-template-columns:max-content 1fr; gap:2px 10px; margin:5px 0 0; font-size:10.5px; }
+.dl4-detail-grid dt { color:var(--muted); white-space:nowrap; }
+.dl4-detail-grid dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+.dl4-events { margin:5px 0 0; padding:0; list-style:none; font-size:10.5px; }
+.dl4-events li { padding:3px 0; border-top:1px dashed var(--line); color:var(--muted); line-height:1.45; }
+.dl4-events li b { color:var(--text); font-weight:600; }
+.dl4-gaps { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+
+/* Upcoming side */
+.dl4-up { display:flex; flex-direction:column; gap:3px; }
+.dl4-up-row { display:grid; grid-template-columns:82px 1fr auto; gap:7px; align-items:baseline; padding:3px 5px; border-left:2px solid var(--line2); background:color-mix(in srgb,#fff 2%,transparent); }
+.dl4-up-row[data-origin="confirmed"] { border-left-color:#6fe3b0; }
+.dl4-up-row[data-origin="external"] { border-left-color:#7aa2ff; }
+.dl4-up-row[data-origin="inferred"] { border-left-color:var(--yellow); border-left-style:dashed; }
+.dl4-up-time { font-size:10.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.dl4-up-title { font-size:11.5px; min-width:0; overflow-wrap:anywhere; }
+.dl4-up-foot { margin-top:5px; font-size:10.3px; color:var(--muted); display:flex; flex-wrap:wrap; gap:5px 10px; }
+.dl4-up-foot .btn { margin-left:2px; }
+
+/* 底部动作 / 旧版开关 */
+.dl4-actions { display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding-top:4px; border-top:1px dashed var(--line); }
+.dl4-actions .dl4-muted { margin-left:auto; }
+.dl4-legacy-toggle { font-size:10.3px; color:var(--muted); background:transparent; border:1px dashed var(--line2); border-radius:2px; padding:3px 7px; cursor:pointer; }
+.dl4-legacy-toggle:hover { color:var(--text); border-color:var(--muted); }
+
+/* 首屏策略：简报必须完整可见；以下媒体查询只压缩间距，不隐藏 hero */
+@media (max-width: 1500px) {
+  .dl4-home { gap: 9px; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
+  .dl4-main, .dl4-side { gap: 8px; }
+  .dl4-sec { padding: 8px 10px 9px 13px; }
+  .dl4-h2 { font-size: 14.5px; }
+}
+@media (max-height: 880px) {
+  body:has(#view-today.home-v4.active:not(.home-v3-legacy)) #main { padding-top: 8px; padding-bottom: 6px; }
+  .dl4-home { gap: 7px; }
+  .dl4-main, .dl4-side { gap: 7px; }
+  .dl4-sec { padding: 7px 9px 8px 12px; }
+  .dl4-now-title { font-size: 12.2px; }
+  .dl4-now-item { padding: 6px 8px; }
+  .dl4-actions { padding-top: 5px; }
+}
+/* 单主滚动：home 内容不创建内部滚动容器（面板自己的 details 不算） */
+#view-today.home-v4 { overflow: visible; }
+
+.dl4-actions .btn.small { font-size:10.3px; padding:3px 7px; }
+.dl4-sec .dl4-sec-h { margin-bottom:4px; }

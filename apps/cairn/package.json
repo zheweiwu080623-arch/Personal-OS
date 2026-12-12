@@ -1,0 +1,24 @@
+{
+  "name": "cairn",
+  "version": "1.2.0",
+  "appVersion": "Vol.2.6",
+  "description": "Cairn —— 本地优先的个人信息与生活规划平台：把外部信息（Canvas / 邮箱 / 论文 / 日历）汇进来，再据此安排日程、任务与提醒。任何 agent 都能驱动它。",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "desktop": "node launcher.mjs",
+    "cli": "node bin/cairn.mjs"
+  },
+  "bin": {
+    "cairn": "bin/cairn.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "dompurify": "^3.2.7",
+    "katex": "^0.16.22",
+    "marked": "^16.4.2"
+  }
+}

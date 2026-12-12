@@ -1,0 +1,17 @@
+{
+  "schema": "module.v1",
+  "id": "agent-connect",
+  "name": "Agent / 模型接入",
+  "version": "0.1.0",
+  "kind": "gadget",
+  "mount_into": "connectors",
+  "icon": "🤖",
+  "order": 6,
+  "author": { "name": "OS Contributors" },
+  "license": "MIT",
+  "entry": { "view": "view.js", "readme": "README.md" },
+  "data": { "reads": ["agent"], "writes": ["agent"], "tables": [] },
+  "permissions": ["network:outbound"],
+  "config": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}

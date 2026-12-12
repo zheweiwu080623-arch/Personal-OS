@@ -1,0 +1,814 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "attention.v1 —— Display Layer 2.0 只读注意力投影",
+  "description": "GET /api/attention 的输出。只读投影：不建表、不写权威数据、不做完成判定。tier/lifecycle 是既有字段的显式映射（见 lib/attention.mjs 顶部注释），前端只负责显示，不重新排序或打分。",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated_at",
+    "now",
+    "today",
+    "inbox",
+    "undated",
+    "system",
+    "counts"
+  ],
+  "properties": {
+    "schema": {
+      "const": "attention.v1"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "now": {
+          "type": "number"
+        },
+        "now_key": {
+          "type": "string"
+        },
+        "tz": {
+          "type": "string"
+        },
+        "window_hours": {
+          "type": "number"
+        }
+      }
+    },
+    "now": {
+      "type": "object",
+      "required": [
+        "total",
+        "items",
+        "tiers"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "description": "P0+P1 条目数"
+        },
+        "tiers": {
+          "$ref": "#/definitions/tiers"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/attentionItem"
+          }
+        }
+      }
+    },
+    "today": {
+      "type": "object",
+      "required": [
+        "date",
+        "blocks",
+        "all_day",
+        "conflicts",
+        "undated_count",
+        "load"
+      ],
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/block"
+          },
+          "description": "只有具体时刻的块；全天/无日期不进网格"
+        },
+        "all_day": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/block"
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "a": {
+                "type": "string"
+              },
+              "b": {
+                "type": "string"
+              },
+              "start_min": {
+                "type": "number"
+              },
+              "end_min": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "undated_count": {
+          "type": "integer"
+        },
+        "load": {
+          "type": "object",
+          "properties": {
+            "timed_minutes": {
+              "type": "number"
+            },
+            "count": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "inbox": {
+      "type": "object",
+      "required": [
+        "total",
+        "active",
+        "counts",
+        "tiers",
+        "items"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "active": {
+          "type": "integer",
+          "description": "= counts.ACTIVE；活动注意力面只算 ACTIVE"
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "ACTIVE": {
+              "type": "integer"
+            },
+            "SCHEDULED": {
+              "type": "integer"
+            },
+            "WAITING": {
+              "type": "integer"
+            },
+            "RESOLVED": {
+              "type": "integer"
+            },
+            "ARCHIVED": {
+              "type": "integer"
+            }
+          }
+        },
+        "tiers": {
+          "$ref": "#/definitions/tiers"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/inboxItem"
+          }
+        }
+      }
+    },
+    "undated": {
+      "type": "object",
+      "required": [
+        "total",
+        "counts",
+        "items"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "triage": {
+              "type": "integer"
+            },
+            "needs_decision": {
+              "type": "integer"
+            },
+            "stale": {
+              "type": "integer"
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/undatedItem"
+          }
+        }
+      }
+    },
+    "observations": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/attentionItem"
+          }
+        }
+      }
+    },
+    "system": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "ok",
+            "warn",
+            "error"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "ok",
+                  "stale",
+                  "down",
+                  "unknown"
+                ]
+              },
+              "last_sync": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "age_hours": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "counts": {
+          "type": "object"
+        }
+      }
+    },
+    "counts": {
+      "type": "object"
+    }
+  },
+  "definitions": {
+    "tiers": {
+      "type": "object",
+      "properties": {
+        "p0": {
+          "type": "integer"
+        },
+        "p1": {
+          "type": "integer"
+        },
+        "p2": {
+          "type": "integer"
+        },
+        "p3": {
+          "type": "integer"
+        }
+      }
+    },
+    "attentionItem": {
+      "type": "object",
+      "required": [
+        "id",
+        "ref_kind",
+        "tier",
+        "title",
+        "why",
+        "reasons",
+        "actions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "ref_kind": {
+          "enum": [
+            "task",
+            "notification",
+            "conflict",
+            "approval",
+            "source",
+            "observation"
+          ]
+        },
+        "ref_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tier": {
+          "enum": [
+            "p0",
+            "p1",
+            "p2",
+            "p3"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "canonical_item_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "related_task_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dedup_reason": {
+          "type": "string"
+        },
+        "action_required": {
+          "type": "boolean"
+        },
+        "why_now": {
+          "type": "string"
+        },
+        "next_action": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_kind": {
+          "type": "string"
+        },
+        "last_changed_at": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/reason"
+          }
+        },
+        "due_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "days_left": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "authority": {
+          "enum": [
+            "cairn",
+            "uos"
+          ]
+        },
+        "confidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            null
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "动作码：open_task/schedule/defer/archive/open_calendar/open_approval/open_pending/open_notification；不认识的码忽略"
+        },
+        "meta": {
+          "type": "object"
+        }
+      }
+    },
+    "reason": {
+      "type": "object",
+      "required": [
+        "code",
+        "label"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "delta": {
+          "type": "number"
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "id",
+        "ref_kind",
+        "title",
+        "start",
+        "end",
+        "origin"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "ref_kind": {
+          "enum": [
+            "event",
+            "task",
+            "course",
+            "notification"
+          ]
+        },
+        "ref_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "canonical_item_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dedup_reason": {
+          "type": "string"
+        },
+        "action_required": {
+          "type": "boolean"
+        },
+        "why_now": {
+          "type": "string"
+        },
+        "next_action": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_kind": {
+          "type": "string"
+        },
+        "last_changed_at": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "start": {
+          "type": "string",
+          "description": "本地时间 YYYY-MM-DDTHH:MM"
+        },
+        "end": {
+          "type": "string"
+        },
+        "start_min": {
+          "type": "number"
+        },
+        "end_min": {
+          "type": "number"
+        },
+        "all_day": {
+          "type": "boolean"
+        },
+        "origin": {
+          "enum": [
+            "confirmed",
+            "external",
+            "inferred"
+          ]
+        },
+        "origin_label": {
+          "type": "string"
+        },
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "authority": {
+          "enum": [
+            "cairn",
+            "uos"
+          ]
+        },
+        "confidence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "conflict": {
+          "type": "boolean"
+        }
+      }
+    },
+    "inboxItem": {
+      "type": "object",
+      "required": [
+        "id",
+        "tier",
+        "lifecycle",
+        "title",
+        "source",
+        "reasons"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "tier": {
+          "enum": [
+            "p0",
+            "p1",
+            "p2",
+            "p3"
+          ]
+        },
+        "lifecycle": {
+          "enum": [
+            "ACTIVE",
+            "SCHEDULED",
+            "WAITING",
+            "RESOLVED",
+            "ARCHIVED"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "source_raw": {
+          "type": "string"
+        },
+        "age_hours": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "created_at": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "trigger_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "has_deadline": {
+          "type": "boolean"
+        },
+        "days_left": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "quadrant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quadrant_label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "band": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "why": {
+          "type": "string"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/reason"
+          }
+        },
+        "superseded_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "undatedItem": {
+      "type": "object",
+      "required": [
+        "id",
+        "ref_id",
+        "title",
+        "state",
+        "age_days",
+        "reasons"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "ref_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "age_days": {
+          "type": "number"
+        },
+        "state": {
+          "enum": [
+            "triage",
+            "needs_decision",
+            "stale"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/reason"
+          }
+        },
+        "proposal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "start",
+                "end",
+                "confidence",
+                "basis"
+              ],
+              "properties": {
+                "start": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "enum": [
+                    "HIGH",
+                    "MEDIUM",
+                    "LOW"
+                  ]
+                },
+                "basis": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "rationale": {
+                  "type": "string"
+                }
+              }
+            }
+          ],
+          "description": "null = 算不出建议时段（缺足够信息）；有值时也是系统建议，不是用户承诺"
+        },
+        "proposal_note": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

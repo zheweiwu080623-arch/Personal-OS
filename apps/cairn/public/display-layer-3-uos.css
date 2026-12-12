@@ -1,0 +1,245 @@
+/* ==========================================================================
+   display-layer-3-uos.css —— University OS / SYSTEM（L3）页面专属版式
+   命名空间 uos3-；复用 display-layer-2.css 的 dl2-sec / dl2-chip / dl2-kicker
+   与 display-layer-3.css 的 dl3-gap / dl3-empty / dl3-sub / dl3-details。
+   目标：首屏先给“状态判断”，然后才是证据链与来源；不是第二个 TODAY。
+   ========================================================================== */
+
+.uos3 { color: var(--text); }
+.uos3 .uos3-sec { margin: 0 0 12px; }
+.uos3-sec#uos-sec-state { padding-bottom: 12px; }
+
+/* ---------- 页头 ---------- */
+.uos3-head { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; padding: 10px 2px 8px; }
+.uos3-head-main { flex: 1 1 620px; min-width: 0; }
+.uos3-h1 { font: 800 24px/1.22 var(--font-head), var(--font); letter-spacing: -.01em; margin: 9px 0 7px; }
+.uos3-lead { font-size: 12px; color: var(--muted); margin: 0 0 8px; line-height: 1.55; }
+.uos3-lead b { color: var(--text); font-weight: 650; }
+.uos3-meta { display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: 11px; color: var(--muted); line-height: 1.7; }
+.uos3-meta b { color: var(--text); font-weight: 650; }
+.uos3-head-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; padding-top: 6px; flex: 0 0 auto; }
+.uos3-dim { color: var(--muted); opacity: .9; }
+.uos3-note { margin-top: 9px; border-top: 1px dotted var(--line2); padding-top: 7px; font-size: 10.5px; line-height: 1.7; color: var(--muted); }
+.uos3-code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 10px; color: var(--muted); background: color-mix(in srgb, var(--line) 45%, transparent); padding: 1px 4px; border-radius: 2px; }
+
+/* 读到的状态徽标：只翻译后端 state */
+.uos3-state { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; line-height: 1; letter-spacing: .03em; padding: 3px 6px; border-radius: 2px; white-space: nowrap; border: 1px solid var(--line2); color: var(--muted); }
+.uos3-state::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.uos3-state[data-tone="ok"] { color: #6fe3b0; border-color: #2f6b4f; }
+.uos3-state[data-tone="warn"] { color: var(--yellow); border-color: color-mix(in srgb, var(--yellow) 55%, var(--line2)); }
+.uos3-state[data-tone="bad"] { color: #ff8a8a; border-color: #8a2b2b; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.uos3-state[data-tone="unknown"] { color: var(--muted); border-style: dashed; }
+.uos3-conf { display: inline-flex; font-size: 9.5px; line-height: 1; padding: 2px 5px; border-radius: 2px; border: 1px solid var(--line2); color: var(--muted); white-space: nowrap; }
+.uos3-conf[data-tone="ok"] { color: #6fe3b0; border-color: #2f6b4f; }
+.uos3-conf[data-tone="warn"] { color: var(--yellow); border-color: color-mix(in srgb, var(--yellow) 50%, var(--line2)); }
+.uos3-conf[data-tone="unknown"] { color: var(--muted); border-style: dashed; }
+
+/* 读取状态条：哪个视图好了 / 失败，一眼看到 */
+.uos3-vstatus { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.uos3-vstat { font-size: 9.5px; line-height: 1; padding: 3px 6px; border-radius: 2px; border: 1px dashed var(--line2); color: var(--muted); white-space: nowrap; }
+.uos3-vstat[data-s="ok"] { color: #6fe3b0; border: 1px solid #2f6b4f; }
+.uos3-vstat[data-s="fail"] { color: #ff8a8a; border: 1px solid #8a2b2b; }
+.uos3-vstat[data-s="loading"] { color: var(--yellow); border-color: color-mix(in srgb, var(--yellow) 50%, var(--line2)); }
+
+/* ---------- 01 状态判断主卡 ---------- */
+.uos3-verdict { border: 1px solid var(--line); border-left: 3px solid var(--line2); background: var(--panel2); padding: 10px 12px 11px; border-radius: 2px var(--radius) var(--radius) 2px; }
+.uos3-verdict[data-tone="warn"] { border-left-color: var(--yellow); }
+.uos3-verdict[data-tone="bad"] { border-left-color: var(--accent); }
+.uos3-verdict[data-tone="ok"] { border-left-color: #6fe3b0; }
+.uos3-verdict[data-tone="unknown"] { border-left-color: var(--line2); border-left-style: dashed; }
+.uos3-verdict-top { display: grid; grid-template-columns: minmax(150px, max-content) minmax(0, 1fr) auto; gap: 8px 18px; align-items: start; }
+.uos3-verdict-state { display: flex; flex-direction: column; gap: 4px; }
+.uos3-state-big { font: 900 30px/1 var(--font-head), var(--font); letter-spacing: .02em; color: var(--muted); }
+.uos3-state-big[data-tone="warn"] { color: var(--yellow); }
+.uos3-state-big[data-tone="bad"] { color: var(--accent2); }
+.uos3-state-big[data-tone="ok"] { color: #6fe3b0; }
+.uos3-state-big[data-tone="unknown"] { color: var(--muted); }
+.uos3-verdict-state-label { font-size: 10.5px; color: var(--muted); }
+.uos3-verdict-state-label i { display: block; font-style: normal; font-size: 9px; opacity: .75; margin-top: 1px; }
+.uos3-verdict-claim { font-size: 12.5px; line-height: 1.6; min-width: 0; }
+.uos3-verdict-claim b { color: var(--text); font-weight: 700; }
+.uos3-verdict-facts { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 6px; font-size: 10.5px; color: var(--muted); }
+.uos3-verdict-facts b { color: var(--text); font-variant-numeric: tabular-nums; }
+.uos3-verdict-links { padding-top: 2px; }
+.uos3-verdict-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.uos3-vcard { border-top: 1px solid var(--line); padding-top: 7px; min-width: 0; }
+.uos3-vcard h4 { margin: 0 0 5px; font: 700 10px/1.4 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.uos3-vcard ul, .uos3-chain-col ul { margin: 0; padding-left: 15px; font-size: 10.5px; line-height: 1.6; color: var(--muted); }
+.uos3-vcard li, .uos3-chain-col li { margin: 1px 0; }
+.uos3-vcard-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+
+.uos3-gap-row { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; padding: 2px 0; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+.uos3-gap-row > span:last-child { min-width: 0; }
+
+/* 四个判断入口（点进证据链） */
+.uos3-judge-list { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; }
+.uos3-judge-row { display: flex; gap: 8px; align-items: baseline; padding: 5px 7px; text-decoration: none; color: var(--text); border: 1px solid transparent; border-left: 2px solid var(--line2); background: color-mix(in srgb, #ffffff 2%, transparent); }
+.uos3-judge-row:hover { border-color: var(--line2); background: color-mix(in srgb, #ffffff 4%, transparent); }
+.uos3-judge-row[data-tone="warn"] { border-left-color: var(--yellow); }
+.uos3-judge-row[data-tone="bad"] { border-left-color: var(--accent); }
+.uos3-judge-row[data-tone="unknown"] { border-left-color: var(--line2); border-left-style: dashed; }
+.uos3-judge-row b { font-size: 11.5px; white-space: nowrap; }
+.uos3-judge-claim { flex: 1 1 auto; min-width: 0; font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uos3-jump { flex: 0 0 auto; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+
+/* ---------- 02 证据链 ---------- */
+.uos3-chain-head { display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.uos3-chain-explain { font-size: 10.5px; color: var(--muted); }
+.uos3-chain-legend { display: flex; gap: 5px; flex-wrap: wrap; }
+.uos3-chain { border: 1px solid var(--line); border-left: 2px solid var(--line2); padding: 8px 10px 9px; margin-bottom: 8px; background: var(--panel2); }
+.uos3-chain[data-tone="warn"] { border-left-color: var(--yellow); }
+.uos3-chain[data-tone="bad"] { border-left-color: var(--accent); }
+.uos3-chain[data-tone="unknown"] { border-left-color: var(--line2); border-left-style: dashed; }
+.uos3-chain-h { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+.uos3-chain-n { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; font: 900 9px/1 var(--font-head), var(--font); color: var(--muted); border: 1px solid var(--line2); border-radius: 2px; flex: 0 0 auto; }
+.uos3-chain-title { margin: 0; font: 700 13px/1.3 var(--font-head), var(--font); }
+.uos3-chain-claim { flex: 1 1 380px; min-width: 0; font-size: 10.5px; color: var(--muted); }
+
+.uos3-basis { display: flex; flex-direction: column; gap: 1px; border-top: 1px solid var(--line); padding-top: 5px; }
+.uos3-basis-head, .uos3-basis-row { display: grid; grid-template-columns: 78px minmax(150px, 210px) 112px 86px minmax(0, 1fr); gap: 2px 10px; align-items: baseline; font-size: 10.5px; line-height: 1.5; padding: 2px 0; }
+.uos3-basis-head { font: 800 9px/1.3 var(--font-head), var(--font); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); border-bottom: 1px dotted var(--line2); padding-bottom: 3px; margin-bottom: 1px; }
+.uos3-basis-row { border-bottom: 1px dotted color-mix(in srgb, var(--line) 70%, transparent); }
+.uos3-basis-row:last-child { border-bottom: 0; }
+.uos3-basis-sys { color: var(--text); font-weight: 600; }
+.uos3-basis-src { font-family: var(--font-mono, ui-monospace, monospace); font-size: 9.5px; color: var(--muted); overflow-wrap: anywhere; }
+.uos3-basis-time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.uos3-basis-time b { color: var(--text); font-weight: 600; }
+.uos3-basis-time i { font-style: normal; opacity: .7; margin-left: 3px; font-size: 9.5px; }
+.uos3-basis-conf { white-space: nowrap; }
+.uos3-basis-text { color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+
+.uos3-chain-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 7px; border-top: 1px solid var(--line); padding-top: 7px; }
+.uos3-chain-col { min-width: 0; }
+.uos3-chain-col h4 { margin: 0 0 4px; font: 700 10px/1.4 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+.uos3-h3 { font: 800 12px/1.3 var(--font-head), var(--font); margin: 4px 0 6px; }
+.uos3-h4 { font: 800 10px/1.3 var(--font-head), var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 5px; }
+.uos3-sub-h { font: 800 9.5px/1.3 var(--font-head), var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 12px 0 4px; }
+.uos3-block { margin-top: 10px; min-width: 0; }
+
+.uos3-evidence { margin-top: 12px; }
+.uos3-ev-list { display: flex; flex-direction: column; gap: 1px; }
+.uos3-ev-row { display: grid; grid-template-columns: 104px 86px 138px minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; font-size: 10.5px; padding: 3px 0; border-bottom: 1px dotted var(--line); }
+.uos3-ev-row:last-child { border-bottom: 0; }
+.uos3-ev-when { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.uos3-ev-when b { color: var(--text); font-weight: 600; }
+.uos3-ev-when i { font-style: normal; opacity: .7; margin-left: 3px; }
+.uos3-ev-src { font-family: var(--font-mono, ui-monospace, monospace); font-size: 9.5px; color: var(--muted); }
+.uos3-ev-text { color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.uos3-evidence-foot { margin-top: 8px; }
+.uos3-stats { display: flex; flex-wrap: wrap; gap: 3px 14px; align-items: baseline; font-size: 10.5px; color: var(--muted); }
+.uos3-stats b { color: var(--text); font-variant-numeric: tabular-nums; }
+.uos3-stat-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; margin-top: 4px; font-size: 10px; color: var(--muted); }
+.uos3-stat-label { color: var(--muted); font-size: 9.5px; }
+.uos3-stat-chip { display: inline-flex; gap: 3px; align-items: baseline; padding: 1px 5px; border: 1px solid var(--line2); border-radius: 2px; font-size: 9.5px; color: var(--muted); }
+.uos3-stat-chip b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+.uos3-attn-contract { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.uos3-field-line { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; font-size: 10px; color: var(--muted); align-items: baseline; }
+.uos3-fpresent { padding: 1px 5px; border: 1px solid #2f6b4f; border-radius: 2px; color: #6fe3b0; font-size: 9.5px; }
+.uos3-notes { margin-top: 8px; }
+
+/* ---------- 03 来源健康 ---------- */
+.uos3-src-summary { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; font-size: 11px; color: var(--muted); }
+.uos3-src-summary b { color: var(--text); font-variant-numeric: tabular-nums; }
+.uos3-src-summary .uos3-ok, .uos3-ok { color: #6fe3b0; }
+.uos3-src-summary .uos3-warn, .uos3-warn { color: var(--yellow); }
+.uos3-src-summary .uos3-bad, .uos3-bad { color: #ff8a8a; }
+.uos3-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 7px 0 6px; padding: 5px 7px; border: 1px dashed var(--line2); font-size: 10px; color: var(--muted); }
+.uos3-legend > span { display: inline-flex; gap: 5px; align-items: baseline; }
+.uos3-legend i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); display: inline-block; transform: translateY(-1px); }
+.uos3-legend i[data-tone="ok"] { background: #6fe3b0; }
+.uos3-legend i[data-tone="warn"] { background: var(--yellow); }
+.uos3-legend i[data-tone="bad"] { background: var(--accent2); }
+.uos3-legend i[data-tone="unknown"] { background: var(--muted); box-shadow: 0 0 0 1px var(--line2) inset; }
+.uos3-legend-note { color: var(--muted); opacity: .85; }
+.uos3-src-group { margin-top: 9px; }
+.uos3-src-group h4 { margin: 0 0 4px; font: 800 10px/1.3 var(--font-head), var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.uos3-src-head, .uos3-src-row { display: grid; grid-template-columns: minmax(150px, 230px) 110px 118px minmax(0, 1fr); gap: 2px 12px; align-items: baseline; font-size: 10.5px; }
+.uos3-src-head { font: 800 9px/1.3 var(--font-head), var(--font); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); border-bottom: 1px dotted var(--line2); padding-bottom: 3px; margin-bottom: 1px; }
+.uos3-src-row { padding: 3px 0; border-bottom: 1px dotted var(--line); }
+.uos3-src-row:last-child { border-bottom: 0; }
+.uos3-src-row[data-s="unavailable"] { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.uos3-src-row[data-s="stale"] { background: color-mix(in srgb, var(--yellow) 3%, transparent); }
+.uos3-src-name { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.uos3-src-name i { display: block; font-style: normal; font-weight: 400; font-size: 9px; color: var(--muted); }
+.uos3-src-time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.uos3-src-time b { color: var(--text); font-weight: 600; }
+.uos3-src-time i { font-style: normal; opacity: .75; margin-left: 3px; }
+.uos3-src-detail { color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.uos3-fail-list { display: flex; flex-direction: column; gap: 1px; }
+.uos3-fail-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; padding: 3px 0; border-bottom: 1px dotted var(--line); font-size: 10.5px; color: var(--muted); }
+.uos3-fail-why { margin-left: auto; }
+.uos3-sync { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: var(--muted); }
+.uos3-sync-row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 2px 0; }
+.uos3-sync-row b { color: var(--text); font-weight: 600; }
+.uos3-sync-row > span { font-variant-numeric: tabular-nums; }
+
+/* ---------- 04 未决推断 ---------- */
+.uos3-infer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 8px; }
+.uos3-infer-row { border-left: 2px dashed var(--line2); padding: 4px 0 4px 8px; margin-top: 5px; }
+.uos3-infer-main { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: baseline; }
+.uos3-infer-title { font-size: 11.5px; font-weight: 650; color: var(--text); min-width: 0; }
+.uos3-infer-why { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+.uos3-infer-basis { font-size: 10px; color: var(--muted); opacity: .9; margin-top: 1px; line-height: 1.5; }
+.uos3-infer-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-top: 3px; font-size: 9.5px; color: var(--muted); }
+.uos3-infer-project { font-size: 10.5px; line-height: 1.6; color: var(--muted); }
+.uos3-infer-unknown-list { margin: 0; padding-left: 15px; font-size: 10.5px; line-height: 1.6; color: var(--muted); }
+
+/* ---------- 05 系统最近动作 ---------- */
+.uos3-session-list { display: flex; flex-direction: column; gap: 1px; }
+.uos3-session-row { display: grid; grid-template-columns: 86px 118px minmax(180px, 1fr) 168px auto; gap: 2px 10px; align-items: baseline; font-size: 10.5px; padding: 3px 0; border-bottom: 1px dotted var(--line); }
+.uos3-session-row:last-child { border-bottom: 0; }
+.uos3-session-agent { color: var(--text); font-weight: 600; }
+.uos3-session-request { color: var(--muted); font-family: var(--font-mono, ui-monospace, monospace); font-size: 9.5px; overflow-wrap: anywhere; min-width: 0; }
+.uos3-session-time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.uos3-session-time b { color: var(--text); font-weight: 600; }
+.uos3-session-time i { font-style: normal; opacity: .7; margin-left: 3px; }
+.uos3-session-why { white-space: nowrap; }
+.uos3-why-gap { border-top: 1px solid var(--line); padding-top: 8px; }
+.uos3-gap-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; margin-top: 6px; }
+
+/* ---------- 06 入口 ---------- */
+.uos3-entry { display: flex; gap: 12px 18px; align-items: baseline; flex-wrap: wrap; justify-content: space-between; padding: 2px 0 4px; }
+.uos3-entry-today { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; font-size: 11.5px; color: var(--muted); }
+.uos3-entry-today b { color: var(--text); font-weight: 700; }
+.uos3-entry-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- 加载 / 全局失败 ---------- */
+.uos3-load { border: 1px solid var(--line); border-left: 2px solid var(--yellow); padding: 8px 11px; margin-top: 4px; background: var(--panel2); }
+.uos3-load-head { font-size: 10.5px; color: var(--muted); margin-bottom: 5px; }
+.uos3-load-row { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: 2px 12px; align-items: baseline; font-size: 10.5px; padding: 3px 0; border-bottom: 1px dotted var(--line); }
+.uos3-load-row:last-child { border-bottom: 0; }
+.uos3-load-name { color: var(--text); font-family: var(--font-mono, ui-monospace, monospace); font-size: 10px; }
+.uos3-load-name i { display: block; font-style: normal; font-family: var(--font); font-size: 9px; color: var(--muted); }
+.uos3-load-detail { color: var(--muted); }
+.uos3-load-row[data-s="ok"] .uos3-load-detail { color: #6fe3b0; }
+.uos3-load-row[data-s="fail"] .uos3-load-detail { color: #ff8a8a; }
+.uos3-load-row[data-s="loading"] .uos3-load-detail { color: var(--yellow); }
+.uos3-load-foot { margin-top: 6px; font-size: 10.5px; }
+.uos3-slow { margin: 4px 0 0; font-size: 10.5px; color: var(--yellow); }
+.uos3-slow[hidden] { display: none; }
+.uos3-fatal-body { display: grid; gap: 8px; margin-top: 8px; }
+
+/* ---------- 响应式：1366×768 与窄窗口 ---------- */
+@media (max-width: 1400px) {
+  .uos3-h1 { font-size: 21px; }
+  .uos3-verdict-top { grid-template-columns: 128px minmax(0, 1fr); }
+  .uos3-verdict-links { display: none; }
+  .uos3-verdict-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .uos3-verdict-grid .uos3-vcard:last-child { grid-column: 1 / -1; }
+  .uos3-chain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .uos3-chain-grid .uos3-chain-col:last-child { grid-column: 1 / -1; }
+  .uos3-basis-head, .uos3-basis-row { grid-template-columns: 70px minmax(130px, 180px) 108px 82px minmax(0, 1fr); }
+}
+@media (max-width: 1100px) {
+  .uos3-verdict-top { grid-template-columns: minmax(0, 1fr); }
+  .uos3-verdict-grid, .uos3-chain-grid, .uos3-infer-grid, .uos3-gap-list { grid-template-columns: minmax(0, 1fr); }
+  .uos3-basis-head, .uos3-basis-row { grid-template-columns: 64px minmax(0, 1fr) 100px; }
+  .uos3-basis-conf, .uos3-basis-text { grid-column: 2 / -1; }
+  .uos3-src-head, .uos3-src-row { grid-template-columns: minmax(130px, 190px) 100px minmax(0, 1fr); }
+  .uos3-src-time { grid-column: 3; }
+  .uos3-src-detail { grid-column: 2 / -1; }
+  .uos3-session-row { grid-template-columns: 80px minmax(150px, 1fr); }
+  .uos3-session-time, .uos3-session-why { grid-column: 2; }
+}

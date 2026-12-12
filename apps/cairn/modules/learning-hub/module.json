@@ -1,0 +1,17 @@
+{
+  "schema": "module.v1",
+  "id": "learning-hub",
+  "name": "学习",
+  "sub": "项目 · 路径 · 课程 · Evidence",
+  "version": "0.6.0",
+  "kind": "view",
+  "icon": "🧭",
+  "order": 18,
+  "author": { "name": "OS Contributors" },
+  "license": "MIT",
+  "entry": { "view": "view.js", "readme": "README.md" },
+  "data": { "reads": ["learning_workspace", "course_materials", "study_files", "modules", "localdirs"], "writes": ["learning_workspace"], "tables": [] },
+  "permissions": [],
+  "config": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}
