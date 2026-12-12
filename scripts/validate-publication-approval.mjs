@@ -15,6 +15,7 @@ const targetBranch = 'feat/monorepo-public-snapshot-2026-12-12';
 const allowedBranchRefs = new Set([
   'refs/heads/feat/monorepo-public-snapshot-2026-12-12',
   'refs/heads/main',
+  'refs/heads/feat/phase-b-schedule-loop',
 ]);
 const targetRepository = 'zheweiwu080623-arch/Personal-OS';
 

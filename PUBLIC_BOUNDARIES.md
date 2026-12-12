@@ -8,6 +8,11 @@ The current `public_push_gate` is `Allowed` for the public snapshot branch
 `feat/monorepo-public-snapshot-2026-12-12`, recorded by the owner's publication
 decision of 2026-12-12.
 
+The `feat/phase-b-schedule-loop` branch is additionally approved for push as an
+EXPERIMENTAL `MINI_COLLABORATION_LOOP` feature branch. It is NOT the CWP /
+Collaboration Kernel, and the sealed F1 design implementation remains NOT
+AUTHORIZED. It must not be merged into `main` without a separate approval.
+
 ## Included after component and license approval
 
 - architecture and design rationale;
