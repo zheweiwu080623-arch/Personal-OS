@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+docs/engineering/F1_ORIGINAL_PROVENANCE/MANIFEST.json -text
+docs/engineering/F1_ORIGINAL_PROVENANCE/SHA256SUMS.txt -text
