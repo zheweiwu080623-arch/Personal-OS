@@ -99,6 +99,20 @@ class ScheduleLoopStore:
         ).fetchone()
         return int(row["value"])
 
+    def get_meta(self, key: str) -> str | None:
+        row = self._conn.execute(
+            "SELECT value FROM meta WHERE key=?", (key,)
+        ).fetchone()
+        return row["value"] if row else None
+
+    def set_meta(self, key: str, value: str) -> None:
+        with self._conn:
+            self._conn.execute(
+                "INSERT INTO meta(key, value) VALUES(?,?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                (key, value),
+            )
+
     def _bump_revision(self, cursor: sqlite3.Cursor, *, by: int = 1) -> int:
         next_revision = self.revision() + by
         cursor.execute(
@@ -344,7 +358,7 @@ class ScheduleLoopStore:
         record = self.get_changeset(changeset_id)
         if not record:
             raise KeyError(f"unknown changeset: {changeset_id}")
-        if record["status"] not in ("Draft", "Validated", "Approved"):
+        if record["status"] not in ("Draft", "Validated", "Approved", "AwaitingApproval"):
             raise InvalidTransition(
                 f"cannot apply changeset in status {record['status']}"
             )

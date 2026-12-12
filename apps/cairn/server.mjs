@@ -62,7 +62,7 @@ import { buildMobileVM, buildMobileWeekVM } from './lib/mobile-view.mjs';
 import { buildMobileState, priorityAwareNotifications } from './lib/mobile-state.mjs';
 import { createJobRunRecorder, jobRunsResponse, pruneJobRuns } from './lib/job-runs.mjs';
 import { handleDashboardApi, seedDashboardCards } from './lib/dashboard.mjs';
-import { createModuleRoutes } from './lib/routes/modules.mjs'; import { createLearningRoutes } from './lib/routes/learning.mjs'; import { createQqIntakeRoutes } from './lib/routes/qq-intake.mjs'; import { createResearchRoutes } from './lib/routes/research.mjs';
+import { createModuleRoutes } from './lib/routes/modules.mjs'; import { createLearningRoutes } from './lib/routes/learning.mjs'; import { createQqIntakeRoutes } from './lib/routes/qq-intake.mjs'; import { createResearchRoutes } from './lib/routes/research.mjs'; import { createScheduleLoopRoutes } from './lib/routes/schedule-loop.mjs';
 import { createCapabilityHost } from './lib/capabilities/host.mjs';
 import { createCapabilityStack } from './lib/capability-stack.mjs';
 import { createPreclassStack } from './lib/preclass-stack.mjs';
@@ -1771,7 +1771,7 @@ async function handleJson(req, res, url) {
   // ---------- 自动备份（审阅反馈 2026-09-24）：接口在 lib/backup-stack.mjs ----------
   if (p === '/api/backups' || p.startsWith('/api/backups/')) return backups.handleBackups(req, res, url);
   // ---------- DDL 到点提醒（D5）：接口在 lib/ddl-stack.mjs ----------
-  if (p === '/api/ddl' || p.startsWith('/api/ddl/')) return ddl.handleDdl(req, res, url);
+  if (p === '/api/ddl' || p.startsWith('/api/ddl/')) return ddl.handleDdl(req, res, url); if (p === '/api/schedule-loop' || p.startsWith('/api/schedule-loop/')) return createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDir: DATA_DIR }).handle(req, res, url);
   if (p === '/api/lab-deadlines' || p.startsWith('/api/lab-deadlines/')) return lab.handleLab(req, res, url);   // lab 讲义里的截止时间
   // ---------- 每日 18:00 开工（D5）：接口在 lib/daily-stack.mjs ----------
   if (p === '/api/daily' || p.startsWith('/api/daily/')) return daily.handleDaily(req, res, url);

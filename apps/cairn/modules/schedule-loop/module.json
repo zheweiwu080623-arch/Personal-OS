@@ -1,0 +1,30 @@
+{
+  "schema": "module.v1",
+  "id": "schedule-loop",
+  "name": "Schedule Loop",
+  "sub": "Mini Collaboration Loop 人机接管：待审批变更、风险与检查点（只读投影 + 决策 inbox）",
+  "version": "0.1.0",
+  "kind": "gadget",
+  "mount_into": "today",
+  "icon": "📅",
+  "order": 8,
+  "author": {
+    "name": "OS Contributors"
+  },
+  "license": "MIT",
+  "privacy": "只读 UOS 侧脱敏投影；决策写入本地 inbox 文件，不直接修改任何台账。",
+  "entry": {
+    "view": "view.js"
+  },
+  "data": {
+    "reads": ["schedule-loop"],
+    "writes": ["schedule-loop-decision-inbox"],
+    "tables": []
+  },
+  "permissions": [],
+  "config": [],
+  "requires": {
+    "app": ">=1.0",
+    "agent": false
+  }
+}

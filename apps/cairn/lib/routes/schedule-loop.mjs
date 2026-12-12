@@ -1,0 +1,96 @@
+// routes/schedule-loop.mjs —— Mini Collaboration Loop 的人机接管界面
+//
+//   GET  /api/schedule-loop             → UOS 侧导出的脱敏投影（只读）
+//   POST /api/schedule-loop/decision    → 人类决策（approve / reject / rollback）写入 inbox
+//
+// 边界纪律：
+//   1) Cairn 只读投影、只写 inbox 决策文件，绝不直接改动 UOS 的台账；
+//   2) 投影缺失时报 os_available:false，不伪造数据；
+//   3) 决策内容只允许白名单字段，超限即拒绝。
+
+import { randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ALLOWED_DECISIONS = Object.freeze(['approve', 'reject', 'rollback']);
+
+export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDir }) {
+  function projectionPath() {
+    return (
+      process.env.SCHEDULE_LOOP_PROJECTION_PATH
+      || join(
+        dataDir,
+        '..',
+        '..',
+        'systems',
+        'university-os',
+        'personal',
+        'store',
+        'schedule_loop',
+        'proposal_view.json',
+      )
+    );
+  }
+
+  function inboxDir() {
+    return process.env.SCHEDULE_LOOP_INBOX_DIR || join(dataDir, 'schedule-loop-inbox');
+  }
+
+  function readProjection() {
+    const path = projectionPath();
+    if (!existsSync(path)) {
+      return { ok: false, os_available: false, error: 'schedule-loop projection not available' };
+    }
+    try {
+      const view = JSON.parse(readFileSync(path, 'utf8'));
+      if (view?.schema !== 'personal-os.schedule-loop.view.v1') {
+        return { ok: false, os_available: false, error: 'schedule-loop projection schema mismatch' };
+      }
+      return { ok: true, os_available: true, view };
+    } catch (error) {
+      return { ok: false, os_available: false, error: `projection read failed: ${error.message}` };
+    }
+  }
+
+  async function recordDecision(req, res) {
+    const body = await readBody(req);
+    const decision = String(body?.decision || '').trim();
+    if (!ALLOWED_DECISIONS.includes(decision)) {
+      return sendJson(res, 400, { ok: false, error: 'decision must be approve | reject | rollback' });
+    }
+    const changesetId = String(body?.changeset_id || '').trim();
+    const snapshotId = String(body?.snapshot_id || '').trim();
+    if (decision !== 'rollback' && !changesetId) {
+      return sendJson(res, 400, { ok: false, error: 'changeset_id is required' });
+    }
+    if (decision === 'rollback' && !snapshotId) {
+      return sendJson(res, 400, { ok: false, error: 'snapshot_id is required' });
+    }
+    const payload = {
+      schema: 'personal-os.schedule-loop.decision.v1',
+      ts: new Date().toISOString(),
+      decision,
+      changeset_id: changesetId || null,
+      snapshot_id: snapshotId || null,
+      note: String(body?.note || '').slice(0, 500),
+      edited_diff: body?.edited_diff || null,
+    };
+    const dir = inboxDir();
+    mkdirSync(dir, { recursive: true });
+    const file = join(dir, `${Date.now()}-${randomUUID()}.json`);
+    writeFileSync(file, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+    return sendJson(res, 200, { ok: true, inbox_file: file });
+  }
+
+  return {
+    handle(req, res, url) {
+      if (url.pathname === '/api/schedule-loop' && req.method === 'GET') {
+        return sendJson(res, 200, readProjection());
+      }
+      if (url.pathname === '/api/schedule-loop/decision' && req.method === 'POST') {
+        return recordDecision(req, res);
+      }
+      return sendError(res, 404, 'schedule-loop route not found');
+    },
+  };
+}
