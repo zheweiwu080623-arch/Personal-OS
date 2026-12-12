@@ -12,7 +12,7 @@ const approvalPath = resolve(
     || join(ROOT, 'artifacts', 'publication', 'PUBLICATION_APPROVAL.json'),
 );
 const repository = 'zheweiwu080623-arch/Personal-OS';
-const targetBranch = 'feat/monorepo-consolidation-2026-12-10';
+const targetBranch = 'feat/monorepo-public-snapshot-2026-12-12';
 const privateFlagIndex = process.argv.indexOf('--repository-private');
 const repositoryPrivateValue = privateFlagIndex >= 0 ? process.argv[privateFlagIndex + 1] : null;
 const errors = [];

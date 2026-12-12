@@ -32,7 +32,11 @@ const steps = [
   ['asset-freeze', 'node', ['scripts/verify-assets-frozen.mjs', '--freeze', 'docs/engineering/PROPOSED_ASSET_FREEZE.json', '--tree', '.', ...(process.env.PERSONAL_OS_ASSET_ROOT ? ['--assets', process.env.PERSONAL_OS_ASSET_ROOT] : [])]],
   ['integration', 'node', ['--test', 'tests/integration/registry-layout.test.mjs', 'tests/integration/privacy-scanner-negative-control.test.mjs', 'tests/integration/publication-guard.test.mjs', 'tests/integration/publication-gate.test.mjs', 'tests/integration/license-scope-negative-control.test.mjs', 'tests/integration/docs-artifact-idempotence.test.mjs', 'tests/integration/docs-stale-claim-negative-control.test.mjs', 'tests/integration/docs-path-allowlist-negative-control.test.mjs', 'tests/integration/docs-count-consistency.test.mjs', 'tests/integration/source-lineage-binding-negative-control.test.mjs', 'tests/integration/sanitized-stage-negative-control.test.mjs', 'tests/integration/asset-freeze-negative-control.test.mjs', 'tests/integration/bom-hash-negative-control.test.mjs', 'tests/integration/tree-manifest-negative-control.test.mjs']],
   ['privacy', 'node', ['scripts/scan-private-data.mjs', '--enforce-fixtures']],
-  ['privacy-history', 'node', ['scripts/scan-private-data.mjs', '--history']],
+  ['privacy-history', 'node', [
+    'scripts/scan-private-data.mjs',
+    ...(process.env.PERSONAL_OS_HISTORY_REF ? ['--history-ref', process.env.PERSONAL_OS_HISTORY_REF] : []),
+    '--history',
+  ]],
 ];
 
 const results = [];

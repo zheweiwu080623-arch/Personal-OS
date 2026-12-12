@@ -6,7 +6,7 @@
     "name": "Personal-OS",
     "visibility": "Public",
     "canonical_status": "Experimental",
-    "public_push_gate": "Blocked"
+    "public_push_gate": "Allowed"
   },
   "components": [
     {
@@ -93,8 +93,8 @@
         "end_to_end": "Not Verified",
         "public_reproducible": "Not Verified"
       },
-      "visibility": "Private",
-      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "visibility": "Public",
+      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
       "data_ownership": ["personal state", "evidence", "observations", "learning", "research"],
       "dependencies": [{"component": "cairn", "kind": "read-adapter"}, {"component": "pigeon", "kind": "read-adapter"}],
       "verification": {
@@ -112,7 +112,7 @@
           }
         ],
         "expected_result": "825/825",
-        "known_gaps": ["private source", "license decision required"]
+        "known_gaps": ["published without a redistribution license (all rights reserved)"]
       },
       "source_lineage": {
         "original_repository": null,
@@ -136,13 +136,8 @@
         "end_to_end": "Not Verified",
         "public_reproducible": "Not Verified"
       },
-      "visibility": "Private",
+      "visibility": "Public",
       "license": {"spdx": "MIT", "status": "Declared", "paths": ["LICENSE"]},
-      "public_redistribution_blocked_paths": [
-        "services/pigeon/chat-bridge/astrbot/data/t2i_templates/base.html",
-        "services/pigeon/chat-bridge/astrbot/data/t2i_templates/astrbot_vitepress.html",
-        "services/pigeon/chat-bridge/astrbot/data/t2i_templates/astrbot_powershell.html"
-      ],
       "data_ownership": ["communication transport facts", "execution receipts"],
       "dependencies": [],
       "verification": {
@@ -160,7 +155,7 @@
           }
         ],
         "expected_result": "23/23",
-        "known_gaps": ["private source", "publication decision required", "t2i_templates included for private staging only; public redistribution blocked pending provenance/license"]
+        "known_gaps": ["t2i_templates excluded from the public candidate pending provenance/license confirmation"]
       },
       "source_lineage": {
         "original_repository": null,
@@ -184,8 +179,8 @@
         "end_to_end": "Not Verified",
         "public_reproducible": "Not Verified"
       },
-      "visibility": "Private",
-      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "visibility": "Public",
+      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
       "data_ownership": ["development task receipts"],
       "dependencies": [],
       "verification": {
@@ -203,7 +198,7 @@
           }
         ],
         "expected_result": "63/63",
-        "known_gaps": ["private source", "license decision required"]
+        "known_gaps": ["published without a redistribution license (all rights reserved)"]
       },
       "source_lineage": {
         "original_repository": null,
@@ -230,14 +225,14 @@
         "end_to_end": "Not Verified",
         "public_reproducible": "Not Verified"
       },
-      "visibility": "Private",
-      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "visibility": "Public",
+      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
       "data_ownership": ["accepted contract design baseline"],
       "dependencies": [],
       "verification": {
         "commands": [],
         "expected_result": "DERIVED_PACKAGE_VALIDATED_RUNTIME_NOT_RUN",
-        "known_gaps": ["raw DSH review logs removed from derived package", "license/public scope decision required"]
+        "known_gaps": ["raw DSH review logs removed from derived package", "published without a redistribution license (all rights reserved)"]
       },
       "source_lineage": {
         "original_repository": null,
@@ -261,8 +256,8 @@
         "end_to_end": "Not Verified",
         "public_reproducible": "Not Verified"
       },
-      "visibility": "Private",
-      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "visibility": "Public",
+      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
       "data_ownership": ["platform contracts and acceptance evidence"],
       "dependencies": [{"component": "f1-contract-baseline", "kind": "contract-input"}],
       "verification": {
@@ -280,7 +275,7 @@
           }
         ],
         "expected_result": "PARTIAL: 33 fixtures and 4/4 exit codes; F1 full semantic validator NOT RUN",
-        "known_gaps": ["F1 full semantic validator NOT RUN", "license/public scope decision required"]
+        "known_gaps": ["F1 full semantic validator NOT RUN", "published without a redistribution license (all rights reserved)"]
       },
       "source_lineage": {
         "original_repository": null,
@@ -304,8 +299,8 @@
         "end_to_end": "Not Verified",
         "public_reproducible": "Not Verified"
       },
-      "visibility": "Local-only",
-      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "visibility": "Public",
+      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
       "data_ownership": ["synthetic dataset capture and provenance"],
       "dependencies": [],
       "verification": {
@@ -323,7 +318,7 @@
           }
         ],
         "expected_result": "44/44",
-        "known_gaps": ["synthetic-only prototype", "publication decision required"]
+        "known_gaps": ["synthetic-only prototype", "published without a redistribution license (all rights reserved)"]
       },
       "source_lineage": {
         "original_repository": null,
@@ -347,8 +342,8 @@
         "end_to_end": "Not Verified",
         "public_reproducible": "Not Verified"
       },
-      "visibility": "Local-only",
-      "license": {"spdx": null, "status": "Unlicensed", "paths": []},
+      "visibility": "Public",
+      "license": {"spdx": "LicenseRef-Owner-AllRightsReserved", "status": "Declared", "paths": ["LICENSE"]},
       "data_ownership": ["owner-side metadata projection"],
       "dependencies": [{"component": "dataset-recorder", "kind": "consumer"}],
       "verification": {
@@ -366,7 +361,7 @@
           }
         ],
         "expected_result": "40/40",
-        "known_gaps": ["process boundary is not OS isolation", "publication decision required"]
+        "known_gaps": ["process boundary is not OS isolation", "published without a redistribution license (all rights reserved)"]
       },
       "source_lineage": {
         "original_repository": null,

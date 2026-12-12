@@ -11,7 +11,7 @@ const approvalPath = resolve(
   process.env.PERSONAL_OS_PUBLICATION_APPROVAL
     || join(root, 'artifacts', 'publication', 'PUBLICATION_APPROVAL.json'),
 );
-const targetBranch = 'feat/monorepo-consolidation-2026-12-10';
+const targetBranch = 'feat/monorepo-public-snapshot-2026-12-12';
 const targetRepository = 'zheweiwu080623-arch/Personal-OS';
 
 function fail(message) {

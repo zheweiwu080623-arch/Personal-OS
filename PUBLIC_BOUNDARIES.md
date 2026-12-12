@@ -4,7 +4,9 @@ This file controls what may be pushed to the **Public** GitHub remote. The local
 candidate monorepo may contain reviewed source that is not yet approved for
 public redistribution; directory co-location never grants publication authority.
 
-The current `public_push_gate` is `Blocked`.
+The current `public_push_gate` is `Allowed` for the public snapshot branch
+`feat/monorepo-public-snapshot-2026-12-12`, recorded by the owner's publication
+decision of 2026-12-12.
 
 ## Included after component and license approval
 
@@ -32,17 +34,16 @@ The current `public_push_gate` is `Blocked`.
   and syntax checks for `.vbs`/`.cmd` launchers are explicitly declared
   `NOT_RUN` because no side-effect-free parser is defined.
 
-## Blocked until explicit approval
+## Published without a redistribution license (owner decision)
 
-- University OS source: no component license was found during the audit;
-- Pigeon source: MIT metadata exists, but the owner's publication decision and
-  third-party scope review are still required;
-- Agent Relay source: no component license was found during the audit;
-- Platform contract baseline: no component license was found during the audit;
-- Dataset Recorder and UOS Metadata Projection prototypes: no component license
-  was found during the audit;
-- raw DSH traces, original private audit bundles, secrets and personal runtime
-  state.
+- University OS, Agent Relay, Platform, F1 Contract Baseline, Dataset Recorder
+  and UOS Metadata Projection are published with
+  `LicenseRef-Owner-AllRightsReserved` notices: all rights reserved, no
+  redistribution license granted.
+- The Pigeon `t2i_templates` are excluded from the public candidate; their
+  provenance and terms remain unconfirmed.
+- Raw DSH traces, original private audit bundles, secrets and personal runtime
+  state remain excluded.
 
 ## Publication rules
 

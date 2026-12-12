@@ -41,7 +41,8 @@ Current categories:
 
 - **168** source files with documented sanitization changes;
 - final origin: **168** sanitized targets, **32** overlaid/generated targets and
-  **1,104** unchanged targets;
+  **1,101** unchanged targets on the public snapshot branch (1,104 on the
+  full private candidate);
 
 The expected final source-target aggregate is stored separately from the
 pre-overlay sanitized aggregate through `sanitized_expected_sha256` and
@@ -51,8 +52,8 @@ Git line-ending normalization.
 The two F1 source-provenance files are marked `-text` in `.gitattributes` so
 their original sealed byte hashes remain reproducible after checkout.
 
-- source aggregate: `CC13708FA18D0C42C5F0ABB2AF7BBA29776E4C77A5A64E04227334440A8066AD`;
+- source aggregate: `78373D09D59474CDA196E913FE8863D846332576962B9E9B09CECCE4CDF625C4`;
 - sanitized pre-overlay aggregate:
-  `88ED5CDF88B2BD507E838B437017CE35F0FD5F54F09AA5550B51250A27B56B43`;
+  `07D18AB3DEDEC4E343D85EED8FECBD8414523BD3BED91E4C3AB211FFA60E81E7`;
 - expected final source-target aggregate:
-  `16B982F0F2F0A2B637B4ECC79E10C6BE52D6BA2A30F17312282C02C8F687AB35`.
+  `C0EAA90927B6AC8E28A7723B81A44589EA1D1CC424A6AF11F99333B24F00923D`.

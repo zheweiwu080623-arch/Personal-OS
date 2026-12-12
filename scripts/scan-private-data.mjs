@@ -15,6 +15,8 @@ const repoIndex = args.indexOf('--repo');
 const outputIndex = args.indexOf('--output');
 const fixtureManifestIndex = args.indexOf('--fixture-manifest');
 const historyMode = args.includes('--history');
+const historyRefIndex = args.indexOf('--history-ref');
+const historyRef = historyRefIndex >= 0 ? args[historyRefIndex + 1] : null;
 const enforceReviewedFixtures = args.includes('--enforce-fixtures');
 const manifestPath = manifestIndex >= 0 ? resolve(args[manifestIndex + 1]) : null;
 const workspace = workspaceIndex >= 0 ? resolve(args[workspaceIndex + 1]) : ROOT;
@@ -57,6 +59,7 @@ const allowlist = [
 const allowlistIds = [
   ...allowlist.map((item) => item.id),
   'public-github-noreply',
+  'public-github-author-metadata',
   'synthetic-or-public-example-email',
   'scanner-pattern-definition',
   'reviewed-provenance-path',
@@ -154,7 +157,8 @@ function walkFiles(directory) {
 let entries;
 let historyText = null;
 if (historyMode) {
-  const history = execFileSync('git', ['-C', repoRoot, 'log', '--all', '--full-history', '-m', '--no-color', '-p', '--binary'], {
+  const revArgs = historyRef ? historyRef.split(/\s+/) : ['--all'];
+  const history = execFileSync('git', ['-C', repoRoot, 'log', ...revArgs, '--full-history', '-m', '--no-color', '-p', '--binary'], {
     encoding: 'utf8',
     env: cleanGitEnvironment(),
     maxBuffer: 512 * 1024 * 1024,
@@ -264,6 +268,15 @@ for (const entry of entries) {
     if (pattern.id === 'email' && matches.every((value) => /@users\.noreply\.github\.com$/i.test(value.trim()))) {
       allowance = { id: 'public-github-noreply' };
     }
+    if (
+      entry.history
+      && entry.filePath === null
+      && pattern.id === 'personal-display-name'
+      && /^(?:Author|Commit):[^\n]*@users\.noreply\.github\.com>/m.test(text)
+      && matches.every((value) => new RegExp(`^(?:Author|Commit):[^\\n]*${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^\\n]*@users\\.noreply\\.github\\.com>`, 'm').test(text))
+    ) {
+      allowance = { id: 'public-github-author-metadata' };
+    }
     if (reviewedEntry && (treeRoot || enforceReviewedFixtures) && path === reviewedEntry.target_path) {
       if ((reviewedEntry.allowed_patterns || []).includes(pattern.id)) {
         allowance = { id: 'reviewed-provenance-path' };
@@ -347,6 +360,7 @@ const summary = {
     : 0,
   reviewed_fixture_path_alias_count: reviewedFixturePaths.size,
   history_merge_aware: historyMode,
+  history_ref: historyMode ? (historyRef || '--all') : null,
   history_commit_delta_count: historyMode
     ? ((historyText || '').match(/^commit [0-9a-f]{40,64}$/gm) || []).length
     : null,

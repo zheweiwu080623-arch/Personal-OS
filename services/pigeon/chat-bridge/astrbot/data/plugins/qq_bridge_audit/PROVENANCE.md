@@ -9,8 +9,8 @@
   plugin implementation is embedded
 
 This migration record resolves the package-level provenance and license gap.
-It does not assign a license to the separately excluded `t2i_templates`, whose
-origin and redistribution terms remain unconfirmed.
+The `t2i_templates` are excluded from the public candidate; their origin and
+redistribution terms remain unconfirmed and no license is assigned to them.
 
 Immutable source binding (original Pigeon workspace bytes):
 

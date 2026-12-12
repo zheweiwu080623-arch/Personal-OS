@@ -1,8 +1,8 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-12T03:08:42.056Z",
-  "entry_count": 1386,
-  "source_target_expected_tree_sha256": "16B982F0F2F0A2B637B4ECC79E10C6BE52D6BA2A30F17312282C02C8F687AB35",
+  "generated_at": "2026-12-12T04:12:45.804Z",
+  "entry_count": 1383,
+  "source_target_expected_tree_sha256": "C0EAA90927B6AC8E28A7723B81A44589EA1D1CC424A6AF11F99333B24F00923D",
   "entries": [
     {
       "path": ".gitattributes",
@@ -5433,24 +5433,6 @@
       "blob_oid": "b0b6fcc9b6bf466bc07c0840e1c5c40bd124d08a",
       "bytes": 913,
       "sha256": "4F530257B924746146676E3DA0011D8C97046BDD6F659BFE5E2AA183EC5BE17E"
-    },
-    {
-      "path": "services/pigeon/chat-bridge/astrbot/data/t2i_templates/astrbot_powershell.html",
-      "blob_oid": "3bfa014c0cb63c3022289458ac585ccdf998529e",
-      "bytes": 5122,
-      "sha256": "D41A240DBD441C4E975ADC7867DE72F3590CC32A337195A95D58BAF9E9ED2B74"
-    },
-    {
-      "path": "services/pigeon/chat-bridge/astrbot/data/t2i_templates/astrbot_vitepress.html",
-      "blob_oid": "4e02636968910ac4fb512908c5e2fc58959a7b7a",
-      "bytes": 14132,
-      "sha256": "F77775D78015CCDE13D63B3B9A571631DD50711C453D17EB05AEB70257FB4371"
-    },
-    {
-      "path": "services/pigeon/chat-bridge/astrbot/data/t2i_templates/base.html",
-      "blob_oid": "614e6dc4fa069a9236133e41bb9a8088c467ae27",
-      "bytes": 11553,
-      "sha256": "AC59F5C77CBED04AD7EA731491FA50F27E67C6F61CFC8D0743259F6CF95F8B56"
     },
     {
       "path": "services/pigeon/chat-bridge/README.md",

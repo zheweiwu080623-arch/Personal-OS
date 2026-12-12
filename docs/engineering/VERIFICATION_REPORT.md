@@ -23,16 +23,20 @@ All suites were re-executed from the original workspace on 2026-12-10:
 | Derived sanitized source scan | PASS: 0 unallowlisted hits, 1,304 files |
 
 Derived source manifest:
-`CC13708FA18D0C42C5F0ABB2AF7BBA29776E4C77A5A64E04227334440A8066AD`.
+`78373D09D59474CDA196E913FE8863D846332576962B9E9B09CECCE4CDF625C4`.
 Sanitized target:
-`88ED5CDF88B2BD507E838B437017CE35F0FD5F54F09AA5550B51250A27B56B43`.
+`07D18AB3DEDEC4E343D85EED8FECBD8414523BD3BED91E4C3AB211FFA60E81E7`.
 Expected target manifest:
-`16B982F0F2F0A2B637B4ECC79E10C6BE52D6BA2A30F17312282C02C8F687AB35`.
+`C0EAA90927B6AC8E28A7723B81A44589EA1D1CC424A6AF11F99333B24F00923D`.
 
 The pre-migration failures are expected and are not rewritten away. The
 derived tree applies 168 content changes across 60 path-containing files, then
 rescans the complete 1,304-file include set. Final origin categories are 168
-sanitized, 32 overlaid/generated and 1,104 unchanged.
+sanitized, 32 overlaid/generated and 1,104 unchanged for the full candidate.
+
+The public snapshot branch excludes the three Pigeon `t2i_templates`; its
+source-target scope is 1,301 files with 168 sanitized, 32 overlaid/generated
+and 1,101 unchanged, and its aggregates are the values listed above.
 
 ## Migrated preview verification
 
@@ -60,8 +64,8 @@ public push gate: Blocked
 | Single-commit preview history privacy | `PASS`, 1,388 diff segments, zero unallowlisted hits |
 | Integration and negative controls | `54/54` |
 | Changed-file syntax/behavior matrix | 168 distinct changed paths; 167 PASS checks and 2 declared NOT_RUN checks (169 check events); `PASS_WITH_DECLARED_NOT_RUN` and machine-readable C# evidence |
-| Source-target hashes | `1,304/1,304` |
-| Final tracked-tree manifest | `1,386/1,386` |
+| Source-target hashes (public branch) | `1,301/1,301` |
+| Final tracked-tree manifest | `1,389/1,389` |
 | Proposed-asset source and target freeze | `110/110` |
 | Root verification idempotence | two structurally identical `PARTIAL_PUBLICATION_BLOCKED` runs |
 

@@ -19,5 +19,9 @@ It does not automatically relicense:
 - third-party templates or runtimes with separate terms.
 
 Every migrated component must have an explicit license entry in
-`components.json`. Public distribution remains blocked for components marked
-`Unlicensed` or `Unknown`.
+`components.json`. The owner's publication decision of 2026-12-12 publishes
+University OS, Agent Relay, Platform, F1, Dataset Recorder and UOS Metadata
+Projection without a redistribution license (`LicenseRef-Owner-AllRightsReserved`;
+each carries an all-rights-reserved `LICENSE` notice). The Pigeon
+`t2i_templates` are excluded from the public candidate pending provenance and
+license confirmation.
