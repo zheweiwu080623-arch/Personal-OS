@@ -1,0 +1,9 @@
+"""Mini Collaboration Loop - schedule/learning task state layer.
+
+This package is an EXPERIMENTAL mini loop for schedule and learning tasks.
+It is NOT the CWP / Collaboration Kernel and NOT the platform runtime.
+"""
+
+from . import models, store, validator
+
+__all__ = ["models", "store", "validator"]

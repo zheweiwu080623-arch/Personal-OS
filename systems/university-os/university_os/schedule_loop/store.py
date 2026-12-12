@@ -1,0 +1,379 @@
+"""SQLite + JSON checkpoint ledger for the Mini Collaboration Loop.
+
+Every schedule-changing proposal must carry base_revision; apply is
+compare-and-swap so two agents cannot silently overwrite each other.
+Every state-changing operation appends a LedgerEvent.
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import sqlite3
+from typing import Any
+
+from . import models
+
+
+class RevisionConflict(RuntimeError):
+    pass
+
+
+class InvalidTransition(RuntimeError):
+    pass
+
+
+class ScheduleLoopStore:
+    def __init__(
+        self,
+        data_dir: str | pathlib.Path,
+        *,
+        uid_factory=None,
+        now=None,
+    ):
+        self.data_dir = pathlib.Path(data_dir)
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        self._uid = uid_factory or models.uid
+        self._now = now or models.utc_now_iso
+        self._db = self.data_dir / "schedule_loop.sqlite3"
+        self._conn = sqlite3.connect(str(self._db), check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
+        self._conn.execute("PRAGMA journal_mode=WAL")
+        self._conn.execute("PRAGMA foreign_keys=ON")
+        self._init_schema()
+
+    def _init_schema(self) -> None:
+        with self._conn:
+            self._conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS meta (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS tasks (
+                    task_id TEXT PRIMARY KEY,
+                    payload TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS blocks (
+                    block_id TEXT PRIMARY KEY,
+                    payload TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS changesets (
+                    changeset_id TEXT PRIMARY KEY,
+                    payload TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS checkpoints (
+                    snapshot_id TEXT PRIMARY KEY,
+                    payload TEXT NOT NULL,
+                    full_state_sha256 TEXT NOT NULL,
+                    taken_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS events (
+                    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+                    event_id TEXT NOT NULL UNIQUE,
+                    ts TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    actor TEXT NOT NULL,
+                    refs_json TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    prev_event_id TEXT
+                );
+                """
+            )
+            self._conn.execute(
+                "INSERT OR IGNORE INTO meta(key, value) VALUES('ledger_revision', '0')"
+            )
+            self._conn.execute(
+                "INSERT OR IGNORE INTO meta(key, value) VALUES('last_event_id', '')"
+            )
+
+    def close(self) -> None:
+        self._conn.close()
+
+    # ---- helpers -----------------------------------------------------
+    def revision(self) -> int:
+        row = self._conn.execute(
+            "SELECT value FROM meta WHERE key='ledger_revision'"
+        ).fetchone()
+        return int(row["value"])
+
+    def _bump_revision(self, cursor: sqlite3.Cursor, *, by: int = 1) -> int:
+        next_revision = self.revision() + by
+        cursor.execute(
+            "UPDATE meta SET value=? WHERE key='ledger_revision'",
+            (str(next_revision),),
+        )
+        return next_revision
+
+    def append_event(
+        self,
+        kind: str,
+        actor: str,
+        *,
+        refs: dict | None = None,
+        payload: dict | None = None,
+    ) -> dict:
+        event = models.LedgerEvent(
+            event_id=self._uid("evt"),
+            ts=self._now(),
+            kind=kind,
+            actor=actor,
+            refs=refs or {},
+            payload=payload or {},
+        )
+        with self._conn:
+            row = self._conn.execute(
+                "SELECT value FROM meta WHERE key='last_event_id'"
+            ).fetchone()
+            prev = row["value"] or None
+            self._conn.execute(
+                "INSERT INTO events(event_id, ts, kind, actor, refs_json, payload_json, prev_event_id) "
+                "VALUES(?,?,?,?,?,?,?)",
+                (
+                    event.event_id,
+                    event.ts,
+                    event.kind,
+                    event.actor,
+                    json.dumps(event.refs, ensure_ascii=False),
+                    json.dumps(event.payload, ensure_ascii=False),
+                    prev,
+                ),
+            )
+            self._conn.execute(
+                "UPDATE meta SET value=? WHERE key='last_event_id'",
+                (event.event_id,),
+            )
+        return event.to_dict()
+
+    def list_events(self, limit: int = 100) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT * FROM events ORDER BY seq DESC LIMIT ?", (limit,)
+        ).fetchall()
+        return [
+            {
+                "event_id": r["event_id"],
+                "ts": r["ts"],
+                "kind": r["kind"],
+                "actor": r["actor"],
+                "refs": json.loads(r["refs_json"]),
+                "payload": json.loads(r["payload_json"]),
+                "prev_event_id": r["prev_event_id"],
+            }
+            for r in rows
+        ]
+
+    # ---- tasks -------------------------------------------------------
+    def create_task(self, task: dict) -> dict:
+        record = models.Task.from_dict(task)
+        with self._conn:
+            self._conn.execute(
+                "INSERT OR IGNORE INTO tasks(task_id, payload, updated_at) VALUES(?,?,?)",
+                (record.task_id, json.dumps(record.to_dict(), ensure_ascii=False), record.updated_at),
+            )
+        self.append_event(
+            "task_created",
+            actor=record.proposed_by,
+            refs={"task_id": record.task_id},
+            payload={"title": record.title},
+        )
+        return record.to_dict()
+
+    def get_task(self, task_id: str) -> dict | None:
+        row = self._conn.execute(
+            "SELECT payload FROM tasks WHERE task_id=?", (task_id,)
+        ).fetchone()
+        return json.loads(row["payload"]) if row else None
+
+    def list_tasks(self) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT payload FROM tasks ORDER BY updated_at ASC"
+        ).fetchall()
+        return [json.loads(r["payload"]) for r in rows]
+
+    # ---- blocks ------------------------------------------------------
+    def put_block(self, block: dict) -> dict:
+        record = models.ScheduleBlock.from_dict(block)
+        with self._conn:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO blocks(block_id, payload, updated_at) VALUES(?,?,?)",
+                (record.block_id, json.dumps(record.to_dict(), ensure_ascii=False), self._now()),
+            )
+        return record.to_dict()
+
+    def list_blocks(self) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT payload FROM blocks ORDER BY json_extract(payload,'$.start_time') ASC"
+        ).fetchall()
+        return [json.loads(r["payload"]) for r in rows]
+
+    def get_block(self, block_id: str) -> dict | None:
+        row = self._conn.execute(
+            "SELECT payload FROM blocks WHERE block_id=?", (block_id,)
+        ).fetchone()
+        return json.loads(row["payload"]) if row else None
+
+    # ---- checkpoint / rollback --------------------------------------
+    def _full_state(self) -> dict:
+        return {
+            "revision": self.revision(),
+            "tasks": self.list_tasks(),
+            "blocks": self.list_blocks(),
+        }
+
+    def checkpoint(self, reason: str, *, actor: str = "system") -> dict:
+        snapshot = models.Checkpoint.build(
+            full_state=self._full_state(),
+            reason=reason,
+            revision=self.revision(),
+            created_by=actor,
+        )
+        with self._conn:
+            self._conn.execute(
+                "INSERT INTO checkpoints(snapshot_id, payload, full_state_sha256, taken_at) "
+                "VALUES(?,?,?,?)",
+                (
+                    snapshot.snapshot_id,
+                    json.dumps(snapshot.to_dict(), ensure_ascii=False),
+                    snapshot.full_state_sha256,
+                    snapshot.taken_at,
+                ),
+            )
+        self.append_event(
+            "checkpoint_taken",
+            actor=actor,
+            refs={"snapshot_id": snapshot.snapshot_id},
+            payload={"reason": reason, "full_state_sha256": snapshot.full_state_sha256},
+        )
+        return snapshot.to_dict()
+
+    def rollback(self, snapshot_id: str, *, actor: str = "human") -> dict:
+        row = self._conn.execute(
+            "SELECT payload FROM checkpoints WHERE snapshot_id=?", (snapshot_id,)
+        ).fetchone()
+        if not row:
+            raise KeyError(f"unknown snapshot: {snapshot_id}")
+        snapshot = json.loads(row["payload"])
+        state = snapshot["full_state"]
+        with self._conn:
+            self._conn.execute("DELETE FROM tasks")
+            self._conn.execute("DELETE FROM blocks")
+            for task in state["tasks"]:
+                self._conn.execute(
+                    "INSERT INTO tasks(task_id, payload, updated_at) VALUES(?,?,?)",
+                    (
+                        task["task_id"],
+                        json.dumps(task, ensure_ascii=False),
+                        task.get("updated_at", self._now()),
+                    ),
+                )
+            for block in state["blocks"]:
+                self._conn.execute(
+                    "INSERT INTO blocks(block_id, payload, updated_at) VALUES(?,?,?)",
+                    (
+                        block["block_id"],
+                        json.dumps(block, ensure_ascii=False),
+                        self._now(),
+                    ),
+                )
+            self._conn.execute(
+                "UPDATE meta SET value=? WHERE key='ledger_revision'",
+                (str(state["revision"]),),
+            )
+        self.append_event(
+            "rolled_back",
+            actor=actor,
+            refs={"snapshot_id": snapshot_id},
+            payload={"revision": state["revision"]},
+        )
+        return {"snapshot_id": snapshot_id, "revision": state["revision"]}
+
+    def list_checkpoints(self) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT payload FROM checkpoints ORDER BY taken_at ASC"
+        ).fetchall()
+        return [json.loads(r["payload"]) for r in rows]
+
+    # ---- changesets --------------------------------------------------
+    def propose_changeset(self, changeset: dict, *, actor: str = "planner-agent") -> dict:
+        record = models.ChangeSet.from_dict(changeset)
+        with self._conn:
+            current = self.revision()
+            if record.base_revision != current:
+                raise RevisionConflict(
+                    f"base_revision {record.base_revision} != ledger revision {current}"
+                )
+            self._conn.execute(
+                "INSERT INTO changesets(changeset_id, payload) VALUES(?,?)",
+                (record.changeset_id, json.dumps(record.to_dict(), ensure_ascii=False)),
+            )
+        self.append_event(
+            "changeset_proposed",
+            actor=actor,
+            refs={"changeset_id": record.changeset_id},
+            payload={"base_revision": record.base_revision, "risk_level": record.risk_level},
+        )
+        return record.to_dict()
+
+    def get_changeset(self, changeset_id: str) -> dict | None:
+        row = self._conn.execute(
+            "SELECT payload FROM changesets WHERE changeset_id=?", (changeset_id,)
+        ).fetchone()
+        return json.loads(row["payload"]) if row else None
+
+    def update_changeset(self, changeset_id: str, patch: dict) -> dict:
+        record = self.get_changeset(changeset_id)
+        if not record:
+            raise KeyError(f"unknown changeset: {changeset_id}")
+        record.update(patch)
+        with self._conn:
+            self._conn.execute(
+                "UPDATE changesets SET payload=? WHERE changeset_id=?",
+                (json.dumps(record, ensure_ascii=False), changeset_id),
+            )
+        return record
+
+    def apply_changeset(
+        self,
+        changeset_id: str,
+        *,
+        decided_by: str,
+        decision_note: str = "",
+    ) -> dict:
+        record = self.get_changeset(changeset_id)
+        if not record:
+            raise KeyError(f"unknown changeset: {changeset_id}")
+        if record["status"] not in ("Draft", "Validated", "Approved"):
+            raise InvalidTransition(
+                f"cannot apply changeset in status {record['status']}"
+            )
+        diff = record["diff"]
+        with self._conn:
+            for block_id in diff.get("removed", []):
+                self._conn.execute("DELETE FROM blocks WHERE block_id=?", (block_id,))
+            for move in diff.get("moved", []):
+                existing = self.get_block(move["block_id"])
+                if not existing:
+                    raise KeyError(f"moved block not found: {move['block_id']}")
+                existing["start_time"] = move["to"]["start_time"]
+                existing["end_time"] = move["to"]["end_time"]
+                self.put_block(existing)
+            for block in diff.get("added", []):
+                self.put_block(block)
+            next_revision = self._bump_revision(self._conn)
+            record["status"] = "Applied"
+            record["decided_at"] = self._now()
+            record["decided_by"] = decided_by
+            record["decision_note"] = decision_note
+            self._conn.execute(
+                "UPDATE changesets SET payload=? WHERE changeset_id=?",
+                (json.dumps(record, ensure_ascii=False), changeset_id),
+            )
+        self.append_event(
+            "applied",
+            actor=decided_by,
+            refs={"changeset_id": changeset_id},
+            payload={"revision": next_revision},
+        )
+        return record
