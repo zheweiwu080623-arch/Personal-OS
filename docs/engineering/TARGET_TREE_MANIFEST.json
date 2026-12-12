@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-12T04:30:24.234Z",
+  "generated_at": "2026-12-12T04:44:17.538Z",
   "entry_count": 1389,
   "source_target_expected_tree_sha256": "028F4A4FD3214A3E8C22E2DB5D24D4493A5B7E95AD26638F537F283C1497C0D5",
   "entries": [
@@ -3990,9 +3990,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "782c4ac730159751384b821eb1a532dc7683aaa5",
+      "blob_oid": "ffd38195824fda66cb395bfa798165d7f0b7a95d",
       "bytes": 27956,
-      "sha256": "A0A1FBE1DBEE11A4402FE45A812B9694AEDF09034F13EDB2A9EDE30C959D0C24"
+      "sha256": "59F6D48D4D06021D51F86D839FAD564B351B7A691D28F9F71D36847B1EB5BF36"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4020,21 +4020,21 @@
     },
     {
       "path": "docs/engineering/SOURCE_LINEAGE.md",
-      "blob_oid": "33081ce235826f12857f64c0eafb32965c7b3e12",
+      "blob_oid": "0bf1fe4d5f761071a80594c074a920e5ec2d6fab",
       "bytes": 3158,
-      "sha256": "EB31EEA344148DFA77E81995DDEE3E4DA9D2CF557A76BC7917ED6E851130146F"
+      "sha256": "766DC08AB9A42C8B5BACF2305486EA2B107D3A6371FDD0735F487D7FDBA45475"
     },
     {
       "path": "docs/engineering/source-target-manifest.json",
-      "blob_oid": "a0c96990a77b98ac1229594fcf388cb87942031b",
+      "blob_oid": "9719215d8480a4ac1b2bbcf1291521b544c7a1a3",
       "bytes": 1169595,
-      "sha256": "6F981148EF47004B127A9833B529B6669B5D65F7E21BE055C58C647852989AB1"
+      "sha256": "0DCA1F9E2BD555B9D18CA6B2AAEC61A17BCD9F16F48239AC4E611E0E8B661DAA"
     },
     {
       "path": "docs/engineering/VERIFICATION_REPORT.md",
-      "blob_oid": "649363dcb05a48e5b6969025a4dd456130f33950",
+      "blob_oid": "13d3bf1f7dd7d2df849dcf73d90dee77d74e3d61",
       "bytes": 4001,
-      "sha256": "6D9A0395E92D3DE63149BD0866EF89D76BB6EC514F9DAA0553D385926EB3DFE2"
+      "sha256": "5C62D64DFC625222818FE11BCC8F8B4F8189334BD4C0DB2E3E9CE230890ABB9B"
     },
     {
       "path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -8052,9 +8052,9 @@
     },
     {
       "path": "tests/integration/publication-guard.test.mjs",
-      "blob_oid": "0a5de8f4cdf587c46428da79909ec097e94a7868",
-      "bytes": 5204,
-      "sha256": "9564158C30FD21AEC2A685560C8235440320267185035AFD47ABFBEF4ABD98A7"
+      "blob_oid": "d54cdf64ce976b4eae6f7124da54c42743bb889b",
+      "bytes": 5206,
+      "sha256": "5EE11E687E8F7824EA36BBA5A94A3F169319D3E4958FFA3536F959E141BF3816"
     },
     {
       "path": "tests/integration/registry-layout.test.mjs",

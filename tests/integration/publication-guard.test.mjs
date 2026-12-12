@@ -88,7 +88,7 @@ test('approved gate permits only the exact target branch', () => {
   assert.equal(allowed.status, 0, allowed.stderr || allowed.stdout);
   const wrong = invoke(root, approvalPath, { remoteRef: 'main' });
   assert.equal(wrong.status, 1);
-  assert.match(wrong.stderr, /only feat\/monorepo-consolidation-2026-12-10 may be pushed/);
+  assert.match(wrong.stderr, /only feat\/monorepo-public-snapshot-2026-12-12 may be pushed/);
 });
 
 test('guard rejects fork remote and stale commit binding', () => {

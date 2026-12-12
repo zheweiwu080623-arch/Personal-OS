@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.proposed-asset-freeze.v1",
-  "generated_at": "2026-12-12T04:30:07.340Z",
+  "generated_at": "2026-12-12T04:44:14.584Z",
   "asset_count": 110,
   "entries": [
     {
@@ -229,19 +229,19 @@
       "source_path": "docs/engineering/SOURCE_LINEAGE.md",
       "target_path": "docs/engineering/SOURCE_LINEAGE.md",
       "content_type": "text",
-      "source_sha256": "EB31EEA344148DFA77E81995DDEE3E4DA9D2CF557A76BC7917ED6E851130146F"
+      "source_sha256": "766DC08AB9A42C8B5BACF2305486EA2B107D3A6371FDD0735F487D7FDBA45475"
     },
     {
       "source_path": "docs/engineering/source-target-manifest.json",
       "target_path": "docs/engineering/source-target-manifest.json",
       "content_type": "text",
-      "source_sha256": "6F981148EF47004B127A9833B529B6669B5D65F7E21BE055C58C647852989AB1"
+      "source_sha256": "0DCA1F9E2BD555B9D18CA6B2AAEC61A17BCD9F16F48239AC4E611E0E8B661DAA"
     },
     {
       "source_path": "docs/engineering/VERIFICATION_REPORT.md",
       "target_path": "docs/engineering/VERIFICATION_REPORT.md",
       "content_type": "text",
-      "source_sha256": "6D9A0395E92D3DE63149BD0866EF89D76BB6EC514F9DAA0553D385926EB3DFE2"
+      "source_sha256": "5C62D64DFC625222818FE11BCC8F8B4F8189334BD4C0DB2E3E9CE230890ABB9B"
     },
     {
       "source_path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -259,7 +259,7 @@
       "source_path": "docs/release-safety.md",
       "target_path": "docs/release-safety.md",
       "content_type": "text",
-      "source_sha256": "FA6A0C2424C81EA471FFB570833D11AE65B4CC027CCD20A2FC7574FAD11EF50B"
+      "source_sha256": "D0DB6208C333F313D1D6F1BDF3CAC0AA471C173E22F23049F57D6C90C10CE37D"
     },
     {
       "source_path": "docs/repository-map.md",
@@ -625,7 +625,7 @@
       "source_path": "tests/integration/publication-guard.test.mjs",
       "target_path": "tests/integration/publication-guard.test.mjs",
       "content_type": "text",
-      "source_sha256": "9564158C30FD21AEC2A685560C8235440320267185035AFD47ABFBEF4ABD98A7"
+      "source_sha256": "5EE11E687E8F7824EA36BBA5A94A3F169319D3E4958FFA3536F959E141BF3816"
     },
     {
       "source_path": "tests/integration/registry-layout.test.mjs",
