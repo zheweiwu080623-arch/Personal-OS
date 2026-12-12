@@ -1,0 +1,5 @@
+name: qq_bridge_audit
+desc: Sanitized lifecycle telemetry for WebUI and QQ Official Bot message loops.
+author: Personal OS
+license: MIT
+version: 0.1.0

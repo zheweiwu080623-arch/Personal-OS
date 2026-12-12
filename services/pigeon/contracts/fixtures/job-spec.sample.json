@@ -1,0 +1,22 @@
+{
+  "schema": "job-spec.v1",
+  "name": "每周论文精选",
+  "enabled": true,
+  "when": {
+    "weekday": "SUN",
+    "hour": 16,
+    "minute": 0
+  },
+  "source": {
+    "type": "planner",
+    "query": {
+      "source": "arxiv",
+      "days": 7
+    }
+  },
+  "min_items": 1,
+  "max_items": 3,
+  "subject": "每周论文精选 {date}（候选 {count} 条）",
+  "archive_dir": "digests",
+  "to": "fixture@example.invalid"
+}

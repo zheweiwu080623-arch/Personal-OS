@@ -1,0 +1,98 @@
+# 本地配置与运行痕迹，永远不要提交
+pigeon.config.json
+pigeon.state.sqlite3
+pigeon.state.sqlite3-*
+pigeon.auth-backup.json
+pigeon.log
+pigeon.log.1
+pigeon.log.crash
+outbox/
+workspace/
+digests/
+tmp/
+codex-home/
+__pycache__/
+*.pyc
+
+# 2026-10-08 补（准备建仓库时发现漏了这些运行痕迹）：
+#   心跳 / 进程号 / 托盘启动器 / 看护日志 / 一次性启动日志 / 自检残留目录
+*.heartbeat
+*.pid
+pigeon.launcher.json
+launcher.log
+pigeon.guard.log
+ensure-pigeon.log
+tray-pigeon.log
+pigeon-selftest-*/
+
+# Repository bootstrap (2026-10-31): local environment and runtime safety
+.env
+.env.*
+!.env.example
+
+pigeon.config.json
+pigeon.config.json.bak*
+pigeon.auth-backup.json
+
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+
+*.log
+*.log.*
+*.heartbeat
+*.pid
+*.bak*
+
+pigeon.launcher.json
+
+outbox/
+workspace/
+digests/
+tmp/
+codex-home/
+__pycache__/
+*.pyc
+
+# Historical backup trees and files remain on disk but are not source
+**/_backup-*/
+*.no-bom-backup
+
+.pytest_cache/
+.venv/
+venv/
+*.pyo
+*.pyd
+
+# Chat bridge runtime data (2026-11-01)
+# Keep chat-bridge/README.md, custom plugins, and source code eligible for Git.
+# Ignore only credentials, generated state, downloaded runtimes, and caches.
+/chat-bridge/data/dashboard-credentials.txt
+/chat-bridge/data/backups/
+/chat-bridge/data/*.log
+/chat-bridge/memory-digest.md
+
+/chat-bridge/astrbot/.astrbot
+/chat-bridge/astrbot/astrbot.lock
+/chat-bridge/astrbot-venv/
+/chat-bridge/astrbot/data/attachments/
+/chat-bridge/astrbot/data/config/
+/chat-bridge/astrbot/data/knowledge_base/
+/chat-bridge/astrbot/data/logs/
+/chat-bridge/astrbot/data/skills.json
+/chat-bridge/astrbot/data/temp/
+/chat-bridge/astrbot/data/webchat/
+/chat-bridge/astrbot/data/cmd_config.json
+/chat-bridge/astrbot/data/data_v4.db
+/chat-bridge/astrbot/data/data_v4.db-*
+/chat-bridge/astrbot/data/mcp_server.json
+
+# Downloaded third-party NapCat runtime distribution, not Pigeon source.
+# Pigeon-owned plugins live under /chat-bridge/astrbot/data/plugins/.
+/chat-bridge/napcat/NapCat.Shell/
+/chat-bridge/napcat/NapCat.Shell/cache/
+/chat-bridge/napcat/NapCat.Shell/config/
+/chat-bridge/napcat/NapCat.Shell/logs/
+/chat-bridge/napcat/NapCat.Shell/node_modules/
+/chat-bridge/napcat/NapCat.Shell.zip

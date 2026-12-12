@@ -1,0 +1,15 @@
+{
+  "schema": "pigeon-mail.v1",
+  "to": [
+    "fixture@example.invalid"
+  ],
+  "subject": "Canvas 课程资料 · FA26_ENGR1010J_Lecture01.pdf",
+  "text": "已抓取 1 个新文件，附件见下。\n来源：Canvas ENGR1010J\n",
+  "attachments": [
+    {
+      "path": "<SYNTHETIC_COURSE_ROOT>\\ENGR1010J 计算机与编程\\00_课程资料\\FA26_ENGR1010J_Lecture01.pdf"
+    }
+  ],
+  "dry_run": true,
+  "source": "planner:course-sync"
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "pigeon-mail-result.v1",
+  "ok": true,
+  "dry_run": true,
+  "delivery_status": "dry_run",
+  "external_confirmation": "not_attempted",
+  "bytes": 1615410,
+  "recipients": [
+    "fixture@example.invalid"
+  ],
+  "attachments": [
+    {
+      "name": "FA26_ENGR1010J_Lecture01.pdf",
+      "bytes": 1615410,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "outbox": "[PIGEON_SOURCE_ROOT]\\outbox\\reply-example.eml",
+  "error": null,
+  "duration_ms": 412
+}

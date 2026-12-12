@@ -1,0 +1,170 @@
+{
+  "schema": "viewmodel.v1",
+  "id": "today",
+  "title": "今日",
+  "icon": "calendar-today",
+  "status": "ok",
+  "badge": 95,
+  "summary": "9 节课，95 项未完成任务",
+  "sections": [
+    {
+      "id": "schedule",
+      "title": "今日课程",
+      "items": [
+        {
+          "id": "course-dc341a30-1526-4a32-8bbc-f9d0f774590d",
+          "title": "🌅 起床 / 洗漱 / 早餐",
+          "meta": "07:30-08:10 · -",
+          "level": "info",
+          "actions": [
+            "open",
+            "edit"
+          ]
+        },
+        {
+          "id": "course-b05b04c1-b368-41ab-abbf-6aec17af96c6",
+          "title": "☕ 早读",
+          "meta": "08:10-08:50 · -",
+          "level": "info",
+          "actions": [
+            "open",
+            "edit"
+          ]
+        },
+        {
+          "id": "course-3d55a565-abf2-4192-ad22-486b24bf09c2",
+          "title": "💻 项目 / 自习",
+          "meta": "09:00-11:30 · -",
+          "level": "info",
+          "actions": [
+            "open",
+            "edit"
+          ]
+        },
+        {
+          "id": "course-9756549f-7ece-4e8e-a61f-de38dc988ed5",
+          "title": "形势与政策 MARX1205",
+          "meta": "14:00-15:40 · 上院100（不排教室）",
+          "level": "info",
+          "actions": [
+            "open",
+            "edit"
+          ]
+        },
+        {
+          "id": "course-61597501-a2f5-44f1-b821-88006d34b826",
+          "title": "🏸 打球（羽毛球）",
+          "meta": "15:40-17:40 · -",
+          "level": "info",
+          "actions": [
+            "open",
+            "edit"
+          ]
+        },
+        {
+          "id": "course-522d9754-7b46-46ac-a40a-c9ecf73970fa",
+          "title": "数据科学入门(工程) · Data Science for Future Engineers STAT1000J",
+          "meta": "18:00-19:40 · 东下院315",
+          "level": "info",
+          "actions": [
+            "open",
+            "edit"
+          ]
+        },
+        {
+          "id": "course-b6fef04c-fedb-4423-8f77-7897ad941dc5",
+          "title": "💻 算法 / OJ（ACM）",
+          "meta": "19:50-21:00 · -",
+          "level": "info",
+          "actions": [
+            "open",
+            "edit"
+          ]
+        },
+        {
+          "id": "course-5f729994-ad28-448a-bd1f-2d9e6e3d95b3",
+          "title": "🎮 娱乐",
+          "meta": "21:00-23:30 · -",
+          "level": "info",
+          "actions": [
+            "open",
+            "edit"
+          ]
+        },
+        {
+          "id": "course-f0fca2d2-b135-4bfe-9b3f-d8985ab727ce",
+          "title": "🌙 洗漱 / 睡前（熄灯 00:30）",
+          "meta": "23:30-23:59 · -",
+          "level": "info",
+          "actions": [
+            "open",
+            "edit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "title": "未完成任务",
+      "items": [
+        {
+          "id": "task-c9950f41-a6a7-4548-8169-1cec081ad7a2",
+          "title": "[学业] MATH1860J 确认 Zoom 链接与上课形式（直播/录播），并在主图 / 包图各实测一次",
+          "meta": "2026-09-18T20:00",
+          "level": "info",
+          "actions": [
+            "done",
+            "edit"
+          ]
+        },
+        {
+          "id": "task-fcdfe14f-9bcb-432d-b227-5425a336d1b5",
+          "title": "[学业] 确认 RC 时间：选 Yu Weifan 周二 20:20–22:00（备选 Tian Haoran 周一 20:20–22:00）",
+          "meta": "2026-09-19T21:30",
+          "level": "info",
+          "actions": [
+            "done",
+            "edit"
+          ]
+        },
+        {
+          "id": "task-dc6c9681-dcf6-401a-872c-1e5a8bf82742",
+          "title": "[英语] 确定 TOEFL 备考节奏（学期轻训练 + 寒假冲刺），查 2–3 月考位",
+          "meta": "2026-09-20",
+          "level": "info",
+          "actions": [
+            "done",
+            "edit"
+          ]
+        },
+        {
+          "id": "task-cba1ea80-79b7-4664-9044-43bf14d236eb",
+          "title": "[ACM] 问清补选三件事：形式与科目 / 报名资格 / 与密大 DD 是否互斥",
+          "meta": "2026-09-20",
+          "level": "info",
+          "actions": [
+            "done",
+            "edit"
+          ]
+        },
+        {
+          "id": "task-73c0e255-a98a-421d-af1d-942128957af8",
+          "title": "[生活] 羽毛球 2–3 次 + 记录作息",
+          "meta": "2026-09-20",
+          "level": "info",
+          "actions": [
+            "done",
+            "edit"
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "quick-add",
+      "label": "快速添加",
+      "kind": "primary"
+    }
+  ]
+}

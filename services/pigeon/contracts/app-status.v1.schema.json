@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "app-status.v1",
+  "title": "Application status envelope",
+  "description": "Machine-readable health of one application. PowerShell trays and `status.ps1` must read this instead of parsing log text.",
+  "type": "object",
+  "required": ["schema", "app", "running", "state", "sections"],
+  "properties": {
+    "schema": { "const": "app-status.v1" },
+    "app": { "enum": ["planner", "pigeon"] },
+    "version": { "type": "string" },
+    "running": { "type": "boolean" },
+    "pid": { "type": ["integer", "null"] },
+    "started_at": { "type": ["string", "null"] },
+    "heartbeat_at": { "type": ["string", "null"] },
+    "state": { "enum": ["ok", "warn", "error", "down"] },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "state"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "state": { "enum": ["ok", "warn", "error", "idle", "running", "down"] },
+          "detail": { "type": "string" },
+          "last_run": { "type": ["string", "null"] },
+          "next_run": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "mail_health": {
+          "type": "object",
+          "required": [
+            "timestamp",
+            "result",
+            "error_category",
+            "source",
+            "freshness",
+            "last_success_at"
+          ],
+          "properties": {
+            "timestamp": { "type": ["string", "null"] },
+            "checked_at": { "type": ["string", "null"] },
+            "result": { "enum": ["ok", "error", "unknown"] },
+            "last_result": { "enum": ["ok", "error", "unknown"] },
+            "error_category": { "type": ["string", "null"] },
+            "source": { "type": "string" },
+            "freshness": { "enum": ["fresh", "stale", "unknown"] },
+            "age_sec": { "type": ["integer", "null"] },
+            "last_success_at": { "type": ["string", "null"] }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

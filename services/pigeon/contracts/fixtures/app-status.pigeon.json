@@ -1,0 +1,48 @@
+{
+  "schema": "app-status.v1",
+  "app": "pigeon",
+  "version": "0.1.0",
+  "running": true,
+  "pid": 30072,
+  "started_at": "2026-09-17T08:23:52",
+  "heartbeat_at": "2026-09-17T23:34:20",
+  "state": "warn",
+  "sections": [
+    {
+      "id": "core",
+      "label": "轮询进程",
+      "state": "running",
+      "detail": "poll_interval=15s"
+    },
+    {
+      "id": "mail",
+      "label": "邮箱收发",
+      "state": "warn",
+      "detail": "探测=unknown（unknown），source=unknown，尚无持久化探测，没有成功探测记录"
+    },
+    {
+      "id": "jobs",
+      "label": "定时作业",
+      "state": "idle",
+      "detail": "每周论文精选"
+    }
+  ],
+  "metrics": {
+    "max_tasks_per_run": 3,
+    "pending_outbox": 0,
+    "last_delivery_status": null,
+    "mail_health": {
+      "timestamp": null,
+      "checked_at": null,
+      "result": "unknown",
+      "last_result": "unknown",
+      "error_category": null,
+      "source": "unknown",
+      "freshness": "unknown",
+      "age_sec": null,
+      "last_success_at": null
+    },
+    "daily_cny": 6.0,
+    "weekly_cny": 25.0
+  }
+}

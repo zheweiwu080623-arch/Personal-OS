@@ -1,0 +1,38 @@
+{
+  "schema": "app-status.v1",
+  "app": "planner",
+  "version": "Vol.1.9",
+  "running": true,
+  "pid": 21620,
+  "started_at": "2026-09-17T13:02:07.847Z",
+  "heartbeat_at": "2026-09-17T23:34:21+08:00",
+  "state": "warn",
+  "sections": [
+    {
+      "id": "core",
+      "label": "核心服务",
+      "state": "ok",
+      "detail": "http 127.0.0.1:3210"
+    },
+    {
+      "id": "canvas_watch",
+      "label": "Canvas 巡检",
+      "state": "warn",
+      "detail": "fetch failed",
+      "last_run": "2026-09-17T12:33:09.056Z",
+      "next_run": "2026-09-17T15:33:09.056Z"
+    },
+    {
+      "id": "autostart",
+      "label": "开机自启",
+      "state": "ok",
+      "detail": "C:\\Users\\user\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\CodexPlanner.lnk"
+    }
+  ],
+  "metrics": {
+    "tasks": 101,
+    "notifications": 126,
+    "pending": 0,
+    "uptime_sec": 9015
+  }
+}

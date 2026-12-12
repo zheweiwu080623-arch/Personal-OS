@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pigeon-mail.v1",
+  "title": "Planner -> Pigeon mail request",
+  "description": "Body of `pigeon send-mail --json-stdin`. Planner holds a MailPort and this is the only way it asks Pigeon to send anything.",
+  "type": "object",
+  "required": ["to", "subject"],
+  "properties": {
+    "schema": { "const": "pigeon-mail.v1" },
+    "to": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "array", "items": { "type": "string" } }
+      ]
+    },
+    "cc": { "type": ["string", "array", "null"] },
+    "subject": { "type": "string" },
+    "text": { "type": "string" },
+    "html": { "type": ["string", "null"] },
+    "from_name": { "type": ["string", "null"] },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": { "type": "string" },
+          "name": { "type": ["string", "null"] },
+          "mime": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "dry_run": { "type": "boolean", "default": false },
+    "source": { "type": ["string", "null"], "description": "caller id, e.g. planner:course-sync" }
+  },
+  "additionalProperties": false
+}
