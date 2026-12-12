@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos://contracts/learning_adaptation.v1.schema.json",
+  "title": "University OS Learning Adaptation Proposal v1",
+  "description": "A transparent, evidence-triggered learning-path recommendation. It never silently modifies calendars, courses or mastery.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "schema", "project_id", "unit_id", "kind",
+    "triggering_evidence_refs", "detected_issue_or_capability",
+    "proposed_action", "rationale", "expected_effect", "target_kind",
+    "target_id", "requires_user_approval", "decision", "created_at",
+    "project_title", "unit_title"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^lad_[a-f0-9]{12}$"},
+    "schema": {"const": "uos.learning.adaptation.v1"},
+    "project_id": {"type": "string", "pattern": "^lp_[a-f0-9]{12}$"},
+    "unit_id": {"type": "string", "pattern": "^lu_[a-f0-9]{12}$"},
+    "kind": {
+      "enum": [
+        "PREREQUISITE_REMEDIATION", "COMPRESS_REDUNDANT_PATH",
+        "TARGETED_MATH_PRACTICE", "IMPLEMENTATION_DEBUG",
+        "ADVANCE_DEPENDENT_UNIT", "DELAYED_RETRIEVAL_CHECK"
+      ]
+    },
+    "triggering_evidence_refs": {
+      "type": "array",
+      "items": {"type": "string"},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "detected_issue_or_capability": {"type": "string", "minLength": 1},
+    "proposed_action": {"type": "string", "minLength": 1},
+    "rationale": {"type": "string", "minLength": 1},
+    "expected_effect": {"type": "string", "minLength": 1},
+    "target_kind": {"type": "string", "minLength": 1},
+    "target_id": {"type": "string", "minLength": 1},
+    "requires_user_approval": {"const": true},
+    "decision": {"enum": ["PROPOSED", "ACCEPTED", "REJECTED"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "decided_at": {"type": "string", "format": "date-time"},
+    "project_title": {"type": "string"},
+    "unit_title": {"type": "string"}
+  }
+}

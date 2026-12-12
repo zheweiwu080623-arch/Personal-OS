@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="royal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Learning Workspace · Personal OS</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="topbar">
+    <button class="brand" id="home-button" type="button">
+      <span class="brand-mark">UOS</span>
+      <span>
+        <b>LEARNING</b>
+        <small>PERSONAL OS / STUDY RUNTIME</small>
+      </span>
+    </button>
+    <div class="top-actions">
+      <span class="status-dot" id="connection-state">LOCAL</span>
+      <button class="ghost" id="theme-toggle" type="button">P3R MODE</button>
+    </div>
+  </header>
+
+  <nav class="subnav" aria-label="Learning navigation">
+    <button type="button" data-nav="home" class="active">学习首页</button>
+    <button type="button" data-nav="project">项目工作台</button>
+    <span class="subnav-rule"></span>
+    <span>CREATE → PATH → STUDY → EVIDENCE → REOPEN</span>
+  </nav>
+
+  <main id="app" class="app-shell" aria-live="polite"></main>
+  <div id="toast" class="toast" role="status" aria-live="assertive"></div>
+</body>
+</html>

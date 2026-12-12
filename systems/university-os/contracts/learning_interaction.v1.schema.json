@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos://contracts/learning_interaction.v1.schema.json",
+  "title": "University OS Learning Interaction v1",
+  "description": "Persistent trace containing the original learner message, compiled task, corrections and Gateway result.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "schema", "original_user_message", "task_spec",
+    "compiled_prompt", "context_summary", "status",
+    "correction_history", "created_at", "updated_at"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^lint_[a-f0-9]{12}$"},
+    "schema": {"const": "uos.learning.interaction.g1a.v1"},
+    "original_user_message": {"type": "string", "minLength": 1, "maxLength": 12000},
+    "task_spec": {"$ref": "uos://contracts/learning_task_spec.v1.schema.json"},
+    "compiled_prompt": {"type": "string", "minLength": 1},
+    "context_summary": {"type": "object"},
+    "interpretation": {"type": "object"},
+    "status": {"enum": ["COMPILED", "COMPLETED", "DETERMINISTIC", "FAILED"]},
+    "correction_history": {
+      "type": "array",
+      "items": {"type": "object"}
+    },
+    "result": {"type": ["object", "null"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"}
+  }
+}

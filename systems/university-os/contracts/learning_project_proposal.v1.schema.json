@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos://contracts/learning_project_proposal.v1.schema.json",
+  "title": "University OS Learning Project Proposal v1",
+  "description": "Staged, reviewable project blueprint generated from a natural-language learning demand.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "schema", "original_demand", "status", "stage",
+    "context", "constraints", "assumptions", "unknowns",
+    "revision_history", "stage_history", "created_at", "updated_at"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^lprop_[a-f0-9]{12}$"},
+    "schema": {"const": "uos.learning.project_proposal.g1b.v1"},
+    "original_demand": {"type": "string", "minLength": 1, "maxLength": 12000},
+    "status": {"enum": ["DRAFT", "GENERATING", "FAILED", "APPROVED"]},
+    "stage": {"type": "string"},
+    "context": {"type": "object"},
+    "constraints": {"type": "object"},
+    "blueprint": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/blueprint"}]},
+    "resources": {"type": "array", "items": {"$ref": "#/$defs/resource"}},
+    "resource_errors": {"type": "array", "items": {"type": "string"}},
+    "handbook_id": {"type": ["string", "null"]},
+    "handbook_markdown": {"type": ["string", "null"]},
+    "mapper_run": {"type": ["object", "null"]},
+    "tutor_run": {"type": ["object", "null"]},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "unknowns": {"type": "array", "items": {"type": "string"}},
+    "error": {"type": "string"},
+    "approved_project_id": {"type": ["string", "null"]},
+    "revision_history": {"type": "array", "items": {"type": "object"}},
+    "stage_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at", "stage"],
+        "properties": {
+          "at": {"type": "string", "format": "date-time"},
+          "stage": {"type": "string"}
+        }
+      }
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "blueprint": {
+      "type": "object",
+      "required": [
+        "schema", "title", "objective", "why_now",
+        "observable_outcomes", "baseline_diagnosis", "rounds",
+        "workload", "completion_criteria", "assumptions", "unknowns"
+      ],
+      "properties": {
+        "schema": {"const": "uos.learning.project_blueprint.g1b.v1"},
+        "title": {"type": "string", "minLength": 1},
+        "objective": {"type": "string", "minLength": 1},
+        "why_now": {"type": "string"},
+        "past_connections": {"type": "array", "items": {"type": "string"}},
+        "present_connections": {"type": "array", "items": {"type": "string"}},
+        "future_connections": {"type": "array", "items": {"type": "string"}},
+        "observable_outcomes": {"type": "array", "items": {"type": "string"}},
+        "baseline_diagnosis": {"type": "object"},
+        "rounds": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/round"}},
+        "workload": {"type": "object"},
+        "completion_criteria": {"type": "array", "items": {"type": "string"}},
+        "assumptions": {"type": "array", "items": {"type": "string"}},
+        "unknowns": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "round": {
+      "type": "object",
+      "required": [
+        "round_id", "title", "reason", "objective", "knowledge_topics",
+        "prerequisites", "practice", "expected_output", "exit_criteria",
+        "estimated_hours", "resources"
+      ],
+      "properties": {
+        "round_id": {"type": "string", "pattern": "^round_[0-9]+$"},
+        "title": {"type": "string", "minLength": 1},
+        "reason": {"type": "string"},
+        "objective": {"type": "string"},
+        "knowledge_topics": {"type": "array", "items": {"type": "string"}},
+        "prerequisites": {"type": "array", "items": {"type": "string"}},
+        "prerequisite_notes": {"type": "array", "items": {"type": "string"}},
+        "practice": {"type": "string"},
+        "expected_output": {"type": "string"},
+        "exit_criteria": {"type": "array", "items": {"type": "string"}},
+        "estimated_hours": {"type": "number", "exclusiveMinimum": 0},
+        "resources": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "resource": {
+      "type": "object",
+      "required": [
+        "title", "resource_type", "source_ref", "url_or_stable_ref",
+        "selected_reason", "quality", "retrieved"
+      ],
+      "properties": {
+        "id": {"type": "string"},
+        "title": {"type": "string"},
+        "author_or_institution": {"type": "string"},
+        "resource_type": {"type": "string"},
+        "source_ref": {"type": "string"},
+        "url_or_stable_ref": {"type": "string"},
+        "publication": {"type": "string"},
+        "location": {"type": "string"},
+        "selected_reason": {"type": "string"},
+        "quality": {"type": "string"},
+        "retrieved": {"type": "boolean"},
+        "inspected": {"type": "boolean"},
+        "excerpt": {"type": "string"},
+        "query": {"type": "string"},
+        "round_refs": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

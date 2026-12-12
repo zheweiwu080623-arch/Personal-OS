@@ -1,0 +1,19 @@
+{
+  "_readme": "Personal Context 导入文件的格式示例（全部是虚构内容）。用 `python run.py ctx import context.import.example.json` 试跑。",
+  "student": {"display_name": "例：某种称呼", "note": "identity 只作展示，不参与判断"},
+  "items": [
+    {"type": "FACT", "content": "大二 · 计算机科学 · 2026 秋季学期", "key": "semester",
+     "domain": "academics", "tags": ["semester"], "source": "user", "confidence": 0.95},
+    {"type": "PREFERENCE", "content": "早上适合做深度专注的事", "key": "pref.focus-time",
+     "domain": "life", "source": "user"},
+    {"type": "GOAL", "content": "本学期把算法基础打扎实", "key": "goal.algorithms",
+     "domain": "academics", "source": "user", "confidence": 0.9},
+    {"type": "CONSTRAINT", "content": "每天睡眠少于 7 小时会明显掉状态", "key": "con.sleep",
+     "domain": "life", "source": "user"},
+    {"type": "OBSERVATION", "content": "上周复现了一篇小论文的结果", "domain": "progress",
+     "source": "user"},
+    {"type": "INTERPRETATION", "content": "（这是推断，不是事实）我可能更喜欢偏工程的科研方向",
+     "domain": "research", "source": "agent-inference"}
+  ]
+}
+

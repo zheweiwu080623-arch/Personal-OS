@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos://contracts/tablet_sync.v1.schema.json",
+  "title": "University OS tablet_sync.v1",
+  "description": "Read-only Harness contract for tablet synchronization state, artifact manifests, and provenance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generated_at", "polling", "sources", "contract"],
+  "properties": {
+    "schema": {"const": "tablet_sync.v1"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "polling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "interval_sec", "label", "real_time"],
+      "properties": {
+        "mode": {"const": "polling"},
+        "interval_sec": {"type": "integer", "minimum": 60},
+        "label": {"type": "string"},
+        "real_time": {"const": false}
+      }
+    },
+    "device_discovery": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/device_discovery"}
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/source_status"}
+    },
+    "contract": {
+      "type": "object",
+      "required": ["run_states", "source_owned_by", "artifact_manifest", "observation_authority"],
+      "properties": {
+        "run_states": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/run_status"}
+        },
+        "source_owned_by": {"type": "string"},
+        "artifact_manifest": {"type": "string"},
+        "observation_authority": {"type": "string"}
+      }
+    }
+  },
+  "$defs": {
+    "run_status": {
+      "enum": ["RUNNING", "SUCCESS", "PARTIAL", "FAILED", "UNAVAILABLE", "UNAUTHORIZED"]
+    },
+    "source_config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id", "device_alias", "device_id_ref", "remote_root",
+        "local_target", "enabled", "allowed_extensions",
+        "last_successful_cursor"
+      ],
+      "properties": {
+        "schema": {"const": "tablet_sync_source.v1"},
+        "source_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{2,80}$"},
+        "device_alias": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,39}$"},
+        "device_id_ref": {
+          "type": "string",
+          "pattern": "^sha256:(?:[0-9a-f]{64}|REPLACE_WITH_AUTHORIZED_DEVICE_REF)$"
+        },
+        "remote_root": {"type": "string", "pattern": "^/"},
+        "local_target": {"type": "string"},
+        "enabled": {"type": "boolean"},
+        "allowed_extensions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "pattern": "^\\.[a-z0-9]{1,15}$"}
+        },
+        "last_successful_cursor": {"type": "string"},
+        "adb_path": {"type": "string"},
+        "max_file_bytes": {"type": "integer", "minimum": 1, "maximum": 1073741824},
+        "max_files": {"type": "integer", "minimum": 1, "maximum": 1000},
+        "max_depth": {"type": "integer", "minimum": 0, "maximum": 8},
+        "poll_interval_sec": {"type": "integer", "minimum": 60},
+        "task_mappings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pattern", "task_ref", "confidence", "reason"],
+            "properties": {
+              "pattern": {"type": "string"},
+              "task_ref": {"type": "string"},
+              "confidence": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+              "reason": {"type": "string"},
+              "requires_confirmation": {"const": true}
+            }
+          }
+        }
+      }
+    },
+    "source_status": {
+      "type": "object",
+      "required": [
+        "source_id", "device_alias", "device_id_ref", "remote_root",
+        "local_target", "enabled", "last_successful_cursor",
+        "poll_interval_sec", "poll_label", "status"
+      ],
+      "properties": {
+        "source_id": {"type": "string"},
+        "schema": {"type": "string"},
+        "device_alias": {"type": "string"},
+        "device_id_ref": {"type": "string"},
+        "remote_root": {"type": "string"},
+        "local_target": {"type": "string"},
+        "enabled": {"type": "boolean"},
+        "allowed_extensions": {"type": "array", "items": {"type": "string"}},
+        "last_successful_cursor": {"type": "string"},
+        "active_snapshot_id": {"type": "string"},
+        "poll_interval_sec": {"type": "integer"},
+        "poll_label": {"type": "string"},
+        "artifact_count": {"type": "integer", "minimum": 0},
+        "missing_artifact_count": {"type": "integer", "minimum": 0},
+        "version_count": {"type": "integer", "minimum": 0},
+        "last_success_at": {"type": "string"},
+        "next_run_at": {"type": "string"},
+        "status": {"type": ["string", "null"]},
+        "latest_run": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/run_record"}]},
+        "error": {"type": "string"}
+      }
+    },
+    "device_discovery": {
+      "type": "object",
+      "required": ["schema", "status", "reason", "devices", "checked_at"],
+      "properties": {
+        "schema": {"const": "tablet_device_discovery.v1"},
+        "status": {"type": "string"},
+        "code": {"type": "string"},
+        "reason": {"type": "string"},
+        "adb_version": {"type": "string"},
+        "checked_at": {"type": "string", "format": "date-time"},
+        "devices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["device_alias", "authorized", "state"],
+            "properties": {
+              "device_alias": {"type": "string"},
+              "authorized": {"type": "boolean"},
+              "state": {"type": "string"},
+              "android_version": {"type": "string"},
+              "android_sdk": {"type": "string"},
+              "shared_storage_readable": {"type": ["boolean", "null"]},
+              "compatibility": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "run_record": {
+      "type": "object",
+      "required": [
+        "run_id", "device_alias", "trigger_type", "started_at", "finished_at",
+        "status", "files_seen", "created", "modified", "moved", "missing",
+        "unchanged", "transferred", "verified", "deduplicated", "failed",
+        "last_success_at", "next_run_at"
+      ],
+      "properties": {
+        "schema": {"const": "tablet_sync_run.v1"},
+        "run_id": {"type": "string"},
+        "source_id": {"type": "string"},
+        "device_alias": {"type": "string"},
+        "trigger_type": {"type": "string"},
+        "started_at": {"type": "string", "format": "date-time"},
+        "finished_at": {"type": "string", "format": "date-time"},
+        "status": {"$ref": "#/$defs/run_status"},
+        "files_seen": {"type": "integer", "minimum": 0},
+        "created": {"type": "integer", "minimum": 0},
+        "modified": {"type": "integer", "minimum": 0},
+        "moved": {"type": "integer", "minimum": 0},
+        "missing": {"type": "integer", "minimum": 0},
+        "unchanged": {"type": "integer", "minimum": 0},
+        "transferred": {"type": "integer", "minimum": 0},
+        "verified": {"type": "integer", "minimum": 0},
+        "deduplicated": {"type": "integer", "minimum": 0},
+        "failed": {"type": "integer", "minimum": 0},
+        "last_success_at": {"type": "string"},
+        "next_run_at": {"type": "string"},
+        "snapshot_id": {"type": "string"},
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["change", "path", "artifact_id", "version_id"],
+            "properties": {
+              "change": {
+                "enum": ["CREATED", "MODIFIED", "MOVED", "MISSING_AT_SOURCE", "UNCHANGED"]
+              },
+              "path": {"type": "string"},
+              "artifact_id": {"type": "string"},
+              "version_id": {"type": "string"},
+              "old_path": {"type": "string"},
+              "old_artifact_id": {"type": "string"}
+            }
+          }
+        },
+        "errors": {"type": "array", "items": {"type": "string"}},
+        "failed_files": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "required": [
+        "artifact_id", "version_id", "device_alias", "source_id",
+        "normalized_remote_path", "filename", "size", "mtime", "content_hash",
+        "first_seen_at", "last_seen_at", "last_changed_at",
+        "transfer_status", "verification_method", "observation_refs",
+        "evidence_refs", "source_snapshot_id"
+      ],
+      "properties": {
+        "schema": {"const": "tablet_sync_artifact.v1"},
+        "artifact_id": {"type": "string"},
+        "version_id": {"type": "string"},
+        "device_alias": {"type": "string"},
+        "source_id": {"type": "string"},
+        "normalized_remote_path": {"type": "string"},
+        "filename": {"type": "string"},
+        "size": {"type": "integer", "minimum": 0},
+        "mtime": {"type": "string"},
+        "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "first_seen_at": {"type": "string"},
+        "last_seen_at": {"type": "string"},
+        "last_changed_at": {"type": "string"},
+        "missing_at_source": {"type": "string"},
+        "moved_from_artifact_id": {"type": "string"},
+        "moved_to_artifact_id": {"type": "string"},
+        "transfer_status": {"type": "string"},
+        "verification_method": {"type": "string"},
+        "content_extraction_status": {
+          "enum": ["CONTENT_EXTRACTION_REQUIRED", "NOT_REQUIRED"]
+        },
+        "evidence_refs": {"type": "array", "items": {"type": "string"}},
+        "observation_refs": {"type": "array", "items": {"type": "string"}},
+        "task_candidate_refs": {"type": "array", "items": {"type": "string"}},
+        "version_ids": {"type": "array", "items": {"type": "string"}},
+        "source_run_ids": {"type": "array", "items": {"type": "string"}},
+        "source_snapshot_id": {"type": "string"}
+      }
+    },
+    "artifact_version": {
+      "type": "object",
+      "required": [
+        "version_id", "artifact_id", "source_id", "device_alias",
+        "normalized_remote_path", "filename", "size", "mtime", "content_hash",
+        "imported_at", "local_blob_path", "transfer_status",
+        "verification_method", "source_hash_verified", "evidence_refs",
+        "observation_refs", "source_run_ids", "source_snapshot_ids"
+      ],
+      "properties": {
+        "schema": {"const": "tablet_sync_artifact_version.v1"},
+        "version_id": {"type": "string"},
+        "artifact_id": {"type": "string"},
+        "source_id": {"type": "string"},
+        "device_alias": {"type": "string"},
+        "normalized_remote_path": {"type": "string"},
+        "filename": {"type": "string"},
+        "size": {"type": "integer", "minimum": 0},
+        "mtime": {"type": "string"},
+        "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "imported_at": {"type": "string"},
+        "local_blob_path": {"type": "string"},
+        "transfer_status": {"type": "string"},
+        "verification_method": {"type": "string"},
+        "content_extraction_status": {
+          "enum": ["CONTENT_EXTRACTION_REQUIRED", "NOT_REQUIRED"]
+        },
+        "source_hash_verified": {"const": true},
+        "evidence_refs": {"type": "array", "items": {"type": "string"}},
+        "observation_refs": {"type": "array", "items": {"type": "string"}},
+        "source_run_ids": {"type": "array", "items": {"type": "string"}},
+        "source_snapshot_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

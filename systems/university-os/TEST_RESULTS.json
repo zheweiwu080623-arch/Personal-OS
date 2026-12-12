@@ -1,0 +1,135 @@
+{
+  "schema": "uos.observation_reliability_test_results.v1",
+  "date": "2026-11-02",
+  "baseline": "a83f57d74ee075a38fdd622f7e7fce408dc8d785",
+  "full_suite": {
+    "command": "python -X utf8 tests/run_tests.py",
+    "tests": 683,
+    "failures": 0,
+    "errors": 0,
+    "status": "PASS"
+  },
+  "acceptance_cases": [
+    {
+      "case": 1,
+      "name": "self-observation loop",
+      "status": "PASS",
+      "evidence": "university_os/observations.py default AGENT-source exclusion"
+    },
+    {
+      "case": 2,
+      "name": "briefing window correctness",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_03"
+    },
+    {
+      "case": 3,
+      "name": "Canvas candidate transport",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_02"
+    },
+    {
+      "case": 4,
+      "name": "deadline extraction",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_04"
+    },
+    {
+      "case": 5,
+      "name": "canonical Canvas update",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_05 and test_05b"
+    },
+    {
+      "case": 6,
+      "name": "calendar normalization and expiry",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_06 and test_06b"
+    },
+    {
+      "case": 7,
+      "name": "disabled source behavior",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_07"
+    },
+    {
+      "case": 8,
+      "name": "offline device uncertainty",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_08"
+    },
+    {
+      "case": 9,
+      "name": "idempotent duplicate sync",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_09 and test_09b"
+    },
+    {
+      "case": 10,
+      "name": "source-specific cadence",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_10"
+    },
+    {
+      "case": 11,
+      "name": "accurate source freshness",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_11"
+    },
+    {
+      "case": 12,
+      "name": "scheduler alignment and ordering",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_12 and test_12b"
+    },
+    {
+      "case": 13,
+      "name": "briefing quality and real task-reference shape",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_13"
+    },
+    {
+      "case": 14,
+      "name": "retention, audit, completion interface",
+      "status": "PASS",
+      "evidence": "tests/test_observation_quality_repair.py::test_14 and TestCompletionContract"
+    }
+  ],
+  "additional_checks": {
+    "aggregation_invariant": "PASS",
+    "global_evidence_id_duplicate_attribution": "PASS",
+    "full_workspace_regression": "PASS",
+    "diff_whitespace_check": "PASS"
+  },
+  "benchmark": {
+    "items": 500,
+    "initial_ingest_seconds": 15.9094,
+    "duplicate_only_seconds": 0.3298,
+    "new_observations": 0,
+    "duplicates": 500,
+    "evidence_json_writes": 0,
+    "observations_json_writes": 0,
+    "total_json_writes": 2
+  },
+  "independent_audit": {
+    "auditor": "DSH",
+    "mode": "read-only",
+    "verdict": "PASS",
+    "blocking_findings": [],
+    "nonblocking_risks": [
+      "Briefing merge test also asserts completion-state matching because title-only assertions do not prove the task-copy merge.",
+      "Cairn title-hash fallback cannot provide stable identity when the authoritative task ID is unavailable."
+    ]
+  },
+  "runtime_rollout": {
+    "daemon_restarted": true,
+    "pid": 17788,
+    "mode": "source_aware_polling",
+    "interval_sec": 900,
+    "next_run_at": "2026-11-02T21:15:00+08:00",
+    "status": "RUNNING"
+  },
+  "verdict": "PASS",
+  "truth_scope": "Registered source scopes only; not a complete academic or opportunity truth source."
+}
+

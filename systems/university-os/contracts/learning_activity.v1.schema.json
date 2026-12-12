@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos://contracts/learning_activity.v1.schema.json",
+  "title": "University OS Learning Activity Draft and Record v1",
+  "type": "object",
+  "required": [
+    "schema", "original_text", "project_id", "unit_id", "activity_type",
+    "activity_status", "classification_state", "workflow_state", "duration_minutes", "topics_covered",
+    "understood_topics", "unresolved_topics", "practice_output",
+    "proposed_next_action", "inferred_fields", "confirmation_state"
+  ],
+  "properties": {
+    "schema": {
+      "enum": [
+        "uos.learning.activity.v1",
+        "uos.learning.activity-draft.v1"
+      ]
+    },
+    "original_text": {"type": "string", "minLength": 1, "maxLength": 12000},
+    "project_id": {"type": "string"},
+    "unit_id": {"type": "string"},
+    "activity_status": {"enum": ["OPEN", "COMPLETED", "CANCELLED"]},
+    "classification_state": {"enum": ["CLASSIFIED", "INBOX"]},
+    "activity_type": {
+      "enum": ["READ", "PRACTICE", "PROJECT", "REVIEW", "ASSESSMENT", "OTHER"]
+    },
+    "workflow_state": {
+      "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NEEDS_REVIEW"]
+    },
+    "duration_minutes": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "number", "minimum": 0, "maximum": 1440}
+      ]
+    },
+    "topics_covered": {"type": "array", "items": {"type": "string"}},
+    "understood_topics": {"type": "array", "items": {"type": "string"}},
+    "unresolved_topics": {"type": "array", "items": {"type": "string"}},
+    "practice_output": {"type": "string"},
+    "completion_intent": {"type": "boolean"},
+    "proposed_next_action": {"type": "string"},
+    "inferred_fields": {"type": "array", "items": {"type": "string"}},
+    "confirmation_state": {"enum": ["DRAFT", "CONFIRMED"]},
+    "session_id": {"type": "string"},
+    "evidence_id": {"type": "string"},
+    "feedback_status": {"enum": ["PENDING", "COMPLETED", "FAILED"]},
+    "assessment_interaction_id": {"type": "string"},
+    "assessment_rubric_version": {"type": "string"},
+    "assessment_evaluator_version": {"type": "string"},
+    "current_feedback": {"type": "string"},
+    "feedback_error": {"type": "string"},
+    "feedback_versions": {"type": "array", "items": {"type": "object"}}
+  }
+}

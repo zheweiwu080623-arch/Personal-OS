@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Cairn 葡萄桥",
+  "version": "1.0.0",
+  "description": "把当前已登录的交大葡萄页面交给 Cairn；不读取密码或 Cookie。",
+  "minimum_chrome_version": "102",
+  "permissions": [
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://pt.sjtu.edu.cn/*",
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_title": "交给 Cairn",
+    "default_popup": "popup.html"
+  }
+}

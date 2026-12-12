@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f7f6f2;
+  --panel: #fff;
+  --ink: #20201d;
+  --muted: #73716b;
+  --line: #d9d6cd;
+  --accent: #136f63;
+  --accent-ink: #fff;
+  --ok: #16784b;
+  --bad: #b53a2d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #191b1a;
+    --panel: #232624;
+    --ink: #f1f0eb;
+    --muted: #aaa79f;
+    --line: #3b403d;
+    --accent: #67c8b5;
+    --accent-ink: #0d211d;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 360px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 system-ui, "Segoe UI", sans-serif;
+}
+main { padding: 16px; }
+header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-size: 17px; }
+.sub, .hint { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+.badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; white-space: nowrap; }
+.badge.ok { color: var(--ok); border: 1px solid currentColor; }
+.badge.bad { color: var(--bad); border: 1px solid currentColor; }
+.badge.wait { color: var(--muted); border: 1px solid currentColor; }
+.card {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.page-title { margin-top: 4px; font-weight: 650; }
+.url {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.actions { display: grid; gap: 8px; margin-top: 14px; }
+button {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+button.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+button:disabled { cursor: wait; opacity: .55; }
+.message { min-height: 36px; margin: 12px 0 0; }
+.message.ok { color: var(--ok); }
+.message.bad { color: var(--bad); }
+.hint { margin-top: 8px; }

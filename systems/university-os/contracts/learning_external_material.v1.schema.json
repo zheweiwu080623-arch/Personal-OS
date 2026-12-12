@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos://contracts/learning_external_material.v1.schema.json",
+  "title": "University OS External Learning Material v1",
+  "description": "A pending or user-classified learning material received through an external transport. Receipt, retrieval and classification remain separate state transitions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "schema", "cairn_ref", "source_ref", "source", "original_filename",
+    "safe_filename", "content_sha256", "media_type", "size_bytes",
+    "received_at", "inspection_state", "inspected", "classification_state",
+    "project_id", "domain_id", "unit_id", "toefl_skill",
+    "suggested_classification", "classification_reason", "decision_history",
+    "created_at", "updated_at"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^lmat_[a-f0-9]{12}$"},
+    "schema": {"const": "uos.learning.external-material.v1"},
+    "cairn_ref": {"type": "string", "minLength": 1},
+    "source_ref": {"type": "string", "minLength": 1},
+    "source": {"type": "string", "minLength": 1},
+    "original_filename": {"type": "string", "minLength": 1, "maxLength": 500},
+    "safe_filename": {"type": "string", "minLength": 1, "maxLength": 500},
+    "content_sha256": {"type": "string", "pattern": "^[A-Fa-f0-9]{64}$"},
+    "media_type": {"type": "string"},
+    "size_bytes": {"type": "integer", "minimum": 0},
+    "received_at": {"type": "string", "format": "date-time"},
+    "source_conversation": {"type": "string"},
+    "accompanying_text": {"type": "string", "maxLength": 12000},
+    "transport_receipt_ref": {"type": "string"},
+    "inspection_state": {
+      "enum": ["DISCOVERED", "RETRIEVED", "PARSED", "INSPECTED", "MAPPED", "FAILED"]
+    },
+    "inspected": {"type": "boolean"},
+    "classification_state": {"enum": ["PENDING", "ACCEPTED", "REJECTED"]},
+    "project_id": {"type": "string"},
+    "domain_id": {"type": "string"},
+    "unit_id": {"type": "string"},
+    "toefl_skill": {"enum": ["", "reading", "listening", "speaking", "writing"]},
+    "suggested_classification": {"type": "object"},
+    "classification_reason": {"type": "string"},
+    "decision_history": {"type": "array", "items": {"type": "object"}},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"}
+  }
+}

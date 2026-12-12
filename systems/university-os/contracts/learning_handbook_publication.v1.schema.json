@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos://contracts/learning_handbook_publication.v1.schema.json",
+  "title": "University OS Learning Handbook Publication v1",
+  "description": "Receipt for an atomic, versioned Handbook export outside the application. A failed export must preserve the previous latest.pdf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "schema", "handbook_id", "handbook_family_id", "handbook_version",
+    "project_id", "folder", "path", "file_sha256", "size_bytes", "status",
+    "published_at", "checked_at", "error"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^lpub_[a-f0-9]{12}$"},
+    "schema": {"const": "uos.learning.handbook-publication.v1"},
+    "handbook_id": {"type": "string", "pattern": "^lhb_[a-f0-9]{12}$"},
+    "handbook_family_id": {"type": "string", "minLength": 1},
+    "handbook_version": {"type": "integer", "minimum": 1},
+    "project_id": {"type": "string", "pattern": "^lp_[a-f0-9]{12}$"},
+    "folder": {"type": "string", "minLength": 1},
+    "path": {"type": "string", "minLength": 1},
+    "file_sha256": {"type": "string", "pattern": "^[A-Fa-f0-9]{64}$"},
+    "size_bytes": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["PUBLISHED", "FAILED"]},
+    "published_at": {
+      "oneOf": [
+        {"type": "string", "format": "date-time"},
+        {"type": "string", "maxLength": 0}
+      ]
+    },
+    "checked_at": {"type": "string", "format": "date-time"},
+    "error": {"type": "string"}
+  }
+}

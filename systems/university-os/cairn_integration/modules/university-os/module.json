@@ -1,0 +1,18 @@
+{
+  "schema": "module.v1",
+  "id": "university-os",
+  "name": "University OS",
+  "sub": "状态 · 证据 · 运行健康 · 手动恢复",
+  "version": "0.4.0",
+  "kind": "view",
+  "icon": "🎓",
+  "order": 19,
+  "author": { "name": "OS Contributors" },
+  "license": "MIT",
+  "privacy": "只读 University OS 的目标/项目/证据/会话与运行健康；唯一写操作是用户显式点击后启动一次 world_observation_loop 手动恢复代次。不发通知、不批准其他动作。",
+  "entry": { "view": "view.js", "readme": "README.md" },
+  "data": { "reads": ["university_os_views"], "writes": ["workflow_recovery_request"], "tables": [] },
+  "permissions": ["exec:shell", "workflow:recover"],
+  "config": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}

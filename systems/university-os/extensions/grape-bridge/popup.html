@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cairn 葡萄桥</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Cairn · 葡萄桥</h1>
+        <p class="sub">只传页面正文，不读取密码或 Cookie</p>
+      </div>
+      <span id="health" class="badge wait">检查中</span>
+    </header>
+
+    <section id="page-card" class="card">
+      <div class="label">当前页面</div>
+      <div id="page-title" class="page-title">读取中…</div>
+      <div id="page-url" class="url"></div>
+    </section>
+
+    <div class="actions">
+      <button id="sync-current" class="primary">同步当前页</button>
+      <button id="sync-all">同步账号 + 种子列表</button>
+    </div>
+
+    <p id="message" class="message">点击按钮后，Cairn 会把页面交给本地资源桥。</p>
+    <p class="hint">如果提示未登录，请先在 Edge 打开葡萄并完成登录。</p>
+  </main>
+  <script src="config.js"></script>
+  <script src="config.local.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

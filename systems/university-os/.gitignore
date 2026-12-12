@@ -1,0 +1,41 @@
+# 个人数据一律不进库
+personal/
+
+# 运行时产物
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+outbox/
+*.tmp
+
+# 测试 / 自测用的临时目录（系统 TEMP 不可写时会落在这里）
+.scratch/
+uos-*/
+
+# 本地环境、凭据与运行时数据
+.env
+.env.*
+!.env.example
+extensions/grape-bridge/config.local.js
+*.log
+*.log.*
+*.heartbeat
+*.pid
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+
+# 历史备份一律留档，但不进入源码基线
+*.bak
+*.bak-*
+
+# 生成目录与本地工具缓存
+build/
+dist/
+.coverage
+.mypy_cache/
+.tox/

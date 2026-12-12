@@ -1,0 +1,17 @@
+{
+  "schema": "tablet_sync_source.v1",
+  "source_id": "tablet:matepad:starnote",
+  "device_alias": "matepad",
+  "device_id_ref": "sha256:REPLACE_WITH_AUTHORIZED_DEVICE_REF",
+  "remote_root": "/sdcard/Documents/StarNote",
+  "local_target": "<PERSONAL_OS_ROOT>\\university-os\\personal\\tablet_artifacts\\matepad",
+  "enabled": false,
+  "allowed_extensions": [".pdf", ".docx", ".pptx", ".txt", ".md", ".png", ".jpg", ".jpeg"],
+  "adb_path": "",
+  "max_file_bytes": 67108864,
+  "max_files": 200,
+  "max_depth": 4,
+  "poll_interval_sec": 900,
+  "last_successful_cursor": "",
+  "task_mappings": []
+}

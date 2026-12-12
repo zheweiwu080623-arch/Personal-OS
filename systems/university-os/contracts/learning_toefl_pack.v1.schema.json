@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos://contracts/learning_toefl_pack.v1.schema.json",
+  "title": "University OS TOEFL Preparation Pack v1",
+  "description": "A source-grounded TOEFL pack attached to the existing English and TOEFL learning domain. Unknown target scores, dates, baselines and study time remain explicit rather than inferred.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "schema", "key", "domain_id", "project_id", "profile", "skills",
+    "sources", "source_coverage", "question_bank", "plan", "artifacts",
+    "stage", "created_at", "updated_at", "handbook_id", "handbook_version"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^ltp_[a-f0-9]{12}$"},
+    "schema": {"const": "uos.learning.toefl-pack.v1"},
+    "key": {"const": "toefl_preparation_pack"},
+    "domain_id": {"type": "string", "pattern": "^ldo_[a-f0-9]{12}$"},
+    "project_id": {"type": "string", "pattern": "^lp_[a-f0-9]{12}$"},
+    "profile": {"$ref": "#/$defs/profile"},
+    "skills": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reading", "listening", "speaking", "writing"],
+      "properties": {
+        "reading": {"$ref": "#/$defs/skill"},
+        "listening": {"$ref": "#/$defs/skill"},
+        "speaking": {"$ref": "#/$defs/skill"},
+        "writing": {"$ref": "#/$defs/skill"}
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/source"}
+    },
+    "source_coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "inspected", "metadata_only", "official_ets", "public_educational"],
+      "properties": {
+        "total": {"type": "integer", "minimum": 0},
+        "inspected": {"type": "integer", "minimum": 0},
+        "metadata_only": {"type": "integer", "minimum": 0},
+        "official_ets": {"type": "integer", "minimum": 0},
+        "public_educational": {"type": "integer", "minimum": 0}
+      }
+    },
+    "question_bank": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["records", "post_2026_grape_records", "limitation"],
+      "properties": {
+        "records": {"type": "array", "items": {"type": "object"}},
+        "post_2026_grape_records": {"type": "integer", "minimum": 0},
+        "limitation": {"type": "string"}
+      }
+    },
+    "plan": {
+      "type": "object",
+      "required": ["phases", "weekly_template", "next_action", "unknowns"],
+      "properties": {
+        "phases": {"type": "array", "items": {"type": "object"}},
+        "weekly_template": {"type": "object"},
+        "next_action": {"type": "string"},
+        "unknowns": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "required": [
+        "vocabulary_collocations", "speaking_practice_records",
+        "writing_samples_revisions", "reading_listening_error_log",
+        "mock_test_results", "repeated_mistakes", "next_recommended_practice"
+      ],
+      "properties": {
+        "vocabulary_collocations": {"type": "array", "items": {"type": "object"}},
+        "speaking_practice_records": {"type": "array", "items": {"type": "object"}},
+        "writing_samples_revisions": {"type": "array", "items": {"type": "object"}},
+        "reading_listening_error_log": {"type": "array", "items": {"type": "object"}},
+        "mock_test_results": {"type": "array", "items": {"type": "object"}},
+        "repeated_mistakes": {"type": "array", "items": {"type": "object"}},
+        "next_recommended_practice": {"type": "string"}
+      }
+    },
+    "stage": {"type": "string", "minLength": 1},
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["material_id", "cairn_ref", "title", "skill", "inspection_state"],
+        "properties": {
+          "material_id": {"type": "string"},
+          "cairn_ref": {"type": "string"},
+          "title": {"type": "string"},
+          "skill": {"type": "string"},
+          "inspection_state": {"type": "string"}
+        }
+      }
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "handbook_id": {"type": "string", "pattern": "^lhb_[a-f0-9]{12}$"},
+    "handbook_version": {"type": "integer", "minimum": 1}
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exam_type", "exam_format", "target_overall", "target_sections",
+        "intended_test_date", "test_date_status", "test_location_mode",
+        "registration_status", "prior_official_scores",
+        "prior_official_score_summary", "baseline_state",
+        "preparation_stage", "academic_application_requirements",
+        "constraints", "updated_at"
+      ],
+      "properties": {
+        "exam_type": {"const": "TOEFL iBT"},
+        "exam_format": {"const": "after-2026-01-21"},
+        "target_overall": {"type": "string"},
+        "target_sections": {"oneOf": [{"type": "string"}, {"type": "object"}]},
+        "intended_test_date": {"type": "string"},
+        "test_date_status": {"type": "string"},
+        "test_location_mode": {"type": "string"},
+        "registration_status": {"type": "string"},
+        "prior_official_scores": {"type": "array", "items": {"type": "object"}},
+        "prior_official_score_summary": {"type": "string"},
+        "baseline_state": {"type": "string"},
+        "preparation_stage": {"type": "string"},
+        "academic_application_requirements": {"type": "array", "items": {"type": "object"}},
+        "constraints": {"type": "array", "items": {"type": "string"}},
+        "updated_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "skill": {
+      "type": "object",
+      "required": [
+        "unit_id", "baseline_state", "practice_history", "weaknesses",
+        "next_action", "target_status"
+      ],
+      "properties": {
+        "unit_id": {"type": "string"},
+        "baseline_state": {
+          "enum": [
+            "NOT_ASSESSED", "BASELINE_PENDING", "BASELINE_IN_PROGRESS",
+            "BASELINE_RECORDED", "IMPROVEMENT_IN_PROGRESS", "NEEDS_REMEDIATION",
+            "TARGET_EVIDENCE_PENDING", "TARGET_EVIDENCE_MET"
+          ]
+        },
+        "practice_history": {"type": "array", "items": {"type": "object"}},
+        "weaknesses": {"type": "array", "items": {"type": "string"}},
+        "next_action": {"type": "string"},
+        "target_status": {"type": "string"},
+        "updated_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "id", "schema", "owner", "title", "publisher", "url", "final_url",
+        "authority", "resource_type", "free", "paid_purchase_required",
+        "http_status", "retrieved", "inspected", "inspection_state",
+        "checked_at", "text_chars", "content_sha256", "snapshot_ref",
+        "task_coverage", "error", "notes", "source_ref"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^toeflsrc_[a-f0-9]{12}$"},
+        "schema": {"const": "uos.learning.toefl-source.v1"},
+        "owner": {"const": "CAIRN"},
+        "title": {"type": "string"},
+        "publisher": {"type": "string"},
+        "url": {"type": "string", "format": "uri"},
+        "final_url": {"type": "string", "format": "uri"},
+        "authority": {"enum": ["ETS_OFFICIAL", "PUBLIC_EDUCATIONAL", "COMMUNITY"]},
+        "resource_type": {"type": "string"},
+        "free": {"type": "boolean"},
+        "paid_purchase_required": {"type": "boolean"},
+        "http_status": {"type": "integer", "minimum": 0, "maximum": 599},
+        "retrieved": {"type": "boolean"},
+        "inspected": {"type": "boolean"},
+        "inspection_state": {
+          "enum": ["DISCOVERED", "RETRIEVED", "PARSED", "INSPECTED", "MAPPED", "METADATA_ONLY", "RETRIEVAL_FAILED"]
+        },
+        "checked_at": {"type": "string", "format": "date-time"},
+        "text_chars": {"type": "integer", "minimum": 0},
+        "content_sha256": {"type": "string"},
+        "snapshot_ref": {"type": "string"},
+        "task_coverage": {"type": "array", "items": {"type": "string"}},
+        "error": {"type": "string"},
+        "notes": {"type": "string"},
+        "source_ref": {"type": "string"}
+      }
+    }
+  }
+}

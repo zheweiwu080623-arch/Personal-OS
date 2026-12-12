@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos://contracts/learning_portfolio.v1.schema.json",
+  "title": "University OS Learning Portfolio Projection v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generated_at", "counts", "courses", "domains", "handbooks", "recent_evidence", "next_actions"],
+  "properties": {
+    "schema": {"const": "uos.learning.portfolio.v1"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["course_profiles", "course_offerings", "active_course_offerings", "learning_domains", "evidence", "handbooks"],
+      "properties": {
+        "course_profiles": {"type": "integer", "minimum": 0},
+        "course_offerings": {"type": "integer", "minimum": 0},
+        "active_course_offerings": {"type": "integer", "minimum": 0},
+        "learning_domains": {"type": "integer", "minimum": 0},
+        "evidence": {"type": "integer", "minimum": 0},
+        "handbooks": {"type": "integer", "minimum": 0}
+      }
+    },
+    "courses": {"type": "array", "items": {"type": "object"}},
+    "domains": {"type": "array", "items": {"type": "object"}},
+    "handbooks": {"type": "array", "items": {"type": "object"}},
+    "recent_evidence": {"type": "array", "items": {"type": "object"}},
+    "next_actions": {"type": "array", "items": {"type": "object"}}
+  }
+}

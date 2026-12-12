@@ -1,0 +1,170 @@
+{
+  "fixture_status": "TEST_ONLY_SYNTHETIC_FIXTURE",
+  "description": "Synthetic retrieval fixture for engineering tests only. Never a scientific benchmark result.",
+  "instances": [
+    {
+      "question_id": "q_update_address",
+      "question_type": "knowledge-update",
+      "question": "Where does the user currently live after the move?",
+      "answer": "Seattle",
+      "question_date": "2026-02-10",
+      "haystack_session_ids": ["s_address_old", "s_address_new"],
+      "haystack_dates": ["2025-01-03", "2026-01-15"],
+      "haystack_sessions": [
+        [
+          {"role": "user", "content": "I live in Tokyo and work as a data engineer."},
+          {"role": "assistant", "content": "Tokyo is the current home city for now."}
+        ],
+        [
+          {"role": "user", "content": "I moved from Tokyo to Seattle last month and now lead the retrieval team."},
+          {"role": "assistant", "content": "Seattle is the updated home city after the move."}
+        ]
+      ],
+      "answer_session_ids": ["s_address_new"]
+    },
+    {
+      "question_id": "q_temporal_move",
+      "question_type": "temporal-reasoning",
+      "question": "When did the user move to Seattle?",
+      "answer": "January 2026",
+      "question_date": "2026-02-10",
+      "haystack_session_ids": ["s_address_old", "s_address_new"],
+      "haystack_dates": ["2025-01-03", "2026-01-15"],
+      "haystack_sessions": [
+        [
+          {"role": "user", "content": "I live in Tokyo and work as a data engineer."},
+          {"role": "assistant", "content": "Tokyo is the current home city for now."}
+        ],
+        [
+          {"role": "user", "content": "I moved from Tokyo to Seattle last month and now lead the retrieval team."},
+          {"role": "assistant", "content": "Seattle is the updated home city after the move."}
+        ]
+      ],
+      "answer_session_ids": ["s_address_new"]
+    },
+    {
+      "question_id": "q_project_budget",
+      "question_type": "multi-session",
+      "question": "What is the final approved budget for Project Apollo after the revision?",
+      "answer": "12000 USD",
+      "question_date": "2026-03-02",
+      "haystack_session_ids": ["s_apollo_plan", "s_apollo_revision", "s_unrelated_weather"],
+      "haystack_dates": ["2026-02-01", "2026-02-20", "2026-02-21"],
+      "haystack_sessions": [
+        [
+          {"role": "user", "content": "Project Apollo begins with an 8000 dollar budget."},
+          {"role": "assistant", "content": "The initial Apollo budget is 8000 USD."}
+        ],
+        [
+          {"role": "user", "content": "The finance team approved a revised Apollo budget of 12000 USD."},
+          {"role": "assistant", "content": "The revised Apollo budget is 12000 USD."}
+        ],
+        [
+          {"role": "user", "content": "The weather in Shanghai is rainy today."},
+          {"role": "assistant", "content": "Rain is expected through Friday."}
+        ]
+      ],
+      "answer_session_ids": ["s_apollo_plan", "s_apollo_revision"]
+    },
+    {
+      "question_id": "q_favorite_book",
+      "question_type": "single-session-user",
+      "question": "What is the user's favorite book?",
+      "answer": "The Left Hand of Darkness",
+      "question_date": "2026-04-02",
+      "haystack_session_ids": ["s_preferences", "s_manager"],
+      "haystack_dates": ["2026-03-20", "2026-03-22"],
+      "haystack_sessions": [
+        [
+          {"role": "user", "content": "My favorite book is The Left Hand of Darkness by Ursula Le Guin."},
+          {"role": "assistant", "content": "The Left Hand of Darkness is the favorite book."}
+        ],
+        [
+          {"role": "user", "content": "Mira works on the memory benchmark and reports to Jordan."},
+          {"role": "assistant", "content": "Mira's manager is Jordan."}
+        ]
+      ],
+      "answer_session_ids": ["s_preferences"]
+    },
+    {
+      "question_id": "q_manager_relation",
+      "question_type": "single-session-assistant",
+      "question": "Who is Mira's manager?",
+      "answer": "Jordan",
+      "question_date": "2026-04-02",
+      "haystack_session_ids": ["s_preferences", "s_manager"],
+      "haystack_dates": ["2026-03-20", "2026-03-22"],
+      "haystack_sessions": [
+        [
+          {"role": "user", "content": "My favorite book is The Left Hand of Darkness by Ursula Le Guin."},
+          {"role": "assistant", "content": "The Left Hand of Darkness is the favorite book."}
+        ],
+        [
+          {"role": "user", "content": "Mira works on the memory benchmark and reports to Jordan."},
+          {"role": "assistant", "content": "Mira's manager is Jordan."}
+        ]
+      ],
+      "answer_session_ids": ["s_manager"]
+    },
+    {
+      "question_id": "q_missing_birthplace_abs",
+      "question_type": "single-session-preference",
+      "question": "What is Mira's birthplace?",
+      "answer": "Unanswerable",
+      "question_date": "2026-04-02",
+      "haystack_session_ids": ["s_preferences", "s_manager"],
+      "haystack_dates": ["2026-03-20", "2026-03-22"],
+      "haystack_sessions": [
+        [
+          {"role": "user", "content": "My favorite book is The Left Hand of Darkness by Ursula Le Guin."},
+          {"role": "assistant", "content": "The Left Hand of Darkness is the favorite book."}
+        ],
+        [
+          {"role": "user", "content": "Mira works on the memory benchmark and reports to Jordan."},
+          {"role": "assistant", "content": "Mira's manager is Jordan."}
+        ]
+      ],
+      "answer_session_ids": []
+    },
+    {
+      "question_id": "q_sprint_deadline",
+      "question_type": "knowledge-update",
+      "question": "What is the current sprint deadline after the schedule change?",
+      "answer": "May 8",
+      "question_date": "2026-05-02",
+      "haystack_session_ids": ["s_code_anchor", "s_sprint_update"],
+      "haystack_dates": ["2026-04-20", "2026-04-29"],
+      "haystack_sessions": [
+        [
+          {"role": "user", "content": "Build identifier HALO-17 controls the sensor calibration job."},
+          {"role": "assistant", "content": "HALO-17 is the calibration job build."}
+        ],
+        [
+          {"role": "user", "content": "The sprint deadline changed from May 1 to May 8 after the dependency delay."},
+          {"role": "assistant", "content": "The updated sprint deadline is May 8."}
+        ]
+      ],
+      "answer_session_ids": ["s_sprint_update"]
+    },
+    {
+      "question_id": "q_halo_identifier",
+      "question_type": "single-session-user",
+      "question": "What does code \"HALO-17\" refer to?",
+      "answer": "Sensor calibration job build",
+      "question_date": "2026-05-02",
+      "haystack_session_ids": ["s_code_anchor", "s_sprint_update"],
+      "haystack_dates": ["2026-04-20", "2026-04-29"],
+      "haystack_sessions": [
+        [
+          {"role": "user", "content": "Build identifier HALO-17 controls the sensor calibration job."},
+          {"role": "assistant", "content": "HALO-17 is the calibration job build."}
+        ],
+        [
+          {"role": "user", "content": "The sprint deadline changed from May 1 to May 8 after the dependency delay."},
+          {"role": "assistant", "content": "The updated sprint deadline is May 8."}
+        ]
+      ],
+      "answer_session_ids": ["s_code_anchor"]
+    }
+  ]
+}

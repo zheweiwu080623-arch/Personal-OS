@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos://contracts/learning_workspace.v1.schema.json",
+  "title": "University OS Learning Workspace v1",
+  "description": "Persistent G1-A project, path, unit, study-session and evidence contract. Self-assessment can never promote evidence to VERIFIED or RETAINED.",
+  "oneOf": [
+    {"$ref": "#/$defs/aggregate"},
+    {"$ref": "#/$defs/project"},
+    {"$ref": "#/$defs/unit"},
+    {"$ref": "#/$defs/session"},
+    {"$ref": "#/$defs/evidence"},
+    {"$ref": "#/$defs/course_profile"},
+    {"$ref": "#/$defs/course_offering"},
+    {"$ref": "#/$defs/learning_domain"},
+    {"$ref": "#/$defs/activity"},
+    {"$ref": "uos://contracts/learning_toefl_pack.v1.schema.json"},
+    {"$ref": "uos://contracts/learning_external_material.v1.schema.json"},
+    {"$ref": "uos://contracts/learning_handbook_publication.v1.schema.json"},
+    {"$ref": "uos://contracts/learning_adaptation.v1.schema.json"}
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*_[a-z0-9]{12}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "string_array": {
+      "type": "array",
+      "items": {"type": "string", "maxLength": 500},
+      "uniqueItems": true
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "schema", "schema_version", "projects", "units",
+        "sessions", "evidence", "created_at", "updated_at"
+      ],
+      "properties": {
+        "id": {"const": "current"},
+        "schema": {"const": "uos.learning.workspace.v1"},
+        "schema_version": {"const": 1},
+        "projects": {"type": "array", "items": {"$ref": "#/$defs/project"}},
+        "units": {"type": "array", "items": {"$ref": "#/$defs/unit"}},
+        "sessions": {"type": "array", "items": {"$ref": "#/$defs/session"}},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+        "interactions": {
+          "type": "array",
+          "items": {"$ref": "uos://contracts/learning_interaction.v1.schema.json"}
+        },
+        "project_proposals": {
+          "type": "array",
+          "items": {"$ref": "uos://contracts/learning_project_proposal.v1.schema.json"}
+        },
+        "handbooks": {
+          "type": "array",
+          "items": {"$ref": "uos://contracts/learning_handbook.v1.schema.json"}
+        },
+        "course_profiles": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/course_profile"}
+        },
+        "course_offerings": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/course_offering"}
+        },
+        "learning_domains": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/learning_domain"}
+        },
+        "activities": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/activity"}
+        },
+        "preparation_packs": {
+          "type": "array",
+          "items": {"$ref": "uos://contracts/learning_toefl_pack.v1.schema.json"}
+        },
+        "external_materials": {
+          "type": "array",
+          "items": {"$ref": "uos://contracts/learning_external_material.v1.schema.json"}
+        },
+        "handbook_publications": {
+          "type": "array",
+          "items": {"$ref": "uos://contracts/learning_handbook_publication.v1.schema.json"}
+        },
+        "learning_adaptations": {
+          "type": "array",
+          "items": {"$ref": "uos://contracts/learning_adaptation.v1.schema.json"}
+        },
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "updated_at": {"$ref": "#/$defs/timestamp"}
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "schema", "title", "objective", "motivation",
+        "resource_refs", "status", "created_at", "updated_at"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "schema": {"const": "uos.learning.project.g1a.v1"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 240},
+        "objective": {"type": "string", "minLength": 1, "maxLength": 12000},
+        "motivation": {"type": "string", "maxLength": 12000},
+        "resource_refs": {"$ref": "#/$defs/string_array"},
+        "status": {"enum": ["ACTIVE", "PAUSED", "COMPLETED"]},
+        "kind": {
+          "enum": ["GENERAL", "COURSE_OFFERING", "LEARNING_DOMAIN", "GENERATED_PROJECT"]
+        },
+        "portfolio_visible": {"type": "boolean"},
+        "bootstrap_key": {"type": "string", "maxLength": 300},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "updated_at": {"$ref": "#/$defs/timestamp"}
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "schema", "project_id", "title", "objective", "materials",
+        "practice", "success_criteria", "prerequisite_unit_refs", "position",
+        "status", "workflow_state", "mastery", "created_at", "updated_at"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "schema": {"const": "uos.learning.unit.g1a.v1"},
+        "project_id": {"$ref": "#/$defs/identifier"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 240},
+        "objective": {"type": "string", "minLength": 1, "maxLength": 12000},
+        "materials": {"$ref": "#/$defs/string_array"},
+        "practice": {"type": "string", "maxLength": 12000},
+        "success_criteria": {"$ref": "#/$defs/string_array"},
+        "prerequisite_unit_refs": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "position": {"type": "integer", "minimum": 0},
+        "status": {
+          "enum": ["PLANNED", "STUDYING", "PRACTICING", "NEEDS_REVIEW", "VERIFIED"],
+          "description": "VERIFIED is reserved for a future evidence-based evaluator and is not reachable through self-assessment."
+        },
+        "workflow_state": {
+          "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NEEDS_REVIEW"]
+        },
+        "source_state": {
+          "enum": ["DISCOVERED", "RETRIEVED", "PARSED", "INSPECTED", "MAPPED", "PARTIAL", "FAILED", "PENDING"]
+        },
+        "bootstrap_key": {"type": "string", "maxLength": 300},
+        "mastery": {
+          "enum": ["UNKNOWN", "EMERGING", "UNDERSTOOD"],
+          "description": "G1-A deliberately has no path to VERIFIED or RETAINED."
+        },
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "updated_at": {"$ref": "#/$defs/timestamp"}
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "schema", "project_id", "unit_id", "status",
+        "started_at", "completed_at", "notes"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "schema": {"const": "uos.learning.study-session.g1a.v1"},
+        "project_id": {"$ref": "#/$defs/identifier"},
+        "unit_id": {"$ref": "#/$defs/identifier"},
+        "status": {"enum": ["OPEN", "COMPLETED", "CANCELLED"]},
+        "started_at": {"$ref": "#/$defs/timestamp"},
+        "completed_at": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/timestamp"}
+          ]
+        },
+        "notes": {"type": "string", "maxLength": 50000}
+        ,
+        "source": {"type": "string", "maxLength": 80},
+        "ended_at": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/timestamp"}
+          ]
+        },
+        "duration_seconds": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "integer", "minimum": 0, "maximum": 86400}
+          ]
+        },
+        "duration_minutes": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "number", "minimum": 0, "maximum": 1440}
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "schema", "project_id", "unit_id", "session_id",
+        "raw_answer", "notes", "self_assessment", "mastery_effect",
+        "status", "created_at"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "schema": {"const": "uos.learning.evidence.g1a.v1"},
+        "project_id": {"$ref": "#/$defs/identifier"},
+        "unit_id": {"$ref": "#/$defs/identifier"},
+        "session_id": {"$ref": "#/$defs/identifier"},
+        "raw_answer": {"type": "string", "maxLength": 100000},
+        "notes": {"type": "string", "maxLength": 50000},
+        "self_assessment": {
+          "enum": ["READ", "FAMILIAR", "UNDERSTOOD"],
+          "description": "VERIFIED and RETAINED are intentionally unavailable to self-assessment."
+        },
+        "mastery_effect": {
+          "enum": ["EMERGING", "UNDERSTOOD"],
+          "description": "A saved response is not automatically verified or retained."
+        },
+        "status": {"const": "RESPONSE_RECORDED"},
+        "source": {"type": "string", "maxLength": 80},
+        "assessment_operation_id": {"type": "string", "maxLength": 120},
+        "created_at": {"$ref": "#/$defs/timestamp"}
+      },
+      "anyOf": [
+        {"properties": {"raw_answer": {"minLength": 1}}},
+        {"properties": {"notes": {"minLength": 1}}}
+      ]
+    },
+    "course_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "schema", "code", "canonical_name", "aliases", "subject_area",
+        "knowledge_topics", "learning_outcomes", "offering_ids",
+        "created_at", "updated_at"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "schema": {"const": "uos.learning.course-profile.v1"},
+        "code": {"type": "string", "minLength": 1, "maxLength": 80},
+        "canonical_name": {"type": "string", "minLength": 1, "maxLength": 240},
+        "aliases": {"$ref": "#/$defs/string_array"},
+        "subject_area": {"type": "string", "maxLength": 120},
+        "knowledge_topics": {"$ref": "#/$defs/string_array"},
+        "learning_outcomes": {"$ref": "#/$defs/string_array"},
+        "offering_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "updated_at": {"$ref": "#/$defs/timestamp"}
+      }
+    },
+    "course_offering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "schema", "profile_id", "project_id", "course_code",
+        "semester", "semester_label", "status", "resource_state",
+        "resource_refs", "material_count", "related_domain_ids",
+        "related_project_ids", "assessment_summary", "archive_summary",
+        "archived_at", "created_at", "updated_at"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "schema": {"const": "uos.learning.course-offering.v1"},
+        "profile_id": {"$ref": "#/$defs/identifier"},
+        "project_id": {"$ref": "#/$defs/identifier"},
+        "course_code": {"type": "string", "minLength": 1, "maxLength": 80},
+        "semester": {"type": "string", "minLength": 1, "maxLength": 40},
+        "semester_label": {"type": "string", "maxLength": 80},
+        "status": {
+          "enum": [
+            "PLANNED", "ACTIVE", "AT_RISK", "COMPLETION_PENDING",
+            "COMPLETED", "ARCHIVED"
+          ]
+        },
+        "resource_state": {"enum": ["PENDING", "PARTIAL", "READY", "FAILED"]},
+        "resource_refs": {"$ref": "#/$defs/string_array"},
+        "material_count": {"type": "integer", "minimum": 0},
+        "related_domain_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "related_project_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "assessment_summary": {"type": "string", "maxLength": 12000},
+        "archive_summary": {"type": "string", "maxLength": 12000},
+        "archived_at": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/timestamp"}
+          ]
+        },
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "updated_at": {"$ref": "#/$defs/timestamp"}
+      }
+    },
+    "learning_domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "schema", "key", "title", "purpose", "current_focus",
+        "knowledge_topics", "project_id", "related_offering_ids",
+        "related_project_ids", "created_at", "updated_at"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "schema": {"const": "uos.learning.domain.v1"},
+        "key": {"type": "string", "minLength": 1, "maxLength": 80},
+        "title": {"type": "string", "minLength": 1, "maxLength": 240},
+        "purpose": {"type": "string", "minLength": 1, "maxLength": 12000},
+        "current_focus": {"type": "string", "maxLength": 500},
+        "knowledge_topics": {"$ref": "#/$defs/string_array"},
+        "project_id": {"$ref": "#/$defs/identifier"},
+        "related_offering_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "related_project_ids": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/identifier"},
+          "uniqueItems": true
+        },
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "updated_at": {"$ref": "#/$defs/timestamp"}
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "schema", "original_text", "summary", "project_id", "unit_id",
+        "activity_type", "workflow_state", "duration_minutes", "started_at",
+        "ended_at", "topics_covered", "understood_topics", "unresolved_topics",
+        "practice_output", "session_id", "evidence_id", "proposed_next_action",
+        "inferred_fields", "source_context", "confirmation_state",
+        "unit_state_before", "revision_history", "created_at", "updated_at"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "schema": {"const": "uos.learning.activity.v1"},
+        "original_text": {"type": "string", "minLength": 1, "maxLength": 12000},
+        "summary": {"type": "string", "maxLength": 500},
+        "project_id": {"type": "string"},
+        "unit_id": {"type": "string"},
+        "activity_type": {
+          "enum": ["READ", "PRACTICE", "PROJECT", "REVIEW", "ASSESSMENT", "OTHER"]
+        },
+        "activity_status": {"enum": ["OPEN", "COMPLETED", "CANCELLED"]},
+        "classification_state": {"enum": ["CLASSIFIED", "INBOX"]},
+        "workflow_state": {
+          "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NEEDS_REVIEW"]
+        },
+        "duration_minutes": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "number", "minimum": 0, "maximum": 1440}
+          ]
+        },
+        "started_at": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/timestamp"}]
+        },
+        "ended_at": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/timestamp"}]
+        },
+        "topics_covered": {"$ref": "#/$defs/string_array"},
+        "understood_topics": {"$ref": "#/$defs/string_array"},
+        "unresolved_topics": {"$ref": "#/$defs/string_array"},
+        "practice_output": {"type": "string", "maxLength": 50000},
+        "assessment_question": {"type": "string", "maxLength": 12000},
+        "completion_intent": {"type": "boolean"},
+        "session_id": {"type": "string"},
+        "evidence_id": {"type": "string"},
+        "proposed_next_action": {"type": "string", "maxLength": 500},
+        "inferred_fields": {"$ref": "#/$defs/string_array"},
+        "source_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["surface", "project_id", "unit_id"],
+          "properties": {
+            "surface": {"type": "string", "maxLength": 80},
+            "project_id": {"type": "string"},
+            "unit_id": {"type": "string"},
+            "assessment_operation_id": {"type": "string", "maxLength": 120}
+          }
+        },
+        "confirmation_state": {"enum": ["DRAFT", "CONFIRMED"]},
+        "unit_state_before": {
+          "type": "object",
+          "required": ["status", "workflow_state", "mastery"],
+          "properties": {
+            "status": {"type": "string"},
+            "workflow_state": {"type": "string"},
+            "mastery": {"type": "string"}
+          }
+        },
+        "revision_history": {
+          "type": "array",
+          "items": {"type": "object"}
+        },
+        "feedback_status": {"enum": ["PENDING", "COMPLETED", "FAILED"]},
+        "assessment_interaction_id": {"type": "string"},
+        "assessment_rubric_version": {"type": "string"},
+        "assessment_evaluator_version": {"type": "string"},
+        "current_feedback": {"type": "string"},
+        "feedback_error": {"type": "string"},
+        "feedback_versions": {"type": "array", "items": {"type": "object"}},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "updated_at": {"$ref": "#/$defs/timestamp"}
+      }
+    }
+  }
+}
