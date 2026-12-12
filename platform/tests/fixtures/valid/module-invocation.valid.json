@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.module-invocation.v1",
+  "invocation_id": "33333333-3333-4333-8333-333333333333",
+  "transaction_id": "11111111-1111-4111-8111-111111111111",
+  "correlation_id": "22222222-2222-4222-8222-222222222222",
+  "module_id": "provider.assessment.rule",
+  "module_version": "2.0.0",
+  "capability_id": "assessment.rule.evaluate",
+  "capability_version": "1.0.0",
+  "input_refs": [
+    {
+      "schema": "typed_ref.v1",
+      "schema_version": 1,
+      "owner": "CAIRN",
+      "object_type": "source_revision",
+      "object_id": "source-revision-001",
+      "revision": "3",
+      "content_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "requested_permissions": [
+    "read:source-item"
+  ],
+  "requested_by": "agent.synthetic",
+  "idempotency_key": "invocation.synthetic.001",
+  "requested_at": "2026-11-12T01:00:00Z",
+  "deadline_at": "2026-11-12T01:00:05Z",
+  "policy_decision_ref": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "UNIVERSITY_OS",
+    "object_type": "policy_decision",
+    "object_id": "policy-decision-001",
+    "revision": "1",
+    "content_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "approval_ref": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "UNIVERSITY_OS",
+    "object_type": "approval",
+    "object_id": "approval-001",
+    "revision": "1",
+    "content_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  }
+}

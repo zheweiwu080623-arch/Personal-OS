@@ -1,0 +1,241 @@
+asyncapi: 2.6.0
+info:
+  title: Personal OS F1 Event Contracts
+  version: 1.0.0-proposed
+  description: >
+    Proposed at-least-once events. No broker, service, or deployment is
+    implemented by this contract.
+servers: {}
+channels:
+  source.item.ingested:
+    publish:
+      operationId: publishSourceItemIngested
+      message:
+        $ref: '#/components/messages/SourceItemIngested'
+  assessment.published:
+    publish:
+      operationId: publishAssessment
+      message:
+        $ref: '#/components/messages/AssessmentPublished'
+  context.snapshot.created:
+    publish:
+      operationId: publishContextSnapshotCreated
+      message:
+        $ref: '#/components/messages/ContextSnapshotCreated'
+  proposal.created:
+    publish:
+      operationId: publishProposalCreated
+      message:
+        $ref: '#/components/messages/ProposalCreated'
+  approval.decided:
+    publish:
+      operationId: publishApprovalDecided
+      message:
+        $ref: '#/components/messages/ApprovalDecided'
+  command.issued:
+    publish:
+      operationId: publishCommandIssued
+      message:
+        $ref: '#/components/messages/CommandIssued'
+  receipt.received:
+    publish:
+      operationId: publishReceiptReceived
+      message:
+        $ref: '#/components/messages/ReceiptReceived'
+  transaction.event.appended:
+    publish:
+      operationId: publishTransactionEvent
+      message:
+        $ref: '#/components/messages/TransactionEvent'
+  evidence.recorded:
+    publish:
+      operationId: publishEvidence
+      message:
+        $ref: '#/components/messages/EvidenceRecorded'
+  verification.completed:
+    publish:
+      operationId: publishVerification
+      message:
+        $ref: '#/components/messages/VerificationCompleted'
+  feedback.recorded:
+    publish:
+      operationId: publishFeedback
+      message:
+        $ref: '#/components/messages/FeedbackRecorded'
+  pigeon.outbox.recorded:
+    publish:
+      operationId: publishPigeonOutbox
+      message:
+        $ref: '#/components/messages/PigeonOutboxRecorded'
+  archive.changed:
+    publish:
+      operationId: publishArchiveChanged
+      message:
+        $ref: '#/components/messages/ArchiveChanged'
+  retention.cleanup.completed:
+    publish:
+      operationId: publishRetentionCleanupCompleted
+      message:
+        $ref: '#/components/messages/RetentionCleanupCompleted'
+components:
+  messages:
+    SourceItemIngested:
+      name: source.item.ingested
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: source.item.ingested}
+              payload:
+                type: object
+                required: [source_item, source_revision]
+                properties:
+                  source_item:
+                    $ref: '../schemas/source_item.v2.schema.json'
+                  source_revision:
+                    $ref: '../schemas/source_revision.v1.schema.json'
+    AssessmentPublished:
+      name: assessment.published
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: assessment.published}
+              payload:
+                $ref: '../schemas/assessment.v1.schema.json'
+    ContextSnapshotCreated:
+      name: context.snapshot.created
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: context.snapshot.created}
+              payload:
+                $ref: '../schemas/context_snapshot.v1.schema.json'
+    ProposalCreated:
+      name: proposal.created
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: proposal.created}
+              payload:
+                $ref: '../schemas/action_proposal.v1.schema.json'
+    ApprovalDecided:
+      name: approval.decided
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: approval.decided}
+              payload:
+                $ref: '../schemas/approval.v1.schema.json'
+    CommandIssued:
+      name: command.issued
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: command.issued}
+              payload:
+                $ref: '../schemas/execution_command.v1.schema.json'
+    ReceiptReceived:
+      name: receipt.received
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: receipt.received}
+              payload:
+                $ref: '../schemas/execution_receipt.v1.schema.json'
+    TransactionEvent:
+      name: transaction.event.appended
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: transaction.event.appended}
+              payload:
+                $ref: '../schemas/transaction_event.v1.schema.json'
+    EvidenceRecorded:
+      name: evidence.recorded
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: evidence.recorded}
+              payload:
+                $ref: '../schemas/evidence.v1.schema.json'
+    VerificationCompleted:
+      name: verification.completed
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: verification.completed}
+              payload:
+                $ref: '../schemas/verification_result.v1.schema.json'
+    FeedbackRecorded:
+      name: feedback.recorded
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: feedback.recorded}
+              payload:
+                $ref: '../schemas/feedback.v1.schema.json'
+    PigeonOutboxRecorded:
+      name: pigeon.outbox.recorded
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: pigeon.outbox.recorded}
+              payload:
+                $ref: '../schemas/pigeon_outbox.v1.schema.json'
+    ArchiveChanged:
+      name: archive.changed
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: archive.changed}
+              payload:
+                type: object
+                required: [action, notification_id, prior_state, new_state, archive_event_id]
+                properties:
+                  action: {enum: [archive, restore]}
+                  notification_id: {type: string}
+                  prior_state: {enum: [active, archived]}
+                  new_state: {enum: [active, archived]}
+                  archive_event_id: {type: string}
+    RetentionCleanupCompleted:
+      name: retention.cleanup.completed
+      payload:
+        allOf:
+          - $ref: '../schemas/event_envelope.v1.schema.json'
+          - type: object
+            properties:
+              event_type: {const: retention.cleanup.completed}
+              payload:
+                type: object
+                required: [owner, policy_id, sealed_evidence_ref, cleaned_count, residual_count]
+                properties:
+                  owner: {type: string}
+                  policy_id: {type: string}
+                  sealed_evidence_ref: {type: string}
+                  cleaned_count: {type: integer, minimum: 0}
+                  residual_count: {type: integer, minimum: 0}

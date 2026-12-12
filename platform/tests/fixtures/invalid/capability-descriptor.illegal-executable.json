@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.capability-descriptor.v1",
+  "capability_id": "assessment.unavailable.evaluate",
+  "capability_version": "1.0.0",
+  "module_id": "provider.assessment.unavailable",
+  "module_version": "1.0.0",
+  "input_schema_refs": [
+    "https://personal-os.local/schemas/source-revision.v1.schema.json"
+  ],
+  "output_schema_refs": [
+    "https://personal-os.local/schemas/assessment.v1.schema.json"
+  ],
+  "required_permissions": [],
+  "declaration_state": "DECLARED",
+  "availability_state": "UNAVAILABLE",
+  "permission_state": "PERMITTED",
+  "execution_state": "EXECUTABLE",
+  "observed_at": "2026-11-12T01:00:00Z",
+  "reason_codes": [
+    "MODULE_DISABLED"
+  ]
+}

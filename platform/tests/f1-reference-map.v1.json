@@ -1,0 +1,147 @@
+{
+  "schema": "personal-os.f1-reference-map.v1",
+  "schema_version": 1,
+  "f1_package_manifest_sha256": "C99C671D67B90393468882789BD1C83DC0B33B3A808F1994A869D22430A0585F",
+  "contracts": [
+    {
+      "name": "typed_ref",
+      "file": "schemas/typed_ref.v1.schema.json",
+      "schema_id": "https://personal-os.local/schemas/typed_ref.v1.schema.json",
+      "required_semantics": [
+        "schema",
+        "schema_version",
+        "owner",
+        "object_type",
+        "object_id",
+        "revision",
+        "content_hash"
+      ],
+      "used_by": [
+        "module-invocation",
+        "module-result",
+        "module-registry-event",
+        "capability-descriptor",
+        "policy-decision",
+        "routing-decision"
+      ]
+    },
+    {
+      "name": "error",
+      "file": "schemas/error.v1.schema.json",
+      "schema_id": "https://personal-os.local/schemas/error.v1.schema.json",
+      "required_semantics": [
+        "schema",
+        "schema_version",
+        "error_id",
+        "code",
+        "class",
+        "owner",
+        "retryable",
+        "message",
+        "transaction_id",
+        "correlation_id"
+      ],
+      "used_by": [
+        "module-result"
+      ]
+    },
+    {
+      "name": "approval",
+      "file": "schemas/approval.v1.schema.json",
+      "schema_id": "https://personal-os.local/schemas/approval.v1.schema.json",
+      "required_semantics": [
+        "approval_id",
+        "transaction_id",
+        "proposal_id",
+        "proposal_revision",
+        "action",
+        "target",
+        "target_version",
+        "canonical_parameter_hash",
+        "nonce",
+        "expires_at",
+        "revocation_epoch",
+        "revocation_state",
+        "status",
+        "consumed_command_id"
+      ],
+      "used_by": [
+        "module-invocation"
+      ]
+    },
+    {
+      "name": "execution_receipt",
+      "file": "schemas/execution_receipt.v1.schema.json",
+      "schema_id": "https://personal-os.local/schemas/execution_receipt.v1.schema.json",
+      "required_semantics": [
+        "receipt_id",
+        "transaction_id",
+        "command_id",
+        "approval_id",
+        "executor",
+        "executor_authenticity",
+        "outcome",
+        "before_ref",
+        "after_ref",
+        "raw_ref",
+        "raw_hash",
+        "idempotency_key"
+      ],
+      "used_by": [
+        "module-result"
+      ]
+    },
+    {
+      "name": "evidence",
+      "file": "schemas/evidence.v1.schema.json",
+      "schema_id": "https://personal-os.local/schemas/evidence.v1.schema.json",
+      "required_semantics": [
+        "evidence_id",
+        "transaction_id",
+        "subject",
+        "source",
+        "observed_at",
+        "provenance",
+        "confidence",
+        "raw_hash",
+        "journal_ref",
+        "status"
+      ],
+      "used_by": [
+        "module-result",
+        "policy-decision",
+        "module-registry-event"
+      ]
+    },
+    {
+      "name": "verification_result",
+      "file": "schemas/verification_result.v1.schema.json",
+      "schema_id": "https://personal-os.local/schemas/verification_result.v1.schema.json",
+      "required_semantics": [
+        "verification_id",
+        "transaction_id",
+        "command_id",
+        "verifier",
+        "read_method",
+        "expected_state",
+        "observed_state",
+        "observed_at",
+        "freshness",
+        "result",
+        "evidence_refs"
+      ],
+      "used_by": [
+        "module-result"
+      ]
+    }
+  ],
+  "prohibited_redefinitions": [
+    "action_proposal",
+    "approval",
+    "execution_command",
+    "execution_receipt",
+    "evidence",
+    "verification_result",
+    "transaction_event"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "personal_os.semantic_negative_fixtures.v1",
+  "schema_version": 1,
+  "cases": [
+    {"id": "SN-01", "case": "authorization_target_mismatch", "scenario_id": "SEM-COMMAND-TAMPER", "expected": "REJECT"},
+    {"id": "SN-02", "case": "authorization_version_mismatch", "scenario_id": "SEM-AUTH-VERSION-MISMATCH", "expected": "REJECT"},
+    {"id": "SN-03", "case": "authorization_parameter_hash_mismatch", "scenario_id": "SEM-AUTH-PARAM-MISMATCH", "expected": "REJECT"},
+    {"id": "SN-04", "case": "authorization_revoked", "scenario_id": "SEM-PROOF-REVOCATION-EPOCH", "expected": "REJECT"},
+    {"id": "SN-05", "case": "authorization_replayed_nonce", "scenario_id": "SEM-AUTH-NONCE-REPLAY", "expected": "REJECT"},
+    {"id": "SN-06", "case": "receipt_executor_mismatch", "scenario_id": "SEM-RECEIPT-EXECUTOR-MISMATCH", "expected": "REJECT"},
+    {"id": "SN-07", "case": "receipt_self_hash_mismatch", "scenario_id": "SEM-RECEIPT-SELF-HASH", "expected": "REJECT"},
+    {"id": "SN-08", "case": "verification_done_without_observation", "scenario_id": "SEM-VERIFICATION-DONE-NO-OBSERVATION", "expected": "REJECT"},
+    {"id": "SN-09", "case": "event_duplicate_id", "scenario_id": "SEM-EVENT-DUPLICATE-ID", "expected": "REJECT"},
+    {"id": "SN-10", "case": "archive_restore_without_proof", "scenario_id": "SEM-ARCHIVE-SURFACE-RESTORE", "expected": "RESTORE_REQUIRES_EXACT_APPROVAL_AND_READ_BACK"},
+    {"id": "SN-11", "case": "proposal_dual_action", "scenario_id": "SEM-PROPOSAL-DUAL-ACTION", "expected": "REJECT"},
+    {"id": "SN-12", "case": "receipt_outcome_to_done", "scenario_id": "SEM-RECEIPT-OUTCOME-DONE", "expected": "REJECT"}
+  ]
+}

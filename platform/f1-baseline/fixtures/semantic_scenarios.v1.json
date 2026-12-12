@@ -1,0 +1,153 @@
+{
+  "schema": "personal_os.semantic_scenarios.v1",
+  "schema_version": 1,
+  "scenarios": [
+    {
+      "id": "SEM-COMMAND-TAMPER",
+      "base": "execution_command",
+      "mutation": {"path": "target_id", "value": "tampered-target"},
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-PROOF-SCOPE-MISMATCH",
+      "base": "execution_command",
+      "mutation": {"path": "authorization_proof.executor_scope", "value": "other.executor"},
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-PROOF-EXPIRED",
+      "base": "authorization_proof",
+      "mutation": {"path": "expires_at", "value": "2026-11-07T00:00:00Z"},
+      "validation_time": "2026-11-08T00:00:00Z",
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-PROOF-REVOCATION-EPOCH",
+      "base": "authorization_proof",
+      "mutation": {"path": "revocation_epoch", "value": 0},
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-AUTH-VERSION-MISMATCH",
+      "base": "authorization_proof",
+      "mutation": {"path": "target_version", "value": "999"},
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-AUTH-PARAM-MISMATCH",
+      "base": "authorization_proof",
+      "mutation": {"path": "canonical_parameter_hash", "value": "1111111111111111111111111111111111111111111111111111111111111111"},
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-AUTH-NONCE-REPLAY",
+      "base": "authorization_proof",
+      "replay_same_nonce": true,
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-RECEIPT-EXECUTOR-MISMATCH",
+      "base": "execution_receipt",
+      "mutation": {"path": "executor.executor_id", "value": "forged-executor"},
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-RECEIPT-SELF-HASH",
+      "base": "execution_receipt",
+      "mutation": {"path": "executor_authenticity.receipt_hash", "value": "0000000000000000000000000000000000000000000000000000000000000000"},
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-VERIFICATION-DONE-NO-OBSERVATION",
+      "base": "verification_result",
+      "mutation": {"path": "evidence_refs", "value": []},
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-PROPOSAL-DUAL-ACTION",
+      "base": "action_proposal",
+      "mutation": {"path": "actions", "value": []},
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-RECEIPT-OUTCOME-DONE",
+      "base": "execution_receipt",
+      "mutation": {"path": "outcome", "value": "DONE"},
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-EVENT-DUPLICATE-ID",
+      "base": "event_envelope",
+      "duplicate_same_event_id": true,
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-ARCHIVE-ACTION-STATE-MISMATCH",
+      "base": "archive_action_request",
+      "mutation": {"path": "expected_archive_state", "value": "archived"},
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-RECEIPT-REPLAY-CONFLICT",
+      "base": "execution_receipt",
+      "mutation": {"path": "raw_hash", "value": "0000000000000000000000000000000000000000000000000000000000000000"},
+      "authenticated_outcome": "CONFLICTING",
+      "expected": "REJECT_DUPLICATE_CONFLICT"
+    },
+    {
+      "id": "SEM-ILLEGAL-RECEIPT-TO-DONE",
+      "domain": "execution",
+      "transition": ["RECEIPT_RECEIVED", "DONE"],
+      "expected": "REJECT"
+    },
+    {
+      "id": "SEM-ARCHIVE-SURFACE-RESTORE",
+      "base": "archive_action_request",
+      "restore_case": {
+        "request": {
+          "schema": "archive_action_request.v1",
+          "schema_version": 1,
+          "transaction_id": "tx_restore_01",
+          "command_id": "cmd_restore_01",
+          "command_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "action": "cairn.notification.restore.v1",
+          "notification_id": "note_restore_01",
+          "expected_archive_state": "archived",
+          "expected_target_version": "2",
+          "executor_scope": "cairn.notification.restore",
+          "approval_id": "appr_restore_01",
+          "authorization_proof": {
+            "schema": "authorization_proof.v1",
+            "schema_version": 1,
+            "proof_id": "proof_restore_01",
+            "approval_id": "appr_restore_01",
+            "transaction_id": "tx_restore_01",
+            "proposal_id": "prop_restore_01",
+            "proposal_revision": 1,
+            "command_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "target_owner": "Cairn",
+            "target_id": "note_restore_01",
+            "target_version": "2",
+            "canonical_parameter_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "nonce": "restore-nonce",
+            "issued_at": "2026-11-08T00:00:00Z",
+            "expires_at": "2026-11-08T01:00:00Z",
+            "revocation_epoch": 1,
+            "executor_scope": "cairn.notification.restore",
+            "proof_validation_mode": "ONLINE_UOS",
+            "proof_material_ref": "artifact/proof_restore_01"
+          },
+          "idempotency_key": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "deadline": "2026-11-08T01:00:00Z",
+          "verification_contract": {"method": "cairn.readback"}
+        },
+        "approval_action": "cairn.notification.restore.v1",
+        "proof_command_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "before_readback": {"archive_state": "archived", "version": "2"},
+        "after_readback": {"archive_state": "active", "version": "3", "observed_at": "2026-11-08T00:00:30Z"},
+        "surfaces": ["inbox", "reminder", "digest", "mobile", "export", "mcp", "priority", "classic_ui", "api_state"]
+      },
+      "expected": "RESTORE_REQUIRES_EXACT_APPROVAL_AND_READ_BACK"
+    }
+  ]
+}

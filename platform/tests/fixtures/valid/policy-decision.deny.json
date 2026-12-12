@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.policy-decision.v1",
+  "policy_decision_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "policy_revision": "policy.2026-11-12.1",
+  "rule_id": "policy.deny.permission",
+  "subject": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "USER",
+    "object_type": "task",
+    "object_id": "task-002",
+    "revision": "1",
+    "content_hash": "6767676767676767676767676767676767676767676767676767676767676767"
+  },
+  "action": "notification.archive",
+  "target": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "CAIRN",
+    "object_type": "notification",
+    "object_id": "notification-001",
+    "revision": "2",
+    "content_hash": "abababababababababababababababababababababababababababababababac"
+  },
+  "risk_class": "MEDIUM",
+  "permission_result": "DENIED",
+  "budget_result": "WITHIN_LIMIT",
+  "trust_result": "ACCEPTED",
+  "approval_requirement": "NOT_REQUIRED",
+  "decision": "DENY",
+  "reason_codes": [
+    "MISSING_WRITE_PERMISSION"
+  ],
+  "provenance": {
+    "source_producer": "synthetic.policy.engine",
+    "evaluated_at": "2026-11-12T01:00:00Z",
+    "evidence_refs": [
+      {
+        "schema": "typed_ref.v1",
+        "schema_version": 1,
+        "owner": "UNIVERSITY_OS",
+        "object_type": "evidence",
+        "object_id": "evidence-policy-002",
+        "revision": "1",
+        "content_hash": "bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc"
+      }
+    ]
+  },
+  "explanation": "Synthetic action lacks the required write permission.",
+  "decided_at": "2026-11-12T01:00:00Z"
+}

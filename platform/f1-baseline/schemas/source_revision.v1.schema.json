@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/source_revision.v1.schema.json",
+  "title": "SourceRevision v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "source_item_id", "revision", "content_hash", "observed_at", "captured_at", "supersedes_revision"],
+  "properties": {
+    "schema": {"const": "source_revision.v1"},
+    "schema_version": {"const": 1},
+    "source_item_id": {"type": "string", "minLength": 1},
+    "revision": {"type": "integer", "minimum": 1},
+    "content_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "captured_at": {"type": "string", "format": "date-time"},
+    "supersedes_revision": {"type": ["integer", "null"], "minimum": 1},
+    "raw_ref": {"type": ["string", "null"]}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/source_reference.v1.schema.json",
+  "title": "SourceReference v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "owner", "source_item_id", "revision", "content_hash", "freshness_state"],
+  "properties": {
+    "schema": {"const": "source_reference.v1"},
+    "schema_version": {"const": 1},
+    "owner": {"const": "Cairn"},
+    "source_item_id": {"type": "string", "minLength": 1},
+    "revision": {"type": "integer", "minimum": 1},
+    "content_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "freshness_state": {"enum": ["fresh", "stale", "offline", "permission_denied", "unknown"]}
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.capability-descriptor.v1",
+  "capability_id": "assessment.minimal.evaluate",
+  "capability_version": "0.0.0",
+  "module_id": "provider.assessment.minimal",
+  "module_version": "0.0.0",
+  "input_schema_refs": [
+    "https://personal-os.local/schemas/source-revision.v1.schema.json"
+  ],
+  "output_schema_refs": [
+    "https://personal-os.local/schemas/assessment.v1.schema.json"
+  ],
+  "required_permissions": [],
+  "declaration_state": "UNKNOWN",
+  "availability_state": "UNKNOWN",
+  "permission_state": "UNKNOWN",
+  "execution_state": "UNKNOWN",
+  "observed_at": "2026-11-12T01:00:00Z",
+  "reason_codes": []
+}

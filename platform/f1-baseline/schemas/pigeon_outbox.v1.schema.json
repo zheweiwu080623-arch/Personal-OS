@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/pigeon_outbox.v1.schema.json",
+  "title": "Pigeon Outbox v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "outbox_event_id", "producer", "synthetic", "source_instance", "provider_message_id", "route_id", "observed_at", "captured_at", "title_ref", "body_ref", "content_hash", "execution_status", "delivery_status", "attempt", "idempotency_key", "provenance", "evidence_ref"],
+  "properties": {
+    "schema": {"const": "pigeon.outbox.v1"},
+    "schema_version": {"const": 1},
+    "outbox_event_id": {"type": "string", "minLength": 1},
+    "producer": {"type": "string", "minLength": 1},
+    "synthetic": {"const": true},
+    "source_instance": {"type": "string", "minLength": 1},
+    "provider_message_id": {"type": "string", "minLength": 1},
+    "route_id": {"type": "string", "minLength": 1},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "captured_at": {"type": "string", "format": "date-time"},
+    "title_ref": {"type": "string", "minLength": 1},
+    "body_ref": {"type": ["string", "null"]},
+    "content_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "execution_status": {"enum": ["PENDING", "EXECUTING", "DONE", "FAILED", "SKIPPED", "UNKNOWN"]},
+    "delivery_status": {"enum": ["NOT_ATTEMPTED", "QUEUED", "SUBMITTED", "CONFIRMED_EXTERNAL", "FALLBACK_LOCAL", "FAILED", "UNKNOWN"]},
+    "attempt": {"type": "integer", "minimum": 1},
+    "idempotency_key": {"type": "string", "minLength": 1},
+    "provenance": {"type": "object", "minProperties": 1},
+    "receipt_ref": {"type": ["string", "null"]},
+    "evidence_ref": {"type": "string", "minLength": 1}
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/error.v1.schema.json",
+  "title": "Error Envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "error_id", "code", "class", "owner", "retryable", "message", "transaction_id", "correlation_id"],
+  "properties": {
+    "schema": {"const": "error.v1"},
+    "schema_version": {"const": 1},
+    "error_id": {"type": "string", "minLength": 1},
+    "code": {"type": "string", "minLength": 1},
+    "class": {"enum": ["VALIDATION", "AUTHENTICATION", "AUTHORIZATION", "NOT_FOUND", "CONFLICT", "DEPENDENCY", "RETENTION", "INTERNAL", "UNKNOWN"]},
+    "owner": {"type": "string", "minLength": 1},
+    "retryable": {"type": "boolean"},
+    "message": {"type": "string", "minLength": 1},
+    "transaction_id": {"type": ["string", "null"]},
+    "correlation_id": {"type": ["string", "null"]},
+    "retry_after_ms": {"type": ["integer", "null"], "minimum": 0}
+  }
+}

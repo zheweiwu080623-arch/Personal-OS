@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/action_proposal.v1.schema.json",
+  "title": "ActionProposal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "proposal_id", "proposal_revision", "transaction_id", "context_snapshot_id", "assessed_external_refs", "objective", "rationale", "action", "side_effect_class", "preconditions", "verification_plan", "expiry", "user_visible_summary", "status"],
+  "properties": {
+    "schema": {"const": "action_proposal.v1"},
+    "schema_version": {"const": 1},
+    "proposal_id": {"type": "string", "minLength": 1},
+    "proposal_revision": {"type": "integer", "minimum": 1},
+    "transaction_id": {"type": "string", "minLength": 1},
+    "context_snapshot_id": {"type": "string", "minLength": 1},
+    "assessed_external_refs": {"type": "array", "items": {"$ref": "typed_ref.v1.schema.json"}},
+    "opportunity_ref": {"oneOf": [{"type": "null"}, {"$ref": "typed_ref.v1.schema.json"}]},
+    "objective": {"type": "string", "minLength": 1},
+    "rationale": {"type": "string", "minLength": 1},
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action_type", "owner", "target_kind", "target_id", "expected_target_version", "parameters", "canonical_parameter_hash"],
+      "properties": {
+        "action_type": {"type": "string", "minLength": 1},
+        "owner": {"type": "string", "minLength": 1},
+        "target_kind": {"type": "string", "minLength": 1},
+        "target_id": {"type": "string", "minLength": 1},
+        "expected_target_version": {"type": "string", "minLength": 1},
+        "parameters": {"type": "object"},
+        "canonical_parameter_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "side_effect_class": {"enum": ["read_only", "reversible_write", "irreversible_write", "external_delivery"]},
+    "preconditions": {"type": "array", "items": {"type": "string"}},
+    "verification_plan": {"type": "object", "minProperties": 1},
+    "expiry": {"type": "string", "format": "date-time"},
+    "user_visible_summary": {"type": "string", "minLength": 1},
+    "status": {"enum": ["DRAFT", "PROPOSED", "PENDING_APPROVAL", "DENIED", "CANCELLED", "EXPIRED", "SUPERSEDED"]}
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "uos.owner_projection_cases.v1",
+  "canonical_source": "synthetic_observation_runs.jsonl",
+  "canary_markers": [
+    "CANARY_PRIVATE_PAYLOAD_01",
+    "CANARY_PRIVATE_SUMMARY_02",
+    "CANARY_PRIVATE_ERROR_03",
+    "CANARY_PRIVATE_NESTED_RESULT_04",
+    "CANARY_PRIVATE_TOOL_TEXT_05"
+  ],
+  "forbidden_source_fields": [
+    "source_results",
+    "summary",
+    "errors",
+    "payload",
+    "tool_text",
+    "raw_notice",
+    "unreviewed_extension"
+  ],
+  "expected_unique_projection_events": 5,
+  "expected_duplicate_input_records": 1,
+  "expected_partial_events": 3,
+  "cases": {
+    "unknown_field_excluded": {
+      "field": "unreviewed_extension",
+      "expected_quality_flag": "UNRECOGNIZED_FIELDS_EXCLUDED"
+    },
+    "missing_event_time": {
+      "run_id": "obsrun_syn_owner_002",
+      "expected_unknown": "SOURCE_EVENT_TIME_MISSING",
+      "expected_completeness": "PARTIAL"
+    },
+    "same_record_new_revision": {
+      "source_record_id": "synthetic-run-001-finish",
+      "source_revisions": [
+        "rev-1",
+        "rev-2"
+      ]
+    },
+    "duplicate": {
+      "source_record_id": "synthetic-run-001-finish",
+      "source_revision": "rev-1"
+    }
+  }
+}

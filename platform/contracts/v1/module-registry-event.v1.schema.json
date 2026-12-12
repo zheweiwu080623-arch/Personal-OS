@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/platform/contracts/v1/module-registry-event.v1.schema.json",
+  "title": "Personal OS Module Registry Event v1",
+  "description": "An immutable registry audit event. It records a proposed transition but does not implement the registry or apply it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_version",
+    "event_id",
+    "transaction_id",
+    "correlation_id",
+    "event_type",
+    "occurred_at",
+    "actor",
+    "module_ref",
+    "manifest_digest",
+    "compatibility_state",
+    "reason"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "contract_version": {
+      "const": "personal-os.module-registry-event.v1"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "transaction_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "enum": [
+        "PROPOSED",
+        "VALIDATED",
+        "INSTALLED",
+        "ENABLED",
+        "DISABLED",
+        "QUARANTINED",
+        "REPLACED",
+        "ROLLED_BACK",
+        "COMPATIBILITY_UNKNOWN"
+      ]
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "module_ref": {
+      "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "previous_manifest_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "compatibility_state": {
+      "enum": [
+        "COMPATIBLE",
+        "COMPATIBLE_WITH_ADAPTER",
+        "INCOMPATIBLE",
+        "UNKNOWN"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "policy_decision_ref": {
+      "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+      }
+    },
+    "state_effect": {
+      "const": "DECLARATIVE_EVENT_ONLY"
+    }
+  }
+}

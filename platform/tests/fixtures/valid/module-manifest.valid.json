@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.module-manifest.v1",
+  "manifest_version": "1.0",
+  "module_id": "provider.assessment.rule",
+  "module_name": "Synthetic Rule Assessment Provider",
+  "module_version": "1.2.3",
+  "api_contract_version": "modules.v1",
+  "module_kind": "ASSESSMENT",
+  "owner": "CAIRN",
+  "capabilities": [
+    {
+      "capability_id": "assessment.rule.evaluate",
+      "capability_version": "1.0.0",
+      "input_schema_refs": [
+        "https://personal-os.local/schemas/source-revision.v1.schema.json"
+      ],
+      "output_schema_refs": [
+        "https://personal-os.local/schemas/assessment.v1.schema.json"
+      ]
+    }
+  ],
+  "required_permissions": [
+    "read:source-item"
+  ],
+  "declared_side_effects": [
+    {
+      "effect_id": "create.assessment",
+      "target_owner": "CAIRN",
+      "reversible": true,
+      "requires_approval": false
+    }
+  ],
+  "trust_level": "BUILT_IN_TRUSTED",
+  "configuration_schema_ref": "https://personal-os.local/schemas/assessment-rule-config.v1.schema.json",
+  "dependencies": [],
+  "compatibility": {
+    "kernel": ">=1.0 <2.0",
+    "contracts": {
+      "assessment": "1.x",
+      "source-revision": "1.x"
+    }
+  },
+  "timeout_policy": {
+    "invoke_ms": 5000,
+    "cancellation": "COOPERATIVE"
+  },
+  "retry_policy": {
+    "max_attempts": 2,
+    "retry_on": [
+      "TIMEOUT",
+      "TEMPORARY_UNAVAILABLE"
+    ]
+  },
+  "idempotency_support": "REQUIRED",
+  "resource_budget": {
+    "cpu_ms": 2000,
+    "memory_mb": 128,
+    "max_input_bytes": 1048576,
+    "max_external_calls": 0,
+    "max_tokens": 0
+  },
+  "lifecycle_state": "ENABLED",
+  "artifact_digest": {
+    "algorithm": "sha256",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "source_reference": "artifact://synthetic/rule-assessment/1.2.3"
+  },
+  "rollback_reference": {
+    "module_id": "provider.assessment.rule",
+    "module_version": "1.1.0"
+  }
+}

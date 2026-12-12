@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/feedback.v1.schema.json",
+  "title": "Feedback v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "feedback_id", "transaction_id", "user_channel", "explicit", "created_at", "scope", "outcome", "correction"],
+  "properties": {
+    "schema": {"const": "feedback.v1"},
+    "schema_version": {"const": 1},
+    "feedback_id": {"type": "string", "minLength": 1},
+    "transaction_id": {"type": "string", "minLength": 1},
+    "user_channel": {"type": "string", "minLength": 1},
+    "explicit": {"const": true},
+    "created_at": {"type": "string", "format": "date-time"},
+    "scope": {"enum": ["transaction", "future_behavior", "both"]},
+    "outcome": {"enum": ["satisfied", "unsatisfied", "partially_satisfied", "unknown"]},
+    "correction": {"type": "string"},
+    "preference_delta": {"type": "array", "items": {"type": "object"}},
+    "evidence_refs": {"type": "array", "items": {"type": "string"}},
+    "verification_ref": {"type": ["string", "null"]}
+  }
+}

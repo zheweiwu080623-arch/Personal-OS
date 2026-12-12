@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/planning_task.v1.schema.json",
+  "title": "UOS PlanningTask v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "task_ref", "title", "status", "source", "created_at", "updated_at"],
+  "properties": {
+    "schema": {"const": "planning_task.v1"},
+    "schema_version": {"const": 1},
+    "task_ref": {"type": "string", "pattern": "^uos:task:"},
+    "title": {"type": "string", "minLength": 1},
+    "project_id": {"type": ["string", "null"]},
+    "due_at": {"type": ["string", "null"], "format": "date-time"},
+    "priority": {"type": "integer", "minimum": 0, "maximum": 5},
+    "status": {"enum": ["open", "partial", "done", "blocked", "unknown", "dropped"]},
+    "source": {"type": "string"},
+    "completion_contract_ref": {"type": ["string", "null"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"}
+  }
+}

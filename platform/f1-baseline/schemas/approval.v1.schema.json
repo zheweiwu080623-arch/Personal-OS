@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/approval.v1.schema.json",
+  "title": "Approval v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "approval_id", "transaction_id", "proposal_id", "proposal_revision", "action", "target", "target_version", "canonical_parameter_hash", "user_channel", "nonce", "issued_at", "expires_at", "revocation_epoch", "revocation_state", "status", "consumed_command_id"],
+  "properties": {
+    "schema": {"const": "approval.v1"},
+    "schema_version": {"const": 1},
+    "approval_id": {"type": "string", "minLength": 1},
+    "transaction_id": {"type": "string", "minLength": 1},
+    "proposal_id": {"type": "string", "minLength": 1},
+    "proposal_revision": {"type": "integer", "minimum": 1},
+    "action": {"type": "string", "minLength": 1},
+    "target": {"type": "string", "minLength": 1},
+    "target_version": {"type": "string", "minLength": 1},
+    "canonical_parameter_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "user_channel": {
+      "type": "object",
+      "required": ["type", "interaction_id"],
+      "properties": {
+        "type": {"enum": ["DEDICATED_UOS_UI_OS_RPC"]},
+        "interaction_id": {"type": "string", "minLength": 1},
+        "proof_ref": {"type": ["string", "null"]}
+      }
+    },
+    "nonce": {"type": "string", "minLength": 1},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "revocation_epoch": {"type": "integer", "minimum": 0},
+    "revocation_state": {"enum": ["active", "revoked", "expired", "unknown"]},
+    "status": {"enum": ["PENDING", "APPROVED", "DENIED", "EXPIRED", "REVOKED", "CONSUMED"]},
+    "consumed_command_id": {"type": ["string", "null"]},
+    "audit_event_refs": {"type": "array", "items": {"type": "string"}}
+  }
+}

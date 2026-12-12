@@ -1,0 +1,77 @@
+{
+  "schema_version": "uos.recorder_projection_source_contract.proposal.v1",
+  "status": "PROPOSAL_ONLY",
+  "source": {
+    "source_id": "uos-observation-runs",
+    "source_type": "FILESYSTEM",
+    "owner": "University OS",
+    "stream_id": "observation-runs-metadata",
+    "stream_locator": "personal/store/observation_runs.jsonl",
+    "read_mode": "OWNER_SIDE_PROJECTED_READ_ONLY_STREAM"
+  },
+  "permissions": [
+    "read"
+  ],
+  "scope": {
+    "streams": [
+      "observation_runs.jsonl"
+    ],
+    "allowed_fields": [
+      "schema",
+      "kind",
+      "run_id",
+      "source_id",
+      "source_ids",
+      "trigger_type",
+      "started_at",
+      "finished_at",
+      "status",
+      "ok",
+      "items_seen",
+      "items_changed",
+      "items_deduplicated",
+      "candidates_created",
+      "actions_proposed",
+      "actions_executed",
+      "actions_requiring_approval",
+      "last_success_at",
+      "next_run_at"
+    ],
+    "excluded_paths": [
+      "source_results.*",
+      "summary",
+      "errors"
+    ],
+    "projection_version": "1.0.0",
+    "projection_schema": "uos.owner_projection_event.v1",
+    "cursor_kind": "PROJECTED_STREAM_BYTE_LINE_ANCHOR",
+    "owner_baseline": "PROJECTED_STREAM_SHA256_PLUS_SOURCE_RECORD_ANCHOR",
+    "completeness": "OWNER_DECLARED_PARTIAL_ON_UNKNOWN_OR_FAILED_BOUNDARY",
+    "retention_days": 0,
+    "max_records_per_batch": 500,
+    "max_bytes_per_batch": 2097152,
+    "historical_backfill": false,
+    "read_only": true,
+    "revocation": "DISABLE_PROJECTION_SOURCE_AND_STOP_FUTURE_READS"
+  },
+  "authorization_state": {
+    "proposed_scope": true,
+    "schema_validated_scope": false,
+    "registered_source": false,
+    "enabled_source": false,
+    "authorized_read": false,
+    "real_data_authorized": false
+  },
+  "compatibility": {
+    "current_source_registry_supports_registration": true,
+    "current_source_registry_has_recorder_projection_adapter": false,
+    "required_adapter": "Owner-produced projected metadata stream",
+    "unresolved": [
+      "formal source registration",
+      "formal scope-schema mapping",
+      "real retention and deletion policy",
+      "OS-level reader isolation",
+      "owner concurrency and baseline method"
+    ]
+  }
+}

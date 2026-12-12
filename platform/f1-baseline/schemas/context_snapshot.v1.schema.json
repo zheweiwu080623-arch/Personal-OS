@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/context_snapshot.v1.schema.json",
+  "title": "ContextSnapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "context_snapshot_id", "transaction_id", "generated_at", "source_versions", "goal_refs", "project_refs", "task_refs", "opportunity_refs", "memory_refs", "assessment_refs", "freshness", "privacy_scope", "unknowns", "conflicts"],
+  "properties": {
+    "schema": {"const": "context_snapshot.v1"},
+    "schema_version": {"const": 1},
+    "context_snapshot_id": {"type": "string", "minLength": 1},
+    "transaction_id": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "source_versions": {"type": "array", "items": {"$ref": "source_reference.v1.schema.json"}},
+    "goal_refs": {"type": "array", "items": {"type": "string"}},
+    "project_refs": {"type": "array", "items": {"type": "string"}},
+    "task_refs": {"type": "array", "items": {"$ref": "typed_ref.v1.schema.json"}},
+    "opportunity_refs": {"type": "array", "items": {"$ref": "typed_ref.v1.schema.json"}},
+    "memory_refs": {"type": "array", "items": {"type": "string"}},
+    "assessment_refs": {"type": "array", "items": {"$ref": "typed_ref.v1.schema.json"}},
+    "freshness": {"type": "object", "additionalProperties": {"enum": ["fresh", "stale", "offline", "permission_denied", "unknown"]}},
+    "privacy_scope": {"type": "string", "minLength": 1},
+    "unknowns": {"type": "array", "items": {"type": "string"}},
+    "conflicts": {"type": "array", "items": {"type": "string"}}
+  }
+}

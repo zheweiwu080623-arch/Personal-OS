@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/archive_action_request.v1.schema.json",
+  "title": "Archive Action Request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "transaction_id", "command_id", "command_hash", "action", "notification_id", "expected_archive_state", "expected_target_version", "executor_scope", "approval_id", "authorization_proof", "idempotency_key", "deadline", "verification_contract"],
+  "properties": {
+    "schema": {"const": "archive_action_request.v1"},
+    "schema_version": {"const": 1},
+    "transaction_id": {"type": "string", "minLength": 1},
+    "command_id": {"type": "string", "minLength": 1},
+    "command_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "action": {"enum": ["cairn.notification.archive.v1", "cairn.notification.restore.v1"]},
+    "notification_id": {"type": "string", "minLength": 1},
+    "expected_archive_state": {"enum": ["active", "archived"]},
+    "expected_target_version": {"type": "string", "minLength": 1},
+    "executor_scope": {"type": "string", "minLength": 1},
+    "approval_id": {"type": "string", "minLength": 1},
+    "authorization_proof": {"$ref": "authorization_proof.v1.schema.json"},
+    "idempotency_key": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "deadline": {"type": "string", "format": "date-time"},
+    "verification_contract": {"type": "object", "minProperties": 1}
+  }
+}

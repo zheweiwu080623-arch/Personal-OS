@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/platform/contracts/v1/module-invocation.v1.schema.json",
+  "title": "Personal OS Module Invocation v1",
+  "description": "A bounded invocation envelope. It does not grant permission or execute a module.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_version",
+    "invocation_id",
+    "transaction_id",
+    "correlation_id",
+    "module_id",
+    "module_version",
+    "capability_id",
+    "capability_version",
+    "input_refs",
+    "requested_permissions",
+    "requested_by",
+    "idempotency_key",
+    "requested_at",
+    "deadline_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "contract_version": {
+      "const": "personal-os.module-invocation.v1"
+    },
+    "invocation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "transaction_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "module_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "module_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "capability_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "capability_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "input_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+      }
+    },
+    "requested_permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/permission"
+      }
+    },
+    "requested_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "requested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deadline_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "policy_decision_ref": {
+      "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+    },
+    "approval_ref": {
+      "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)+$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "permission": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?::[a-z0-9*_-]+)+$"
+    }
+  }
+}

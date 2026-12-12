@@ -1,0 +1,410 @@
+{
+  "$id": "uos.owner_projection_event.v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "University OS Owner-Projected Observation Run Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "owner",
+    "source_stream",
+    "source_record_id",
+    "source_revision",
+    "projection_event_id",
+    "projection_version",
+    "projected_at",
+    "source_event_time",
+    "metadata",
+    "projected_fields",
+    "completeness",
+    "unknowns",
+    "quality_flags",
+    "metadata_digest",
+    "source_physical_line_number"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "enum": [
+        "uos.owner_projection_event.v1"
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "enum": [
+        "university-os"
+      ]
+    },
+    "source_stream": {
+      "type": "string",
+      "enum": [
+        "observation_runs.jsonl"
+      ]
+    },
+    "source_record_id": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "source_revision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "projection_event_id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "projection_version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ]
+    },
+    "projected_at": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "source_event_time": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "utc",
+        "raw",
+        "source_offset",
+        "source_field"
+      ],
+      "properties": {
+        "utc": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "raw": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "source_offset": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "source_field": {
+          "type": "string",
+          "enum": [
+            "started_at",
+            "finished_at",
+            "last_success_at"
+          ]
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "kind",
+        "run_id",
+        "source_id",
+        "source_ids",
+        "trigger_type",
+        "started_at",
+        "finished_at",
+        "status",
+        "ok",
+        "items_seen",
+        "items_changed",
+        "items_deduplicated",
+        "candidates_created",
+        "actions_proposed",
+        "actions_executed",
+        "actions_requiring_approval",
+        "last_success_at",
+        "next_run_at"
+      ],
+      "properties": {
+        "schema": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "uos.observe_run.v1",
+            null
+          ]
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "start",
+            "finish",
+            "legacy",
+            "legacy_unknown",
+            null
+          ]
+        },
+        "run_id": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "source_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        },
+        "source_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "trigger_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "manual",
+            "schedule",
+            "scheduled",
+            "test",
+            "resume",
+            "legacy_unknown",
+            null
+          ]
+        },
+        "started_at": {
+          "$comment": "Owner-normalized time object or null.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "utc",
+            "raw",
+            "source_offset"
+          ],
+          "properties": {
+            "utc": {
+              "type": "string"
+            },
+            "raw": {
+              "type": "string"
+            },
+            "source_offset": {
+              "type": "string"
+            }
+          }
+        },
+        "finished_at": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "utc",
+            "raw",
+            "source_offset"
+          ],
+          "properties": {
+            "utc": {
+              "type": "string"
+            },
+            "raw": {
+              "type": "string"
+            },
+            "source_offset": {
+              "type": "string"
+            }
+          }
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "RUNNING",
+            "SUCCESS",
+            "PARTIAL",
+            "FAILED",
+            "ERROR",
+            "UNKNOWN",
+            null
+          ]
+        },
+        "ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "items_seen": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "items_changed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "items_deduplicated": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "candidates_created": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "actions_proposed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "actions_executed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "actions_requiring_approval": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "last_success_at": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "utc",
+            "raw",
+            "source_offset"
+          ],
+          "properties": {
+            "utc": {
+              "type": "string"
+            },
+            "raw": {
+              "type": "string"
+            },
+            "source_offset": {
+              "type": "string"
+            }
+          }
+        },
+        "next_run_at": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "utc",
+            "raw",
+            "source_offset"
+          ],
+          "properties": {
+            "utc": {
+              "type": "string"
+            },
+            "raw": {
+              "type": "string"
+            },
+            "source_offset": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "projected_fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "schema",
+          "kind",
+          "run_id",
+          "source_id",
+          "source_ids",
+          "trigger_type",
+          "started_at",
+          "finished_at",
+          "status",
+          "ok",
+          "items_seen",
+          "items_changed",
+          "items_deduplicated",
+          "candidates_created",
+          "actions_proposed",
+          "actions_executed",
+          "actions_requiring_approval",
+          "last_success_at",
+          "next_run_at"
+        ]
+      }
+    },
+    "completeness": {
+      "type": "string",
+      "enum": [
+        "COMPLETE",
+        "PARTIAL"
+      ]
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 128
+      }
+    },
+    "quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 128
+      }
+    },
+    "metadata_digest": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "source_physical_line_number": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

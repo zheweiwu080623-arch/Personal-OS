@@ -1,0 +1,13 @@
+{
+  "streams": [
+    {
+      "id": "uos_observation_runs_owner_projected",
+      "source_owner": "university-os",
+      "source_stream": "observation_runs",
+      "adapter": "owner_projected_uos_offset",
+      "adapter_version": "1.0.0",
+      "capture_mode": "SOURCE_LOG",
+      "path": "observation_runs.projected.jsonl"
+    }
+  ]
+}

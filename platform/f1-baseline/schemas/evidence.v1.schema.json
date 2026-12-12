@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/evidence.v1.schema.json",
+  "title": "Evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "evidence_id", "transaction_id", "subject", "source", "observed_at", "provenance", "confidence", "raw_hash", "journal_ref", "status"],
+  "properties": {
+    "schema": {"const": "evidence.v1"},
+    "schema_version": {"const": 1},
+    "evidence_id": {"type": "string", "minLength": 1},
+    "transaction_id": {"type": "string", "minLength": 1},
+    "subject": {"type": "string", "minLength": 1},
+    "source": {"type": "string", "minLength": 1},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "provenance": {"type": "object", "minProperties": 1},
+    "confidence": {"enum": ["LOW", "MEDIUM", "HIGH", "CONFLICTED", "UNKNOWN"]},
+    "raw_ref": {"type": ["string", "null"]},
+    "raw_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "journal_ref": {"type": "string", "minLength": 1},
+    "receipt_ref": {"type": ["string", "null"]},
+    "event_ref": {"type": ["string", "null"]},
+    "status": {"enum": ["ACTIVE", "STALE", "SUPERSEDED", "RETRACTED", "UNKNOWN"]},
+    "version": {"type": "integer", "minimum": 1}
+  }
+}

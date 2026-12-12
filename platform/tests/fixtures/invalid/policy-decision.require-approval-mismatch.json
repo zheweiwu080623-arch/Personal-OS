@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.policy-decision.v1",
+  "policy_decision_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc",
+  "policy_revision": "policy.2026-11-12.1",
+  "rule_id": "policy.approval.mismatch",
+  "subject": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "USER",
+    "object_type": "task",
+    "object_id": "task-005",
+    "revision": "1",
+    "content_hash": "1010101010101010101010101010101010101010101010101010101010101010"
+  },
+  "action": "mail.send",
+  "target": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "PIGEON",
+    "object_type": "mail_draft",
+    "object_id": "mail-002",
+    "revision": "1",
+    "content_hash": "2020202020202020202020202020202020202020202020202020202020202020"
+  },
+  "risk_class": "HIGH",
+  "permission_result": "PERMITTED",
+  "budget_result": "WITHIN_LIMIT",
+  "trust_result": "ACCEPTED",
+  "approval_requirement": "NOT_REQUIRED",
+  "decision": "REQUIRE_APPROVAL",
+  "reason_codes": [
+    "EXACT_ACTION_APPROVAL_REQUIRED"
+  ],
+  "provenance": {
+    "source_producer": "synthetic.policy.engine",
+    "evaluated_at": "2026-11-12T01:00:00Z",
+    "evidence_refs": [
+      {
+        "schema": "typed_ref.v1",
+        "schema_version": 1,
+        "owner": "UNIVERSITY_OS",
+        "object_type": "evidence",
+        "object_id": "evidence-policy-005",
+        "revision": "1",
+        "content_hash": "3030303030303030303030303030303030303030303030303030303030303030"
+      }
+    ]
+  },
+  "explanation": "Synthetic mismatch fixture.",
+  "decided_at": "2026-11-12T01:00:00Z"
+}

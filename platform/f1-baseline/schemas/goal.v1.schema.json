@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/goal.v1.schema.json",
+  "title": "Goal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "goal_id", "title", "why", "horizon", "status", "created_at", "updated_at"],
+  "properties": {
+    "schema": {"const": "goal.v1"},
+    "schema_version": {"const": 1},
+    "goal_id": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "why": {"type": "string"},
+    "horizon": {"type": "string"},
+    "status": {"enum": ["active", "paused", "done", "dropped"]},
+    "source": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"}
+  }
+}

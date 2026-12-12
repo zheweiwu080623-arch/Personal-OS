@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/platform/contracts/v1/routing-decision.v1.schema.json",
+  "title": "Personal OS Routing Decision v1",
+  "description": "An auditable record of capability selection after policy filtering. It records routing and does not implement a router.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_version",
+    "routing_decision_id",
+    "transaction_id",
+    "task_id",
+    "intent",
+    "requested_output_schema_ref",
+    "policy_decision_ref",
+    "candidate_capabilities",
+    "decision",
+    "no_route_class",
+    "rejected_alternatives",
+    "deterministic_reasons",
+    "confidence",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "contract_version": {
+      "const": "personal-os.routing-decision.v1"
+    },
+    "routing_decision_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "transaction_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "requested_output_schema_ref": {
+      "$ref": "#/$defs/schemaReference"
+    },
+    "policy_decision_ref": {
+      "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+    },
+    "candidate_capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/candidate"
+      }
+    },
+    "decision": {
+      "enum": [
+        "SELECTED",
+        "NO_ROUTE",
+        "DENIED",
+        "UNKNOWN"
+      ]
+    },
+    "no_route_class": {
+      "enum": [
+        "NONE",
+        "NO_MATCHING_CAPABILITY",
+        "POLICY_DENIED",
+        "UNKNOWN"
+      ]
+    },
+    "selected": {
+      "$ref": "#/$defs/selection"
+    },
+    "rejected_alternatives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rejection"
+      }
+    },
+    "deterministic_reasons": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "SELECTED"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "required": [
+          "selected"
+        ],
+        "properties": {
+          "no_route_class": {
+            "const": "NONE"
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "selected"
+          ]
+        },
+        "properties": {
+          "no_route_class": {
+            "not": {
+              "const": "NONE"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "NO_ROUTE"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "no_route_class": {
+            "const": "NO_MATCHING_CAPABILITY"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "DENIED"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "no_route_class": {
+            "const": "POLICY_DENIED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "UNKNOWN"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "no_route_class": {
+            "const": "UNKNOWN"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)+$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "schemaReference": {
+      "type": "string",
+      "pattern": "^https://personal-os\\.local/[A-Za-z0-9._~!$&'()*+,;=:@/?#-]+$"
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability_id",
+        "capability_version",
+        "module_id",
+        "module_version",
+        "compatibility",
+        "eligible",
+        "rejection_reasons"
+      ],
+      "properties": {
+        "capability_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "capability_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "module_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "module_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "compatibility": {
+          "enum": [
+            "COMPATIBLE",
+            "COMPATIBLE_WITH_ADAPTER",
+            "INCOMPATIBLE",
+            "UNKNOWN"
+          ]
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "rejection_reasons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "compatibility": {
+                "const": "INCOMPATIBLE"
+              }
+            },
+            "required": [
+              "compatibility"
+            ]
+          },
+          "then": {
+            "properties": {
+              "eligible": {
+                "const": false
+              },
+              "rejection_reasons": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module_id",
+        "module_version",
+        "capability_id",
+        "capability_version"
+      ],
+      "properties": {
+        "module_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "module_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "capability_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "capability_version": {
+          "$ref": "#/$defs/semver"
+        }
+      }
+    },
+    "rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module_id",
+        "module_version",
+        "capability_id",
+        "reason_code"
+      ],
+      "properties": {
+        "module_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "module_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "capability_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "reason_code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        }
+      }
+    }
+  }
+}

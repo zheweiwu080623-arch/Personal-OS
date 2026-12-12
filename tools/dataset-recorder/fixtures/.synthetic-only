@@ -1,0 +1,1 @@
+Synthetic-only fixture root. The Recorder refuses source roots without this marker.

@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/platform/contracts/v1/platform-config.v1.schema.json",
+  "title": "Personal OS Platform Configuration v1",
+  "description": "Immutable configuration revision. Configuration selects behavior and cannot weaken hard security constraints.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_version",
+    "config_revision_id",
+    "scope",
+    "created_at",
+    "created_by",
+    "change_reason",
+    "policy_revision",
+    "hard_security",
+    "values",
+    "validation_result"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "contract_version": {
+      "const": "personal-os.platform-config.v1"
+    },
+    "config_revision_id": {
+      "type": "string",
+      "pattern": "^cfg_[a-z0-9][a-z0-9._-]{5,63}$"
+    },
+    "parent_revision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^cfg_[a-z0-9][a-z0-9._-]{5,63}$"
+    },
+    "scope": {
+      "enum": [
+        "SYSTEM_DEFAULTS",
+        "USER_PROFILE",
+        "PROJECT_PROFILE",
+        "TASK_OVERRIDE"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "change_reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "policy_revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "hard_security": {
+      "$ref": "#/$defs/hardSecurity"
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modules",
+        "routing_preferences",
+        "resource_limits"
+      ],
+      "properties": {
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/moduleSelection"
+          }
+        },
+        "routing_preferences": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strategy"
+          ],
+          "properties": {
+            "strategy": {
+              "enum": [
+                "FIXED_MAPPING",
+                "POLICY_CONSTRAINED_DYNAMIC"
+              ]
+            },
+            "preferred_module_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/identifier"
+              }
+            }
+          }
+        },
+        "resource_limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_external_calls",
+            "max_tokens",
+            "max_cost_cny"
+          ],
+          "properties": {
+            "max_external_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_cost_cny": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "validation_result": {
+      "const": "PASS"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)+$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "moduleSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module_id",
+        "module_version",
+        "enabled"
+      ],
+      "properties": {
+        "module_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "module_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "hardSecurity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deny_by_default",
+        "manifest_never_grants_permission",
+        "availability_never_grants_execution",
+        "approval_required_for_side_effects",
+        "unknown_is_not_success",
+        "allow_config_permission_grant",
+        "allow_config_completion_override",
+        "network_default"
+      ],
+      "properties": {
+        "deny_by_default": {
+          "const": true
+        },
+        "manifest_never_grants_permission": {
+          "const": true
+        },
+        "availability_never_grants_execution": {
+          "const": true
+        },
+        "approval_required_for_side_effects": {
+          "const": true
+        },
+        "unknown_is_not_success": {
+          "const": true
+        },
+        "allow_config_permission_grant": {
+          "const": false
+        },
+        "allow_config_completion_override": {
+          "const": false
+        },
+        "network_default": {
+          "const": "DENY"
+        }
+      }
+    }
+  }
+}

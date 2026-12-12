@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.policy-decision.v1",
+  "policy_decision_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "policy_revision": "policy.2026-11-12.1",
+  "rule_id": "policy.approval.side-effect",
+  "subject": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "USER",
+    "object_type": "task",
+    "object_id": "task-003",
+    "revision": "1",
+    "content_hash": "6767676767676767676767676767676767676767676767676767676767676768"
+  },
+  "action": "mail.send",
+  "target": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "PIGEON",
+    "object_type": "mail_draft",
+    "object_id": "mail-001",
+    "revision": "1",
+    "content_hash": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdce"
+  },
+  "risk_class": "HIGH",
+  "permission_result": "PERMITTED",
+  "budget_result": "WITHIN_LIMIT",
+  "trust_result": "ACCEPTED",
+  "approval_requirement": "REQUIRED",
+  "decision": "REQUIRE_APPROVAL",
+  "reason_codes": [
+    "EXACT_ACTION_APPROVAL_REQUIRED"
+  ],
+  "provenance": {
+    "source_producer": "synthetic.policy.engine",
+    "evaluated_at": "2026-11-12T01:00:00Z",
+    "evidence_refs": [
+      {
+        "schema": "typed_ref.v1",
+        "schema_version": 1,
+        "owner": "UNIVERSITY_OS",
+        "object_type": "evidence",
+        "object_id": "evidence-policy-003",
+        "revision": "1",
+        "content_hash": "dededededededededededededededededededededededededededededededede"
+      }
+    ]
+  },
+  "explanation": "Synthetic outbound action requires exact user approval.",
+  "decided_at": "2026-11-12T01:00:00Z"
+}

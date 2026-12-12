@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.routing-decision.v1",
+  "routing_decision_id": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+  "transaction_id": "11111111-1111-4111-8111-111111111113",
+  "task_id": "task-003",
+  "intent": "Attempt an action denied by policy.",
+  "requested_output_schema_ref": "https://personal-os.local/schemas/assessment.v1.schema.json",
+  "policy_decision_ref": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "UNIVERSITY_OS",
+    "object_type": "policy_decision",
+    "object_id": "policy-decision-003",
+    "revision": "1",
+    "content_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "candidate_capabilities": [
+    {
+      "capability_id": "assessment.rule.evaluate",
+      "capability_version": "1.0.0",
+      "module_id": "provider.assessment.rule",
+      "module_version": "1.2.3",
+      "compatibility": "COMPATIBLE",
+      "eligible": true,
+      "rejection_reasons": []
+    }
+  ],
+  "decision": "DENIED",
+  "no_route_class": "POLICY_DENIED",
+  "rejected_alternatives": [
+    {
+      "module_id": "provider.assessment.rule",
+      "module_version": "1.2.3",
+      "capability_id": "assessment.rule.evaluate",
+      "reason_code": "POLICY_DENIED"
+    }
+  ],
+  "deterministic_reasons": [
+    "POLICY_DENIED"
+  ],
+  "confidence": 1.0,
+  "created_at": "2026-11-12T01:00:00Z"
+}

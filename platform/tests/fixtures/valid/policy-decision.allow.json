@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.policy-decision.v1",
+  "policy_decision_id": "99999999-9999-4999-8999-999999999999",
+  "policy_revision": "policy.2026-11-12.1",
+  "rule_id": "policy.allow.deterministic",
+  "subject": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "USER",
+    "object_type": "task",
+    "object_id": "task-001",
+    "revision": "1",
+    "content_hash": "6767676767676767676767676767676767676767676767676767676767676767"
+  },
+  "action": "assessment.rule.evaluate",
+  "target": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "CAIRN",
+    "object_type": "source_revision",
+    "object_id": "source-revision-001",
+    "revision": "3",
+    "content_hash": "7878787878787878787878787878787878787878787878787878787878787878"
+  },
+  "risk_class": "READ_ONLY",
+  "permission_result": "PERMITTED",
+  "budget_result": "WITHIN_LIMIT",
+  "trust_result": "ACCEPTED",
+  "approval_requirement": "NOT_REQUIRED",
+  "decision": "ALLOW",
+  "reason_codes": [
+    "READ_ONLY_ACTION",
+    "PERMISSION_GRANTED"
+  ],
+  "provenance": {
+    "source_producer": "synthetic.policy.engine",
+    "evaluated_at": "2026-11-12T01:00:00Z",
+    "evidence_refs": [
+      {
+        "schema": "typed_ref.v1",
+        "schema_version": 1,
+        "owner": "UNIVERSITY_OS",
+        "object_type": "evidence",
+        "object_id": "evidence-policy-001",
+        "revision": "1",
+        "content_hash": "8989898989898989898989898989898989898989898989898989898989898989"
+      }
+    ]
+  },
+  "explanation": "Synthetic read-only action is within the declared permission and budget.",
+  "decided_at": "2026-11-12T01:00:00Z"
+}

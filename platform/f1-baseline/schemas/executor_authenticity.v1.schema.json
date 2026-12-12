@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/executor_authenticity.v1.schema.json",
+  "title": "Executor Authenticity Proof v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "proof_id", "proof_type", "executor_id", "issuer", "issued_at", "expires_at", "receipt_hash", "command_hash", "nonce", "revocation_epoch", "proof_material_ref"],
+  "properties": {
+    "schema": {"const": "executor_authenticity.v1"},
+    "schema_version": {"const": 1},
+    "proof_id": {"type": "string", "minLength": 1},
+    "proof_type": {"type": "string", "minLength": 1},
+    "executor_id": {"type": "string", "minLength": 1},
+    "issuer": {"type": "string", "minLength": 1},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "receipt_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "command_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nonce": {"type": "string", "minLength": 1},
+    "revocation_epoch": {"type": "integer", "minimum": 0},
+    "proof_material_ref": {"type": "string", "minLength": 1}
+  }
+}

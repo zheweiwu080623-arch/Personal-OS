@@ -1,0 +1,33 @@
+{
+  "schema": "personal_os.schema_reference_map.v1",
+  "schema_version": 1,
+  "contracts": {
+    "source_item": "schemas/source_item.v2.schema.json",
+    "source_revision": "schemas/source_revision.v1.schema.json",
+    "source_reference": "schemas/source_reference.v1.schema.json",
+    "typed_ref": "schemas/typed_ref.v1.schema.json",
+    "assessment": "schemas/assessment.v1.schema.json",
+    "context_snapshot": "schemas/context_snapshot.v1.schema.json",
+    "goal": "schemas/goal.v1.schema.json",
+    "planning_task": "schemas/planning_task.v1.schema.json",
+    "curated_opportunity": "schemas/curated_opportunity.v1.schema.json",
+    "action_proposal": "schemas/action_proposal.v1.schema.json",
+    "session_summary": "schemas/session_summary.v1.schema.json",
+    "approval": "schemas/approval.v1.schema.json",
+    "authorization_proof": "schemas/authorization_proof.v1.schema.json",
+    "execution_command": "schemas/execution_command.v1.schema.json",
+    "execution_receipt": "schemas/execution_receipt.v1.schema.json",
+    "executor_authenticity": "schemas/executor_authenticity.v1.schema.json",
+    "transaction_event": "schemas/transaction_event.v1.schema.json",
+    "event_envelope": "schemas/event_envelope.v1.schema.json",
+    "evidence": "schemas/evidence.v1.schema.json",
+    "verification_result": "schemas/verification_result.v1.schema.json",
+    "feedback": "schemas/feedback.v1.schema.json",
+    "error": "schemas/error.v1.schema.json",
+    "pigeon_outbox": "schemas/pigeon_outbox.v1.schema.json",
+    "archive_action_request": "schemas/archive_action_request.v1.schema.json"
+  },
+  "events": "events/personal_os_events.asyncapi.yaml",
+  "state_transitions": "events/state_transitions.v1.json",
+  "openapi": "openapi/personal-os-f1.openapi.yaml"
+}

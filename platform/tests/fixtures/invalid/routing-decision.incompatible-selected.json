@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.routing-decision.v1",
+  "routing_decision_id": "dddddddd-dddd-4ddd-8ddd-dddddddddde1",
+  "transaction_id": "11111111-1111-4111-8111-111111111116",
+  "task_id": "task-incompatible",
+  "intent": "Attempt to select an incompatible module.",
+  "requested_output_schema_ref": "https://personal-os.local/schemas/assessment.v1.schema.json",
+  "policy_decision_ref": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "UNIVERSITY_OS",
+    "object_type": "policy_decision",
+    "object_id": "policy-decision-incompatible",
+    "revision": "1",
+    "content_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "candidate_capabilities": [
+    {
+      "capability_id": "assessment.legacy.evaluate",
+      "capability_version": "0.9.0",
+      "module_id": "provider.assessment.legacy",
+      "module_version": "0.9.0",
+      "compatibility": "INCOMPATIBLE",
+      "eligible": false,
+      "rejection_reasons": [
+        "OUTPUT_SCHEMA_MAJOR_MISMATCH"
+      ]
+    }
+  ],
+  "decision": "SELECTED",
+  "no_route_class": "NONE",
+  "selected": {
+    "module_id": "provider.assessment.legacy",
+    "module_version": "0.9.0",
+    "capability_id": "assessment.legacy.evaluate",
+    "capability_version": "0.9.0"
+  },
+  "rejected_alternatives": [],
+  "deterministic_reasons": [
+    "INVALID_SELECTION_SHOULD_FAIL_CLOSED"
+  ],
+  "confidence": 1.0,
+  "created_at": "2026-11-12T01:00:00Z"
+}

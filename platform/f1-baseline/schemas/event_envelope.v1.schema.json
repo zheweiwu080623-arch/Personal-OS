@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/event_envelope.v1.schema.json",
+  "title": "Event Envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "event_id", "event_type", "producer", "occurred_at", "transaction_id", "correlation_id", "idempotency_key", "payload", "provenance"],
+  "properties": {
+    "schema": {"const": "event_envelope.v1"},
+    "schema_version": {"const": 1},
+    "event_id": {"type": "string", "minLength": 1},
+    "event_type": {"type": "string", "minLength": 1},
+    "producer": {"type": "string", "minLength": 1},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "transaction_id": {"type": ["string", "null"]},
+    "correlation_id": {"type": ["string", "null"]},
+    "idempotency_key": {"type": "string", "minLength": 1},
+    "payload": {"type": "object"},
+    "provenance": {"type": "object", "minProperties": 1}
+  }
+}

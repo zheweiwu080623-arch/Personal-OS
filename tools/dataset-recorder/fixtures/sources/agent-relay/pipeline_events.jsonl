@@ -1,0 +1,3 @@
+{"event_id":101,"task_id":"task_syn_001","revision":1,"event_type":"TASK_STATE_CHANGED","timestamp":"2026-11-03T09:00:00+08:00","from_status":"QUEUED","to_status":"IMPLEMENTING","actor":"relay","payload":{"patch":"CANARY_PATCH_MUST_NOT_BE_CAPTURED"}}
+{"event_id":102,"task_id":"task_syn_001","revision":1,"event_type":"TASK_STATE_CHANGED","timestamp":"2026-11-03T09:05:00+08:00","from_status":"IMPLEMENTING","to_status":"TESTING","actor":"relay"}
+{"event_id":103,"task_id":"task_syn_001","revision":2,"event_type":"TASK_STATE_CHANGED","timestamp":"2026-11-03T09:15:00+08:00","from_status":"TESTING","to_status":"REVIEW_PENDING","actor":"relay","bundle_id":"bundle_syn_001"}

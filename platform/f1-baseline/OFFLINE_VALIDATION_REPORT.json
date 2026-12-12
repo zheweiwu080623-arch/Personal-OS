@@ -1,0 +1,30 @@
+{
+  "schema": "personal_os.offline_validation_report.v1",
+  "status": "PASS",
+  "command": "python -X utf8 tools/validate_design_package.py",
+  "working_package": "F1_FOUNDATION_CONTRACT_DESIGN_R1_20261108",
+  "python": "3.12.7",
+  "jsonschema": "4.23.0",
+  "pyyaml": "6.0.1",
+  "results": {
+    "schema_count": 24,
+    "valid": 24,
+    "boundary": 24,
+    "invalid_rejected": 24,
+    "version_rejected": 24,
+    "semantic_case_count": 12,
+    "semantic_rejected": 12,
+    "semantic_cases_linked": 12,
+    "semantic_scenarios": 17,
+    "semantic_scenarios_executed": 17,
+    "yaml_parsed": 2,
+    "errors": []
+  },
+  "limitations": [
+    "Boundary fixtures are generated from distinct per-contract overlays.",
+    "Invalid and version cases are deterministically derived from each valid instance.",
+    "OpenAPI and AsyncAPI were parsed but not validated by a network-backed registry.",
+    "Semantic negative checks and executable scenarios cover proof mismatch, target/version/parameter binding, revoked/replayed authorization, archive proof/action/state, Receipt replay conflict, completion shortcut, event duplication, transition legality, multiple-action rejection, and restore-surface requirements.",
+    "No live service or real fixture was used."
+  ]
+}

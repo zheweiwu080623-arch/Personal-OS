@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/verification_result.v1.schema.json",
+  "title": "VerificationResult v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "verification_id", "transaction_id", "command_id", "verifier", "read_method", "expected_state", "observed_state", "observed_at", "freshness", "result", "evidence_refs"],
+  "properties": {
+    "schema": {"const": "verification_result.v1"},
+    "schema_version": {"const": 1},
+    "verification_id": {"type": "string", "minLength": 1},
+    "transaction_id": {"type": "string", "minLength": 1},
+    "command_id": {"type": "string", "minLength": 1},
+    "verifier": {"type": "string", "minLength": 1},
+    "read_method": {"type": "string", "minLength": 1},
+    "expected_state": {"type": "object"},
+    "observed_state": {"type": ["object", "null"]},
+    "observed_at": {"type": ["string", "null"], "format": "date-time"},
+    "freshness": {"enum": ["fresh", "stale", "offline", "permission_denied", "unknown"]},
+    "result": {"enum": ["DONE", "NOT_DONE", "PARTIAL", "UNKNOWN"]},
+    "evidence_refs": {"type": "array", "items": {"type": "string"}},
+    "mismatch": {"type": "array", "items": {"type": "string"}},
+    "operational_status": {"enum": ["NONE", "BLOCKED"]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"result": {"enum": ["DONE", "NOT_DONE", "PARTIAL"]}}},
+      "then": {
+        "properties": {
+          "observed_state": {"type": "object", "minProperties": 1},
+          "observed_at": {"type": "string", "format": "date-time"},
+          "freshness": {"enum": ["fresh"]},
+          "evidence_refs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    }
+  ]
+}

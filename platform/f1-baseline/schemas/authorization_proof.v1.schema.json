@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/authorization_proof.v1.schema.json",
+  "title": "UOS Authorization Proof v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "proof_id", "approval_id", "transaction_id", "proposal_id", "proposal_revision", "command_hash", "target_owner", "target_id", "target_version", "canonical_parameter_hash", "nonce", "issued_at", "expires_at", "revocation_epoch", "executor_scope", "proof_validation_mode", "proof_material_ref"],
+  "properties": {
+    "schema": {"const": "authorization_proof.v1"},
+    "schema_version": {"const": 1},
+    "proof_id": {"type": "string", "minLength": 1},
+    "approval_id": {"type": "string", "minLength": 1},
+    "transaction_id": {"type": "string", "minLength": 1},
+    "proposal_id": {"type": "string", "minLength": 1},
+    "proposal_revision": {"type": "integer", "minimum": 1},
+    "command_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "target_owner": {"type": "string", "minLength": 1},
+    "target_id": {"type": "string", "minLength": 1},
+    "target_version": {"type": "string", "minLength": 1},
+    "canonical_parameter_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nonce": {"type": "string", "minLength": 1},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "revocation_epoch": {"type": "integer", "minimum": 0},
+    "executor_scope": {"type": "string", "minLength": 1},
+    "proof_validation_mode": {"enum": ["ONLINE_UOS", "SIGNED_REVOCATION_EPOCH"]},
+    "proof_material_ref": {"type": "string", "minLength": 1}
+  }
+}

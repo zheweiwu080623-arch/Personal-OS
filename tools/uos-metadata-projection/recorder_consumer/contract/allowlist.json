@@ -1,0 +1,146 @@
+{
+  "schema_version": "uos.owner_projection_allowlist.v1",
+  "owner": "university-os",
+  "source_stream": "observation_runs.jsonl",
+  "projection_version": "1.0.0",
+  "authorization": {
+    "status": "SYNTHETIC_ONLY_ENABLED",
+    "source_id": "uos-observation-runs",
+    "stream_id": "observation-runs-metadata",
+    "scope_state": "PROPOSED_SCOPE",
+    "allowlist_schema_validated": true,
+    "registered_source": false,
+    "enabled_source": false,
+    "authorized_read": false,
+    "real_data_authorized": false,
+    "note": "Synthetic prototype only; this state is not a SourceRegistry registration or real-data approval."
+  },
+  "allowed_fields": {
+    "schema": {
+      "type": "token",
+      "enum": [
+        "uos.observe_run.v1"
+      ]
+    },
+    "kind": {
+      "type": "token",
+      "enum": [
+        "start",
+        "finish",
+        "legacy",
+        "legacy_unknown"
+      ]
+    },
+    "run_id": {
+      "type": "token",
+      "required": true
+    },
+    "source_id": {
+      "type": "token",
+      "items_enum": [
+        "*",
+        "synthetic-calendar",
+        "synthetic-canvas",
+        "synthetic-email"
+      ]
+    },
+    "source_ids": {
+      "type": "token_list",
+      "items_enum": [
+        "*",
+        "synthetic-calendar",
+        "synthetic-canvas",
+        "synthetic-email"
+      ]
+    },
+    "trigger_type": {
+      "type": "token",
+      "enum": [
+        "manual",
+        "schedule",
+        "scheduled",
+        "test",
+        "resume",
+        "legacy_unknown"
+      ]
+    },
+    "started_at": {
+      "type": "time"
+    },
+    "finished_at": {
+      "type": "time"
+    },
+    "status": {
+      "type": "token",
+      "enum": [
+        "RUNNING",
+        "SUCCESS",
+        "PARTIAL",
+        "FAILED",
+        "ERROR",
+        "UNKNOWN"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "items_seen": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "items_changed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "items_deduplicated": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "candidates_created": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "actions_proposed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "actions_executed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "actions_requiring_approval": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "last_success_at": {
+      "type": "time"
+    },
+    "next_run_at": {
+      "type": "time"
+    }
+  },
+  "approved_source_ids": [
+    "*",
+    "synthetic-calendar",
+    "synthetic-canvas",
+    "synthetic-email"
+  ],
+  "excluded_fields": [
+    "source_results",
+    "summary",
+    "errors",
+    "sync",
+    "payload",
+    "raw_notice",
+    "tool_text",
+    "nested_result"
+  ],
+  "excluded_prefixes": [
+    "source_results.",
+    "payload.",
+    "tool."
+  ],
+  "default_policy": "DENY_UNLISTED_FIELDS",
+  "nested_policy": "DEFAULT_DENY",
+  "scalar_string_policy": "DENY_UNLESS_EXPLICITLY_LISTED"
+}

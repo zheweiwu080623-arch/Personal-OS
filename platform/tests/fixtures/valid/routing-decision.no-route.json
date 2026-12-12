@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.routing-decision.v1",
+  "routing_decision_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+  "transaction_id": "11111111-1111-4111-8111-111111111112",
+  "task_id": "task-002",
+  "intent": "Find a capability that is not present in the synthetic catalog.",
+  "requested_output_schema_ref": "https://personal-os.local/schemas/unknown-output.v1.schema.json",
+  "policy_decision_ref": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "UNIVERSITY_OS",
+    "object_type": "policy_decision",
+    "object_id": "policy-decision-002",
+    "revision": "1",
+    "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "candidate_capabilities": [
+    {
+      "capability_id": "assessment.rule.evaluate",
+      "capability_version": "1.0.0",
+      "module_id": "provider.assessment.rule",
+      "module_version": "1.2.3",
+      "compatibility": "INCOMPATIBLE",
+      "eligible": false,
+      "rejection_reasons": [
+        "OUTPUT_SCHEMA_MISMATCH"
+      ]
+    }
+  ],
+  "decision": "NO_ROUTE",
+  "no_route_class": "NO_MATCHING_CAPABILITY",
+  "rejected_alternatives": [
+    {
+      "module_id": "provider.assessment.rule",
+      "module_version": "1.2.3",
+      "capability_id": "assessment.rule.evaluate",
+      "reason_code": "OUTPUT_SCHEMA_MISMATCH"
+    }
+  ],
+  "deterministic_reasons": [
+    "NO_ELIGIBLE_CAPABILITY"
+  ],
+  "confidence": 1.0,
+  "created_at": "2026-11-12T01:00:00Z"
+}

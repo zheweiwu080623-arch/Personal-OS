@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.module-manifest.v1",
+  "manifest_version": "1.0",
+  "module_id": "provider.assessment.wrong-type",
+  "module_name": "Wrong Type Version",
+  "module_version": 123,
+  "api_contract_version": "modules.v1",
+  "module_kind": "ASSESSMENT",
+  "owner": "PLATFORM",
+  "capabilities": [
+    {
+      "capability_id": "assessment.wrong.type",
+      "capability_version": "1.0.0",
+      "input_schema_refs": [
+        "https://personal-os.local/schemas/source-revision.v1.schema.json"
+      ],
+      "output_schema_refs": [
+        "https://personal-os.local/schemas/assessment.v1.schema.json"
+      ]
+    }
+  ],
+  "required_permissions": [],
+  "declared_side_effects": [],
+  "trust_level": "EXTERNAL_UNTRUSTED",
+  "configuration_schema_ref": "https://personal-os.local/schemas/wrong-config.v1.schema.json",
+  "dependencies": [],
+  "compatibility": {
+    "kernel": ">=1.0 <2.0",
+    "contracts": {
+      "assessment": "1.x"
+    }
+  },
+  "timeout_policy": {
+    "invoke_ms": 1000
+  },
+  "retry_policy": {
+    "max_attempts": 0
+  },
+  "idempotency_support": "UNSUPPORTED",
+  "resource_budget": {
+    "cpu_ms": 1,
+    "memory_mb": 1,
+    "max_input_bytes": 1
+  },
+  "lifecycle_state": "PROPOSED",
+  "artifact_digest": {
+    "algorithm": "sha256",
+    "digest": "5555555555555555555555555555555555555555555555555555555555555555",
+    "source_reference": "artifact://synthetic/wrong-type"
+  },
+  "rollback_reference": {
+    "module_id": "provider.assessment.wrong-type",
+    "module_version": "1.0.0"
+  }
+}

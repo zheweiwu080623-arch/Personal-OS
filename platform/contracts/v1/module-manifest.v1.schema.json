@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/platform/contracts/v1/module-manifest.v1.schema.json",
+  "title": "Personal OS Module Manifest v1",
+  "description": "Immutable declaration of a module artifact. A declaration is not permission, availability, execution authority, or completion proof.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_version",
+    "manifest_version",
+    "module_id",
+    "module_name",
+    "module_version",
+    "api_contract_version",
+    "module_kind",
+    "owner",
+    "capabilities",
+    "required_permissions",
+    "declared_side_effects",
+    "trust_level",
+    "configuration_schema_ref",
+    "dependencies",
+    "compatibility",
+    "timeout_policy",
+    "retry_policy",
+    "idempotency_support",
+    "resource_budget",
+    "lifecycle_state",
+    "artifact_digest",
+    "rollback_reference"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "contract_version": {
+      "const": "personal-os.module-manifest.v1"
+    },
+    "manifest_version": {
+      "const": "1.0"
+    },
+    "module_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "module_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "module_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "api_contract_version": {
+      "const": "modules.v1"
+    },
+    "module_kind": {
+      "enum": [
+        "ACQUISITION",
+        "ASSESSMENT",
+        "PLANNING",
+        "EXECUTOR",
+        "VERIFIER",
+        "NOTIFIER",
+        "ADAPTER"
+      ]
+    },
+    "owner": {
+      "enum": [
+        "CAIRN",
+        "UNIVERSITY_OS",
+        "PIGEON",
+        "AGENT_RELAY",
+        "PLATFORM",
+        "USER"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/capabilityDeclaration"
+      }
+    },
+    "required_permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/permission"
+      }
+    },
+    "declared_side_effects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sideEffect"
+      }
+    },
+    "trust_level": {
+      "enum": [
+        "BUILT_IN_TRUSTED",
+        "USER_MANAGED_LOCAL",
+        "EXTERNAL_UNTRUSTED"
+      ]
+    },
+    "configuration_schema_ref": {
+      "$ref": "#/$defs/schemaReference"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/moduleDependency"
+      }
+    },
+    "compatibility": {
+      "$ref": "#/$defs/compatibility"
+    },
+    "timeout_policy": {
+      "$ref": "#/$defs/timeoutPolicy"
+    },
+    "retry_policy": {
+      "$ref": "#/$defs/retryPolicy"
+    },
+    "idempotency_support": {
+      "enum": [
+        "REQUIRED",
+        "SUPPORTED",
+        "UNSUPPORTED"
+      ]
+    },
+    "resource_budget": {
+      "$ref": "#/$defs/resourceBudget"
+    },
+    "lifecycle_state": {
+      "enum": [
+        "PROPOSED",
+        "INSTALLED",
+        "ENABLED",
+        "DISABLED",
+        "QUARANTINED",
+        "RETIRED"
+      ]
+    },
+    "artifact_digest": {
+      "$ref": "#/$defs/artifactDigest"
+    },
+    "rollback_reference": {
+      "$ref": "#/$defs/rollbackReference"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)+$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "schemaReference": {
+      "type": "string",
+      "pattern": "^https://personal-os\\.local/[A-Za-z0-9._~!$&'()*+,;=:@/?#-]+$"
+    },
+    "permission": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?::[a-z0-9*_-]+)+$"
+    },
+    "capabilityDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability_id",
+        "capability_version",
+        "input_schema_refs",
+        "output_schema_refs"
+      ],
+      "properties": {
+        "capability_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "capability_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "input_schema_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/schemaReference"
+          }
+        },
+        "output_schema_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/schemaReference"
+          }
+        }
+      }
+    },
+    "sideEffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effect_id",
+        "target_owner",
+        "reversible",
+        "requires_approval"
+      ],
+      "properties": {
+        "effect_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target_owner": {
+          "enum": [
+            "CAIRN",
+            "UNIVERSITY_OS",
+            "PIGEON",
+            "AGENT_RELAY",
+            "PLATFORM",
+            "USER",
+            "EXTERNAL"
+          ]
+        },
+        "reversible": {
+          "type": "boolean"
+        },
+        "requires_approval": {
+          "type": "boolean"
+        }
+      }
+    },
+    "moduleDependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module_id",
+        "module_version_range",
+        "optional"
+      ],
+      "properties": {
+        "module_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "module_version_range": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "optional": {
+          "type": "boolean"
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kernel",
+        "contracts"
+      ],
+      "properties": {
+        "kernel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "contracts": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    "timeoutPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invoke_ms"
+      ],
+      "properties": {
+        "invoke_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "cancellation": {
+          "enum": [
+            "COOPERATIVE",
+            "PROCESS_BOUNDED",
+            "NOT_SUPPORTED"
+          ]
+        }
+      }
+    },
+    "retryPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_attempts"
+      ],
+      "properties": {
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "retry_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "TIMEOUT",
+              "TEMPORARY_UNAVAILABLE",
+              "TRANSPORT_ERROR"
+            ]
+          }
+        }
+      }
+    },
+    "resourceBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu_ms",
+        "memory_mb",
+        "max_input_bytes"
+      ],
+      "properties": {
+        "cpu_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memory_mb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_input_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_external_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "artifactDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "digest",
+        "source_reference"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "rollbackReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module_id",
+        "module_version"
+      ],
+      "properties": {
+        "module_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "module_version": {
+          "$ref": "#/$defs/semver"
+        }
+      }
+    }
+  }
+}

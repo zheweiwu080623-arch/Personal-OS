@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/platform/contracts/v1/module-result.v1.schema.json",
+  "title": "Personal OS Module Result v1",
+  "description": "A module outcome envelope that preserves SUCCESS, FAILED, REFUSED, and UNKNOWN and cannot convert unavailable capability into success.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_version",
+    "result_id",
+    "transaction_id",
+    "correlation_id",
+    "invocation_id",
+    "module_id",
+    "module_version",
+    "capability_id",
+    "capability_version",
+    "outcome",
+    "availability_at_execution",
+    "permission_at_execution",
+    "execution_authorization",
+    "approval_state",
+    "completion_claim",
+    "output_refs",
+    "started_at",
+    "completed_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "contract_version": {
+      "const": "personal-os.module-result.v1"
+    },
+    "result_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "transaction_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "invocation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "module_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "module_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "capability_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "capability_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "outcome": {
+      "enum": [
+        "SUCCESS",
+        "FAILED",
+        "REFUSED",
+        "UNKNOWN"
+      ]
+    },
+    "availability_at_execution": {
+      "enum": [
+        "AVAILABLE",
+        "UNAVAILABLE",
+        "UNKNOWN"
+      ]
+    },
+    "permission_at_execution": {
+      "enum": [
+        "PERMITTED",
+        "DENIED",
+        "UNKNOWN"
+      ]
+    },
+    "execution_authorization": {
+      "enum": [
+        "AUTHORIZED",
+        "DENIED",
+        "UNKNOWN"
+      ]
+    },
+    "approval_state": {
+      "enum": [
+        "NOT_REQUIRED",
+        "APPROVED",
+        "MISSING",
+        "UNKNOWN"
+      ]
+    },
+    "completion_claim": {
+      "enum": [
+        "NOT_CLAIMED",
+        "UNVERIFIED",
+        "VERIFIED_EXTERNALLY"
+      ]
+    },
+    "output_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+      }
+    },
+    "receipt_ref": {
+      "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+      }
+    },
+    "verification_ref": {
+      "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+    },
+    "error": {
+      "$ref": "https://personal-os.local/schemas/error.v1.schema.json"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "SUCCESS"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "availability_at_execution": {
+            "const": "AVAILABLE"
+          },
+          "permission_at_execution": {
+            "const": "PERMITTED"
+          },
+          "execution_authorization": {
+            "const": "AUTHORIZED"
+          },
+          "approval_state": {
+            "not": {
+              "const": "MISSING"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "completion_claim": {
+            "const": "VERIFIED_EXTERNALLY"
+          }
+        },
+        "required": [
+          "completion_claim"
+        ]
+      },
+      "then": {
+        "required": [
+          "verification_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "not": {
+              "const": "SUCCESS"
+            }
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "completion_claim": {
+            "const": "NOT_CLAIMED"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)+$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    }
+  }
+}

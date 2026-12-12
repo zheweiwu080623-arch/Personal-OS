@@ -1,0 +1,114 @@
+{
+  "schema": "personal_os.state_transitions.v1",
+  "schema_version": 1,
+  "domains": {
+    "proposal": {
+      "states": ["DRAFT", "PROPOSED", "PENDING_APPROVAL", "DENIED", "EXPIRED", "CANCELLED", "SUPERSEDED"],
+      "allowed": [
+        ["DRAFT", "PROPOSED"],
+        ["PROPOSED", "PENDING_APPROVAL"],
+        ["PENDING_APPROVAL", "DENIED"],
+        ["PENDING_APPROVAL", "EXPIRED"],
+        ["PENDING_APPROVAL", "CANCELLED"],
+        ["PROPOSED", "SUPERSEDED"],
+        ["PENDING_APPROVAL", "SUPERSEDED"]
+      ],
+      "forbidden": [
+        ["PROPOSED", "DONE"],
+        ["PENDING_APPROVAL", "APPROVED"],
+        ["DENIED", "PENDING_APPROVAL"]
+      ]
+    },
+    "approval": {
+      "states": ["PENDING", "APPROVED", "CONSUMED", "DENIED", "EXPIRED", "REVOKED"],
+      "allowed": [
+        ["PENDING", "APPROVED"],
+        ["PENDING", "DENIED"],
+        ["PENDING", "EXPIRED"],
+        ["APPROVED", "CONSUMED"],
+        ["APPROVED", "REVOKED"],
+        ["APPROVED", "EXPIRED"]
+      ],
+      "forbidden": [
+        ["CONSUMED", "APPROVED"],
+        ["DENIED", "APPROVED"],
+        ["EXPIRED", "APPROVED"],
+        ["REVOKED", "APPROVED"]
+      ]
+    },
+    "execution": {
+      "states": ["APPROVED", "DISPATCH_PENDING", "DISPATCHING", "RECEIPT_RECEIVED", "VERIFICATION_PENDING", "FAILED", "UNKNOWN", "EXPIRED", "CANCELLED"],
+      "allowed": [
+        ["APPROVED", "DISPATCH_PENDING"],
+        ["DISPATCH_PENDING", "DISPATCHING"],
+        ["DISPATCH_PENDING", "UNKNOWN"],
+        ["DISPATCH_PENDING", "EXPIRED"],
+        ["DISPATCHING", "RECEIPT_RECEIVED"],
+        ["DISPATCHING", "FAILED"],
+        ["DISPATCHING", "UNKNOWN"],
+        ["DISPATCHING", "EXPIRED"],
+        ["DISPATCHING", "CANCELLED"],
+        ["RECEIPT_RECEIVED", "VERIFICATION_PENDING"],
+        ["RECEIPT_RECEIVED", "FAILED"],
+        ["RECEIPT_RECEIVED", "UNKNOWN"],
+        ["UNKNOWN", "DISPATCHING"],
+        ["UNKNOWN", "VERIFICATION_PENDING"],
+        ["UNKNOWN", "FAILED"]
+      ],
+      "forbidden": [
+        ["DISPATCHING", "DONE"],
+        ["RECEIPT_RECEIVED", "DONE"],
+        ["UNKNOWN", "DONE"]
+      ]
+    },
+    "receipt": {
+      "states": ["RECEIVED", "AUTHENTICATED", "ACCEPTED", "REJECTED_AUTH", "DEDUPLICATED", "CONFLICTING"],
+      "allowed": [
+        ["RECEIVED", "AUTHENTICATED"],
+        ["RECEIVED", "REJECTED_AUTH"],
+        ["AUTHENTICATED", "ACCEPTED"],
+        ["AUTHENTICATED", "DEDUPLICATED"],
+        ["AUTHENTICATED", "CONFLICTING"]
+      ],
+      "forbidden": [
+        ["REJECTED_AUTH", "ACCEPTED"],
+        ["CONFLICTING", "ACCEPTED"]
+      ]
+    },
+    "verification": {
+      "states": ["VERIFICATION_PENDING", "DONE", "NOT_DONE", "PARTIAL", "UNKNOWN"],
+      "allowed": [
+        ["VERIFICATION_PENDING", "DONE"],
+        ["VERIFICATION_PENDING", "NOT_DONE"],
+        ["VERIFICATION_PENDING", "PARTIAL"],
+        ["VERIFICATION_PENDING", "UNKNOWN"]
+      ],
+      "forbidden": [
+        ["VERIFICATION_PENDING", "BLOCKED"],
+        ["DONE", "NOT_DONE"],
+        ["NOT_DONE", "DONE"]
+      ]
+    },
+    "external_delivery": {
+      "states": ["NOT_ATTEMPTED", "QUEUED", "SUBMITTED", "CONFIRMED_EXTERNAL", "FALLBACK_LOCAL", "FAILED", "UNKNOWN"],
+      "allowed": [
+        ["NOT_ATTEMPTED", "QUEUED"],
+        ["QUEUED", "SUBMITTED"],
+        ["SUBMITTED", "CONFIRMED_EXTERNAL"],
+        ["QUEUED", "FALLBACK_LOCAL"],
+        ["QUEUED", "FAILED"],
+        ["QUEUED", "UNKNOWN"],
+        ["SUBMITTED", "FAILED"],
+        ["SUBMITTED", "UNKNOWN"],
+        ["UNKNOWN", "QUEUED"],
+        ["UNKNOWN", "FALLBACK_LOCAL"],
+        ["UNKNOWN", "FAILED"]
+      ],
+      "forbidden": [
+        ["QUEUED", "DONE"],
+        ["SUBMITTED", "DONE"],
+        ["FALLBACK_LOCAL", "DONE"]
+      ]
+    }
+  }
+}

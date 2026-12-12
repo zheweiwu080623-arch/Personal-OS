@@ -1,0 +1,12 @@
+{
+  "schema": "personal_os.fixture_policy.v1",
+  "schema_version": 1,
+  "valid_source": "fixtures/core.valid.json",
+  "boundary_source": "fixtures/core.boundary.json",
+  "boundary_rule": "Apply each contract's boundary overlay to the valid instance and require successful validation with a genuinely modified instance.",
+  "invalid_rule": "For each schema, remove the first required property from the valid instance and require validation failure.",
+  "version_rule": "For each schema with schema_version, replace it with 999 and require validation failure.",
+  "semantic_negative_source": "fixtures/semantic_negative.v1.json",
+  "semantic_scenario_source": "fixtures/semantic_scenarios.v1.json",
+  "failure_rule": "A fixture whose expected result does not match causes suite failure."
+}

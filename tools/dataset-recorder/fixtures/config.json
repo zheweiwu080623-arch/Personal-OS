@@ -1,0 +1,49 @@
+{
+  "streams": [
+    {
+      "id": "uos_events",
+      "source_owner": "university-os",
+      "source_stream": "events",
+      "adapter": "uos_jsonl_offset",
+      "adapter_version": "1.0.0",
+      "capture_mode": "SOURCE_LOG",
+      "path": "sources/university-os/events.jsonl"
+    },
+    {
+      "id": "uos_workflow_runs",
+      "source_owner": "university-os",
+      "source_stream": "workflow_runs",
+      "adapter": "uos_jsonl_offset",
+      "adapter_version": "1.0.0",
+      "capture_mode": "SOURCE_LOG",
+      "path": "sources/university-os/workflow_runs.jsonl"
+    },
+    {
+      "id": "uos_observation_runs",
+      "source_owner": "university-os",
+      "source_stream": "observation_runs",
+      "adapter": "uos_jsonl_offset",
+      "adapter_version": "1.0.0",
+      "capture_mode": "SOURCE_LOG",
+      "path": "sources/university-os/observation_runs.jsonl"
+    },
+    {
+      "id": "relay_pipeline_events",
+      "source_owner": "agent-relay",
+      "source_stream": "pipeline_events",
+      "adapter": "relay_event_id",
+      "adapter_version": "1.0.0",
+      "capture_mode": "SOURCE_LOG",
+      "path": "sources/agent-relay/pipeline_events.jsonl"
+    },
+    {
+      "id": "cairn_decision_snapshots",
+      "source_owner": "cairn",
+      "source_stream": "decision_log",
+      "adapter": "cairn_decision_snapshot",
+      "adapter_version": "1.0.0",
+      "capture_mode": "SNAPSHOT_DERIVED",
+      "path": "sources/cairn/decision_log_snapshot.jsonl"
+    }
+  ]
+}

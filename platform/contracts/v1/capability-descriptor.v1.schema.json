@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/platform/contracts/v1/capability-descriptor.v1.schema.json",
+  "title": "Personal OS Capability Descriptor v1",
+  "description": "Separates declaration, availability, permission, and executability. No state implies any later state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_version",
+    "capability_id",
+    "capability_version",
+    "module_id",
+    "module_version",
+    "input_schema_refs",
+    "output_schema_refs",
+    "required_permissions",
+    "declaration_state",
+    "availability_state",
+    "permission_state",
+    "execution_state",
+    "observed_at",
+    "reason_codes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "contract_version": {
+      "const": "personal-os.capability-descriptor.v1"
+    },
+    "capability_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "capability_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "module_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "module_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "input_schema_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/schemaReference"
+      }
+    },
+    "output_schema_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/schemaReference"
+      }
+    },
+    "required_permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/permission"
+      }
+    },
+    "declaration_state": {
+      "enum": [
+        "DECLARED",
+        "UNKNOWN"
+      ]
+    },
+    "availability_state": {
+      "enum": [
+        "AVAILABLE",
+        "UNAVAILABLE",
+        "UNKNOWN"
+      ]
+    },
+    "permission_state": {
+      "enum": [
+        "PERMITTED",
+        "DENIED",
+        "UNKNOWN"
+      ]
+    },
+    "execution_state": {
+      "enum": [
+        "EXECUTABLE",
+        "NOT_EXECUTABLE",
+        "UNKNOWN"
+      ]
+    },
+    "policy_decision_ref": {
+      "$ref": "https://personal-os.local/schemas/typed_ref.v1.schema.json"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "execution_state": {
+            "const": "EXECUTABLE"
+          }
+        },
+        "required": [
+          "execution_state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "declaration_state": {
+            "const": "DECLARED"
+          },
+          "availability_state": {
+            "const": "AVAILABLE"
+          },
+          "permission_state": {
+            "const": "PERMITTED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "availability_state": {
+                "const": "UNAVAILABLE"
+              }
+            },
+            "required": [
+              "availability_state"
+            ]
+          },
+          {
+            "properties": {
+              "permission_state": {
+                "const": "DENIED"
+              }
+            },
+            "required": [
+              "permission_state"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "execution_state": {
+            "const": "NOT_EXECUTABLE"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "permission_state": {
+            "const": "PERMITTED"
+          }
+        },
+        "required": [
+          "permission_state"
+        ]
+      },
+      "then": {
+        "required": [
+          "policy_decision_ref"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)+$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "schemaReference": {
+      "type": "string",
+      "pattern": "^https://personal-os\\.local/[A-Za-z0-9._~!$&'()*+,;=:@/?#-]+$"
+    },
+    "permission": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?::[a-z0-9*_-]+)+$"
+    }
+  }
+}

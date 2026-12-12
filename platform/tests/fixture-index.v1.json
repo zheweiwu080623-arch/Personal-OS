@@ -1,0 +1,348 @@
+{
+  "schema": "personal-os.contract-fixture-index.v1",
+  "schema_version": 1,
+  "f1_reference_map": "tests/f1-reference-map.v1.json",
+  "cases": [
+    {
+      "id": "VALID_MODULE_MANIFEST",
+      "schema": "module-manifest.v1.schema.json",
+      "path": "valid/module-manifest.valid.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-02"
+      ]
+    },
+    {
+      "id": "BOUNDARY_MODULE_MANIFEST",
+      "schema": "module-manifest.v1.schema.json",
+      "path": "boundary/module-manifest.boundary.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-02"
+      ]
+    },
+    {
+      "id": "INVALID_MISSING_MODULE_ID",
+      "schema": "module-manifest.v1.schema.json",
+      "path": "invalid/module-manifest.missing-module-id.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "acceptance": [
+        "AC-03"
+      ]
+    },
+    {
+      "id": "INVALID_MISSING_PERMISSION_DECLARATION",
+      "schema": "module-manifest.v1.schema.json",
+      "path": "invalid/module-manifest.missing-permissions.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "acceptance": [
+        "AC-03",
+        "AC-08"
+      ]
+    },
+    {
+      "id": "INVALID_MISSING_SIDE_EFFECT_DECLARATION",
+      "schema": "module-manifest.v1.schema.json",
+      "path": "invalid/module-manifest.missing-side-effects.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "acceptance": [
+        "AC-03"
+      ]
+    },
+    {
+      "id": "INVALID_MODULE_VERSION",
+      "schema": "module-manifest.v1.schema.json",
+      "path": "invalid/module-manifest.invalid-version.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "UNEXPECTED_VALUE"
+      ],
+      "acceptance": [
+        "AC-05"
+      ]
+    },
+    {
+      "id": "INVALID_WRONG_VERSION_TYPE",
+      "schema": "module-manifest.v1.schema.json",
+      "path": "invalid/module-manifest.wrong-type-version.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "WRONG_TYPE"
+      ],
+      "acceptance": [
+        "AC-04"
+      ]
+    },
+    {
+      "id": "INVALID_SECRET_LITERAL",
+      "schema": "module-manifest.v1.schema.json",
+      "path": "invalid/module-manifest.secret-value.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "UNEXPECTED_PROPERTY"
+      ],
+      "acceptance": [
+        "AC-20"
+      ]
+    },
+    {
+      "id": "INVALID_SELF_DEPENDENCY",
+      "schema": "module-manifest.v1.schema.json",
+      "path": "invalid/module-manifest.self-dependency.json",
+      "expected": "FAIL",
+      "custom_check": "REJECT_SELF_DEPENDENCY",
+      "acceptance": [
+        "AC-06"
+      ]
+    },
+    {
+      "id": "VALID_CAPABILITY_DESCRIPTOR",
+      "schema": "capability-descriptor.v1.schema.json",
+      "path": "valid/capability-descriptor.valid.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-06",
+        "AC-08"
+      ]
+    },
+    {
+      "id": "BOUNDARY_CAPABILITY_DESCRIPTOR_UNKNOWN",
+      "schema": "capability-descriptor.v1.schema.json",
+      "path": "boundary/capability-descriptor.boundary-unknown.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-11"
+      ]
+    },
+    {
+      "id": "INVALID_CAPABILITY_EXECUTABLE_WHEN_UNAVAILABLE",
+      "schema": "capability-descriptor.v1.schema.json",
+      "path": "invalid/capability-descriptor.illegal-executable.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "UNEXPECTED_VALUE"
+      ],
+      "acceptance": [
+        "AC-06",
+        "AC-08"
+      ]
+    },
+    {
+      "id": "VALID_MODULE_INVOCATION",
+      "schema": "module-invocation.v1.schema.json",
+      "path": "valid/module-invocation.valid.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-13",
+        "AC-14"
+      ]
+    },
+    {
+      "id": "INVALID_INVOCATION_MISSING_TRANSACTION",
+      "schema": "module-invocation.v1.schema.json",
+      "path": "invalid/module-invocation.missing-transaction.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "acceptance": [
+        "AC-03"
+      ]
+    },
+    {
+      "id": "VALID_RESULT_SUCCESS",
+      "schema": "module-result.v1.schema.json",
+      "path": "valid/module-result.success.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-10"
+      ]
+    },
+    {
+      "id": "VALID_RESULT_FAILED",
+      "schema": "module-result.v1.schema.json",
+      "path": "valid/module-result.failed.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-10"
+      ]
+    },
+    {
+      "id": "VALID_RESULT_REFUSED",
+      "schema": "module-result.v1.schema.json",
+      "path": "valid/module-result.refused.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-10"
+      ]
+    },
+    {
+      "id": "VALID_RESULT_UNKNOWN",
+      "schema": "module-result.v1.schema.json",
+      "path": "valid/module-result.unknown.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-10"
+      ]
+    },
+    {
+      "id": "INVALID_RESULT_UNAVAILABLE_SUCCESS",
+      "schema": "module-result.v1.schema.json",
+      "path": "invalid/module-result.unavailable-success.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "UNEXPECTED_VALUE"
+      ],
+      "acceptance": [
+        "AC-10"
+      ]
+    },
+    {
+      "id": "VALID_REGISTRY_EVENT",
+      "schema": "module-registry-event.v1.schema.json",
+      "path": "valid/module-registry-event.valid.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-01"
+      ]
+    },
+    {
+      "id": "INVALID_REGISTRY_EVENT_VERSION",
+      "schema": "module-registry-event.v1.schema.json",
+      "path": "invalid/module-registry-event.unknown-version.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "UNEXPECTED_VALUE"
+      ],
+      "acceptance": [
+        "AC-05"
+      ]
+    },
+    {
+      "id": "VALID_PLATFORM_CONFIG",
+      "schema": "platform-config.v1.schema.json",
+      "path": "valid/platform-config.valid.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-09"
+      ]
+    },
+    {
+      "id": "INVALID_CONFIG_WEAKENS_HARD_SECURITY",
+      "schema": "platform-config.v1.schema.json",
+      "path": "invalid/platform-config.weaken-hard-security.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "UNEXPECTED_VALUE"
+      ],
+      "acceptance": [
+        "AC-09"
+      ]
+    },
+    {
+      "id": "VALID_POLICY_ALLOW",
+      "schema": "policy-decision.v1.schema.json",
+      "path": "valid/policy-decision.allow.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-11"
+      ]
+    },
+    {
+      "id": "VALID_POLICY_DENY",
+      "schema": "policy-decision.v1.schema.json",
+      "path": "valid/policy-decision.deny.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-11"
+      ]
+    },
+    {
+      "id": "VALID_POLICY_REQUIRE_APPROVAL",
+      "schema": "policy-decision.v1.schema.json",
+      "path": "valid/policy-decision.require-approval.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-11"
+      ]
+    },
+    {
+      "id": "VALID_POLICY_UNKNOWN",
+      "schema": "policy-decision.v1.schema.json",
+      "path": "valid/policy-decision.unknown.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-11"
+      ]
+    },
+    {
+      "id": "INVALID_POLICY_APPROVAL_MISMATCH",
+      "schema": "policy-decision.v1.schema.json",
+      "path": "invalid/policy-decision.require-approval-mismatch.json",
+      "expected": "FAIL",
+      "required_error_codes": [
+        "UNEXPECTED_VALUE"
+      ],
+      "acceptance": [
+        "AC-11"
+      ]
+    },
+    {
+      "id": "VALID_ROUTING_SELECTED",
+      "schema": "routing-decision.v1.schema.json",
+      "path": "valid/routing-decision.selected.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-06",
+        "AC-07"
+      ]
+    },
+    {
+      "id": "VALID_ROUTING_NO_ROUTE",
+      "schema": "routing-decision.v1.schema.json",
+      "path": "valid/routing-decision.no-route.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-12"
+      ]
+    },
+    {
+      "id": "VALID_ROUTING_DENIED",
+      "schema": "routing-decision.v1.schema.json",
+      "path": "valid/routing-decision.denied.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-12"
+      ]
+    },
+    {
+      "id": "VALID_ROUTING_UNKNOWN",
+      "schema": "routing-decision.v1.schema.json",
+      "path": "valid/routing-decision.unknown.json",
+      "expected": "PASS",
+      "acceptance": [
+        "AC-12"
+      ]
+    },
+    {
+      "id": "INVALID_ROUTING_INCOMPATIBLE_SELECTED",
+      "schema": "routing-decision.v1.schema.json",
+      "path": "invalid/routing-decision.incompatible-selected.json",
+      "expected": "FAIL",
+      "custom_check": "ROUTING_SELECTION_MUST_BE_ELIGIBLE_AND_COMPATIBLE",
+      "acceptance": [
+        "AC-06",
+        "AC-07"
+      ]
+    }
+  ]
+}

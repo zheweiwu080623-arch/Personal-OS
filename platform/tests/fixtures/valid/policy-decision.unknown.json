@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.policy-decision.v1",
+  "policy_decision_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  "policy_revision": "policy.2026-11-12.1",
+  "rule_id": "policy.unknown.input",
+  "subject": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "USER",
+    "object_type": "task",
+    "object_id": "task-004",
+    "revision": "1",
+    "content_hash": "6767676767676767676767676767676767676767676767676767676767676769"
+  },
+  "action": "calendar.update",
+  "target": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "CAIRN",
+    "object_type": "calendar_event",
+    "object_id": "event-001",
+    "revision": "5",
+    "content_hash": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"
+  },
+  "risk_class": "UNKNOWN",
+  "permission_result": "UNKNOWN",
+  "budget_result": "UNKNOWN",
+  "trust_result": "UNKNOWN",
+  "approval_requirement": "UNKNOWN",
+  "decision": "UNKNOWN",
+  "reason_codes": [
+    "POLICY_INPUT_UNKNOWN"
+  ],
+  "provenance": {
+    "source_producer": "synthetic.policy.engine",
+    "evaluated_at": "2026-11-12T01:00:00Z",
+    "evidence_refs": [
+      {
+        "schema": "typed_ref.v1",
+        "schema_version": 1,
+        "owner": "UNIVERSITY_OS",
+        "object_type": "evidence",
+        "object_id": "evidence-policy-004",
+        "revision": "1",
+        "content_hash": "fafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafa"
+      }
+    ]
+  },
+  "explanation": "Synthetic policy input is incomplete and therefore unknown.",
+  "decided_at": "2026-11-12T01:00:00Z"
+}

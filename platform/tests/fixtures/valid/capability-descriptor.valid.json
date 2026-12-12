@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "contract_version": "personal-os.capability-descriptor.v1",
+  "capability_id": "assessment.rule.evaluate",
+  "capability_version": "1.0.0",
+  "module_id": "provider.assessment.rule",
+  "module_version": "1.2.3",
+  "input_schema_refs": [
+    "https://personal-os.local/schemas/source-revision.v1.schema.json"
+  ],
+  "output_schema_refs": [
+    "https://personal-os.local/schemas/assessment.v1.schema.json"
+  ],
+  "required_permissions": [
+    "read:source-item"
+  ],
+  "declaration_state": "DECLARED",
+  "availability_state": "AVAILABLE",
+  "permission_state": "PERMITTED",
+  "execution_state": "EXECUTABLE",
+  "policy_decision_ref": {
+    "schema": "typed_ref.v1",
+    "schema_version": 1,
+    "owner": "UNIVERSITY_OS",
+    "object_type": "policy_decision",
+    "object_id": "policy-decision-001",
+    "revision": "1",
+    "content_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "observed_at": "2026-11-12T01:00:00Z",
+  "reason_codes": [
+    "PERMISSION_GRANTED",
+    "MODULE_HEALTHY"
+  ]
+}

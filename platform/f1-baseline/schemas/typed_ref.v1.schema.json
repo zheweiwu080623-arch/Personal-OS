@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-os.local/schemas/typed_ref.v1.schema.json",
+  "title": "Typed Cross-Owner Reference v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "owner", "object_type", "object_id", "revision", "content_hash"],
+  "properties": {
+    "schema": {"const": "typed_ref.v1"},
+    "schema_version": {"const": 1},
+    "owner": {"type": "string", "minLength": 1},
+    "object_type": {"type": "string", "minLength": 1},
+    "object_id": {"type": "string", "minLength": 1},
+    "revision": {"type": "string", "minLength": 1},
+    "content_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}
