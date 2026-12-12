@@ -1,7 +1,7 @@
 {
   "schema": "personal-os.proposed-asset-freeze.v1",
-  "generated_at": "2026-12-12T04:44:14.584Z",
-  "asset_count": 110,
+  "generated_at": "2026-12-12T08:10:31.088Z",
+  "asset_count": 111,
   "entries": [
     {
       "source_path": ".gitattributes",
@@ -376,6 +376,12 @@
       "source_sha256": "156A18486B7885A961811974FAF45EB8FBA993E5DF4E0ADC090D20DE790EF898"
     },
     {
+      "source_path": "RELEASE_NOTES_v1.1.0.md",
+      "target_path": "RELEASE_NOTES_v1.1.0.md",
+      "content_type": "text",
+      "source_sha256": "088584AB37207196A8EB89427FC5F528F4496D0529AEC494C2D17F7C439E2321"
+    },
+    {
       "source_path": "schemas/public-components.v3.schema.json",
       "target_path": "schemas/public-components.v3.schema.json",
       "content_type": "text",
@@ -445,7 +451,7 @@
       "source_path": "scripts/validate-publication-approval.mjs",
       "target_path": "scripts/validate-publication-approval.mjs",
       "content_type": "text",
-      "source_sha256": "6070C2CE8F8F003186307357319CEC19C1E2F698D00D3ED236ECFB35D90F1A84"
+      "source_sha256": "A4B96680BEB350897033D69731BCCF4999E1CE07ACF33B7AD0AC1D3917BCC41E"
     },
     {
       "source_path": "scripts/verify-all.ps1",
@@ -625,7 +631,7 @@
       "source_path": "tests/integration/publication-guard.test.mjs",
       "target_path": "tests/integration/publication-guard.test.mjs",
       "content_type": "text",
-      "source_sha256": "5EE11E687E8F7824EA36BBA5A94A3F169319D3E4958FFA3536F959E141BF3816"
+      "source_sha256": "56438073B36D21ACEFB8C4EB4307C4AC1ED87917A18DBB6BF2C870E32899AE0D"
     },
     {
       "source_path": "tests/integration/registry-layout.test.mjs",
@@ -661,7 +667,7 @@
       "source_path": "VERSION",
       "target_path": "VERSION",
       "content_type": "binary",
-      "source_sha256": "59854984853104DF5C353E2F681A15FC7924742F9A2E468C29AF248DCE45CE03"
+      "source_sha256": "1575E1AF4A95F12F70B4EE6A6ADCE8160953D93EA17DC2611B90883CCC3AD3B8"
     }
   ]
 }

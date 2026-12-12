@@ -12,6 +12,10 @@ const approvalPath = resolve(
     || join(root, 'artifacts', 'publication', 'PUBLICATION_APPROVAL.json'),
 );
 const targetBranch = 'feat/monorepo-public-snapshot-2026-12-12';
+const allowedBranchRefs = new Set([
+  'refs/heads/feat/monorepo-public-snapshot-2026-12-12',
+  'refs/heads/main',
+]);
 const targetRepository = 'zheweiwu080623-arch/Personal-OS';
 
 function fail(message) {
@@ -52,8 +56,8 @@ if (pushedRefs.length === 0) fail('no pushed refs were supplied');
 for (const fields of pushedRefs) {
   if (fields.length !== 4) fail(`invalid pre-push ref record: ${fields.join(' ')}`);
   const [localRef, localSha, remoteRef, remoteSha] = fields;
-  if (localRef !== `refs/heads/${targetBranch}` || remoteRef !== `refs/heads/${targetBranch}`) {
-    fail(`only ${targetBranch} may be pushed; got ${localRef} -> ${remoteRef}`);
+  if (!allowedBranchRefs.has(localRef) || !allowedBranchRefs.has(remoteRef)) {
+    fail(`only approved publication branches may be pushed; got ${localRef} -> ${remoteRef}`);
   }
   if (/^0+$/.test(localSha)) fail('branch deletion pushes are not approved');
   if (localSha !== approval.approved_commit) fail('pushed commit does not match approved_commit');
@@ -72,7 +76,9 @@ const currentBranch = execFileSync('git', ['branch', '--show-current'], {
   cwd: root,
   encoding: 'utf8',
 }).trim();
-if (currentBranch !== targetBranch) fail(`checked-out branch must be ${targetBranch}, got ${currentBranch || '<detached>'}`);
+if (!allowedBranchRefs.has(`refs/heads/${currentBranch}`)) {
+  fail(`checked-out branch must be an approved publication branch, got ${currentBranch || '<detached>'}`);
+}
 const currentHead = execFileSync('git', ['rev-parse', 'HEAD'], {
   cwd: root,
   encoding: 'utf8',

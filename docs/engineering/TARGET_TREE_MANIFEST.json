@@ -1,7 +1,7 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-12T04:44:17.538Z",
-  "entry_count": 1389,
+  "generated_at": "2026-12-12T08:11:08.038Z",
+  "entry_count": 1390,
   "source_target_expected_tree_sha256": "028F4A4FD3214A3E8C22E2DB5D24D4493A5B7E95AD26638F537F283C1497C0D5",
   "entries": [
     {
@@ -3990,9 +3990,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "ffd38195824fda66cb395bfa798165d7f0b7a95d",
-      "bytes": 27956,
-      "sha256": "59F6D48D4D06021D51F86D839FAD564B351B7A691D28F9F71D36847B1EB5BF36"
+      "blob_oid": "37738f3792987b3c2c266c9bbfd240a482aed6e4",
+      "bytes": 28185,
+      "sha256": "9343EE5BD91C0B53751D717769DA94CC8FF2FFD47B0D522C62EA8926679B8378"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4955,6 +4955,12 @@
       "sha256": "156A18486B7885A961811974FAF45EB8FBA993E5DF4E0ADC090D20DE790EF898"
     },
     {
+      "path": "RELEASE_NOTES_v1.1.0.md",
+      "blob_oid": "77c911ead8c966e080fa1922155a816b8464a8a7",
+      "bytes": 710,
+      "sha256": "088584AB37207196A8EB89427FC5F528F4496D0529AEC494C2D17F7C439E2321"
+    },
+    {
       "path": "schemas/public-components.v2.schema.json",
       "blob_oid": "5fe601dc9b9fec8321c1fc656c2c1b22aefe625d",
       "bytes": 3922,
@@ -5034,9 +5040,9 @@
     },
     {
       "path": "scripts/validate-publication-approval.mjs",
-      "blob_oid": "bd75296fb4d667aa677e1dd6095034a59819cd8a",
-      "bytes": 5885,
-      "sha256": "6070C2CE8F8F003186307357319CEC19C1E2F698D00D3ED236ECFB35D90F1A84"
+      "blob_oid": "8dd5915003829ab0b1e44c7978e84458840b2565",
+      "bytes": 6043,
+      "sha256": "A4B96680BEB350897033D69731BCCF4999E1CE07ACF33B7AD0AC1D3917BCC41E"
     },
     {
       "path": "scripts/verify-all.ps1",
@@ -8052,9 +8058,9 @@
     },
     {
       "path": "tests/integration/publication-guard.test.mjs",
-      "blob_oid": "d54cdf64ce976b4eae6f7124da54c42743bb889b",
-      "bytes": 5206,
-      "sha256": "5EE11E687E8F7824EA36BBA5A94A3F169319D3E4958FFA3536F959E141BF3816"
+      "blob_oid": "4b8919a87da7833c769c885764cf7343ef445374",
+      "bytes": 5385,
+      "sha256": "56438073B36D21ACEFB8C4EB4307C4AC1ED87917A18DBB6BF2C870E32899AE0D"
     },
     {
       "path": "tests/integration/registry-layout.test.mjs",
@@ -8328,9 +8334,9 @@
     },
     {
       "path": "VERSION",
-      "blob_oid": "3eefcb9dd5b38e2c1dc061052455dd97bcd51e6c",
+      "blob_oid": "9084fa2f716a7117829f3f32a5f4cef400e02903",
       "bytes": 6,
-      "sha256": "59854984853104DF5C353E2F681A15FC7924742F9A2E468C29AF248DCE45CE03"
+      "sha256": "1575E1AF4A95F12F70B4EE6A6ADCE8160953D93EA17DC2611B90883CCC3AD3B8"
     },
     {
       "path": "work/ops/prompts/LEARNING_ROLE_PROMPTS.json",

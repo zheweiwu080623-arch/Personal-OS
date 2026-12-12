@@ -82,13 +82,15 @@ test('blocked gate rejects a push without approval', () => {
   assert.match(result.stderr, /APPROVED|approval/i);
 });
 
-test('approved gate permits only the exact target branch', () => {
+test('approved gate permits the publication branches and rejects others', () => {
   const { root, approvalPath } = initRepo('Allowed', true);
   const allowed = invoke(root, approvalPath);
   assert.equal(allowed.status, 0, allowed.stderr || allowed.stdout);
-  const wrong = invoke(root, approvalPath, { remoteRef: 'main' });
+  const mainPush = invoke(root, approvalPath, { remoteRef: 'main' });
+  assert.equal(mainPush.status, 0, mainPush.stderr || mainPush.stdout);
+  const wrong = invoke(root, approvalPath, { remoteRef: 'docs/personal-os-portfolio-remediation' });
   assert.equal(wrong.status, 1);
-  assert.match(wrong.stderr, /only feat\/monorepo-public-snapshot-2026-12-12 may be pushed/);
+  assert.match(wrong.stderr, /only approved publication branches may be pushed/);
 });
 
 test('guard rejects fork remote and stale commit binding', () => {
