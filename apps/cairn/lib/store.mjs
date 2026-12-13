@@ -23,6 +23,17 @@ import {
   decryptConfigJson, decryptString, encryptConfigJson, encryptString, getOrCreateKey,
   isEncrypted, isSecretKey,
 } from './secrets.mjs';
+import { createScheduleLoopBridge } from './schedule-loop-bridge.mjs';
+
+// Schedule Loop 桥接（lib/schedule-loop-bridge.mjs）：server 可注册一个
+// 「新通知 sink」；不开桥时这里是纯空函数，内核行为与以前完全一致。
+let scheduleLoopSink = null;
+export function setScheduleLoopSink(fn) {
+  scheduleLoopSink = typeof fn === 'function' ? fn : null;
+}
+export function getScheduleLoopSink() {
+  return scheduleLoopSink;
+}
 import {
   currentSchemaVersion, ensureColumn, listMigrations, migrationSummary, runMigrations,
 } from './migrations.mjs';
@@ -33,6 +44,11 @@ const REPO_DIR = dirname(__dir);
 const DB_PATH = resolveDbPath({ repoDir: REPO_DIR });
 // 凭据加密用的密钥：放在数据目录下（data/ 已被 .gitignore 排除）
 const SECRET_KEY = getOrCreateKey(dirname(DB_PATH));
+
+// Schedule Loop 桥接：SCHEDULE_LOOP_BRIDGE=on 时自动把 DDL / 外部通知推入
+// intake.jsonl（服务端主程序无需任何改动；不开桥就是纯空函数）。
+const scheduleLoopBridge = createScheduleLoopBridge({ dataDir: dirname(DB_PATH) });
+if (scheduleLoopBridge) setScheduleLoopSink((row) => scheduleLoopBridge.pushNotification(row));
 
 if (!existsSync(dirname(DB_PATH))) mkdirSync(dirname(DB_PATH), { recursive: true });
 
@@ -502,7 +518,15 @@ export const store = {
         n.last_failure_ref ?? null, n.severity ?? 'info', n.retry_state ?? 'NONE',
         n.next_retry_at ?? null, n.delivery_state ?? 'NOT_REQUIRED',
         n.delivery_receipt_ref ?? null, n.lifecycle_history ?? '[]');
-    return this.getNotification(id);
+    const row = this.getNotification(id);
+    if (scheduleLoopSink) {
+      try {
+        scheduleLoopSink(row);
+      } catch {
+        // 桥接失败不阻断通知本身的创建
+      }
+    }
+    return row;
   },
   getNotificationByKey(key) {
     return key ? db.prepare('SELECT * FROM notifications WHERE notification_key = ?').get(String(key)) : null;

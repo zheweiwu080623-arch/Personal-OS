@@ -59,3 +59,22 @@ The mini loop is now a real closed loop, not a read-only demo:
 - benchmark exit 0 with `scripts/eval-schedule-loop.py`;
 - `scripts/eval-schedule-loop-live.py --mode offline` exits 0 over the 8
   masked fixtures.
+
+## Resident mode (local always-on)
+
+- `apps/cairn/lib/schedule-loop-bridge.mjs` + a one-line sink hook in
+  `lib/store.mjs`: when Cairn is started with `SCHEDULE_LOOP_BRIDGE=on`, every
+  new DDL / external notification (allowlist: `ddl`, `mail`, `rss`, `ical`,
+  `canvas`, `qq`, `connector:*`) is appended to
+  `data/schedule-loop/intake.jsonl` with stable hash ids (idempotent).
+- `apps/cairn/scripts/schedule-loop-bridge-sidecar.mjs`: a read-only sidecar
+  that polls a running Cairn's `GET /api/state` and feeds the same intake
+  file, for instances that were started without the env flag (e.g. the tray
+  watchdog). First run only establishes a baseline; history is never replayed.
+- `scripts/manage-schedule-loop.py` provides `start` (Cairn bridge + sidecar +
+  `run_loop --watch`), `status` (health, queue and pending approvals),
+  `stop` (only processes it started) and `smoke` (injects one synthetic
+  notification through the real chain and cleans up).
+- `scripts/deepseek-call.py` is the DeepSeek CLI adapter; it reads
+  `DEEPSEEK_API_KEY` or `scripts/.deepseek-api-key` (gitignored) and never
+  prints key material. Without a key the runner degrades to offline mode.

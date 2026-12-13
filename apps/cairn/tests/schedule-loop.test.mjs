@@ -5,6 +5,10 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { createScheduleLoopRoutes } from '../lib/routes/schedule-loop.mjs';
+import {
+  bridgeEnabled, createScheduleLoopBridge, intakeIdFor, isBridgeableSource,
+  makeIntakeLine, readCursor, writeCursor,
+} from '../lib/schedule-loop-bridge.mjs';
 
 function harness() {
   const root = mkdtempSync(join(tmpdir(), 'cairn-schedule-loop-'));
@@ -160,5 +164,64 @@ test('completion with a malformed task id is rejected', async () => {
     assert.equal(h.responses[0].payload.ok, false);
   } finally {
     h.cleanup();
+  }
+});
+
+test('bridge enable flag and source allowlist are deterministic', () => {
+  assert.equal(bridgeEnabled({}), false);
+  assert.equal(bridgeEnabled({ SCHEDULE_LOOP_BRIDGE: 'on' }), true);
+  assert.equal(bridgeEnabled({ SCHEDULE_LOOP_BRIDGE: '1' }), true);
+  assert.equal(isBridgeableSource('ddl'), true);
+  assert.equal(isBridgeableSource('connector:mail:foo'), true);
+  assert.equal(isBridgeableSource('backup'), false);
+  assert.equal(isBridgeableSource(''), false);
+});
+
+test('intake line ids are stable and content is bounded', () => {
+  const notification = {
+    source: 'mail:outlook', external_id: 'x1', title: '作业通知', message: '正文',
+    created_at: 1700000000000,
+  };
+  const a = makeIntakeLine(notification, { now: () => '2026-12-13T02:00:00Z' });
+  const b = makeIntakeLine(notification, { now: () => '2026-12-13T03:00:00Z' });
+  assert.equal(a.id, b.id);
+  assert.equal(a.schema, 'personal-os.schedule-loop.intake.v1');
+  assert.equal(a.source, 'cairn:mail:outlook');
+  assert.ok(a.text.includes('作业通知'));
+  assert.ok(makeIntakeLine({ title: 'x'.repeat(500) }).text.length <= 240);
+});
+
+test('in-process bridge appends only bridgeable notifications', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cairn-schedule-loop-bridge-'));
+  const previous = process.env.SCHEDULE_LOOP_BRIDGE;
+  process.env.SCHEDULE_LOOP_BRIDGE = 'on';
+  try {
+    const bridge = createScheduleLoopBridge({ dataDir: root });
+    assert.ok(bridge && bridge.enabled);
+    assert.equal(bridge.pushNotification({ source: 'backup', title: 'skip me' }), false);
+    assert.equal(bridge.pushNotification({ source: 'ddl', title: '交作业', message: '明天截止' }), true);
+    const rows = readFileSync(bridge.intakePath, 'utf8').trim().split('\n');
+    assert.equal(rows.length, 1);
+    const row = JSON.parse(rows[0]);
+    assert.equal(row.source, 'cairn:ddl');
+    assert.equal(row.id, intakeIdFor({ source: 'ddl', title: '交作业' }));
+  } finally {
+    if (previous === undefined) delete process.env.SCHEDULE_LOOP_BRIDGE;
+    else process.env.SCHEDULE_LOOP_BRIDGE = previous;
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('sidecar cursor roundtrip preserves watermark and seen ids', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cairn-schedule-loop-cursor-'));
+  try {
+    const path = join(root, 'bridge-cursor.json');
+    assert.deepEqual(readCursor(path), { watermark: 0, seen: [] });
+    writeCursor(path, { watermark: 42, seen: ['it_a'] });
+    const cursor = readCursor(path);
+    assert.equal(cursor.watermark, 42);
+    assert.deepEqual(cursor.seen, ['it_a']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
