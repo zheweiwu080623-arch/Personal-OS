@@ -78,3 +78,24 @@ The mini loop is now a real closed loop, not a read-only demo:
 - `scripts/deepseek-call.py` is the DeepSeek CLI adapter; it reads
   `DEEPSEEK_API_KEY` or `scripts/.deepseek-api-key` (gitignored) and never
   prints key material. Without a key the runner degrades to offline mode.
+
+## Offline vs DeepSeek live — 8 masked real-format inputs
+
+Measured 2026-12-13 with `scripts/eval-schedule-loop-live.py` on the same
+8 synthetic fixtures (`scripts/eval-fixtures/schedule-loop-real-inputs.json`);
+no personal data, no key material in any transcript or log.
+
+| 指标 | 离线确定性基线 | DeepSeek live |
+| --- | --- | --- |
+| 结构化提取（标题精确命中） | 0 / 8（整行当标题） | 2 / 8 精确命中；其余均为语义化重写标题（如「提交《数据结构》实验三报告（附带测试截图）」） |
+| 多任务切分 | 0（每行恒 1 任务） | 部分：待办清单 3 条仅提取 1 条，双 DDL 仅提取 1 条 |
+| DDL 截止提取 | 0 / 5（完全不提取） | 2 / 5 提取出日期，但**年份误推为 2024**（输入未含年份） |
+| 确定性校验拦截 | 无冲突 | 2 次把错误年份的排程判为 HIGH 风险并转人工审批（校验器按设计兜住幻觉） |
+| 触发人工审批次数 | 0 | 2 |
+| 兜底触发率 | 100%（确定性模式本身） | 0%（8/8 模型直出） |
+| 平均延迟 | 约 49 ms | 约 2.9 s |
+
+结论：live 模式的语义结构化明显优于离线整行拷贝，但模型对“无年份日期”的
+推断仍会出错——这正是确定性校验器 + 分级人工接管存在的意义。生产侧已于
+2026-12-13 真实跑通一条 Canvas 通知（“Final Argumentative Essay”，结构化
+为 HIGH 优先级 30 分钟任务并排入日程）。
