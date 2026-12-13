@@ -10,10 +10,10 @@ All suites were re-executed from the original workspace on 2026-12-10:
 | Component | Result |
 | --- | ---: |
 | Public Cairn | 126/126 test-file invocations |
-| Internal Cairn | 149/149 test-file invocations |
+| Internal Cairn | 150/150 test-file invocations |
 | University OS | 825/825 |
 | Pigeon | 23/23 |
-| Agent Relay | 63/63 |
+| Agent Relay | 90/90 |
 | Platform acceptance | 33 fixtures, 4/4 exit codes; F1 full semantic validator NOT RUN |
 | Dataset Recorder | 44/44 |
 | UOS Metadata Projection | 40/40 |
@@ -27,16 +27,16 @@ Derived source manifest:
 Sanitized target:
 `07D18AB3DEDEC4E343D85EED8FECBD8414523BD3BED91E4C3AB211FFA60E81E7`.
 Expected target manifest:
-`B7E6E28C17A12836CB4C10EAAA96F0FFBF279600C70C8757FAEE21F1E23DC0D2`.
+`8348C881E2E815BB79727BEC7AE9C121D077B4AF9EDC33EE7CF9EDC5646F9F48`.
 
 The pre-migration failures are expected and are not rewritten away. The
 derived tree applies 168 content changes across 60 path-containing files, then
 rescans the complete 1,304-file include set. Final origin categories are 168
-sanitized, 32 overlaid/generated and 1,104 unchanged for the full candidate.
+sanitized, 39 overlaid/generated and 1,097 unchanged for the full candidate.
 
 The public snapshot branch excludes the three Pigeon `t2i_templates`; its
-source-target scope is 1,301 files with 168 sanitized, 34 overlaid/generated
-and 1,099 unchanged, and its aggregates are the values listed above.
+source-target scope is 1,301 files with 168 sanitized, 39 overlaid/generated
+and 1,094 unchanged, and its aggregates are the values listed above.
 
 ## Migrated preview verification
 
@@ -51,10 +51,10 @@ public push gate: Blocked
 
 | Component | Migrated result |
 | --- | --- |
-| Cairn | `149/149` test-file invocations |
+| Cairn | `150/150` test-file invocations |
 | University OS | `825/825` unittest tests |
 | Pigeon | `23/23` unittest tests |
-| Agent Relay | `63/63` unittest tests |
+| Agent Relay | `90/90` unittest tests |
 | Platform acceptance | `33/33` fixture cases; F1 full validator `NOT RUN` |
 | Dataset Recorder | `44/44` unittest tests |
 | UOS Metadata Projection | `40/40` unittest tests |
@@ -65,8 +65,8 @@ public push gate: Blocked
 | Integration and negative controls | `54/54` |
 | Changed-file syntax/behavior matrix | 168 distinct changed paths; 167 PASS checks and 2 declared NOT_RUN checks (169 check events); `PASS_WITH_DECLARED_NOT_RUN` and machine-readable C# evidence |
 | Source-target hashes (public branch) | `1,301/1,301` |
-| Final tracked-tree manifest | `1,389/1,389` |
-| Proposed-asset source and target freeze | `110/110` |
+| Final tracked-tree manifest | `1,429/1,429` |
+| Proposed-asset source and target freeze | `114/114` |
 | Root verification idempotence | two structurally identical `PARTIAL_PUBLICATION_BLOCKED` runs |
 
 The preview uses a disposable validation commit only. It is not the final

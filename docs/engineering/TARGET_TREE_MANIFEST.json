@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-13T04:30:28.078Z",
+  "generated_at": "2026-12-13T04:57:35.076Z",
   "entry_count": 1429,
   "source_target_expected_tree_sha256": "8348C881E2E815BB79727BEC7AE9C121D077B4AF9EDC33EE7CF9EDC5646F9F48",
   "entries": [
@@ -4026,9 +4026,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "58756247ccf1602850ad4eb14cca4f89bb1161c3",
+      "blob_oid": "861435c749cec2f3ad9dcebd3abb13618a2f2002",
       "bytes": 28974,
-      "sha256": "365C2711FAAAA9DB63ECEFC94491F5F7587CF387085B7406ADB24B171FF2CCB7"
+      "sha256": "3EE6D1293092C661F48996858766E237FA195B489A10B36075DD1C06DA3F08C3"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4056,21 +4056,21 @@
     },
     {
       "path": "docs/engineering/SOURCE_LINEAGE.md",
-      "blob_oid": "d9e6fc88b26fbbe956cd81fc8d62bfef44c44da7",
-      "bytes": 3158,
-      "sha256": "5BF0BF347F56DB236DC10660C1743D0F8036956A52F868B9CDD1A27D36943433"
+      "blob_oid": "bfa8197c50faf254b2e9dbeb8029c59d17e50654",
+      "bytes": 3210,
+      "sha256": "363CFA38938CE30BF3920AE7EAA45198FF66DC82E5F2B275971AB6F7A01C0EB8"
     },
     {
       "path": "docs/engineering/source-target-manifest.json",
-      "blob_oid": "63c9f791d923a1f9db966f8137caeabd89e3b657",
+      "blob_oid": "064e7ee216b26d4ac00a2930c1da3c6b9eeeeb94",
       "bytes": 1169679,
-      "sha256": "97BD79628FD6547D44D7068A562F3E82A1E6407F8F49ED2FFA9BB8006BF0AC2B"
+      "sha256": "FE6EDC417004FB9CEFE04661FEF10261F48F8B2ED693C854E8DF4FB46B8A66DC"
     },
     {
       "path": "docs/engineering/VERIFICATION_REPORT.md",
-      "blob_oid": "c930a26fbeefbe71e0a7d3db85d0d1ae03e4b41b",
+      "blob_oid": "14546a835a52d14371c21ac6ba35cc5913b9379e",
       "bytes": 4001,
-      "sha256": "3C6A0735A98389E05B69EF4341F7E4C38DF58729E05EAF6AE8C65451913F0CE5"
+      "sha256": "41683D7B7F724D27139EFF917BE56B62C7C2D870478E1BA6A836F13D081DCF96"
     },
     {
       "path": "docs/IMPLEMENTATION_MATRIX.md",
