@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.proposed-asset-freeze.v1",
-  "generated_at": "2026-12-13T16:20:31.453Z",
+  "generated_at": "2026-12-13T16:53:12.272Z",
   "asset_count": 114,
   "entries": [
     {
@@ -235,19 +235,19 @@
       "source_path": "docs/engineering/SOURCE_LINEAGE.md",
       "target_path": "docs/engineering/SOURCE_LINEAGE.md",
       "content_type": "text",
-      "source_sha256": "B4C8F00FD47C3223F62B54AD2C09D4657F6511DA278311BF01AC3989BB2BBF01"
+      "source_sha256": "E5655B2D6E2F3FD1CE14C63B318FBBAD58F59B455DAF77F57A09C33200F395E7"
     },
     {
       "source_path": "docs/engineering/source-target-manifest.json",
       "target_path": "docs/engineering/source-target-manifest.json",
       "content_type": "text",
-      "source_sha256": "48D8DDA797319E7C43D0D9F5D1F437DE3A8DD2C918E60945887B5BBC4425EF6D"
+      "source_sha256": "878FCBFC08874F4E5724AF94C51214805B3504D996DE5746DF4B62FB4FAEFACE"
     },
     {
       "source_path": "docs/engineering/VERIFICATION_REPORT.md",
       "target_path": "docs/engineering/VERIFICATION_REPORT.md",
       "content_type": "text",
-      "source_sha256": "45A8441809735C9A0B003BF11E53C0CCE9512D8AB1876248AA61F5C0799A149D"
+      "source_sha256": "7C244A700E2284AB69861CCDBC3C741BEFC415F7C877CD789C6DC2B772D15205"
     },
     {
       "source_path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -367,7 +367,7 @@
       "source_path": "PUBLIC_BOUNDARIES.md",
       "target_path": "PUBLIC_BOUNDARIES.md",
       "content_type": "text",
-      "source_sha256": "F34DA0A703FB5B4FBD93305316922D8A3068B096EBAE6EC2EB85769C02469587"
+      "source_sha256": "C6B70E81EAA69A53B32CCC811FB2B7405FD4282D6AB650D0E5E7E2EEDB231AE5"
     },
     {
       "source_path": "README.md",
