@@ -104,3 +104,61 @@ test('unknown decision is rejected', async () => {
     h.cleanup();
   }
 });
+
+test('completion writes a whitelisted inbox file', async () => {
+  const h = harness();
+  try {
+    const routes = createScheduleLoopRoutes({
+      dataDir: h.dataDir,
+      sendJson: (res, status, payload) => { h.responses.push({ status, payload }); return null; },
+      sendError: (res, status, message) => { h.responses.push({ status, payload: { ok: false, error: message } }); return null; },
+      readBody: async () => ({ action: 'complete', task_id: 'task_abcdef012345', note: 'done' }),
+    });
+    await routes.handle({ method: 'POST' }, {}, new URL('http://x/api/schedule-loop/completion'));
+    assert.equal(h.responses[0].status, 200);
+    assert.equal(h.responses[0].payload.ok, true);
+    const files = readdirSync(h.inbox);
+    assert.equal(files.length, 1);
+    const record = JSON.parse(readFileSync(join(h.inbox, files[0]), 'utf8'));
+    assert.equal(record.schema, 'personal-os.schedule-loop.completion.v1');
+    assert.equal(record.action, 'complete');
+    assert.equal(record.task_id, 'task_abcdef012345');
+    assert.equal(record.source, 'cairn');
+  } finally {
+    h.cleanup();
+  }
+});
+
+test('completion with unknown action is rejected', async () => {
+  const h = harness();
+  try {
+    const routes = createScheduleLoopRoutes({
+      dataDir: h.dataDir,
+      sendJson: (res, status, payload) => { h.responses.push({ status, payload }); return null; },
+      sendError: (res, status, message) => { h.responses.push({ status, payload: { ok: false, error: message } }); return null; },
+      readBody: async () => ({ action: 'explode', task_id: 'task_abcdef012345' }),
+    });
+    await routes.handle({ method: 'POST' }, {}, new URL('http://x/api/schedule-loop/completion'));
+    assert.equal(h.responses[0].status, 400);
+    assert.equal(h.responses[0].payload.ok, false);
+  } finally {
+    h.cleanup();
+  }
+});
+
+test('completion with a malformed task id is rejected', async () => {
+  const h = harness();
+  try {
+    const routes = createScheduleLoopRoutes({
+      dataDir: h.dataDir,
+      sendJson: (res, status, payload) => { h.responses.push({ status, payload }); return null; },
+      sendError: (res, status, message) => { h.responses.push({ status, payload: { ok: false, error: message } }); return null; },
+      readBody: async () => ({ action: 'postpone', task_id: '../../etc/passwd' }),
+    });
+    await routes.handle({ method: 'POST' }, {}, new URL('http://x/api/schedule-loop/completion'));
+    assert.equal(h.responses[0].status, 400);
+    assert.equal(h.responses[0].payload.ok, false);
+  } finally {
+    h.cleanup();
+  }
+});

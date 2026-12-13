@@ -2,6 +2,7 @@
 //
 //   GET  /api/schedule-loop             → UOS 侧导出的脱敏投影（只读）
 //   POST /api/schedule-loop/decision    → 人类决策（approve / reject / rollback）写入 inbox
+//   POST /api/schedule-loop/completion  → 完成 / 延期事件写入 inbox，回流给循环
 //
 // 边界纪律：
 //   1) Cairn 只读投影、只写 inbox 决策文件，绝不直接改动 UOS 的台账；
@@ -13,6 +14,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ALLOWED_DECISIONS = Object.freeze(['approve', 'reject', 'rollback']);
+const ALLOWED_COMPLETION_ACTIONS = Object.freeze(['complete', 'postpone']);
+const TASK_ID_RE = /^task_[A-Za-z0-9]{4,64}$/;
 
 export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDir }) {
   function projectionPath() {
@@ -81,6 +84,31 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
     return sendJson(res, 200, { ok: true, inbox_file: file });
   }
 
+  async function recordCompletion(req, res) {
+    const body = await readBody(req);
+    const action = String(body?.action || '').trim();
+    if (!ALLOWED_COMPLETION_ACTIONS.includes(action)) {
+      return sendJson(res, 400, { ok: false, error: 'action must be complete | postpone' });
+    }
+    const taskId = String(body?.task_id || '').trim();
+    if (!TASK_ID_RE.test(taskId)) {
+      return sendJson(res, 400, { ok: false, error: 'task_id 形状不对（应该形如 task_xxxxxxxx）' });
+    }
+    const payload = {
+      schema: 'personal-os.schedule-loop.completion.v1',
+      ts: new Date().toISOString(),
+      action,
+      task_id: taskId,
+      note: String(body?.note || '').slice(0, 500),
+      source: 'cairn',
+    };
+    const dir = inboxDir();
+    mkdirSync(dir, { recursive: true });
+    const file = join(dir, `${Date.now()}-${randomUUID()}.json`);
+    writeFileSync(file, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+    return sendJson(res, 200, { ok: true, inbox_file: file });
+  }
+
   return {
     handle(req, res, url) {
       if (url.pathname === '/api/schedule-loop' && req.method === 'GET') {
@@ -88,6 +116,9 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
       }
       if (url.pathname === '/api/schedule-loop/decision' && req.method === 'POST') {
         return recordDecision(req, res);
+      }
+      if (url.pathname === '/api/schedule-loop/completion' && req.method === 'POST') {
+        return recordCompletion(req, res);
       }
       return sendError(res, 404, 'schedule-loop route not found');
     },

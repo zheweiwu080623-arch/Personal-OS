@@ -43,6 +43,24 @@ async function postDecision(el, payload) {
   }
 }
 
+async function postCompletion(el, payload) {
+  try {
+    const res = await fetch('/api/schedule-loop/completion', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!data.ok) {
+      el.querySelector('.sl-error').textContent = `完成事件未记录：${data.error || res.status}`;
+      return;
+    }
+    el.querySelector('.sl-error').textContent = '完成/延期事件已写入 inbox，等待循环侧应用。';
+  } catch (error) {
+    el.querySelector('.sl-error').textContent = `完成事件提交失败：${error.message}`;
+  }
+}
+
 function renderView(el, view) {
   const cs = view.pending_changesets || [];
   const rows = cs.map((changeset) => {
@@ -77,7 +95,11 @@ function renderView(el, view) {
     const title = task.title || block.task_id || '(无任务)';
     const state = task.execution_status ? ` · ${esc(task.execution_status)}` : '';
     const locked = block.is_human_locked ? ' 🔒' : '';
-    return `<li>${esc(block.start_time || '')} – ${esc(block.end_time || '')} <b>${esc(title)}</b><span class="dim">${state}${locked}</span></li>`;
+    const done = task.execution_status === 'Completed';
+    return `<li class="sl-block" data-task="${esc(block.task_id || '')}">
+      ${esc(block.start_time || '')} – ${esc(block.end_time || '')} <b>${esc(title)}</b><span class="dim">${state}${locked}</span>
+      ${block.task_id && !done ? '<button class="btn small" data-act="complete">完成</button><button class="btn small" data-act="postpone">延期</button>' : ''}
+    </li>`;
   }).join('');
   el.innerHTML = `
     <div class="card">
@@ -99,6 +121,9 @@ function renderView(el, view) {
       const act = button.getAttribute('data-act');
       if (act === 'rollback') {
         postDecision(el, { decision: 'rollback', snapshot_id: button.getAttribute('data-snap') });
+      } else if (act === 'complete' || act === 'postpone') {
+        const block = button.closest('.sl-block');
+        postCompletion(el, { action: act, task_id: block.getAttribute('data-task') });
       } else {
         postDecision(el, { decision: act, changeset_id: card.getAttribute('data-cs') });
       }

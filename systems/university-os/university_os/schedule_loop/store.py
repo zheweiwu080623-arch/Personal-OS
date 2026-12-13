@@ -200,6 +200,19 @@ class ScheduleLoopStore:
         ).fetchone()
         return json.loads(row["payload"]) if row else None
 
+    def update_task(self, task_id: str, patch: dict) -> dict:
+        record = self.get_task(task_id)
+        if not record:
+            raise KeyError(f"unknown task: {task_id}")
+        record.update(patch)
+        record["updated_at"] = self._now()
+        with self._conn:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO tasks(task_id, payload, updated_at) VALUES(?,?,?)",
+                (record["task_id"], json.dumps(record, ensure_ascii=False), record["updated_at"]),
+            )
+        return record
+
     def list_tasks(self) -> list[dict]:
         rows = self._conn.execute(
             "SELECT payload FROM tasks ORDER BY updated_at ASC"

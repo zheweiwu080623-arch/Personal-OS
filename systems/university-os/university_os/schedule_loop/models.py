@@ -40,6 +40,9 @@ EVENT_KINDS = (
     "rejected",
     "applied",
     "rolled_back",
+    "task_completed",
+    "task_postponed",
+    "critic_candidates_recorded",
 )
 
 

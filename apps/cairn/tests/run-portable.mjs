@@ -167,6 +167,7 @@ export const PORTABLE_TESTS = [
   'mcp.test.mjs',
   'server-shell.test.mjs',
   'tray-guard.test.mjs',
+  'schedule-loop.test.mjs',
   'feedback-fixes.test.mjs',
   'feedback-ux.test.mjs',
 ];

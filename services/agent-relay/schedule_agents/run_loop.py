@@ -27,19 +27,15 @@ from university_os.schedule_loop import store as store_mod
 from university_os.schedule_loop import validator as validator_mod
 from university_os.schedule_loop import writeback as writeback_mod
 
+from .completion import (
+    complete_task,
+    consume_completions,
+    intents_from_uos_planning,
+    postpone_task,
+)
+from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
 from .roles import IngestAgent, PlannerAgent
-
-
-def deterministic_task_id(intake_id: str) -> str:
-    return "task_" + hashlib.sha256(f"ingest:{intake_id}".encode("utf-8")).hexdigest()[:12]
-
-
-def deterministic_changeset_id(base_revision: int, diff: dict) -> str:
-    digest = hashlib.sha256(
-        json.dumps(diff, sort_keys=True, ensure_ascii=False).encode("utf-8")
-    ).hexdigest()[:16]
-    return f"cs_{base_revision}_{digest}"
 
 
 def read_cursor(path: pathlib.Path) -> int:
@@ -265,6 +261,13 @@ def main(argv=None) -> int:
             write_cursor(cursor, position)
         write_cursor(cursor, next_offset)
         consume_decisions(store, inbox)
+        consume_completions(store, router, inbox, offline=args.mode == "offline")
+        if args.writeback_dir:
+            for intent in intents_from_uos_planning(store, args.writeback_dir):
+                if intent["action"] == "complete":
+                    complete_task(store, router, intent, offline=args.mode == "offline")
+                elif intent["action"] == "postpone":
+                    postpone_task(store, intent)
         projection_mod.write_view(store, projection)
         if args.writeback_dir:
             writeback_mod.sync(store, args.writeback_dir)
