@@ -27,16 +27,16 @@ Derived source manifest:
 Sanitized target:
 `07D18AB3DEDEC4E343D85EED8FECBD8414523BD3BED91E4C3AB211FFA60E81E7`.
 Expected target manifest:
-`8348C881E2E815BB79727BEC7AE9C121D077B4AF9EDC33EE7CF9EDC5646F9F48`.
+`E5B1466FDCD8505F57F55605FDC4DA2FEED557AACC0479EBAF3A5405F74BD223`.
 
 The pre-migration failures are expected and are not rewritten away. The
 derived tree applies 168 content changes across 60 path-containing files, then
 rescans the complete 1,304-file include set. Final origin categories are 168
-sanitized, 39 overlaid/generated and 1,097 unchanged for the full candidate.
+sanitized, 40 overlaid/generated and 1,096 unchanged for the full candidate.
 
 The public snapshot branch excludes the three Pigeon `t2i_templates`; its
-source-target scope is 1,301 files with 168 sanitized, 39 overlaid/generated
-and 1,094 unchanged, and its aggregates are the values listed above.
+source-target scope is 1,301 files with 168 sanitized, 40 overlaid/generated
+and 1,093 unchanged, and its aggregates are the values listed above.
 
 ## Migrated preview verification
 

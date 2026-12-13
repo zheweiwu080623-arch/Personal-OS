@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.proposed-asset-freeze.v1",
-  "generated_at": "2026-12-13T04:55:46.545Z",
+  "generated_at": "2026-12-13T09:40:00.078Z",
   "asset_count": 114,
   "entries": [
     {
@@ -25,7 +25,7 @@
       "source_path": ".gitignore",
       "target_path": ".gitignore",
       "content_type": "binary",
-      "source_sha256": "72D05432B93F91A032A74235C1E55F06C14A2408D96F68D3A060B0746C0481DF"
+      "source_sha256": "8DADB3A898804009ABFCA762496F0780733FCA92D7AFE58B2FFDE4214D72A03B"
     },
     {
       "source_path": "ARCHITECTURE.md",
@@ -205,7 +205,7 @@
       "source_path": "docs/engineering/PHASE_B_SCHEDULE_LOOP.md",
       "target_path": "docs/engineering/PHASE_B_SCHEDULE_LOOP.md",
       "content_type": "text",
-      "source_sha256": "944ED3CEE995CDB4AE029D17359F1834D96938DB68ABD844EE1BE413116D6D6C"
+      "source_sha256": "C33E6BF38D8FA3AE841B93444A0892638450E987A6A3DA261480B73A6BD08940"
     },
     {
       "source_path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -235,19 +235,19 @@
       "source_path": "docs/engineering/SOURCE_LINEAGE.md",
       "target_path": "docs/engineering/SOURCE_LINEAGE.md",
       "content_type": "text",
-      "source_sha256": "363CFA38938CE30BF3920AE7EAA45198FF66DC82E5F2B275971AB6F7A01C0EB8"
+      "source_sha256": "B4C8F00FD47C3223F62B54AD2C09D4657F6511DA278311BF01AC3989BB2BBF01"
     },
     {
       "source_path": "docs/engineering/source-target-manifest.json",
       "target_path": "docs/engineering/source-target-manifest.json",
       "content_type": "text",
-      "source_sha256": "FE6EDC417004FB9CEFE04661FEF10261F48F8B2ED693C854E8DF4FB46B8A66DC"
+      "source_sha256": "48D8DDA797319E7C43D0D9F5D1F437DE3A8DD2C918E60945887B5BBC4425EF6D"
     },
     {
       "source_path": "docs/engineering/VERIFICATION_REPORT.md",
       "target_path": "docs/engineering/VERIFICATION_REPORT.md",
       "content_type": "text",
-      "source_sha256": "41683D7B7F724D27139EFF917BE56B62C7C2D870478E1BA6A836F13D081DCF96"
+      "source_sha256": "45A8441809735C9A0B003BF11E53C0CCE9512D8AB1876248AA61F5C0799A149D"
     },
     {
       "source_path": "docs/IMPLEMENTATION_MATRIX.md",

@@ -1,8 +1,8 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-13T04:57:35.076Z",
-  "entry_count": 1429,
-  "source_target_expected_tree_sha256": "8348C881E2E815BB79727BEC7AE9C121D077B4AF9EDC33EE7CF9EDC5646F9F48",
+  "generated_at": "2026-12-13T09:40:48.428Z",
+  "entry_count": 1433,
+  "source_target_expected_tree_sha256": "E5B1466FDCD8505F57F55605FDC4DA2FEED557AACC0479EBAF3A5405F74BD223",
   "entries": [
     {
       "path": ".gitattributes",
@@ -24,9 +24,9 @@
     },
     {
       "path": ".gitignore",
-      "blob_oid": "efc441cfde90c25e8b2629e3efb90e32f7373db9",
-      "bytes": 1961,
-      "sha256": "72D05432B93F91A032A74235C1E55F06C14A2408D96F68D3A060B0746C0481DF"
+      "blob_oid": "4f405d1326c4e0e3224aa572a68e96c5088cd2a0",
+      "bytes": 1988,
+      "sha256": "8DADB3A898804009ABFCA762496F0780733FCA92D7AFE58B2FFDE4214D72A03B"
     },
     {
       "path": "apps/cairn/.gitattributes",
@@ -1385,6 +1385,12 @@
       "sha256": "8D3781A413D62372CED1D97B1B1C741EA58FFFA08AEA31E73CB9714CB0777F9A"
     },
     {
+      "path": "apps/cairn/lib/schedule-loop-bridge.mjs",
+      "blob_oid": "e0995a8d86274c95ff3b9b1328505b65d5107925",
+      "bytes": 5743,
+      "sha256": "B80CF0BF68465F4CC48A80A3F44E64C422A7DEB7D9C67FEAA8A0A0579E500C91"
+    },
+    {
       "path": "apps/cairn/lib/secrets.mjs",
       "blob_oid": "601eae40644d787555b6c16ba8ef10f5dd1dc0c0",
       "bytes": 6291,
@@ -1416,9 +1422,9 @@
     },
     {
       "path": "apps/cairn/lib/store.mjs",
-      "blob_oid": "ed32a6287b2a0695aecc27fc02299eff2b53ac52",
-      "bytes": 51302,
-      "sha256": "FD41BBE4694B6ABC781338E4048C2AB27F030BA9EB3D6018FCD3EF92BDBA12FC"
+      "blob_oid": "614ea2658c8ddf51752dcf8eeb4872e03b4b5b5e",
+      "bytes": 52293,
+      "sha256": "5941C83C0E349BAE9A1456E3E3EEEF4B5B3B1D7725912036C338CCBE539230D3"
     },
     {
       "path": "apps/cairn/lib/student-view.mjs",
@@ -2591,6 +2597,12 @@
       "sha256": "1F043D7363BE896DA425C34B293A34E5AAE5CC6FF66EDC7E6055CE4C519C47FE"
     },
     {
+      "path": "apps/cairn/scripts/schedule-loop-bridge-sidecar.mjs",
+      "blob_oid": "25c266311cddd285da54be42c4530a6e8872b7b5",
+      "bytes": 4876,
+      "sha256": "487E0C981BBDE9DBA463B71EAB43989124EC385531F3E54B31EDE973820E9089"
+    },
+    {
       "path": "apps/cairn/server.mjs",
       "blob_oid": "d1a09672055394dde18b5c2bab5c27914c3051a8",
       "bytes": 112506,
@@ -3636,9 +3648,9 @@
     },
     {
       "path": "apps/cairn/tests/schedule-loop.test.mjs",
-      "blob_oid": "d4aabef1c40d030677e35f90b1a3988b36fadd68",
-      "bytes": 6636,
-      "sha256": "8ECE7640AF6F9CEF189A69CA6E4878A5FB3BE439F0D3AD567DD71694A14AC4BF"
+      "blob_oid": "76bb70b4b47fda5ec68c8e6a130182633644ed26",
+      "bytes": 9484,
+      "sha256": "334F577E438ED90352CBD210526E0FA0FB03528A2E930CFEB2645D8820E119EB"
     },
     {
       "path": "apps/cairn/tests/secrets.test.mjs",
@@ -4020,15 +4032,15 @@
     },
     {
       "path": "docs/engineering/PHASE_B_SCHEDULE_LOOP.md",
-      "blob_oid": "a1f9cbbcc91cc0817602e11631d11ee0f4a7dd06",
-      "bytes": 3008,
-      "sha256": "944ED3CEE995CDB4AE029D17359F1834D96938DB68ABD844EE1BE413116D6D6C"
+      "blob_oid": "d1694600339ec6e5d418f61c4916fac96a27cc7b",
+      "bytes": 4187,
+      "sha256": "C33E6BF38D8FA3AE841B93444A0892638450E987A6A3DA261480B73A6BD08940"
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "861435c749cec2f3ad9dcebd3abb13618a2f2002",
+      "blob_oid": "dcfbbc18a7ebe4df0f24ccdc32b0f9b3138d6d9c",
       "bytes": 28974,
-      "sha256": "3EE6D1293092C661F48996858766E237FA195B489A10B36075DD1C06DA3F08C3"
+      "sha256": "B7B201B729704B07A2A8CCE58FF404D0C2745341F30C597EDAA0FDEE90A48E33"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4056,21 +4068,21 @@
     },
     {
       "path": "docs/engineering/SOURCE_LINEAGE.md",
-      "blob_oid": "bfa8197c50faf254b2e9dbeb8029c59d17e50654",
+      "blob_oid": "e2216f24684fab019cb170a0fcfb42b3ca0ada50",
       "bytes": 3210,
-      "sha256": "363CFA38938CE30BF3920AE7EAA45198FF66DC82E5F2B275971AB6F7A01C0EB8"
+      "sha256": "B4C8F00FD47C3223F62B54AD2C09D4657F6511DA278311BF01AC3989BB2BBF01"
     },
     {
       "path": "docs/engineering/source-target-manifest.json",
-      "blob_oid": "064e7ee216b26d4ac00a2930c1da3c6b9eeeeb94",
-      "bytes": 1169679,
-      "sha256": "FE6EDC417004FB9CEFE04661FEF10261F48F8B2ED693C854E8DF4FB46B8A66DC"
+      "blob_oid": "80f5553f792453452747067d82cabc79b5c470fc",
+      "bytes": 1169691,
+      "sha256": "48D8DDA797319E7C43D0D9F5D1F437DE3A8DD2C918E60945887B5BBC4425EF6D"
     },
     {
       "path": "docs/engineering/VERIFICATION_REPORT.md",
-      "blob_oid": "14546a835a52d14371c21ac6ba35cc5913b9379e",
+      "blob_oid": "512c2ed0cfdb4561a873910b181d86444e12eaec",
       "bytes": 4001,
-      "sha256": "41683D7B7F724D27139EFF917BE56B62C7C2D870478E1BA6A836F13D081DCF96"
+      "sha256": "45A8441809735C9A0B003BF11E53C0CCE9512D8AB1876248AA61F5C0799A149D"
     },
     {
       "path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -5039,6 +5051,12 @@
       "sha256": "5694A1A508040F8A2D6651BF38C5D2CDC2432887BB4B991C4C734A06D6E81D7A"
     },
     {
+      "path": "scripts/deepseek-call.py",
+      "blob_oid": "1075d0c66003282f4b23f7fae47127200f60bc51",
+      "bytes": 4598,
+      "sha256": "50569F036C04CFF0965D312676B8BA5D4273B1FCFC20409F69841B57D70BE55E"
+    },
+    {
       "path": "scripts/eval-fixtures/schedule-loop-real-inputs.json",
       "blob_oid": "b38b21370be639d55f286a5088a3338cb1e03f95",
       "bytes": 2674,
@@ -5085,6 +5103,12 @@
       "blob_oid": "2952ab68a4051a3d75d1670efaa8141ee7a230b4",
       "bytes": 493,
       "sha256": "CDBCCDAD2E15F0DDDCD165106FB66C8B1B37E7B16565314053A36466319F59B5"
+    },
+    {
+      "path": "scripts/manage-schedule-loop.py",
+      "blob_oid": "0bdb3e18d89687919bc6e498695722dddc5d6aa3",
+      "bytes": 19733,
+      "sha256": "8134ABD8D20226C02EDA20339CC7F95E51F7CF3D7044DBD524E2F457BE8AB296"
     },
     {
       "path": "scripts/scan-private-data.mjs",
