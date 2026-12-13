@@ -11,7 +11,15 @@ decision of 2026-12-12.
 The `feat/phase-b-schedule-loop` branch is additionally approved for push as an
 EXPERIMENTAL `MINI_COLLABORATION_LOOP` feature branch. It is NOT the CWP /
 Collaboration Kernel, and the sealed F1 design implementation remains NOT
-AUTHORIZED. It must not be merged into `main` without a separate approval.
+AUTHORIZED.
+
+Owner decision 2026-12-14: the merge of `feat/phase-b-schedule-loop`
+(Phase B / B.5 `MINI_COLLABORATION_LOOP`, head `5f92886`) into `main` is
+explicitly authorized. The merged capability remains an EXPERIMENTAL mini
+collaboration loop: it is NOT the CWP / Collaboration Kernel, NOT the sealed
+F1 design implementation, and it never writes Cairn's `codex-planner.db`
+(Cairn only reads the masked projection; loop state lives in the loop ledger
+and University OS projections).
 
 Phase B.5 wiring (intake → Ingest/Planner → risk-based HITL → write-back to
 University OS projections → Cairn Today gadget → completion feedback) is
