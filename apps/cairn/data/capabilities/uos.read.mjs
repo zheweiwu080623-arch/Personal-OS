@@ -49,6 +49,7 @@ export const VIEWS = Object.freeze([
   'sessions_summary',
   'health_snapshot',
   'attention_inputs',
+  'schedule_loop',
 ]);
 
 // 「任务完成判据」走单独的只读子命令（不是 integration 的七个视图之一）。
@@ -70,6 +71,7 @@ const VIEW_INPUT_KEYS = Object.freeze({
   sessions_summary: ['limit'],
   health_snapshot: [],
   attention_inputs: ['limit'],
+  schedule_loop: ['limit'],
 });
 
 const ID_RES = Object.freeze({
@@ -91,6 +93,7 @@ const REQUIRED_FIELDS = Object.freeze({
   sessions_summary: ['count', 'items'],
   health_snapshot: ['sources', 'pending_permissions', 'freshness'],
   attention_inputs: ['count', 'items', 'observation_summary'],
+  schedule_loop: ['revision', 'blocks', 'tasks'],
 });
 
 // ---- 助理对话（Sprint §四）：独立于 integration 视图的一套白名单入口 ----

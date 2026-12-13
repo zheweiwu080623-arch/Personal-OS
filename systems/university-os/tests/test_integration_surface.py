@@ -69,7 +69,7 @@ class TestSurfaceBasics(IntegrationBase):
         self.assertEqual(set(integration.VIEWS), {
             "today_summary", "status_snapshot", "projects_overview",
             "evidence_list", "evidence_detail", "sessions_summary",
-            "health_snapshot", "attention_inputs",
+            "health_snapshot", "attention_inputs", "schedule_loop",
         })
         with self.assertRaises(ValueError):
             integration.build(self.svc, "drop_everything")

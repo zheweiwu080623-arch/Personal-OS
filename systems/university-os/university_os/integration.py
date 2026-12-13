@@ -6,7 +6,7 @@
   等于把 Cairn 钉死在 University OS 的内部实现上；
 * 显示层需要的是"折过一次的东西"：今天最值得看的三件事、每条的依据、来源与更新时间。
 
-所以这里定七个**固定形状、带版本**的只读视图。三条纪律：
+所以这里定一批**固定形状、带版本**的只读视图。三条纪律：
 
 1. **只读**：这一层不写任何数据（没有 add / update / sync / propose）；
 2. **有上限**：每个视图都截断（摘最多 3 条、证据最多 50 条…），不把整库倒出去；
@@ -18,8 +18,10 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import re
 
+from . import config
 from .protocol import external_tasks
 from .protocol import freshness as fr
 
@@ -36,6 +38,7 @@ VIEWS = (
     "sessions_summary",
     "health_snapshot",
     "attention_inputs",
+    "schedule_loop",
 )
 
 EVIDENCE_ID_RE = re.compile(r"^ev_[A-Za-z0-9]{4,32}$")
@@ -610,6 +613,49 @@ def attention_inputs(svc, *, limit: int = 80) -> dict:
     )
 
 
+# ---------------------------------------------------------------- ⑨ 协作日程投影
+def schedule_loop_view(svc, *, limit: int = 80) -> dict:
+    """Mini Collaboration Loop 的只读投影（回写文件，非演示占位）。"""
+    path = config.data_dir() / "schedule_loop" / "schedule_loop_blocks.json"
+    notes = [
+        "This is the MINI_COLLABORATION_LOOP experimental projection; "
+        "the CWP / Collaboration Kernel and the sealed F1 implementation are NOT implemented.",
+        "Loop-owned Planning tasks and blocks are written back by the relay runner; "
+        "this view never writes anything.",
+    ]
+    if not path.exists():
+        return _envelope(
+            "schedule_loop",
+            {"revision": 0, "blocks": [], "tasks": [], "available": False},
+            unknowns=["协作日程投影尚未生成（schedule loop runner / writeback 未运行）"],
+            notes=notes,
+        )
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return _envelope(
+            "schedule_loop",
+            {"revision": 0, "blocks": [], "tasks": [], "available": False},
+            unknowns=["协作日程投影文件损坏，无法读取"],
+            notes=notes,
+        )
+    if not isinstance(payload, dict):
+        return _envelope(
+            "schedule_loop",
+            {"revision": 0, "blocks": [], "tasks": [], "available": False},
+            unknowns=["协作日程投影结构不符，无法读取"],
+            notes=notes,
+        )
+    data = {
+        "revision": int(payload.get("revision") or 0),
+        "generated_at": payload.get("generated_at") or "",
+        "blocks": list(payload.get("blocks") or [])[:limit],
+        "tasks": list(payload.get("tasks") or [])[:limit],
+        "available": True,
+    }
+    return _envelope("schedule_loop", data, notes=notes)
+
+
 def fr_by_id_lastpull(svc, source_id: str) -> str:
     rec = svc.sources.get(source_id) if hasattr(svc.sources, "get") else None
     return str((rec or {}).get("last_pull") or "")
@@ -625,6 +671,7 @@ HANDLERS = {
     "sessions_summary": sessions_summary,
     "health_snapshot": health_snapshot,
     "attention_inputs": attention_inputs,
+    "schedule_loop": schedule_loop_view,
 }
 
 
@@ -642,6 +689,8 @@ def build(svc, view: str, *, evidence_id: str = "", task: str = "", subject: str
         if limit:
             kwargs["limit"] = int(limit)
     elif name in ("sessions_summary", "attention_inputs") and limit:
+        kwargs = {"limit": int(limit)}
+    elif name == "schedule_loop" and limit:
         kwargs = {"limit": int(limit)}
     return HANDLERS[name](svc, **kwargs)
 

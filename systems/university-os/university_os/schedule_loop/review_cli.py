@@ -12,7 +12,7 @@ import os
 import pathlib
 import sys
 
-from . import policy, projection, store as store_mod, validator as validator_mod
+from . import policy, projection, store as store_mod, validator as validator_mod, writeback
 
 
 def _store(args) -> store_mod.ScheduleLoopStore:
@@ -20,6 +20,13 @@ def _store(args) -> store_mod.ScheduleLoopStore:
     if not data_dir:
         raise SystemExit("--data-dir or SCHEDULE_LOOP_DATA_DIR is required")
     return store_mod.ScheduleLoopStore(pathlib.Path(data_dir))
+
+
+def _sync_if_configured(store, args) -> None:
+    """After any ledger mutation, rebuild the UOS projections when a writeback
+    target is configured.  Rebuilding is idempotent and derived-only."""
+    if args.writeback_dir or os.environ.get("SCHEDULE_LOOP_WRITEBACK_DIR"):
+        writeback.sync(store, args.writeback_dir)
 
 
 def cmd_view(args) -> int:
@@ -73,6 +80,7 @@ def cmd_approve(args) -> int:
     store.append_event(
         "approved", "human-cli", refs={"changeset_id": args.changeset_id}
     )
+    _sync_if_configured(store, args)
     print(json.dumps({"ok": True, "changeset_id": args.changeset_id}))
     store.close()
     return 0
@@ -96,6 +104,7 @@ def cmd_reject(args) -> int:
     store.append_event(
         "rejected", "human-cli", refs={"changeset_id": args.changeset_id}
     )
+    _sync_if_configured(store, args)
     print(json.dumps({"ok": True, "changeset_id": args.changeset_id}))
     store.close()
     return 0
@@ -136,6 +145,7 @@ def cmd_edit_approve(args) -> int:
     store.append_event(
         "edited_approved", "human-cli", refs={"changeset_id": args.changeset_id}
     )
+    _sync_if_configured(store, args)
     print(json.dumps({"ok": True, "changeset_id": args.changeset_id}))
     store.close()
     return 0
@@ -144,6 +154,7 @@ def cmd_edit_approve(args) -> int:
 def cmd_rollback(args) -> int:
     store = _store(args)
     result = store.rollback(args.snapshot_id, actor="human-cli")
+    _sync_if_configured(store, args)
     print(json.dumps({"ok": True, **result}))
     store.close()
     return 0
@@ -152,6 +163,7 @@ def cmd_rollback(args) -> int:
 def cmd_checkpoint(args) -> int:
     store = _store(args)
     snapshot = store.checkpoint(args.reason or "manual checkpoint", actor="human-cli")
+    _sync_if_configured(store, args)
     print(json.dumps({"ok": True, "snapshot_id": snapshot["snapshot_id"]}))
     store.close()
     return 0
@@ -160,6 +172,11 @@ def cmd_checkpoint(args) -> int:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="schedule-loop")
     parser.add_argument("--data-dir", default=None)
+    parser.add_argument(
+        "--writeback-dir",
+        default=os.environ.get("SCHEDULE_LOOP_WRITEBACK_DIR") or "",
+        help="UOS data dir the loop projections are written back to (optional)",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("view")
     sub.add_parser("list")

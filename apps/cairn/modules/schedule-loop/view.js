@@ -71,6 +71,14 @@ function renderView(el, view) {
       <span class="dim">${esc(checkpoint.reason)}</span>
       <button class="btn" data-act="rollback" data-snap="${esc(checkpoint.snapshot_id)}">回滚</button>
     </div>`).join('');
+  const taskById = new Map((view.tasks || []).map((task) => [task.task_id, task]));
+  const blocks = (view.blocks || []).map((block) => {
+    const task = taskById.get(block.task_id) || {};
+    const title = task.title || block.task_id || '(无任务)';
+    const state = task.execution_status ? ` · ${esc(task.execution_status)}` : '';
+    const locked = block.is_human_locked ? ' 🔒' : '';
+    return `<li>${esc(block.start_time || '')} – ${esc(block.end_time || '')} <b>${esc(title)}</b><span class="dim">${state}${locked}</span></li>`;
+  }).join('');
   el.innerHTML = `
     <div class="card">
       <div class="sl-head">
@@ -78,6 +86,9 @@ function renderView(el, view) {
         <span class="dim">状态 ${esc(view.state)} · 版本 ${esc(view.revision)} · 任务 ${(view.tasks || []).length} · 日程块 ${(view.blocks || []).length}</span>
       </div>
       <div class="sl-error dim"></div>
+      <h4>当前日程（University OS 回写投影）</h4>
+      ${blocks ? `<ul class="sl-diff">${blocks}</ul>` : '<div class="dim">还没有已应用的日程块。</div>'}
+      <h4>待审批变更</h4>
       ${rows || '<div class="dim">当前没有待审批的变更。</div>'}
       <h4>检查点</h4>
       ${checkpoints || '<div class="dim">还没有检查点。</div>'}

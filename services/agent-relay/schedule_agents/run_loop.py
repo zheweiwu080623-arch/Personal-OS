@@ -25,6 +25,7 @@ from university_os.schedule_loop import policy as policy_mod
 from university_os.schedule_loop import projection as projection_mod
 from university_os.schedule_loop import store as store_mod
 from university_os.schedule_loop import validator as validator_mod
+from university_os.schedule_loop import writeback as writeback_mod
 
 from .providers import ProviderRouter
 from .roles import IngestAgent, PlannerAgent
@@ -236,6 +237,11 @@ def main(argv=None) -> int:
     parser.add_argument("--cursor", default=None)
     parser.add_argument("--decision-inbox", default=os.environ.get("SCHEDULE_LOOP_INBOX_DIR"))
     parser.add_argument("--projection", default=None)
+    parser.add_argument(
+        "--writeback-dir",
+        default=os.environ.get("SCHEDULE_LOOP_WRITEBACK_DIR") or "",
+        help="UOS data dir the loop projections are written back to (optional)",
+    )
     parser.add_argument("--mode", choices=["offline", "live"], default="offline")
     parser.add_argument("--watch", action="store_true")
     args = parser.parse_args(argv)
@@ -260,6 +266,8 @@ def main(argv=None) -> int:
         write_cursor(cursor, next_offset)
         consume_decisions(store, inbox)
         projection_mod.write_view(store, projection)
+        if args.writeback_dir:
+            writeback_mod.sync(store, args.writeback_dir)
         if not args.watch:
             break
         time.sleep(5)

@@ -55,8 +55,9 @@ ok('uos-today 仍不写数据；university-os 只声明显式工作流恢复写�
   && page.permissions.includes('workflow:recover'));
 
 // ---------- 2. 白名单：未知视图被拒 ----------
-ok('允许的视图是 8 个', adapter.VIEWS.length === 8, String(adapter.VIEWS.length));
+ok('允许的视图是 9 个', adapter.VIEWS.length === 9, String(adapter.VIEWS.length));
 ok('注意力输入视图在白名单内', adapter.isView('attention_inputs'));
+ok('协作日程投影视图在白名单内', adapter.isView('schedule_loop'));
 ok('isView 拒绝未登记的名字', adapter.isView('drop_tables') === false);
 {
   let threw = false;

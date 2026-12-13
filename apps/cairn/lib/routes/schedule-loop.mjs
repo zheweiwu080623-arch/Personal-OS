@@ -25,7 +25,6 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
         'systems',
         'university-os',
         'personal',
-        'store',
         'schedule_loop',
         'proposal_view.json',
       )
