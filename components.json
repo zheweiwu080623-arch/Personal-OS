@@ -34,7 +34,7 @@
         "design": "Defined",
         "contract": "Defined",
         "implementation": "Partial",
-        "tests": "Verified: public 126/126 baseline and internal 149/149 candidate",
+        "tests": "Verified: public 126/126 baseline and internal 150/150 candidate",
         "end_to_end": "Not Verified",
         "public_reproducible": "Partial: public 126/126 baseline only"
       },
@@ -82,17 +82,17 @@
             ],
             "cwd": "apps/cairn",
             "expected_exit_code": 0,
-            "expected_count": 149,
+            "expected_count": 150,
             "count_unit": "test-file-invocations",
             "count_regex": "\"passed\":\\s*(\\d+)",
-            "expected_summary": "149/149 test-file invocations",
+            "expected_summary": "150/150 test-file invocations",
             "required": true
           }
         ],
-        "expected_result": "149/149 internal test-file invocations",
+        "expected_result": "150/150 internal test-file invocations",
         "known_gaps": [
           "Public 7a8c82d baseline has 126 test-file invocations",
-          "Internal/candidate overlay has 149 test-file invocations but is not yet public"
+          "Internal/candidate overlay has 150 test-file invocations but is not yet public"
         ]
       },
       "source_lineage": {
@@ -311,14 +311,14 @@
             ],
             "cwd": "services/agent-relay",
             "expected_exit_code": 0,
-            "expected_count": 74,
+            "expected_count": 90,
             "count_unit": "unittest-tests",
             "count_regex": "Ran (\\d+) tests",
-            "expected_summary": "74/74",
+            "expected_summary": "90/90",
             "required": true
           }
         ],
-        "expected_result": "74/74",
+        "expected_result": "90/90",
         "known_gaps": [
           "published without a redistribution license (all rights reserved)"
         ]

@@ -13,6 +13,13 @@ EXPERIMENTAL `MINI_COLLABORATION_LOOP` feature branch. It is NOT the CWP /
 Collaboration Kernel, and the sealed F1 design implementation remains NOT
 AUTHORIZED. It must not be merged into `main` without a separate approval.
 
+Phase B.5 wiring (intake → Ingest/Planner → risk-based HITL → write-back to
+University OS projections → Cairn Today gadget → completion feedback) is
+implemented with deterministic offline tests in CI. Real DeepSeek calls are
+only made when the operator configures `SCHEDULE_LOOP_LLM_CMD` /
+`UNIVERSITY_OS_LLM_CMD`; no credential or endpoint value is ever written into
+code, logs, fixtures or documentation.
+
 ## Included after component and license approval
 
 - architecture and design rationale;

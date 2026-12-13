@@ -1,0 +1,70 @@
+{
+  "schema": "personal-os.schedule-loop.real-inputs.v1",
+  "note": "8 masked synthetic inputs in realistic course/notice formats. No personal data.",
+  "inputs": [
+    {
+      "id": "rl_01",
+      "kind": "course-notice",
+      "text": "课程通知：下周三 23:59 前提交《数据结构》实验三报告，需要附带测试截图。",
+      "expected_tasks": 1,
+      "expected_titles": ["数据结构实验三报告"],
+      "expected_deadline": "2026-12-16T23:59:00+08:00"
+    },
+    {
+      "id": "rl_02",
+      "kind": "exam-ddl",
+      "text": "【考试安排】线性代数期末考试时间为 12月20日上午 9:00-11:00，教学楼 A-201。",
+      "expected_tasks": 1,
+      "expected_titles": ["线性代数期末考试"],
+      "expected_deadline": "2026-12-20T09:00:00+08:00"
+    },
+    {
+      "id": "rl_03",
+      "kind": "todo-batch",
+      "text": "今日待办：完成大学物理第四章习题、整理英语单词本、回复助教关于实验分组的问题。",
+      "expected_tasks": 3,
+      "expected_titles": ["大学物理第四章习题", "英语单词本", "实验分组问题"],
+      "expected_deadline": null
+    },
+    {
+      "id": "rl_04",
+      "kind": "study-note",
+      "text": "学习笔记：机器学习的决策树与随机森林章节还没看懂，需要本周补两小时基础概念。",
+      "expected_tasks": 1,
+      "expected_titles": ["决策树与随机森林"],
+      "expected_deadline": null
+    },
+    {
+      "id": "rl_05",
+      "kind": "insertion",
+      "text": "紧急插单：班长通知明天中午 12 点前要交小组展示 PPT 初稿。",
+      "expected_tasks": 1,
+      "expected_titles": ["小组展示 PPT 初稿"],
+      "expected_deadline": "2026-12-14T12:00:00+08:00"
+    },
+    {
+      "id": "rl_06",
+      "kind": "notice-no-deadline",
+      "text": "讲座通知：本周五下午有学术讲座，主题与课程相关，可自愿参加。",
+      "expected_tasks": 1,
+      "expected_titles": ["学术讲座"],
+      "expected_deadline": null
+    },
+    {
+      "id": "rl_07",
+      "kind": "multi-item-ddl",
+      "text": "提醒：12月18日提交课程论文初稿，12月22日提交实验报告终稿，两个都要查重。",
+      "expected_tasks": 2,
+      "expected_titles": ["课程论文初稿", "实验报告终稿"],
+      "expected_deadline": "2026-12-18T23:59:00+08:00"
+    },
+    {
+      "id": "rl_08",
+      "kind": "ambiguous",
+      "text": "群里说这周末找个时间一起对一下数据库作业的答案，具体时间待定。",
+      "expected_tasks": 1,
+      "expected_titles": ["数据库作业答案"],
+      "expected_deadline": null
+    }
+  ]
+}
