@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/collab-config.v1.schema.json",
+  "title": "Phase C3 - collaboration configuration center",
+  "type": "object",
+  "required": ["schema", "backend", "roles", "handlers", "policy"],
+  "properties": {
+    "schema": { "const": "personal-os.collab-config.v1" },
+    "backend": { "enum": ["local", "agno", "langgraph"] },
+    "roles": {
+      "type": "object",
+      "properties": {
+        "ingest": { "type": "string" },
+        "planner": { "type": "string" },
+        "critic": { "type": "string" }
+      }
+    },
+    "handlers": { "type": "object", "additionalProperties": { "type": "boolean" } },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "auto_apply_risk": { "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "buffer_minutes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "role_prompts": { "type": "object", "additionalProperties": { "type": "string" } },
+    "key_slots": { "type": "object", "additionalProperties": { "type": "string" } },
+    "providers": { "type": "object" }
+  }
+}

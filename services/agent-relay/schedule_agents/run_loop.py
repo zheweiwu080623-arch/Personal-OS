@@ -30,6 +30,7 @@ from .completion import (
     intents_from_uos_planning,
     postpone_task,
 )
+from .collab_config import ConfigWatcher, build_router
 from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
 from .workflow import ScheduleLoopWorkflow
@@ -120,10 +121,17 @@ def main(argv=None) -> int:
     inbox = pathlib.Path(args.decision_inbox) if args.decision_inbox else data_dir / "decision-inbox"
     projection = pathlib.Path(args.projection) if args.projection else data_dir / "proposal_view.json"
     store = store_mod.ScheduleLoopStore(data_dir)
-    router = ProviderRouter.from_config({})
+    config_path = os.environ.get("COLLAB_CONFIG_PATH") or (
+        REPO_ROOT / "apps" / "cairn" / "data" / "collab-config.json"
+    )
+    watcher = ConfigWatcher(config_path)
+    router = build_router(watcher.get())
     workflow = ScheduleLoopWorkflow(store, router)
     processed = 0
     while True:
+        config = watcher.get()
+        router = build_router(config)
+        workflow = ScheduleLoopWorkflow(store, router)
         offset = read_cursor(cursor)
         entries, next_offset = read_lines(intake, offset)
         for position, line in entries:

@@ -1,0 +1,19 @@
+{
+  "schema": "module.v1",
+  "id": "collab-config",
+  "name": "协作配置",
+  "sub": "编排引擎 · 角色模型 · 处理器 · 审批阈值 · 角色 Prompt",
+  "version": "0.1.0",
+  "kind": "view",
+  "icon": "🧭",
+  "order": 12,
+  "author": { "name": "OS Contributors" },
+  "license": "MIT",
+  "entry": { "view": "panel.js" },
+  "data": { "reads": ["collab-config"], "writes": ["collab-config"], "tables": [] },
+  "permissions": [],
+  "config": [],
+  "settings": false,
+  "nav": true,
+  "requires": { "app": ">=1.0", "agent": false }
+}

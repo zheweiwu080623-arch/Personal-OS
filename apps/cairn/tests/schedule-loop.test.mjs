@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { createScheduleLoopRoutes } from '../lib/routes/schedule-loop.mjs';
+import { createCollabConfigRoutes } from '../lib/routes/collab-config.mjs';
 import {
   bridgeEnabled, createScheduleLoopBridge, intakeIdFor, isBridgeableSource,
   makeIntakeLine, readCursor, writeCursor,
@@ -299,5 +300,30 @@ test('blocks endpoint and envelope intake are served from files', async () => {
     delete process.env.SCHEDULE_LOOP_BLOCKS_PATH;
     delete process.env.SCHEDULE_LOOP_INTAKE_PATH;
     h.cleanup();
+  }
+});
+
+test('collab-config GET/POST roundtrip whitelists unknown fields', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'cairn-collab-config-'));
+  try {
+    const dataDir = join(root, 'data');
+    mkdirSync(dataDir, { recursive: true });
+    const responses = [];
+    const routes = createCollabConfigRoutes({
+      dataDir,
+      sendJson: (res, status, payload) => { responses.push({ status, payload }); return null; },
+      sendError: (res, status, message) => { responses.push({ status, payload: { ok: false, error: message } }); return null; },
+      readBody: async () => ({ backend: 'agno', roles: { ingest: 'openai' }, secret_key: 'should-not-stick', policy: { auto_apply_risk: 'HIGH' } }),
+    });
+    await routes.handle({ method: 'GET' }, {}, new URL('http://x/api/collab-config'));
+    assert.equal(responses[0].payload.config.backend, 'local');
+    await routes.handle({ method: 'POST' }, {}, new URL('http://x/api/collab-config'));
+    const saved = responses[responses.length - 1].payload.config;
+    assert.equal(saved.backend, 'agno');
+    assert.equal(saved.roles.ingest, 'openai');
+    assert.equal(saved.policy.auto_apply_risk, 'HIGH');
+    assert.equal('secret_key' in saved, false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
