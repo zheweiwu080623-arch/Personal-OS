@@ -161,8 +161,12 @@ export function todaySelection(state, nowMs = Date.now()) {
   const events = state.events || [];
   const notifications = state.notifications || [];
 
+  const loopBlocks = (state.schedule_loop_blocks || []).filter(
+    (b) => b.start_at && dayKey(b.start_at) === today,
+  );
   const todaysEvents = events
     .filter((e) => dayKey(e.start_at) === today)
+    .concat(loopBlocks.map((b) => ({ ...b, schedule_loop: true })))
     .sort((a, b) => String(a.start_at).localeCompare(String(b.start_at)));
 
   const { overdue, dueToday, future, undated, open, counts } = partition;
@@ -172,7 +176,7 @@ export function todaySelection(state, nowMs = Date.now()) {
 
   return {
     today, todaysEvents, overdue, dueToday, future, undated, open,
-    upcoming, counts, openNotifs, doneCount,
+    upcoming, counts, openNotifs, doneCount, scheduleLoopBlocks: loopBlocks,
   };
 }
 
@@ -447,6 +451,9 @@ const mondayOfDate = (d) => {
 const addDaysDate = (d, n) => { const r = new Date(d); r.setDate(r.getDate() + n); return r; };
 
 const eventsOnKey = (state, key) => (state.events || []).filter((e) => dayKey(e.start_at) === key);
+const scheduleLoopOnKey = (state, key) => (state.schedule_loop_blocks || [])
+  .filter((b) => b.start_at && dayKey(b.start_at) === key)
+  .map((b) => ({ ...b, schedule_loop: true }));
 const tasksOnKey = (state, key) => (state.tasks || []).filter((t) => t.due_at && dueDayKey(t.due_at) === key);
 const notifsOnKey = (state, key) => (state.notifications || []).filter((n) => n.trigger_at && dayKey(n.trigger_at) === key);
 const academicOnKey = (state, key) => (state.academic || []).filter((a) => {
@@ -556,7 +563,7 @@ export function calendarWeekSelection(state, { cursorMs = Date.now() } = {}) {
         date: d.getDate(),
         monthIndex: d.getMonth(),
         courses: coursesForDay(state, d),
-        events: eventsOnKey(state, key),
+        events: eventsOnKey(state, key).concat(scheduleLoopOnKey(state, key)),
         acad: academicOnKey(state, key),
       };
     }),
@@ -576,7 +583,7 @@ export function calendarDaySelection(state, { cursorMs = Date.now() } = {}) {
     key,
     ms: cursor.getTime(),
     courses: coursesForDay(state, cursor),
-    events: eventsOnKey(state, key),
+    events: eventsOnKey(state, key).concat(scheduleLoopOnKey(state, key)),
     tasks: tasksOnKey(state, key),
     notifs: notifsOnKey(state, key),
     acad: academicOnKey(state, key),

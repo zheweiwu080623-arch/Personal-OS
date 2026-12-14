@@ -61,6 +61,25 @@ async function postCompletion(el, payload) {
   }
 }
 
+async function postEnvelope(el, text) {
+  try {
+    const res = await fetch('/api/schedule-loop/envelope', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ objective: text, source: 'cairn' }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!data.ok) {
+      el.querySelector('.sl-error').textContent = `投递失败：${data.error || res.status}`;
+      return;
+    }
+    el.querySelector('.sl-error').textContent = `已投递（幂等键 ${esc(data.idempotency_key)}），等待循环处理。`;
+    el.querySelector('.sl-envelope-input').value = '';
+  } catch (error) {
+    el.querySelector('.sl-error').textContent = `投递失败：${error.message}`;
+  }
+}
+
 function renderView(el, view) {
   const cs = view.pending_changesets || [];
   const rows = cs.map((changeset) => {
@@ -108,6 +127,10 @@ function renderView(el, view) {
         <span class="dim">状态 ${esc(view.state)} · 版本 ${esc(view.revision)} · 任务 ${(view.tasks || []).length} · 日程块 ${(view.blocks || []).length}</span>
       </div>
       <div class="sl-error dim"></div>
+      <div class="sl-envelope">
+        <input class="sl-envelope-input" type="text" placeholder="直接投递一条任务（如：明天 18:00 前完成英语听力）" />
+        <button class="btn" data-act="envelope">投递</button>
+      </div>
       <h4>当前日程（University OS 回写投影）</h4>
       ${blocks ? `<ul class="sl-diff">${blocks}</ul>` : '<div class="dim">还没有已应用的日程块。</div>'}
       <h4>待审批变更</h4>
@@ -124,6 +147,14 @@ function renderView(el, view) {
       } else if (act === 'complete' || act === 'postpone') {
         const block = button.closest('.sl-block');
         postCompletion(el, { action: act, task_id: block.getAttribute('data-task') });
+      } else if (act === 'envelope') {
+        const input = el.querySelector('.sl-envelope-input');
+        const text = (input.value || '').trim();
+        if (!text) {
+          el.querySelector('.sl-error').textContent = '投递内容不能为空';
+          return;
+        }
+        postEnvelope(el, text);
       } else {
         postDecision(el, { decision: act, changeset_id: card.getAttribute('data-cs') });
       }

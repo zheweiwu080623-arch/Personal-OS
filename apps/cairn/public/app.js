@@ -199,6 +199,12 @@ async function api(method, path, body, fetchOptions = null) {
 async function refresh() {
   const data = await api('GET', '/api/state');
   Object.assign(DB, data);
+  try {
+    const loop = await api('GET', '/api/schedule-loop/blocks');
+    DB.schedule_loop_blocks = loop && loop.ok && Array.isArray(loop.blocks) ? loop.blocks : [];
+  } catch {
+    DB.schedule_loop_blocks = [];
+  }
   // 显示名以服务端为准（作者本机是 data/brand.json 里的名字；别人 clone 默认 Cairn）
   if (data.brand && data.brand.app_name) {
     APP_TITLE = data.brand.app_name;
@@ -1379,6 +1385,7 @@ function scheduleOrigin(kind, ref) {
   const src = String((ref && ref.source) || '');
   if (src === 'app') return 'confirmed';
   if (/^(codex|agent)/i.test(src)) return 'inferred';
+  if (src === 'schedule_loop') return 'inferred';
   if (/^(canvas|ical|caldav)/i.test(src)) return 'external';
   return 'confirmed';
 }

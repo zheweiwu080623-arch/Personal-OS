@@ -9,6 +9,7 @@ import {
   bridgeEnabled, createScheduleLoopBridge, intakeIdFor, isBridgeableSource,
   makeIntakeLine, readCursor, writeCursor,
 } from '../lib/schedule-loop-bridge.mjs';
+import { appliedBlockEntries, readJsonCached } from '../lib/schedule-loop-view.mjs';
 
 function harness() {
   const root = mkdtempSync(join(tmpdir(), 'cairn-schedule-loop-'));
@@ -223,5 +224,80 @@ test('sidecar cursor roundtrip preserves watermark and seen ids', () => {
     assert.deepEqual(cursor.seen, ['it_a']);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('applied block entries filter removed and human-locked blocks', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cairn-sl-blocks-'));
+  try {
+    const blocksPath = join(root, 'schedule_loop_blocks.json');
+    writeFileSync(blocksPath, JSON.stringify({
+      schema: 'personal-os.schedule-loop.blocks.v1',
+      revision: 2,
+      blocks: [
+        { block_id: 'a', status: 'Planned', is_human_locked: false, task_title: 'A', start_time: '2026-12-14T18:00:00+08:00', end_time: '2026-12-14T18:30:00+08:00' },
+        { block_id: 'b', status: 'Removed', is_human_locked: false, task_title: 'B' },
+        { block_id: 'c', status: 'Planned', is_human_locked: true, task_title: 'C' },
+      ],
+    }));
+    const entries = appliedBlockEntries(blocksPath);
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].id, 'sl-a');
+    assert.equal(entries[0].source, 'schedule_loop');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('cached reader returns identical payload on unchanged mtime', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cairn-sl-cache-'));
+  try {
+    const path = join(root, 'view.json');
+    writeFileSync(path, JSON.stringify({ schema: 'x', n: 1 }));
+    assert.equal(readJsonCached(path).n, 1);
+    assert.equal(readJsonCached(path).n, 1);
+    writeFileSync(path, JSON.stringify({ schema: 'x', n: 2 }));
+    assert.equal(readJsonCached(path).n, 2);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('blocks endpoint and envelope intake are served from files', async () => {
+  const h = harness();
+  try {
+    const blocksPath = join(h.root, 'schedule_loop_blocks.json');
+    const intakePath = join(h.root, 'intake.jsonl');
+    process.env.SCHEDULE_LOOP_BLOCKS_PATH = blocksPath;
+    process.env.SCHEDULE_LOOP_INTAKE_PATH = intakePath;
+    writeFileSync(blocksPath, JSON.stringify({
+      schema: 'personal-os.schedule-loop.blocks.v1',
+      revision: 1,
+      blocks: [
+        { block_id: 'a', status: 'Planned', is_human_locked: false, task_title: '开工', start_time: '2026-12-14T18:00:00+08:00', end_time: '2026-12-14T18:30:00+08:00' },
+      ],
+    }));
+    await h.routes.handle({ method: 'GET' }, {}, new URL('http://x/api/schedule-loop/blocks'));
+    assert.equal(h.responses[0].status, 200);
+    assert.equal(h.responses[0].payload.ok, true);
+    assert.equal(h.responses[0].payload.blocks[0].title, '开工');
+
+    const routes = createScheduleLoopRoutes({
+      dataDir: h.dataDir,
+      sendJson: (res, status, payload) => { h.responses.push({ status, payload }); return null; },
+      sendError: (res, status, message) => { h.responses.push({ status, payload: { ok: false, error: message } }); return null; },
+      readBody: async () => ({ objective: '周五交机器学习作业' }),
+    });
+    await routes.handle({ method: 'POST' }, {}, new URL('http://x/api/schedule-loop/envelope'));
+    const sent = h.responses[h.responses.length - 1];
+    assert.equal(sent.status, 200);
+    assert.ok(sent.payload.idempotency_key);
+    const rows = readFileSync(intakePath, 'utf8').trim().split('\n');
+    assert.equal(rows.length, 1);
+    assert.ok(rows[0].includes('机器学习作业'));
+  } finally {
+    delete process.env.SCHEDULE_LOOP_BLOCKS_PATH;
+    delete process.env.SCHEDULE_LOOP_INTAKE_PATH;
+    h.cleanup();
   }
 });
