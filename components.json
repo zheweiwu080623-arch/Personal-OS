@@ -311,14 +311,14 @@
             ],
             "cwd": "services/agent-relay",
             "expected_exit_code": 0,
-            "expected_count": 106,
+            "expected_count": 114,
             "count_unit": "unittest-tests",
             "count_regex": "Ran (\\d+) tests",
-            "expected_summary": "106/106",
+            "expected_summary": "114/114",
             "required": true
           }
         ],
-        "expected_result": "106/106",
+        "expected_result": "114/114",
         "known_gaps": [
           "published without a redistribution license (all rights reserved)"
         ]

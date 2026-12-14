@@ -40,9 +40,9 @@ fabricated component commit history.
 Current categories:
 
 - **168** source files with documented sanitization changes;
-- final origin: **168** sanitized targets, **40** overlaid/generated targets and
-  **1,093** unchanged targets on the public snapshot branch (the full
-  1,304-file private candidate lists 40 overlaid/generated and 1,096
+- final origin: **168** sanitized targets, **43** overlaid/generated targets and
+  **1,090** unchanged targets on the public snapshot branch (the full
+  1,304-file private candidate lists 43 overlaid/generated and 1,093
   unchanged);
 
 The expected final source-target aggregate is stored separately from the
@@ -57,4 +57,4 @@ their original sealed byte hashes remain reproducible after checkout.
 - sanitized pre-overlay aggregate:
   `07D18AB3DEDEC4E343D85EED8FECBD8414523BD3BED91E4C3AB211FFA60E81E7`;
 - expected final source-target aggregate:
-  `33BD97D9A227D2D3CFA82EFE889B8ABD782417CE1E60A8B0B2CB7A5DDE5006EA`.
+  `8CED7E007801ACB87101C0E5DDD3AE7D64B1F98B3C990B071E1262249701D484`.

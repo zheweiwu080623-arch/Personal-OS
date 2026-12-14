@@ -5,11 +5,11 @@
   "entry_count": 1301,
   "content_sanitized_count": 168,
   "sanitized_count": 168,
-  "overlaid_or_generated_count": 40,
-  "unchanged_count": 1093,
+  "overlaid_or_generated_count": 43,
+  "unchanged_count": 1090,
   "source_tree_sha256": "CC13708FA18D0C42C5F0ABB2AF7BBA29776E4C77A5A64E04227334440A8066AD",
   "sanitized_target_tree_sha256": "07D18AB3DEDEC4E343D85EED8FECBD8414523BD3BED91E4C3AB211FFA60E81E7",
-  "expected_final_tree_sha256": "33BD97D9A227D2D3CFA82EFE889B8ABD782417CE1E60A8B0B2CB7A5DDE5006EA",
+  "expected_final_tree_sha256": "8CED7E007801ACB87101C0E5DDD3AE7D64B1F98B3C990B071E1262249701D484",
   "entries": [
     {
       "component_id": "personal-os",
@@ -2911,11 +2911,11 @@
       "canonical_sha256": "31415D821AB17400B1118D79705D55575E59D24E43F7C28D0997AC9136A2B0B4",
       "content_type": "text",
       "sanitized_expected_sha256": "31415D821AB17400B1118D79705D55575E59D24E43F7C28D0997AC9136A2B0B4",
-      "final_expected_sha256": "31415D821AB17400B1118D79705D55575E59D24E43F7C28D0997AC9136A2B0B4",
+      "final_expected_sha256": "CF53E8579E39D3C57663100ACD63196C5DAA6495846729D358125F9B7596D5A2",
       "reason": "source, test, contract, documentation or required fixture",
       "sanitized": false,
       "sanitization_actions": [],
-      "final_origin": "unchanged"
+      "final_origin": "overlaid-or-generated"
     },
     {
       "component_id": "cairn",
@@ -5339,11 +5339,11 @@
       "canonical_sha256": "5471AA18189CD83D9BB42413D7E88B6EE6C7FD1909DE3F12AA887490FF7CE980",
       "content_type": "text",
       "sanitized_expected_sha256": "5471AA18189CD83D9BB42413D7E88B6EE6C7FD1909DE3F12AA887490FF7CE980",
-      "final_expected_sha256": "5471AA18189CD83D9BB42413D7E88B6EE6C7FD1909DE3F12AA887490FF7CE980",
+      "final_expected_sha256": "C71E351E6F8F6C598D4276B96229CCB813714B4B2EA647DEFFC72B323B6327B8",
       "reason": "source, test, contract, documentation or required fixture",
       "sanitized": false,
       "sanitization_actions": [],
-      "final_origin": "unchanged"
+      "final_origin": "overlaid-or-generated"
     },
     {
       "component_id": "cairn",
@@ -6779,11 +6779,11 @@
       "canonical_sha256": "16FE75455B5138C718C7A41CBF0169637514B546FAEF7620AC37DC2DB43B4C77",
       "content_type": "text",
       "sanitized_expected_sha256": "16FE75455B5138C718C7A41CBF0169637514B546FAEF7620AC37DC2DB43B4C77",
-      "final_expected_sha256": "16FE75455B5138C718C7A41CBF0169637514B546FAEF7620AC37DC2DB43B4C77",
+      "final_expected_sha256": "D7E55BDA7022D9270BAB8A9AAC22B61124C5C8C854D750CB9DF2CB992F49BB45",
       "reason": "source, test, contract, documentation or required fixture",
       "sanitized": false,
       "sanitization_actions": [],
-      "final_origin": "unchanged"
+      "final_origin": "overlaid-or-generated"
     },
     {
       "component_id": "cairn",
@@ -6897,7 +6897,7 @@
       "canonical_sha256": "704EE4CFA88325AC4F665A6C44849A5E58E137046621F64CEFC88A4EE1C19E50",
       "content_type": "text",
       "sanitized_expected_sha256": "704EE4CFA88325AC4F665A6C44849A5E58E137046621F64CEFC88A4EE1C19E50",
-      "final_expected_sha256": "F40603701D155EEE16B94970C74DA55590B64DB15FCCBD21E1AB05AE83E1AD59",
+      "final_expected_sha256": "7ACCD0FD6CA32E4B77D1C4FD64864D585F0F8AC21EB8BE8D3F4E5B4B87DA9504",
       "reason": "source, test, contract, documentation or required fixture",
       "sanitized": false,
       "sanitization_actions": [],
@@ -10292,7 +10292,7 @@
       "canonical_sha256": "E156E9B3C1EAE934FD12BD6D4EE5502654A041FDB6F123E4E0613DA63A2FAF15",
       "content_type": "text",
       "sanitized_expected_sha256": "E156E9B3C1EAE934FD12BD6D4EE5502654A041FDB6F123E4E0613DA63A2FAF15",
-      "final_expected_sha256": "42A8EA7E131FE23C3AC6A988CA83B8D3CEFE6EB97A62C70F168998BD43289B87",
+      "final_expected_sha256": "57A20518EC6C44F6CFEC3812AE91BC00ABEE0FA2CB60C0930D9D043E8D18BD1E",
       "reason": "source, test, contract, documentation or required fixture",
       "sanitized": false,
       "sanitization_actions": [],
