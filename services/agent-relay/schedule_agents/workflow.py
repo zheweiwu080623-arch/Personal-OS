@@ -8,12 +8,15 @@ conservatively held for human decision.
 
 from __future__ import annotations
 
+import datetime as dt
+import hashlib
 import json
 import sys
 from pathlib import Path
 
+from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
-from .roles import CriticAgent, IngestAgent, PlannerAgent
+from .roles import CriticAgent, IngestAgent, PlannerAgent, ingest_offline
 
 
 def _load_loop_store():
@@ -21,10 +24,11 @@ def _load_loop_store():
     uos_path = root / "systems" / "university-os"
     if str(uos_path) not in sys.path:
         sys.path.insert(0, str(uos_path))
+    from university_os.schedule_loop import policy as policy_mod
     from university_os.schedule_loop import store as store_mod
     from university_os.schedule_loop import validator as validator_mod
 
-    return store_mod, validator_mod
+    return store_mod, validator_mod, policy_mod
 
 
 class ScheduleLoopWorkflow:
@@ -97,7 +101,7 @@ class ScheduleLoopWorkflow:
 
     # ---- plan -------------------------------------------------------
     def plan(self, *, actor: str = "planner-agent") -> dict:
-        store_mod, validator_mod = _load_loop_store()
+        _, validator_mod, _ = _load_loop_store()
         tasks = self.store.list_tasks()
         blocks = self.store.list_blocks()
         result = self.planner_agent.plan(tasks, blocks)
@@ -188,3 +192,194 @@ class ScheduleLoopWorkflow:
         result = self.store.rollback(snapshot_id, actor=actor)
         self._set_state("ROLLED_BACK")
         return result
+
+    # ---- resident-loop entry points (single orchestration owner) -----
+    def process_intake_line(
+        self,
+        line: dict,
+        *,
+        offline: bool = False,
+        now=None,
+        tz: str = "+08:00",
+    ) -> dict:
+        """Deterministic, idempotent ingestion used by the resident loop."""
+        store_mod, validator_mod, policy_mod = _load_loop_store()
+        del store_mod
+        now_fn = now or (lambda: dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
+        text = str(line.get("text") or "").strip()
+        intake_id = line.get("id") or hashlib.sha256(text.encode("utf-8")).hexdigest()
+        source_id = f"ingest:{intake_id}"
+        existing_tasks = [
+            task
+            for task in self.store.list_tasks()
+            if (task.get("source_ref") or {}).get("source_id") == source_id
+        ]
+
+        specs = []
+        fallback_used = True
+        if offline:
+            specs = ingest_offline(text, split_multi=bool(line.get("split_multi")))
+        else:
+            ingest = IngestAgent(self.router.for_role("ingest"), now=now_fn, tz=tz)
+            result = ingest.ingest([text])
+            specs = result.get("tasks") or []
+            fallback_used = not specs
+            if not specs:
+                specs = ingest_offline(text, split_multi=bool(line.get("split_multi")))
+        if not specs:
+            return {"task_id": None, "changeset_id": None, "duplicate": False, "reason": "no-tasks"}
+
+        first_task_id = deterministic_task_id(f"{intake_id}:{specs[0].get('source_index', 0)}")
+        preexisting_ids = {task["task_id"] for task in existing_tasks}
+        new_task_ids = []
+        for spec in specs:
+            task_id = deterministic_task_id(f"{intake_id}:{spec.get('source_index', 0)}")
+            if task_id in preexisting_ids or self.store.get_task(task_id):
+                continue
+            self.store.create_task(
+                {
+                    "task_id": task_id,
+                    "title": spec.get("title", "").strip() or "untitled intake",
+                    "source_ref": {
+                        "source_id": source_id,
+                        "raw_excerpt": text[:300],
+                        "captured_at": line.get("ts", ""),
+                    },
+                    "deadline": spec.get("deadline"),
+                    "estimated_minutes": int(spec.get("estimated_minutes") or 30),
+                    "priority": spec.get("priority", "MEDIUM"),
+                    "proposed_by": "ingest-agent",
+                }
+            )
+            new_task_ids.append(task_id)
+
+        planner = PlannerAgent(self.router.for_role("planner"), now=now_fn, tz=tz)
+        plan = (
+            planner.plan(self.store.list_tasks(), self.store.list_blocks())
+            if not offline
+            else {"diff": {"added": [], "moved": [], "removed": []}}
+        )
+        if offline or plan.get("fallback_used") or not plan["diff"].get("added"):
+            plan = planner.deterministic_fallback(
+                self.store.list_tasks(), self.store.list_blocks(), now=now_fn()
+            )
+        diff = plan["diff"]
+        if not (diff.get("added") or diff.get("moved") or diff.get("removed")):
+            return {
+                "task_id": first_task_id,
+                "changeset_id": None,
+                "duplicate": not new_task_ids,
+                "reason": "empty-diff",
+            }
+
+        changeset_id = deterministic_changeset_id(self.store.revision(), diff)
+        record = self.store.get_changeset(changeset_id)
+        if record is not None:
+            if record["status"] == "Draft":
+                validation = validator_mod.validate_changeset(
+                    record, self.store.list_tasks(), self.store.list_blocks()
+                )
+                policy_mod.apply_or_hold(self.store, record, validation, actor="runner")
+                return {
+                    "task_id": first_task_id,
+                    "changeset_id": changeset_id,
+                    "duplicate": False,
+                    "recovered_draft": True,
+                }
+            return {
+                "task_id": first_task_id,
+                "changeset_id": changeset_id,
+                "duplicate": True,
+                "existing_status": record["status"],
+            }
+
+        snapshot = self.store.checkpoint(f"before intake {intake_id}", actor="runner")
+        changeset = {
+            "changeset_id": changeset_id,
+            "base_revision": self.store.revision(),
+            "diff": diff,
+            "risk_level": "HIGH",
+            "proposed_by": "planner-agent",
+            "reasons": plan.get("reasons", []),
+            "snapshot_id": snapshot["snapshot_id"],
+        }
+        validation = validator_mod.validate_changeset(
+            changeset, self.store.list_tasks(), self.store.list_blocks()
+        )
+        changeset["risk_level"] = validation["risk_level"]
+        self.store.propose_changeset(changeset, actor="planner-agent")
+        policy_mod.apply_or_hold(self.store, changeset, validation, actor="runner")
+        applied = (self.store.get_changeset(changeset_id) or {}).get("status") == "Applied"
+        return {
+            "task_id": first_task_id,
+            "changeset_id": changeset_id,
+            "duplicate": False,
+            "created_tasks": new_task_ids,
+            "fallback_used": fallback_used,
+            "held": not applied,
+        }
+
+    def apply_decision(self, payload: dict) -> dict:
+        """Apply one human decision from the inbox; returns ``ok`` for callers
+        to decide whether the inbox file can be deleted."""
+        store_mod, _validator, _policy = _load_loop_store()
+        decision = payload.get("decision")
+        if decision == "approve":
+            changeset_id = payload.get("changeset_id")
+            if not changeset_id:
+                return {"ok": False, "reason": "missing-changeset-id"}
+            try:
+                if payload.get("edited_diff"):
+                    result = self.store.apply_edited_changeset(
+                        changeset_id,
+                        payload["edited_diff"],
+                        decided_by="human",
+                        decision_note=payload.get("note", ""),
+                    )
+                    if not result.get("ok"):
+                        self.store.append_event(
+                            "approval_requested",
+                            actor="human",
+                            refs={"changeset_id": changeset_id},
+                            payload={
+                                "edited_approve_invalid": True,
+                                "errors": result.get("errors"),
+                            },
+                        )
+                    return result
+                self.store.apply_changeset(
+                    changeset_id,
+                    decided_by="human",
+                    decision_note=payload.get("note", ""),
+                )
+                return {"ok": True, "changeset_id": changeset_id}
+            except store_mod.RevisionConflict as exc:
+                self.store.append_event(
+                    "approval_requested",
+                    actor="human",
+                    refs={"changeset_id": changeset_id},
+                    payload={"stale_approval": True, "detail": str(exc)},
+                )
+                return {"ok": False, "stale_approval": True, "changeset_id": changeset_id}
+        if decision == "reject":
+            changeset_id = payload.get("changeset_id")
+            record = self.store.get_changeset(changeset_id)
+            if not record:
+                return {"ok": False, "reason": "unknown-changeset"}
+            record.update(
+                {
+                    "status": "Rejected",
+                    "decided_by": "human",
+                    "decided_at": self.store._now(),
+                    "decision_note": payload.get("note", ""),
+                }
+            )
+            self.store.update_changeset(changeset_id, record)
+            return {"ok": True, "changeset_id": changeset_id}
+        if decision == "rollback":
+            snapshot_id = payload.get("snapshot_id")
+            if not snapshot_id:
+                return {"ok": False, "reason": "missing-snapshot-id"}
+            self.store.rollback(snapshot_id, actor="human")
+            return {"ok": True}
+        return {"ok": False, "reason": "unknown-decision"}

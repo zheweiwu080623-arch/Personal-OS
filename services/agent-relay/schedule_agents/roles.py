@@ -130,6 +130,27 @@ def normalize_deadline(value, now, tz: str = "+08:00"):
     return candidate.isoformat(timespec="seconds")
 
 
+def ingest_offline(text: str, *, split_multi: bool = False) -> list[dict]:
+    """Deterministic offline fallback: one task per intake line.
+
+    With ``split_multi`` the line is split on explicit newlines only (never on
+    punctuation), giving one task per line.  Default stays one task per line.
+    """
+    chunks = [text]
+    if split_multi:
+        chunks = [chunk.strip() for chunk in str(text).splitlines() if chunk.strip()]
+    return [
+        {
+            "title": (chunk or "untitled intake")[:80].strip() or "untitled intake",
+            "deadline": None,
+            "estimated_minutes": 30,
+            "priority": "MEDIUM",
+            "source_index": index,
+        }
+        for index, chunk in enumerate(chunks)
+    ]
+
+
 class IngestAgent:
     name = "ingest-agent"
 

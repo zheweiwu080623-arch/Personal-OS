@@ -19,6 +19,7 @@ from schedule_agents.roles import (
     PlannerAgent,
     normalize_deadline,
 )
+from schedule_agents.run_loop import process_line as runner_process_line
 from schedule_agents.workflow import ScheduleLoopWorkflow
 
 
@@ -220,6 +221,45 @@ class DeadlineNormalizationTests(unittest.TestCase):
         )
         block = plan["diff"]["added"][0]
         self.assertEqual(block["start_time"], "2026-12-12T11:00:00+00:00")
+
+
+class OrchestrationConvergenceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        counter = count()
+        self.store = store_mod.ScheduleLoopStore(
+            Path(self.tmp.name),
+            uid_factory=lambda prefix: f"{prefix}_{next(counter)}",
+            now=lambda: "2026-12-12T10:00:00+00:00",
+        )
+        self.router = ProviderRouter(
+            {"fake": FakeProvider({})},
+            {"ingest": "fake", "planner": "fake", "critic": "fake"},
+        )
+
+    def tearDown(self):
+        self.store.close()
+        self.tmp.cleanup()
+
+    def test_runner_process_line_delegates_to_single_workflow(self):
+        line = {
+            "id": "it_converge",
+            "ts": "2026-12-12T10:00:00+00:00",
+            "source": "test",
+            "text": "Physics quiz Monday",
+        }
+        result = runner_process_line(self.store, self.router, line, offline=True)
+        self.assertFalse(result["duplicate"])
+        self.assertEqual(self.store.revision(), 1)
+        # The same intake line through the workflow is idempotent, proving both
+        # entry points share one deterministic orchestration.
+        workflow = ScheduleLoopWorkflow(self.store, self.router)
+        replay = workflow.process_intake_line(line, offline=True)
+        self.assertTrue(replay["duplicate"])
+        self.assertEqual(replay["reason"], "empty-diff")
+        self.assertEqual(
+            self.store.get_changeset(result["changeset_id"])["status"], "Applied"
+        )
 
 
 if __name__ == "__main__":
