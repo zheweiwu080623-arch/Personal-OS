@@ -1,8 +1,8 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-14T11:39:21.717Z",
-  "entry_count": 1448,
-  "source_target_expected_tree_sha256": "8CED7E007801ACB87101C0E5DDD3AE7D64B1F98B3C990B071E1262249701D484",
+  "generated_at": "2026-12-14T15:57:21.055Z",
+  "entry_count": 1458,
+  "source_target_expected_tree_sha256": "A6F58AF9C718D582FBD64797B3CB154D5221E3538637B78134443CCC9AFFA9A7",
   "entries": [
     {
       "path": ".gitattributes",
@@ -318,9 +318,9 @@
     },
     {
       "path": "apps/cairn/data/capabilities/uos.read.mjs",
-      "blob_oid": "aaa87a904408d0c720bda9f988d39e9ea81b34c9",
-      "bytes": 23369,
-      "sha256": "F6EFB5E53B23F402E036A767CE5F0069FF9367C8A589CA7DA27CC70D45D62427"
+      "blob_oid": "00ce36b1539111790c09109c2df3cde76d95fc2f",
+      "bytes": 24564,
+      "sha256": "0A2760F0BA3D9CB193A7C171E1DEFB694C15F341D002E8603D2F975E336A43F7"
     },
     {
       "path": "apps/cairn/data/capabilities/uos.schedule-loop.read.mjs",
@@ -1260,9 +1260,9 @@
     },
     {
       "path": "apps/cairn/lib/routes/collab-config.mjs",
-      "blob_oid": "81cbc89dc9d35d19209e4e3cf11f2768c3eeeddb",
-      "bytes": 3692,
-      "sha256": "5F0F16ADECA121AB7AB4E8C88678CF992D02E0D3A142C76765146FDC0A42BA9C"
+      "blob_oid": "e39ff96845f8609add4901d7a2f57621c1f93610",
+      "bytes": 5439,
+      "sha256": "4FC10A2EE71FC04CF3154CA4589E0958089B34CE327B27D51692A288E343C408"
     },
     {
       "path": "apps/cairn/lib/routes/connectors.mjs",
@@ -1368,9 +1368,9 @@
     },
     {
       "path": "apps/cairn/lib/routes/schedule-loop.mjs",
-      "blob_oid": "b5f36b96f72a49efe56d5f0d6394a50dbcd6ffc4",
-      "bytes": 6790,
-      "sha256": "DC40447B2833950195FEF330A5C57DAE592B6EBB94DC59B5ED2014DA3F40C1EA"
+      "blob_oid": "b521af4c2784024fc0c990671603556ab3b50a33",
+      "bytes": 9377,
+      "sha256": "0E107929863366EEADE6A23F7B1EAEF086976D67C151CC0C1BF0B50D142130EE"
     },
     {
       "path": "apps/cairn/lib/routes/study.mjs",
@@ -1536,9 +1536,21 @@
     },
     {
       "path": "apps/cairn/modules/collab-config/panel.js",
-      "blob_oid": "c06c99a3245765d54a3d00845b02ed541ae93bee",
-      "bytes": 4209,
-      "sha256": "64E1EC8EFBBD586F81BA76EBAAA9B0F50D972E80B3B18CE10FFE352F91F53EC2"
+      "blob_oid": "700c3c996cd5814da24406ce66e03a591cf892c8",
+      "bytes": 5760,
+      "sha256": "2E5CC7CE76E27440FCD785116E2C09876DAC0B394AD21F68CAB98A80BB529A4B"
+    },
+    {
+      "path": "apps/cairn/modules/collab-hub/module.json",
+      "blob_oid": "b77d6d4cc231dc679647108df3044f64783ca3b6",
+      "bytes": 546,
+      "sha256": "59DA2165575B6B9F68B8D78FE5D48FCDA858B68E8499B7097FFA16177BA0BC8F"
+    },
+    {
+      "path": "apps/cairn/modules/collab-hub/view.js",
+      "blob_oid": "e511d218c090b94e82d5d636b226ad7e0ef82031",
+      "bytes": 9355,
+      "sha256": "9467D5734E78C2168A69C1CAD0B12F9F81E3D73F28C3B721C73A9C5A084D09BC"
     },
     {
       "path": "apps/cairn/modules/connect-wizard/module.json",
@@ -2040,9 +2052,9 @@
     },
     {
       "path": "apps/cairn/public/app.js",
-      "blob_oid": "3c3fcd357c4408b3379571d9f6aa133d7a8bc33c",
-      "bytes": 301510,
-      "sha256": "C71E351E6F8F6C598D4276B96229CCB813714B4B2EA647DEFFC72B323B6327B8"
+      "blob_oid": "396d5d38621f7655e67ed93717b660b180e31603",
+      "bytes": 301742,
+      "sha256": "D9417F68C572149FF22B8B792D9BB4DB7867ADF52864C9D2634366FEE3670065"
     },
     {
       "path": "apps/cairn/public/attention-band.js",
@@ -2142,9 +2154,9 @@
     },
     {
       "path": "apps/cairn/public/styles.css",
-      "blob_oid": "74322171e8fe8c942730d813982cc9bffeb159c5",
-      "bytes": 91056,
-      "sha256": "E7EB3EB7C71F823270D85C033AEBB34227CC71527874246D6F66DE7C3460E900"
+      "blob_oid": "9bfcf2d3f3881e99e8638efd0a44827a6d24fef2",
+      "bytes": 91240,
+      "sha256": "8D3AC4F32BB28116BC7FF555FE03E73ADC0111492E2D2B90E34D3FC3E27E2584"
     },
     {
       "path": "apps/cairn/public/uos-assistant.js",
@@ -3510,9 +3522,9 @@
     },
     {
       "path": "apps/cairn/tests/onboarding-wizard.test.mjs",
-      "blob_oid": "149bd04a42bb61df2031c5d1da38b8960f194f14",
-      "bytes": 30658,
-      "sha256": "2F0CA52F33F01D1C4CB3BB58D40AE5CFF9A8B058453B7EC2CD84C378A001FC88"
+      "blob_oid": "5e9822fbdb7d2aeb939c45bf3be4379df7c88f21",
+      "bytes": 30805,
+      "sha256": "1E0812191CB7984F7FBD10DDED31CF9AE7EB70BF7E28D00C03A93A98F00D3D79"
     },
     {
       "path": "apps/cairn/tests/onboarding.test.mjs",
@@ -3672,9 +3684,9 @@
     },
     {
       "path": "apps/cairn/tests/schedule-loop.test.mjs",
-      "blob_oid": "da12fa3fad382d81ba53d4d93fdc172b9462bd71",
-      "bytes": 14268,
-      "sha256": "93FA35A8CF4DA1691B69925D76A5A692D3565A97653A7C6DC84C2F169E1BF6CB"
+      "blob_oid": "dfda0008100900afdddd3d147cbed5df0cdbcbb1",
+      "bytes": 19651,
+      "sha256": "EBDDCFB1C51B384D75EA3ECF3279021A94E8AC9B34030A67231C8CCE7665EB7E"
     },
     {
       "path": "apps/cairn/tests/secrets.test.mjs",
@@ -3894,9 +3906,9 @@
     },
     {
       "path": "components.json",
-      "blob_oid": "8365e33bbc826079fbc26b119ca61d0c25d3f7a9",
+      "blob_oid": "1fdc6a21a5623fa35795bdbf9eb59506003d2f1a",
       "bytes": 17512,
-      "sha256": "57A20518EC6C44F6CFEC3812AE91BC00ABEE0FA2CB60C0930D9D043E8D18BD1E"
+      "sha256": "6A0225BAF158A90FCD9975432F3223E49B8B6A9E99439F3BD45EEA5DF2DF73C1"
     },
     {
       "path": "components.v3.example.json",
@@ -4062,9 +4074,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "b2a1b8448b3a03773cc3d6a8d367660cdd41359c",
+      "blob_oid": "47bd4ad344754adac2885b2a31b7f8f2409a8971",
       "bytes": 28974,
-      "sha256": "349651BD0B8C54E13B2DAB104DC78E406D7609D4EAFDAA0FF3FA47BE0536872B"
+      "sha256": "A86F043B2C4DC05B4543D5A0D6DB8E7A6D512A1DB8AF9EB1B1052033C04ED3F9"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4092,21 +4104,21 @@
     },
     {
       "path": "docs/engineering/SOURCE_LINEAGE.md",
-      "blob_oid": "06eaf9d85ad377b2acc2451b9fd5f6e7d2445425",
+      "blob_oid": "edf60cdd16d47c0ce63b440a815958ee7ee91225",
       "bytes": 3210,
-      "sha256": "1A6E9432CFA26E49634342B00E7696B40E778E5EB4807144FF19981965D84DBE"
+      "sha256": "2125A1D43E11430BE105591E766504859E065421315C06BEC9CA7E7190074DC6"
     },
     {
       "path": "docs/engineering/source-target-manifest.json",
-      "blob_oid": "5408afe08b76c575ad8e256273d409c5c23c0c19",
-      "bytes": 1169727,
-      "sha256": "9F2EC995E3723A4B3ACA9CD1A6959508F1419C40840F35D474C28370C4F9EF23"
+      "blob_oid": "75430154520a2a21fc2db5939476e181386d1d3a",
+      "bytes": 1169751,
+      "sha256": "6B92623C1E6BAA23F506B91C1683266D6B2E899CFEAC59665D8468EF2A03CCF6"
     },
     {
       "path": "docs/engineering/VERIFICATION_REPORT.md",
-      "blob_oid": "280a95e5ef0533f49ebb7bdc12d90e55ceb7846b",
+      "blob_oid": "498e1546aa7d15616d10d9cf99899c62baaccf58",
       "bytes": 4001,
-      "sha256": "63447146BFFCE165046684BDD44EA3836B223F69FBBB8E115941241B218E3F2C"
+      "sha256": "A472C4F3E337CE4F0DABDFE8DCE0CFC512960BB6128955AA473370FA31AA2363"
     },
     {
       "path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -5081,6 +5093,18 @@
       "sha256": "50569F036C04CFF0965D312676B8BA5D4273B1FCFC20409F69841B57D70BE55E"
     },
     {
+      "path": "scripts/eval-collab-framework.py",
+      "blob_oid": "dbe1d5bf755df3734c0e0324406bd3cbd1b2c679",
+      "bytes": 23596,
+      "sha256": "86EF5A46214F3BFE999E311A2AB3122FE7F57C8CB2BAC59959CE6D6A253A348A"
+    },
+    {
+      "path": "scripts/eval-fixtures/collab-today-and-research.json",
+      "blob_oid": "03c953db3c3f3931d5359f820aa609952c22e334",
+      "bytes": 6223,
+      "sha256": "32D1600CC3FCBB69D76250B700C3DB737DA16593E39639E2793EEFF86E482ABD"
+    },
+    {
       "path": "scripts/eval-fixtures/schedule-loop-real-inputs.json",
       "blob_oid": "b38b21370be639d55f286a5088a3338cb1e03f95",
       "bytes": 2674,
@@ -5139,6 +5163,18 @@
       "blob_oid": "f42b0f71366267f9b2b7fa8b2f1b24488f3e93ce",
       "bytes": 17194,
       "sha256": "F3F93F702D228F79FF47EA66B49561A7BD27174F3F9C310E9A21A24C489D44EE"
+    },
+    {
+      "path": "scripts/smoke-collab-loop.py",
+      "blob_oid": "9570e29aa356532878ec4acbe8e8810c99c14c42",
+      "bytes": 2041,
+      "sha256": "CBC5B16739DC61304E70419722B010BD4F51AECE041788E8DA86B7D8DC776146"
+    },
+    {
+      "path": "scripts/test-collab-config.py",
+      "blob_oid": "12b7ceaad620e22f5d520dae22471985748bb304",
+      "bytes": 1638,
+      "sha256": "DD9C30D6643935D7A5F00E5CB705F4CA846E8702AED9F372D802AAD6A3355BBE"
     },
     {
       "path": "scripts/validate-docs.mjs",
@@ -5448,9 +5484,9 @@
     },
     {
       "path": "services/agent-relay/schedule_agents/collab_config.py",
-      "blob_oid": "5d7d3efe8701122577ba4e5bc2a264dc81ecd0f6",
-      "bytes": 3492,
-      "sha256": "6FD0B8A349A6A40884F5B8A9729AA7803752033853430D8193125BBBC5DA8FEC"
+      "blob_oid": "ccc443519c2b941421e0b0a346c2951ae7061f3e",
+      "bytes": 3568,
+      "sha256": "63A06A616A07EC9C4C6AC024C70B5B2C90C540413EB9B9D2E37AA52153CDF442"
     },
     {
       "path": "services/agent-relay/schedule_agents/completion.py",
@@ -5472,21 +5508,27 @@
     },
     {
       "path": "services/agent-relay/schedule_agents/envelope.py",
-      "blob_oid": "11276b73fb606ab72a9be6fbb9e7be511ad89bfc",
-      "bytes": 1985,
-      "sha256": "BF82D1B2D3C2478659712A84E721B5B7DBC726AF39C81E868552B391A943B611"
+      "blob_oid": "dd17fafda7b0ff184e8884eeaa0ea2601c13e580",
+      "bytes": 3023,
+      "sha256": "A1D4C3058D9B920BFB9A4BCD735E2C1B408B3F2007425AB06E4815EAEAE554DB"
     },
     {
       "path": "services/agent-relay/schedule_agents/handlers/__init__.py",
-      "blob_oid": "0d92f98ab2cf749e1435928a5ac3c6cb8935a397",
-      "bytes": 4246,
-      "sha256": "0CFA824C7B7C3449B3D83DEF79E31825BA784CB789EA82E52BC72DBB8A260C78"
+      "blob_oid": "7a9a9762766948ad3139828f49d2f0eda208fd0b",
+      "bytes": 4394,
+      "sha256": "FF918BD4851D3A152558B22F91032972701F5B2EAD283C28FFC54CEC6DD46AA1"
+    },
+    {
+      "path": "services/agent-relay/schedule_agents/handlers/research.py",
+      "blob_oid": "56925f00e952541df60836d12b53e5d69af6f38e",
+      "bytes": 10292,
+      "sha256": "76D52F440A2C9B0A5F891937E5B3675565EFCA6674DE4D16817BEA147F1600E7"
     },
     {
       "path": "services/agent-relay/schedule_agents/handlers/schedule.py",
-      "blob_oid": "226424ba5aedc11a904284762ea01001b748bb1b",
-      "bytes": 1596,
-      "sha256": "737BD39B78B1E492108A92D09D20D5CF889DA6233FF4E1AEA0E6AED8E6CABC56"
+      "blob_oid": "6bb6992523949253440f647552c5bee6c2fc575f",
+      "bytes": 1639,
+      "sha256": "62A8D346034D43B1313D3B452681830F494E518F60D5DA22EF8F5C53BC1441DC"
     },
     {
       "path": "services/agent-relay/schedule_agents/ids.py",
@@ -5508,15 +5550,15 @@
     },
     {
       "path": "services/agent-relay/schedule_agents/roles.py",
-      "blob_oid": "7c3eeeb1df6842f7509f8d76fe81fbc268e9b3cc",
-      "bytes": 13099,
-      "sha256": "5EC7E4A72E7A03E2CE4CCEF397ADA6A93AADF1ECFBA03CE3B3FB4B658917A7AE"
+      "blob_oid": "2462516db4b0c6f0edeebf930543c95db693b254",
+      "bytes": 18878,
+      "sha256": "25C25E4497B5D03AB14894D14C733F9F2090B40E4782BC7E93DB27E80E51D1AA"
     },
     {
       "path": "services/agent-relay/schedule_agents/run_loop.py",
-      "blob_oid": "59a091c6b9aeb1c16ba393b80ec4dbb06096c9a5",
-      "bytes": 6335,
-      "sha256": "3DF3E8CBE9585284AC3F97D9B17922168D3AA248169579C789F2E3AF85F7D722"
+      "blob_oid": "b6b820f33a95427e61105a9cba2f12c4896837a2",
+      "bytes": 11400,
+      "sha256": "7F84F4E89DF7D3BE05163006D5C2858382721FD1A8D6E89EEA95134C7A050BAB"
     },
     {
       "path": "services/agent-relay/schedule_agents/schedule_loop.config.example.json",
@@ -5525,10 +5567,16 @@
       "sha256": "4E49DD4CA219F107AC851D4225D5D9AD3388072C33E4A4805D5001B52848790B"
     },
     {
+      "path": "services/agent-relay/schedule_agents/trace.py",
+      "blob_oid": "9e6bb089c925d7eb76565319ae47884d371ac543",
+      "bytes": 2892,
+      "sha256": "BFAC1F6A60EC81706555DB17B2914AE502B309D906979E26A914871BC7ABE92E"
+    },
+    {
       "path": "services/agent-relay/schedule_agents/workflow.py",
-      "blob_oid": "cf5d3c0b0c64b2355a4d57b5ff6e0f7815d35fcb",
-      "bytes": 15731,
-      "sha256": "361A8D8C4198CE7BFC1C2120AC7E1D114ADC1E21FC2AA944DF66A542079A80D0"
+      "blob_oid": "b3fca2987363787c91e4cccb452a692d4a21d1cd",
+      "bytes": 15851,
+      "sha256": "43D9985EEEC83BE16C3314970AB43C936998F3B0BB971B8ACE4F2F49E4AD74A6"
     },
     {
       "path": "services/agent-relay/TASK_PROTOCOL.md",
@@ -5603,6 +5651,12 @@
       "sha256": "CD11095B4833AA471518730EE9567F8936C5E3D5BCB804C4212C98EC1F95457B"
     },
     {
+      "path": "services/agent-relay/tests/test_collab_eval.py",
+      "blob_oid": "89468f332437dda61f3b6a45ea67e1ee211e9b48",
+      "bytes": 2399,
+      "sha256": "CE50A28726B19F2CE49A46188398FCAABE51F12379624BED9265C08BDF5570B0"
+    },
+    {
       "path": "services/agent-relay/tests/test_completion.py",
       "blob_oid": "7d812b70ddaafff12dcb04d29fdf3fc18f4589aa",
       "bytes": 9203,
@@ -5631,6 +5685,12 @@
       "blob_oid": "6c9d0904dd6301f2674b873b802f7206af1eab1e",
       "bytes": 42127,
       "sha256": "BBE7714F0713C811AE69324E787AB3D720D5136EDE18494A55BBE1D421656F83"
+    },
+    {
+      "path": "services/agent-relay/tests/test_research_handler.py",
+      "blob_oid": "2a4bc8df71a773dffe435c482d8e352eef79a27c",
+      "bytes": 11848,
+      "sha256": "D08A7852E5E5E5836C9B0C7DA27473E816FB2BC0AFB8017F0ABD0ECC1AE81DBB"
     },
     {
       "path": "services/agent-relay/tests/test_run_loop.py",
@@ -6774,9 +6834,9 @@
     },
     {
       "path": "systems/university-os/schemas/collab-config.v1.schema.json",
-      "blob_oid": "5c8405084883ff451d340e24421856e2828b33a3",
-      "bytes": 1094,
-      "sha256": "24254D8227E1A3827B8A205930187A9A899F082E2F5FC030F56FF61E474209FE"
+      "blob_oid": "11bf75148ae1ff1c31ce90d3bc9f950985b597ec",
+      "bytes": 1138,
+      "sha256": "7FFC312C20D621F07E8B7B97B308695AF455564BD7F397AD3293AB42949EBEE3"
     },
     {
       "path": "systems/university-os/schemas/schedule-loop.v1.schema.json",
@@ -6786,9 +6846,9 @@
     },
     {
       "path": "systems/university-os/schemas/task-envelope.v1.schema.json",
-      "blob_oid": "d07d3d65066928041435de0d8d55107009b96dd3",
-      "bytes": 814,
-      "sha256": "588D405117916B18C18FF416145C7D383AF8A5F0091FDAD663B8779D5E64FA79"
+      "blob_oid": "3a44c6e9b6508d126bf423327adefdc3c6bd8309",
+      "bytes": 826,
+      "sha256": "0CE651BBF1C1F80F9D4D0D9ED91DB1AB4E9D6D1A2C3C0522F2BC15B3CD8E40B7"
     },
     {
       "path": "systems/university-os/SLEEP_ADAPTIVE_PLANNING_REPORT.md",

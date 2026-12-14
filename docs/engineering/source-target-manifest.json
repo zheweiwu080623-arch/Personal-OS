@@ -1,15 +1,15 @@
 {
   "schema": "personal-os.v3.source-target-manifest.v1",
-  "generated_at": "2026-12-11T18:27:50.858Z",
+  "generated_at": "2026-12-14T15:53:50.474Z",
   "final_tree_mode": true,
   "entry_count": 1301,
   "content_sanitized_count": 168,
   "sanitized_count": 168,
-  "overlaid_or_generated_count": 43,
-  "unchanged_count": 1090,
+  "overlaid_or_generated_count": 45,
+  "unchanged_count": 1088,
   "source_tree_sha256": "CC13708FA18D0C42C5F0ABB2AF7BBA29776E4C77A5A64E04227334440A8066AD",
   "sanitized_target_tree_sha256": "07D18AB3DEDEC4E343D85EED8FECBD8414523BD3BED91E4C3AB211FFA60E81E7",
-  "expected_final_tree_sha256": "8CED7E007801ACB87101C0E5DDD3AE7D64B1F98B3C990B071E1262249701D484",
+  "expected_final_tree_sha256": "A6F58AF9C718D582FBD64797B3CB154D5221E3538637B78134443CCC9AFFA9A7",
   "entries": [
     {
       "component_id": "personal-os",
@@ -812,7 +812,7 @@
       "canonical_sha256": "57DF5CBCDD4E2CC9B76A195A5DC730B50E4E951C067A99233400897D2F44573A",
       "content_type": "text",
       "sanitized_expected_sha256": "57DF5CBCDD4E2CC9B76A195A5DC730B50E4E951C067A99233400897D2F44573A",
-      "final_expected_sha256": "F6EFB5E53B23F402E036A767CE5F0069FF9367C8A589CA7DA27CC70D45D62427",
+      "final_expected_sha256": "0A2760F0BA3D9CB193A7C171E1DEFB694C15F341D002E8603D2F975E336A43F7",
       "reason": "capability adapter source required by tests; runtime configuration remains excluded",
       "sanitized": false,
       "sanitization_actions": [],
@@ -5339,7 +5339,7 @@
       "canonical_sha256": "5471AA18189CD83D9BB42413D7E88B6EE6C7FD1909DE3F12AA887490FF7CE980",
       "content_type": "text",
       "sanitized_expected_sha256": "5471AA18189CD83D9BB42413D7E88B6EE6C7FD1909DE3F12AA887490FF7CE980",
-      "final_expected_sha256": "C71E351E6F8F6C598D4276B96229CCB813714B4B2EA647DEFFC72B323B6327B8",
+      "final_expected_sha256": "D9417F68C572149FF22B8B792D9BB4DB7867ADF52864C9D2634366FEE3670065",
       "reason": "source, test, contract, documentation or required fixture",
       "sanitized": false,
       "sanitization_actions": [],
@@ -5611,11 +5611,11 @@
       "canonical_sha256": "E7EB3EB7C71F823270D85C033AEBB34227CC71527874246D6F66DE7C3460E900",
       "content_type": "text",
       "sanitized_expected_sha256": "E7EB3EB7C71F823270D85C033AEBB34227CC71527874246D6F66DE7C3460E900",
-      "final_expected_sha256": "E7EB3EB7C71F823270D85C033AEBB34227CC71527874246D6F66DE7C3460E900",
+      "final_expected_sha256": "8D3AC4F32BB28116BC7FF555FE03E73ADC0111492E2D2B90E34D3FC3E27E2584",
       "reason": "source, test, contract, documentation or required fixture",
       "sanitized": false,
       "sanitization_actions": [],
-      "final_origin": "unchanged"
+      "final_origin": "overlaid-or-generated"
     },
     {
       "component_id": "cairn",
@@ -9274,11 +9274,11 @@
       "canonical_sha256": "2F0CA52F33F01D1C4CB3BB58D40AE5CFF9A8B058453B7EC2CD84C378A001FC88",
       "content_type": "text",
       "sanitized_expected_sha256": "2F0CA52F33F01D1C4CB3BB58D40AE5CFF9A8B058453B7EC2CD84C378A001FC88",
-      "final_expected_sha256": "2F0CA52F33F01D1C4CB3BB58D40AE5CFF9A8B058453B7EC2CD84C378A001FC88",
+      "final_expected_sha256": "1E0812191CB7984F7FBD10DDED31CF9AE7EB70BF7E28D00C03A93A98F00D3D79",
       "reason": "source, test, contract, documentation or required fixture",
       "sanitized": false,
       "sanitization_actions": [],
-      "final_origin": "unchanged"
+      "final_origin": "overlaid-or-generated"
     },
     {
       "component_id": "cairn",
@@ -10292,7 +10292,7 @@
       "canonical_sha256": "E156E9B3C1EAE934FD12BD6D4EE5502654A041FDB6F123E4E0613DA63A2FAF15",
       "content_type": "text",
       "sanitized_expected_sha256": "E156E9B3C1EAE934FD12BD6D4EE5502654A041FDB6F123E4E0613DA63A2FAF15",
-      "final_expected_sha256": "57A20518EC6C44F6CFEC3812AE91BC00ABEE0FA2CB60C0930D9D043E8D18BD1E",
+      "final_expected_sha256": "6A0225BAF158A90FCD9975432F3223E49B8B6A9E99439F3BD45EEA5DF2DF73C1",
       "reason": "source, test, contract, documentation or required fixture",
       "sanitized": false,
       "sanitization_actions": [],

@@ -43,7 +43,7 @@
       "source_path": "components.json",
       "target_path": "components.json",
       "content_type": "text",
-      "source_sha256": "57A20518EC6C44F6CFEC3812AE91BC00ABEE0FA2CB60C0930D9D043E8D18BD1E"
+      "source_sha256": "6A0225BAF158A90FCD9975432F3223E49B8B6A9E99439F3BD45EEA5DF2DF73C1"
     },
     {
       "source_path": "components.v3.example.json",
@@ -235,19 +235,19 @@
       "source_path": "docs/engineering/SOURCE_LINEAGE.md",
       "target_path": "docs/engineering/SOURCE_LINEAGE.md",
       "content_type": "text",
-      "source_sha256": "1A6E9432CFA26E49634342B00E7696B40E778E5EB4807144FF19981965D84DBE"
+      "source_sha256": "2125A1D43E11430BE105591E766504859E065421315C06BEC9CA7E7190074DC6"
     },
     {
       "source_path": "docs/engineering/source-target-manifest.json",
       "target_path": "docs/engineering/source-target-manifest.json",
       "content_type": "text",
-      "source_sha256": "9F2EC995E3723A4B3ACA9CD1A6959508F1419C40840F35D474C28370C4F9EF23"
+      "source_sha256": "6B92623C1E6BAA23F506B91C1683266D6B2E899CFEAC59665D8468EF2A03CCF6"
     },
     {
       "source_path": "docs/engineering/VERIFICATION_REPORT.md",
       "target_path": "docs/engineering/VERIFICATION_REPORT.md",
       "content_type": "text",
-      "source_sha256": "63447146BFFCE165046684BDD44EA3836B223F69FBBB8E115941241B218E3F2C"
+      "source_sha256": "A472C4F3E337CE4F0DABDFE8DCE0CFC512960BB6128955AA473370FA31AA2363"
     },
     {
       "source_path": "docs/IMPLEMENTATION_MATRIX.md",
