@@ -97,6 +97,28 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(events[0]["kind"], "task_created")
         self.assertIsNone(events[0]["prev_event_id"])
 
+    def test_apply_changeset_blocks_stale_revision(self):
+        stale = {
+            "changeset_id": "cs_stale",
+            "base_revision": 0,
+            "diff": {"added": [self._block("blk_a")], "moved": [], "removed": []},
+            "risk_level": "LOW",
+            "proposed_by": "planner-agent",
+        }
+        advance = {
+            "changeset_id": "cs_adv",
+            "base_revision": 0,
+            "diff": {"added": [self._block("blk_b")], "moved": [], "removed": []},
+            "risk_level": "LOW",
+            "proposed_by": "planner-agent",
+        }
+        self.store.propose_changeset(stale)
+        self.store.propose_changeset(advance)
+        self.store.apply_changeset("cs_adv", decided_by="system")
+        self.assertEqual(self.store.revision(), 1)
+        with self.assertRaises(store_mod.RevisionConflict):
+            self.store.apply_changeset("cs_stale", decided_by="human")
+
 
 if __name__ == "__main__":
     unittest.main()

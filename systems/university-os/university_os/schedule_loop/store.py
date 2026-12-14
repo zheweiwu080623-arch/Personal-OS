@@ -13,6 +13,7 @@ import sqlite3
 from typing import Any
 
 from . import models
+from . import validator as validator_mod
 
 
 class RevisionConflict(RuntimeError):
@@ -375,6 +376,12 @@ class ScheduleLoopStore:
             raise InvalidTransition(
                 f"cannot apply changeset in status {record['status']}"
             )
+        if record["base_revision"] != self.revision():
+            raise RevisionConflict(
+                f"stale changeset {changeset_id}: "
+                f"base_revision={record['base_revision']} "
+                f"!= current_revision={self.revision()}"
+            )
         diff = record["diff"]
         with self._conn:
             for block_id in diff.get("removed", []):
@@ -404,3 +411,46 @@ class ScheduleLoopStore:
             payload={"revision": next_revision},
         )
         return record
+
+    def apply_edited_changeset(
+        self,
+        changeset_id: str,
+        edited_diff: dict,
+        *,
+        decided_by: str,
+        decision_note: str = "",
+    ) -> dict:
+        """Apply a human-edited diff after re-validating it against the CURRENT ledger.
+
+        Returns ``{"ok": True, ...}`` on success, or ``{"ok": False, "errors": [...]}``
+        without mutating ledger state when the edited diff fails deterministic validation.
+        """
+        record = self.get_changeset(changeset_id)
+        if not record:
+            raise KeyError(f"unknown changeset: {changeset_id}")
+        candidate = {**record, "diff": edited_diff}
+        validation = validator_mod.validate_changeset(
+            candidate, self.list_tasks(), self.list_blocks()
+        )
+        if not validation["ok"]:
+            return {
+                "ok": False,
+                "changeset_id": changeset_id,
+                "errors": validation["errors"],
+                "warnings": validation["warnings"],
+            }
+        self.update_changeset(
+            changeset_id,
+            {"diff": edited_diff, "risk_level": validation["risk_level"]},
+        )
+        self.apply_changeset(
+            changeset_id,
+            decided_by=decided_by,
+            decision_note=decision_note,
+        )
+        self.append_event(
+            "edited_approved",
+            actor=decided_by,
+            refs={"changeset_id": changeset_id},
+        )
+        return {"ok": True, "changeset_id": changeset_id}

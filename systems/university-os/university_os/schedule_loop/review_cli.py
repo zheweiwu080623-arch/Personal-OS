@@ -72,11 +72,22 @@ def cmd_approve(args) -> int:
     if not record:
         store.close()
         raise SystemExit(f"unknown changeset: {args.changeset_id}")
-    store.apply_changeset(
-        args.changeset_id,
-        decided_by="human-cli",
-        decision_note=args.note or "approved via review_cli",
-    )
+    try:
+        store.apply_changeset(
+            args.changeset_id,
+            decided_by="human-cli",
+            decision_note=args.note or "approved via review_cli",
+        )
+    except store_mod.RevisionConflict as exc:
+        store.append_event(
+            "approval_requested",
+            actor="human-cli",
+            refs={"changeset_id": args.changeset_id},
+            payload={"stale_approval": True, "detail": str(exc)},
+        )
+        print(json.dumps({"ok": False, "error": "stale approval", "detail": str(exc)}))
+        store.close()
+        return 1
     store.append_event(
         "approved", "human-cli", refs={"changeset_id": args.changeset_id}
     )

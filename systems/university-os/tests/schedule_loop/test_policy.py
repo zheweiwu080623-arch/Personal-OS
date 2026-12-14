@@ -79,6 +79,33 @@ class PolicyTests(unittest.TestCase):
         events = self.store.list_events(limit=5)
         self.assertEqual(events[0]["kind"], "approval_requested")
 
+    def test_low_verdict_is_revalidated_before_auto_apply(self):
+        changeset = self._changeset(
+            [
+                {
+                    "block_id": "blk_new",
+                    "start_time": "2026-12-13T14:00:00+08:00",
+                    "end_time": "2026-12-13T15:00:00+08:00",
+                    "is_human_locked": False,
+                }
+            ]
+        )
+        self.store.propose_changeset(changeset)
+        stale_validation = validator.validate_changeset(changeset, [], [])
+        self.assertEqual(stale_validation["risk_level"], "LOW")
+        # State changes after the proposal: a human locks the overlapping slot.
+        self.store.put_block(
+            {
+                "block_id": "locked",
+                "start_time": "2026-12-13T14:00:00+08:00",
+                "end_time": "2026-12-13T15:00:00+08:00",
+                "is_human_locked": True,
+            }
+        )
+        result = policy.apply_or_hold(self.store, changeset, stale_validation)
+        self.assertTrue(result["held"])
+        self.assertEqual(self.store.get_changeset("cs_1")["status"], "AwaitingApproval")
+
 
 if __name__ == "__main__":
     unittest.main()

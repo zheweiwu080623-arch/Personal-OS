@@ -205,6 +205,7 @@ def consume_decisions(store, inbox: pathlib.Path) -> int:
         return 0
     applied = 0
     for file in sorted(inbox.glob("*.json")):
+        payload = {}
         try:
             payload = json.loads(file.read_text(encoding="utf-8"))
             decision = payload.get("decision")
@@ -221,6 +222,16 @@ def consume_decisions(store, inbox: pathlib.Path) -> int:
                 continue
             applied += 1
             file.unlink()
+        except store_mod.RevisionConflict as exc:
+            # A stale approval must not overwrite newer ledger state.  Keep the
+            # decision file for re-evaluation and record the conflict explicitly.
+            store.append_event(
+                "approval_requested",
+                actor="runner",
+                refs={"changeset_id": payload.get("changeset_id")},
+                payload={"stale_approval": True, "detail": str(exc)},
+            )
+            continue
         except (OSError, KeyError, json.JSONDecodeError):
             continue
     return applied

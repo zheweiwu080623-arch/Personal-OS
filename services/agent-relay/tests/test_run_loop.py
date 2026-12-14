@@ -175,6 +175,64 @@ class RunLoopDecisionTests(unittest.TestCase):
         self.assertEqual(self.store.list_blocks(), [])
         self.assertEqual(list(inbox.glob("*.json")), [])
 
+    def test_consume_decisions_keeps_file_on_stale_approval(self):
+        stale = {
+            "changeset_id": "cs_stale",
+            "base_revision": 0,
+            "diff": {
+                "added": [
+                    {
+                        "block_id": "blk_a",
+                        "start_time": "2026-12-13T14:00:00+08:00",
+                        "end_time": "2026-12-13T15:00:00+08:00",
+                        "is_human_locked": False,
+                    }
+                ],
+                "moved": [],
+                "removed": [],
+            },
+            "risk_level": "LOW",
+            "proposed_by": "planner-agent",
+        }
+        advance = {
+            "changeset_id": "cs_adv",
+            "base_revision": 0,
+            "diff": {
+                "added": [
+                    {
+                        "block_id": "blk_b",
+                        "start_time": "2026-12-13T16:00:00+08:00",
+                        "end_time": "2026-12-13T17:00:00+08:00",
+                        "is_human_locked": False,
+                    }
+                ],
+                "moved": [],
+                "removed": [],
+            },
+            "risk_level": "LOW",
+            "proposed_by": "planner-agent",
+        }
+        self.store.propose_changeset(stale)
+        self.store.propose_changeset(advance)
+        self.store.apply_changeset("cs_adv", decided_by="system")
+        inbox = pathlib.Path(self.tmp.name) / "decision-inbox"
+        inbox.mkdir()
+        decision_file = inbox / "approve-stale.json"
+        decision_file.write_text(
+            json.dumps({"decision": "approve", "changeset_id": "cs_stale"}),
+            encoding="utf-8",
+        )
+        consumed = consume_decisions(self.store, inbox)
+        self.assertEqual(consumed, 0)
+        self.assertTrue(decision_file.exists())
+        self.assertTrue(
+            any(
+                event.get("kind") == "approval_requested"
+                and event.get("payload", {}).get("stale_approval")
+                for event in self.store.list_events(limit=100)
+            )
+        )
+
     def test_cursor_and_main_are_crash_safe_and_idempotent(self):
         intake_path = pathlib.Path(self.tmp.name) / "intake.jsonl"
         intake_mod.append_line(
