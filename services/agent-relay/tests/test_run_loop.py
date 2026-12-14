@@ -103,6 +103,20 @@ class RunLoopOfflineTests(unittest.TestCase):
         self.assertEqual(len(self.store.list_tasks()), 1)
         self.assertEqual(len(self.store.list_blocks()), 1)
 
+    def test_offline_split_multi_splits_on_newlines(self):
+        line = {
+            "schema": "personal-os.schedule-loop.intake.v1",
+            "id": "it_multi",
+            "ts": FIXED_NOW,
+            "source": "test",
+            "text": "第一件事\n第二件事",
+            "split_multi": True,
+        }
+        result = process_line(self.store, offline_router(), line, offline=True)
+        self.assertFalse(result["duplicate"])
+        self.assertEqual(len(self.store.list_tasks()), 2)
+        self.assertEqual(len(self.store.list_blocks()), 2)
+
     def test_human_locked_conflict_is_held_and_replay_does_not_re_request(self):
         self.store.put_block(
             {

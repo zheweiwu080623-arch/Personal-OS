@@ -9,6 +9,7 @@ deterministic fallbacks; live mode calls the configured model providers.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import hashlib
 import json
 import os
@@ -36,6 +37,10 @@ from .completion import (
 from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
 from .roles import IngestAgent, PlannerAgent
+
+
+def utc_now_iso() -> str:
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
 
 def read_cursor(path: pathlib.Path) -> int:
@@ -74,16 +79,24 @@ def read_lines(path: pathlib.Path, offset: int) -> tuple[list[tuple[int, dict]],
     return lines, position
 
 
-def ingest_offline(text: str) -> list[dict]:
-    """Deterministic offline fallback: one task per intake line."""
+def ingest_offline(text: str, *, split_multi: bool = False) -> list[dict]:
+    """Deterministic offline fallback: one task per intake line.
+
+    With ``split_multi`` the line is split on explicit newlines only (never on
+    punctuation), giving one task per line.  Default stays one task per line.
+    """
+    chunks = [text]
+    if split_multi:
+        chunks = [chunk.strip() for chunk in str(text).splitlines() if chunk.strip()]
     return [
         {
-            "title": text[:80].strip() or "untitled intake",
+            "title": (chunk or "untitled intake")[:80].strip() or "untitled intake",
             "deadline": None,
             "estimated_minutes": 30,
             "priority": "MEDIUM",
-            "source_index": 0,
+            "source_index": index,
         }
+        for index, chunk in enumerate(chunks)
     ]
 
 
@@ -91,7 +104,8 @@ def _intake_source_id(intake_id: str) -> str:
     return f"ingest:{intake_id}"
 
 
-def process_line(store, router, line, *, offline: bool) -> dict:
+def process_line(store, router, line, *, offline: bool, now=None, tz: str = "+08:00") -> dict:
+    now_fn = now or utc_now_iso
     text = str(line.get("text") or "").strip()
     intake_id = line.get("id") or hashlib.sha256(text.encode("utf-8")).hexdigest()
     source_id = _intake_source_id(intake_id)
@@ -104,14 +118,14 @@ def process_line(store, router, line, *, offline: bool) -> dict:
     specs = []
     fallback_used = True
     if offline:
-        specs = ingest_offline(text)
+        specs = ingest_offline(text, split_multi=bool(line.get("split_multi")))
     else:
-        ingest = IngestAgent(router.for_role("ingest"))
+        ingest = IngestAgent(router.for_role("ingest"), now=now_fn, tz=tz)
         result = ingest.ingest([text])
         specs = result.get("tasks") or []
         fallback_used = not specs
         if not specs:
-            specs = ingest_offline(text)
+            specs = ingest_offline(text, split_multi=bool(line.get("split_multi")))
     if not specs:
         return {"task_id": None, "changeset_id": None, "duplicate": False, "reason": "no-tasks"}
 
@@ -139,10 +153,10 @@ def process_line(store, router, line, *, offline: bool) -> dict:
         )
         new_task_ids.append(task_id)
 
-    planner = PlannerAgent(router.for_role("planner"))
+    planner = PlannerAgent(router.for_role("planner"), now=now_fn, tz=tz)
     plan = planner.plan(store.list_tasks(), store.list_blocks()) if not offline else {"diff": {"added": [], "moved": [], "removed": []}}
     if offline or plan.get("fallback_used") or not plan["diff"].get("added"):
-        plan = planner.deterministic_fallback(store.list_tasks(), store.list_blocks())
+        plan = planner.deterministic_fallback(store.list_tasks(), store.list_blocks(), now=now_fn())
     diff = plan["diff"]
     if not (diff.get("added") or diff.get("moved") or diff.get("removed")):
         return {

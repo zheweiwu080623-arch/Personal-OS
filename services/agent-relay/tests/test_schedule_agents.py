@@ -13,7 +13,12 @@ from university_os.schedule_loop import store as store_mod
 from university_os.schedule_loop import validator as validator_mod
 
 from schedule_agents.providers import FakeProvider, ProviderRouter
-from schedule_agents.roles import CriticAgent, IngestAgent, PlannerAgent
+from schedule_agents.roles import (
+    CriticAgent,
+    IngestAgent,
+    PlannerAgent,
+    normalize_deadline,
+)
 from schedule_agents.workflow import ScheduleLoopWorkflow
 
 
@@ -190,6 +195,31 @@ class WorkflowTests(unittest.TestCase):
         self.workflow.rollback(snapshot["snapshot_id"])
         self.assertEqual(self.workflow.state(), "ROLLED_BACK")
         self.assertEqual(len(self.store.list_blocks()), 0)
+
+
+class DeadlineNormalizationTests(unittest.TestCase):
+    def test_full_iso_kept_verbatim(self):
+        value = "2026-12-20T09:00:00+08:00"
+        self.assertEqual(normalize_deadline(value, "2026-12-13T02:00:00+00:00"), value)
+
+    def test_month_day_gets_current_year(self):
+        result = normalize_deadline("12-20 09:00", "2026-12-13T02:00:00+00:00")
+        self.assertIn("2026-12-20", result)
+
+    def test_past_month_day_rolls_to_next_year(self):
+        result = normalize_deadline("12-01 09:00", "2026-12-13T02:00:00+00:00")
+        self.assertIn("2027-12-01", result)
+
+    def test_planner_fallback_uses_injected_now(self):
+        provider = FakeProvider({})
+        agent = PlannerAgent(provider, now=lambda: "2026-12-12T10:00:00+00:00")
+        plan = agent.deterministic_fallback(
+            [{"task_id": "task_new", "estimated_minutes": 45}],
+            [],
+            now="2026-12-12T10:00:00+00:00",
+        )
+        block = plan["diff"]["added"][0]
+        self.assertEqual(block["start_time"], "2026-12-12T11:00:00+00:00")
 
 
 if __name__ == "__main__":

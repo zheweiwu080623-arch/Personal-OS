@@ -63,16 +63,93 @@ def normalize_title(value: str) -> str:
     return re.sub(r"\s+", " ", (value or "").strip().lower())
 
 
+def parse_tz_offset(tz: str) -> dt.tzinfo:
+    text = str(tz or "+08:00").strip()
+    sign = 1
+    if text.startswith("-"):
+        sign = -1
+        text = text[1:]
+    elif text.startswith("+"):
+        text = text[1:]
+    hours_text, _, minutes_text = text.partition(":")
+    return dt.timezone(sign * dt.timedelta(hours=int(hours_text or 0), minutes=int(minutes_text or 0)))
+
+
+def normalize_deadline(value, now, tz: str = "+08:00"):
+    """Fill in a missing year for month/day deadlines.
+
+    A full ISO timestamp that already contains a year is returned unchanged;
+    a month/day value uses the current year (or the next year when the current
+    occurrence has already passed).  Unparseable values are left untouched.
+    """
+    if not value:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    if re.search(r"\b(19|20)\d{2}\b", text):
+        return value
+    now_dt = parse_iso(now) if isinstance(now, str) else now()
+    if now_dt is None:
+        now_dt = dt.datetime.now(dt.timezone.utc)
+    offset = parse_tz_offset(tz)
+    month_day = re.match(
+        r"^(\d{1,2})[月\-/](\d{1,2})日?(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$",
+        text,
+    )
+    if month_day:
+        month, day = int(month_day.group(1)), int(month_day.group(2))
+        hour = int(month_day.group(3) or 0)
+        minute = int(month_day.group(4) or 0)
+        second = int(month_day.group(5) or 0)
+        candidate = None
+        for year in (now_dt.year, now_dt.year + 1):
+            try:
+                candidate = dt.datetime(year, month, day, hour, minute, second, tzinfo=offset)
+            except ValueError:
+                continue
+            if candidate >= now_dt - dt.timedelta(hours=12):
+                break
+        if candidate:
+            return candidate.isoformat(timespec="seconds")
+        return value
+    parsed = parse_iso(text)
+    if parsed is None:
+        return value
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=offset)
+    try:
+        candidate = parsed.replace(year=now_dt.year)
+    except ValueError:
+        candidate = parsed.replace(year=now_dt.year, month=2, day=28)
+    if candidate < now_dt - dt.timedelta(hours=12):
+        try:
+            candidate = candidate.replace(year=now_dt.year + 1)
+        except ValueError:
+            candidate = candidate.replace(year=now_dt.year + 1, month=2, day=28)
+    return candidate.isoformat(timespec="seconds")
+
+
 class IngestAgent:
     name = "ingest-agent"
 
-    def __init__(self, provider: ModelProvider, *, now=None):
+    def __init__(self, provider: ModelProvider, *, now=None, tz: str = "+08:00"):
         self.provider = provider
         self.now = now or (lambda: dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
+        self.tz = tz
 
     def ingest(self, raw_texts: list[str]) -> dict:
+        now_text = self.now()
+        now_dt = parse_iso(now_text)
+        year = now_dt.year if now_dt else dt.datetime.now(dt.timezone.utc).year
         prompt = (
             "Extract standardized study/schedule tasks from the notices below. "
+            f"Current local time: {now_text} ({self.tz}); current year: {year}. "
+            "Split each distinct todo item into its own task with its own "
+            "source_index; never merge separate items into one task. "
+            "For a deadline, if the source text does not state a year, use the "
+            f"current year ({year}), or the next year when that date has already "
+            "passed this year; never invent a past year. "
             "Return a JSON array of objects with exactly these fields: "
             "title (string), deadline (ISO-8601 with timezone or null), "
             "estimated_minutes (integer), priority (LOW|MEDIUM|HIGH), "
@@ -97,7 +174,7 @@ class IngestAgent:
                 tasks.append(
                     {
                         "title": str(item["title"]).strip(),
-                        "deadline": item.get("deadline"),
+                        "deadline": normalize_deadline(item.get("deadline"), now_text, self.tz),
                         "estimated_minutes": int(item.get("estimated_minutes") or 0),
                         "priority": item.get("priority", "MEDIUM"),
                         "source_ref": {
@@ -113,10 +190,13 @@ class IngestAgent:
 class PlannerAgent:
     name = "planner-agent"
 
-    def __init__(self, provider: ModelProvider):
+    def __init__(self, provider: ModelProvider, *, now=None, tz: str = "+08:00"):
         self.provider = provider
+        self.now = now or (lambda: dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
+        self.tz = tz
 
     def plan(self, tasks: list[dict], blocks: list[dict], *, now=None) -> dict:
+        now_text = now or self.now()
         prompt = (
             "You are a local replanning scheduler. Given current schedule blocks "
             "(do NOT move or delete any of them) and pending tasks, propose ONLY "
@@ -126,6 +206,7 @@ class PlannerAgent:
             '"removed":[], "reasons":[{"title","evidence_refs"}]} . '
             "Block fields: block_id, task_id, start_time, end_time (ISO with "
             "timezone), is_human_locked(false), source(agent), status(Planned).\n\n"
+            f"Current local time: {now_text} ({self.tz}).\n"
             f"tasks={json.dumps(tasks, ensure_ascii=False)}\n"
             f"blocks={json.dumps(blocks, ensure_ascii=False)}"
         )
@@ -143,8 +224,9 @@ class PlannerAgent:
             reasons = [r for r in (parsed.get("reasons") or []) if isinstance(r, dict)]
         return {"diff": diff, "reasons": reasons, "fallback_used": not parsed}
 
-    def deterministic_fallback(self, tasks: list[dict], blocks: list[dict]) -> dict:
+    def deterministic_fallback(self, tasks: list[dict], blocks: list[dict], *, now=None) -> dict:
         """First-fit additions only; existing blocks are never touched."""
+        now_dt = parse_iso(now or self.now()) or dt.datetime.now(dt.timezone.utc)
         scheduled = {block.get("task_id") for block in blocks if block.get("task_id")}
         pending = [
             task
@@ -159,7 +241,7 @@ class PlannerAgent:
             if end and (occupied_end is None or end > occupied_end):
                 occupied_end = end
         base = occupied_end + dt.timedelta(minutes=10) if occupied_end else (
-            dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)
+            now_dt + dt.timedelta(hours=1)
         )
         cursor = None
         for task in pending:
