@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { createScheduleLoopRoutes } from '../lib/routes/schedule-loop.mjs';
 import { createCollabConfigRoutes } from '../lib/routes/collab-config.mjs';
@@ -324,6 +325,125 @@ test('collab-config GET/POST roundtrip whitelists unknown fields', async () => {
     assert.equal(saved.policy.auto_apply_risk, 'HIGH');
     assert.equal('secret_key' in saved, false);
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+
+async function waitForResponse(responses, timeoutMs = 20000) {
+  const started = Date.now();
+  while (responses.length === 0) {
+    if (Date.now() - started > timeoutMs) throw new Error('timed out waiting for route response');
+    await new Promise((resolveWait) => setTimeout(resolveWait, 25));
+  }
+  return responses[0];
+}
+
+test('trace endpoint derives latest runs and filters by run id', async () => {
+  const h = harness();
+  try {
+    const tracePath = join(h.root, 'runs_trace.json');
+    process.env.SCHEDULE_LOOP_RUNS_TRACE_PATH = tracePath;
+    writeFileSync(tracePath, JSON.stringify({
+      schema: 'personal-os.collab.run-trace.v1',
+      generated_at: '2026-12-14T10:00:00+00:00',
+      runs: [
+        { run_id: 'it_trace_1', idempotency_key: 'it_trace_1', task_type: 'research', total_ms: 42, stages: [] },
+        { run_id: 'it_trace_2', idempotency_key: 'it_trace_2', task_type: 'schedule', total_ms: 7, stages: [] },
+      ],
+    }));
+    await h.routes.handle({ method: 'GET' }, {}, new URL('http://x/api/schedule-loop/trace'));
+    assert.equal(h.responses[0].status, 200);
+    assert.equal(h.responses[0].payload.ok, true);
+    assert.equal(h.responses[0].payload.runs.length, 2);
+    await h.routes.handle({ method: 'GET' }, {}, new URL('http://x/api/schedule-loop/trace?run=it_trace_1'));
+    const filtered = h.responses[h.responses.length - 1].payload;
+    assert.equal(filtered.runs.length, 1);
+    assert.equal(filtered.runs[0].task_type, 'research');
+  } finally {
+    delete process.env.SCHEDULE_LOOP_RUNS_TRACE_PATH;
+    h.cleanup();
+  }
+});
+
+test('envelope intake accepts research task_type and returns run_id', async () => {
+  const h = harness();
+  try {
+    const intakePath = join(h.root, 'intake.jsonl');
+    process.env.SCHEDULE_LOOP_INTAKE_PATH = intakePath;
+    const routes = createScheduleLoopRoutes({
+      dataDir: h.dataDir,
+      sendJson: (res, status, payload) => { h.responses.push({ status, payload }); return null; },
+      sendError: (res, status, message) => { h.responses.push({ status, payload: { ok: false, error: message } }); return null; },
+      readBody: async () => ({
+        task_type: 'research',
+        idempotency_key: 'it_research_route_1',
+        objective: '调研检索增强生成',
+      }),
+    });
+    await routes.handle({ method: 'POST' }, {}, new URL('http://x/api/schedule-loop/envelope'));
+    const sent = h.responses[h.responses.length - 1];
+    assert.equal(sent.status, 200);
+    assert.equal(sent.payload.ok, true);
+    assert.equal(sent.payload.run_id, 'it_research_route_1');
+    assert.equal(sent.payload.task_type, 'research');
+    const row = JSON.parse(readFileSync(intakePath, 'utf8').trim());
+    assert.equal(row.task_type, 'research');
+    assert.equal(row.id, 'it_research_route_1');
+  } finally {
+    delete process.env.SCHEDULE_LOOP_INTAKE_PATH;
+    h.cleanup();
+  }
+});
+
+test('smoke endpoint runs the isolated offline self-check', async () => {
+  const h = harness();
+  try {
+    process.env.SCHEDULE_LOOP_SMOKE_SCRIPT = join(repoRoot, 'scripts', 'smoke-collab-loop.py');
+    process.env.SCHEDULE_LOOP_PYTHON = process.env.SCHEDULE_LOOP_PYTHON || 'python';
+    h.routes.handle({ method: 'POST' }, {}, new URL('http://x/api/schedule-loop/smoke'));
+    const sent = await waitForResponse(h.responses, 60000);
+    assert.equal(sent.status, 200);
+    assert.equal(sent.payload.ok, true, JSON.stringify(sent.payload));
+    assert.equal(sent.payload.stages.length, 5);
+    assert.ok(sent.payload.stages.every((stage) => stage.ok));
+  } finally {
+    delete process.env.SCHEDULE_LOOP_SMOKE_SCRIPT;
+    h.cleanup();
+  }
+});
+
+test('collab-config test endpoint probes roles without leaking secrets', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'cairn-collab-test-'));
+  try {
+    const dataDir = join(root, 'data');
+    mkdirSync(dataDir, { recursive: true });
+    const fakeProbe = join(root, 'fake-probe.py');
+    writeFileSync(fakeProbe, [
+      'import json',
+      'print(json.dumps({"ok": True, "roles": [{"role": "researcher", "provider": "deepseek", "ok": True, "format_ok": True, "latency_ms": 1}]}))',
+      '',
+    ].join('\n'));
+    process.env.COLLAB_CONFIG_TEST_SCRIPT = fakeProbe;
+    process.env.SCHEDULE_LOOP_PYTHON = process.env.SCHEDULE_LOOP_PYTHON || 'python';
+    const responses = [];
+    const routes = createCollabConfigRoutes({
+      dataDir,
+      sendJson: (res, status, payload) => { responses.push({ status, payload }); return null; },
+      sendError: (res, status, message) => { responses.push({ status, payload: { ok: false, error: message } }); return null; },
+      readBody: async () => ({}),
+    });
+    routes.handle({ method: 'POST' }, {}, new URL('http://x/api/collab-config/test'));
+    const sent = await waitForResponse(responses, 30000);
+    assert.equal(sent.status, 200);
+    assert.equal(sent.payload.ok, true, JSON.stringify(sent.payload));
+    assert.equal(sent.payload.roles[0].role, 'researcher');
+    const body = JSON.stringify(sent.payload).toLowerCase();
+    assert.equal(body.includes('api_key'), false);
+    assert.equal(body.includes('secret'), false);
+  } finally {
+    delete process.env.COLLAB_CONFIG_TEST_SCRIPT;
     rmSync(root, { recursive: true, force: true });
   }
 });

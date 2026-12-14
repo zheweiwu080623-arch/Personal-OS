@@ -6,7 +6,7 @@
   "required": ["schema", "task_type", "source", "objective", "idempotency_key"],
   "properties": {
     "schema": { "const": "personal-os.task-envelope.v1" },
-    "task_type": { "enum": ["schedule", "code", "document", "video"] },
+    "task_type": { "enum": ["schedule", "research", "code", "document", "video"] },
     "source": { "type": "string" },
     "objective": { "type": "string" },
     "context_refs": { "type": "array", "items": { "type": "string" } },

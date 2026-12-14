@@ -1,0 +1,194 @@
+{
+  "schema": "personal-os.collab-framework.eval-fixtures.v1",
+  "note": "Synthetic, sanitized fixtures for the dual-scenario collaboration evaluation. No personal data.",
+  "today": [
+    {
+      "id": "today_01_normal_multi_task",
+      "kind": "normal-multi-task",
+      "now": "2026-12-14T10:00:00+08:00",
+      "text": "今日待办：整理机器学习笔记；完成概率论作业；预约图书馆研讨间。",
+      "scripted_tasks": [
+        {
+          "title": "整理机器学习笔记",
+          "deadline": null,
+          "estimated_minutes": 40,
+          "priority": "MEDIUM",
+          "source_index": 0
+        },
+        {
+          "title": "完成概率论作业",
+          "deadline": null,
+          "estimated_minutes": 50,
+          "priority": "HIGH",
+          "source_index": 0
+        },
+        {
+          "title": "预约图书馆研讨间",
+          "deadline": null,
+          "estimated_minutes": 30,
+          "priority": "LOW",
+          "source_index": 0
+        }
+      ],
+      "expected_tasks": 3,
+      "expected_deadlines": [],
+      "expect_held": false
+    },
+    {
+      "id": "today_02_no_year_deadline",
+      "kind": "time-anchor-normalize",
+      "now": "2026-12-14T10:00:00+08:00",
+      "text": "课程通知：12月16日 23:59 前提交数据结构实验报告。",
+      "scripted_tasks": [
+        {
+          "title": "数据结构实验报告",
+          "deadline": "12月16日 23:59",
+          "estimated_minutes": 90,
+          "priority": "HIGH",
+          "source_index": 0
+        }
+      ],
+      "expected_tasks": 1,
+      "expected_deadlines": ["2026-12-16T23:59:00+08:00"],
+      "expect_held": false
+    },
+    {
+      "id": "today_03_full_iso_deadline",
+      "kind": "time-anchor-iso",
+      "now": "2026-12-14T10:00:00+08:00",
+      "text": "课程通知：线性代数作业需在 2026-12-18T18:00:00+08:00 前提交。",
+      "scripted_tasks": [
+        {
+          "title": "线性代数作业",
+          "deadline": "2026-12-18T18:00:00+08:00",
+          "estimated_minutes": 60,
+          "priority": "MEDIUM",
+          "source_index": 0
+        }
+      ],
+      "expected_tasks": 1,
+      "expected_deadlines": ["2026-12-18T18:00:00+08:00"],
+      "expect_held": false
+    },
+    {
+      "id": "today_04_ddl_conflict_hold",
+      "kind": "ddl-conflict-hold",
+      "now": "2026-12-14T10:00:00+08:00",
+      "text": "紧急插单：今天 11:30 前提交实验报告初稿。",
+      "scripted_tasks": [
+        {
+          "title": "实验报告初稿",
+          "deadline": "2026-12-14T11:30:00+08:00",
+          "estimated_minutes": 60,
+          "priority": "HIGH",
+          "source_index": 0
+        }
+      ],
+      "expected_tasks": 1,
+      "expected_deadlines": ["2026-12-14T11:30:00+08:00"],
+      "expect_held": true
+    },
+    {
+      "id": "today_05_human_locked_preserved",
+      "kind": "human-locked-preserved",
+      "now": "2026-12-14T10:00:00+08:00",
+      "text": "新增待办：复习英语听力第 4 单元。",
+      "pre_blocks": [
+        {
+          "block_id": "blk_human_locked",
+          "task_id": null,
+          "start_time": "2026-12-14T11:00:00+08:00",
+          "end_time": "2026-12-14T12:00:00+08:00",
+          "is_human_locked": true,
+          "source": "human",
+          "status": "Planned"
+        }
+      ],
+      "scripted_tasks": [
+        {
+          "title": "复习英语听力第 4 单元",
+          "deadline": null,
+          "estimated_minutes": 45,
+          "priority": "MEDIUM",
+          "source_index": 0
+        }
+      ],
+      "expected_tasks": 1,
+      "expected_deadlines": [],
+      "expect_held": false,
+      "expect_locked_block_unchanged": true
+    }
+  ],
+  "research": [
+    {
+      "id": "research_01_rag_survey",
+      "kind": "normal-research",
+      "now": "2026-12-14T10:00:00+08:00",
+      "objective": "调研检索增强生成（RAG）在个人知识库中的应用；对比三种向量检索方案；整理论文阅读清单",
+      "context_refs": ["note:literature-review"],
+      "constraints": ["不编造引用", "只使用公开资料"],
+      "expected_subtasks": 3,
+      "expected_blocks": 3,
+      "expect_held": false,
+      "scripted_research": {
+        "title": "RAG 个人知识库调研",
+        "subtasks": [
+          {
+            "title": "梳理 RAG 核心流程",
+            "goal": "总结检索、重排与生成三段流程",
+            "estimated_minutes": 45
+          },
+          {
+            "title": "对比三种向量检索方案",
+            "goal": "列出召回率与成本的差异",
+            "estimated_minutes": 45
+          },
+          {
+            "title": "整理论文阅读清单",
+            "goal": "列出待读论文与阅读顺序",
+            "estimated_minutes": 30
+          }
+        ],
+        "draft_text": "# RAG 个人知识库调研\n- 核心流程\n- 向量检索方案对比\n- 论文阅读清单",
+        "estimated_minutes": 120
+      },
+      "scripted_critic": {
+        "verdict": "OnTrack",
+        "findings": []
+      }
+    },
+    {
+      "id": "research_02_tight_deadline_hold",
+      "kind": "ddl-conflict-hold",
+      "now": "2026-12-14T10:00:00+08:00",
+      "objective": "调研高效记忆系统；设计两周阅读计划",
+      "context_refs": [],
+      "constraints": ["一周内完成初稿"],
+      "payload": {"deadline": "2026-12-14T10:00:00+08:00"},
+      "expected_subtasks": 2,
+      "expected_blocks": 2,
+      "expect_held": true,
+      "scripted_research": {
+        "title": "高效记忆系统调研",
+        "subtasks": [
+          {
+            "title": "整理间隔重复研究脉络",
+            "goal": "梳理关键结论",
+            "estimated_minutes": 40
+          },
+          {
+            "title": "设计两周阅读计划",
+            "goal": "给出可执行阅读清单",
+            "estimated_minutes": 50
+          }
+        ],
+        "draft_text": "# 高效记忆系统调研\n- 研究脉络\n- 两周阅读计划",
+        "estimated_minutes": 90
+      },
+      "scripted_critic": {
+        "verdict": "NeedsRevision",
+        "findings": [{"issue": "补充遗忘曲线证据", "severity": "MEDIUM"}]
+      }
+    }
+  ]
+}

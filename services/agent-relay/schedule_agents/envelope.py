@@ -12,7 +12,7 @@ import dataclasses
 import hashlib
 
 ENVELOPE_SCHEMA = "personal-os.task-envelope.v1"
-TASK_TYPES = ("schedule", "code", "document", "video")
+TASK_TYPES = ("schedule", "research", "code", "document", "video")
 
 
 @dataclasses.dataclass
@@ -52,4 +52,28 @@ class TaskEnvelope:
             idempotency_key=key,
             requested_capabilities=["schedule-loop"],
             payload={"intake_id": key},
+        )
+
+    @classmethod
+    def from_intake_line(cls, line: dict, *, source: str = "cairn") -> "TaskEnvelope":
+        """Build an envelope that honours the intake line's ``task_type``.
+
+        Schedule lines keep the exact legacy shape; other registered task
+        types (currently ``research``) are routed by the dispatcher.
+        """
+        task_type = str(line.get("task_type") or "schedule").strip() or "schedule"
+        if task_type == "schedule":
+            return cls.from_schedule_intake(line, source=source)
+        text = str(line.get("text") or "").strip()
+        key = line.get("id") or ("it_" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:24])
+        payload = {"intake_id": key}
+        if isinstance(line.get("payload"), dict):
+            payload.update(line["payload"])
+        return cls(
+            task_type=task_type,
+            source=source,
+            objective=text,
+            idempotency_key=key,
+            requested_capabilities=[task_type],
+            payload=payload,
         )

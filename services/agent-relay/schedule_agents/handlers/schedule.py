@@ -37,6 +37,7 @@ class ScheduleTaskHandler:
         return HandlerResult(
             ok=bool(result.get("task_id")) and not result.get("duplicate", True),
             task_type=self.name,
+            task_id=result.get("task_id"),
             changeset_ids=[changeset_id] if changeset_id else [],
             held=bool(result.get("held")),
             reason=result.get("reason", ""),

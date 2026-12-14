@@ -34,6 +34,7 @@ from .completion import (
 from .collab_config import ConfigWatcher, build_router
 from .envelope import TaskEnvelope
 from .handlers import TaskDispatcher, TaskHandlerRegistry
+from .handlers.research import ResearchTaskHandler
 from .handlers.schedule import ScheduleTaskHandler
 from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
@@ -176,6 +177,7 @@ def main(argv=None) -> int:
     workflow = ScheduleLoopWorkflow(store, router)
     registry = TaskHandlerRegistry()
     registry.register(ScheduleTaskHandler(), ["schedule"])
+    registry.register(ResearchTaskHandler(), ["research"])
     dispatcher = TaskDispatcher(registry)
     trace = TraceRecorder()
     processed = 0
@@ -188,27 +190,52 @@ def main(argv=None) -> int:
         entries, next_offset = read_lines(intake, offset)
         for position, line in entries:
             start_ms = time.time()
-            task_type = line.get("task_type", "schedule")
+            task_type = str(line.get("task_type") or "schedule").strip() or "schedule"
+            handlers_enabled = config.get("handlers") or {}
             if task_type == "schedule":
                 result = workflow.process_intake_line(line, offline=args.mode == "offline")
-            else:
-                dispatched = dispatcher.dispatch(
-                    TaskEnvelope.from_schedule_intake(line),
-                    {
-                        "store": store,
-                        "router": router,
-                        "offline": args.mode == "offline",
-                        "ts": line.get("ts", ""),
-                    },
-                )
+            elif handlers_enabled.get(task_type, True) is False:
                 result = {
                     "task_id": None,
                     "changeset_id": None,
                     "duplicate": False,
-                    "reason": dispatched.reason,
-                    "unsupported": dispatched.unsupported,
-                    "held": dispatched.held,
+                    "reason": f"handler-disabled:{task_type}",
+                    "unsupported": True,
+                    "held": False,
                 }
+            else:
+                try:
+                    envelope = TaskEnvelope.from_intake_line(line)
+                except ValueError as exc:
+                    envelope = None
+                    result = {
+                        "task_id": None,
+                        "changeset_id": None,
+                        "duplicate": False,
+                        "reason": f"unsupported-task-type: {exc}",
+                        "unsupported": True,
+                        "held": False,
+                    }
+                if envelope is not None:
+                    dispatched = dispatcher.dispatch(
+                        envelope,
+                        {
+                            "store": store,
+                            "router": router,
+                            "offline": args.mode == "offline",
+                            "ts": line.get("ts", ""),
+                            "tz": "+08:00",
+                            "writeback_dir": args.writeback_dir or None,
+                        },
+                    )
+                    result = {
+                        "task_id": dispatched.task_id,
+                        "changeset_id": dispatched.changeset_ids[0] if dispatched.changeset_ids else None,
+                        "duplicate": dispatched.reason == "already-processed",
+                        "reason": dispatched.reason,
+                        "unsupported": dispatched.unsupported,
+                        "held": dispatched.held,
+                    }
             total_ms = int((time.time() - start_ms) * 1000)
             risk_level = None
             if result.get("changeset_id"):

@@ -229,11 +229,13 @@ class ScheduleLoopWorkflow:
         if not specs:
             return {"task_id": None, "changeset_id": None, "duplicate": False, "reason": "no-tasks"}
 
-        first_task_id = deterministic_task_id(f"{intake_id}:{specs[0].get('source_index', 0)}")
+        first_task_id = deterministic_task_id(f"{intake_id}:0")
         preexisting_ids = {task["task_id"] for task in existing_tasks}
         new_task_ids = []
-        for spec in specs:
-            task_id = deterministic_task_id(f"{intake_id}:{spec.get('source_index', 0)}")
+        # Use the spec's ordinal inside this intake so multiple tasks extracted
+        # from one notice never collide on a shared source_index (0).
+        for position, spec in enumerate(specs):
+            task_id = deterministic_task_id(f"{intake_id}:{position}")
             if task_id in preexisting_ids or self.store.get_task(task_id):
                 continue
             self.store.create_task(

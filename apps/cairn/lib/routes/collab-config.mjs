@@ -8,8 +8,8 @@
 //   2) 只接受白名单字段，未知键一律丢弃；API Key 只引用槽位名，不存明文；
 //   3) Agent Relay 侧按 mtime 热读取，无需重启服务。
 
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { execFile } from 'node:child_process';
 
 const CONFIG_SCHEMA = 'personal-os.collab-config.v1';
@@ -82,7 +82,7 @@ export function createCollabConfigRoutes({ sendJson, sendError, readBody, dataDi
   }
 
   function testConfig(res) {
-    const script = join(configPath(), '..', '..', '..', '..', '..', 'scripts', 'test-collab-config.py');
+    const script = resolveTestScript();
     const py = process.env.SCHEDULE_LOOP_PYTHON || 'python';
     execFile(py, ['-X', 'utf8', script, configPath()], { timeout: 90000, windowsHide: true }, (error, stdout) => {
       if (error) {
@@ -95,6 +95,23 @@ export function createCollabConfigRoutes({ sendJson, sendError, readBody, dataDi
       }
     });
     return undefined;
+  }
+
+  function resolveTestScript() {
+    const candidates = [];
+    if (process.env.COLLAB_CONFIG_TEST_SCRIPT) candidates.push(process.env.COLLAB_CONFIG_TEST_SCRIPT);
+    if (process.env.SCHEDULE_LOOP_INTAKE_PATH) {
+      candidates.push(join(dirname(process.env.SCHEDULE_LOOP_INTAKE_PATH), '..', '..', '..', '..', 'scripts', 'test-collab-config.py'));
+    }
+    if (process.env.SCHEDULE_LOOP_PROJECTION_PATH) {
+      candidates.push(join(dirname(process.env.SCHEDULE_LOOP_PROJECTION_PATH), '..', '..', '..', '..', 'scripts', 'test-collab-config.py'));
+    }
+    candidates.push(join(dirname(configPath()), '..', '..', '..', 'scripts', 'test-collab-config.py'));
+    candidates.push(join(dataDir, '..', '..', '..', 'scripts', 'test-collab-config.py'));
+    for (const candidate of candidates) {
+      if (existsSync(candidate)) return candidate;
+    }
+    return candidates[0];
   }
 
   return {

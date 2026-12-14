@@ -1,0 +1,285 @@
+"""ResearchTaskHandler: research-domain handler for the collab framework.
+
+Input: a research topic / literature / reading request carried by a
+``TaskEnvelope(task_type="research")``.
+
+Output:
+
+1. a structured, sanitized research draft written to the loop-owned file
+   ``<writeback>/research_drafts/<idempotency_key>.json`` (never Cairn's
+   ``codex-planner.db``);
+2. a deterministic research task record in the loop ledger;
+3. linked schedule block suggestions committed through the single mandatory
+   gate ``commit_draft -> propose_changeset -> validate_changeset ->
+   apply_or_hold``.  LOW-risk suggestions auto-apply; anything risky is held
+   for human approval.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import pathlib
+import re
+
+from ..envelope import TaskEnvelope
+from ..ids import deterministic_changeset_id, deterministic_task_id
+from ..roles import CriticAgent, ResearcherAgent, research_offline, review_research_offline
+from . import HandlerResult, commit_draft
+
+DRAFT_SCHEMA = "personal-os.research-loop.draft.v1"
+_SAFE_KEY_RE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def safe_key(value: str, *, fallback_seed: str = "") -> str:
+    """File-name-safe idempotency key (no path traversal, bounded length)."""
+    raw = str(value or "").strip()
+    cleaned = _SAFE_KEY_RE.sub("_", raw).strip("._")[:80]
+    if cleaned:
+        return cleaned
+    seed = fallback_seed or raw or "research"
+    return "research_" + hashlib.sha256(seed.encode("utf-8")).hexdigest()[:16]
+
+
+def _read_json(path: pathlib.Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _write_json(path: pathlib.Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    tmp.replace(path)
+
+
+def _parse_iso(value):
+    if not value:
+        return None
+    text = str(value).strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        return dt.datetime.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def linked_blocks(
+    subtasks: list[dict],
+    *,
+    task_id: str,
+    blocks: list[dict],
+    now_text: str,
+    max_blocks: int = 5,
+) -> list[dict]:
+    """First-fit linked schedule suggestions that never perturb existing blocks."""
+    now_dt = _parse_iso(now_text) or dt.datetime.now(dt.timezone.utc)
+    occupied_end = None
+    for block in blocks:
+        end = _parse_iso(block.get("end_time"))
+        if end and (occupied_end is None or end > occupied_end):
+            occupied_end = end
+    cursor = (
+        occupied_end + dt.timedelta(minutes=10)
+        if occupied_end
+        else now_dt + dt.timedelta(hours=1)
+    )
+    added: list[dict] = []
+    for index, sub in enumerate(list(subtasks)[:max_blocks]):
+        try:
+            minutes = max(int(sub.get("estimated_minutes") or 30), 15)
+        except (TypeError, ValueError):
+            minutes = 30
+        start = cursor
+        if start.minute or start.second:
+            start = (start + dt.timedelta(hours=1)).replace(
+                minute=0, second=0, microsecond=0
+            )
+        start = start.replace(second=0, microsecond=0)
+        end = start + dt.timedelta(minutes=minutes)
+        digest = hashlib.sha256(f"{task_id}:{index}".encode("utf-8")).hexdigest()[:10]
+        added.append(
+            {
+                "block_id": f"blk_research_{digest}",
+                "task_id": task_id,
+                "start_time": start.isoformat(timespec="seconds"),
+                "end_time": end.isoformat(timespec="seconds"),
+                "is_human_locked": False,
+                "source": "agent",
+                "status": "Planned",
+            }
+        )
+        cursor = end + dt.timedelta(minutes=10)
+    return added
+
+
+class ResearchTaskHandler:
+    name = "research"
+
+    def supports(self, task_type: str) -> bool:
+        return task_type == self.name
+
+    def handle(self, envelope: TaskEnvelope, ctx: dict) -> HandlerResult:
+        store = ctx.get("store")
+        router = ctx.get("router")
+        if store is None or router is None:
+            return HandlerResult(
+                ok=False, task_type=self.name, reason="store and router are required"
+            )
+        writeback = ctx.get("writeback_dir")
+        if not writeback:
+            return HandlerResult(
+                ok=False,
+                task_type=self.name,
+                reason="writeback_dir is required for research drafts",
+            )
+        writeback = pathlib.Path(writeback)
+        key = safe_key(envelope.idempotency_key, fallback_seed=envelope.objective)
+        draft_path = writeback / "research_drafts" / f"{key}.json"
+        existing = _read_json(draft_path) if draft_path.exists() else None
+        if isinstance(existing, dict):
+            return HandlerResult(
+                ok=True,
+                task_type=self.name,
+                task_id=existing.get("task_id"),
+                changeset_ids=(
+                    [existing["changeset_id"]] if existing.get("changeset_id") else []
+                ),
+                held=bool(existing.get("held")),
+                reason="already-processed",
+            )
+
+        offline = bool(ctx.get("offline", False))
+        now_text = ctx.get("ts") or dt.datetime.now(dt.timezone.utc).isoformat(
+            timespec="seconds"
+        )
+        tz = ctx.get("tz", "+08:00")
+        now_fn = ctx.get("now") or (lambda: now_text)
+
+        if offline:
+            research = research_offline(envelope.objective)
+            fallback_used = True
+        else:
+            agent = ResearcherAgent(router.for_role("researcher"), now=now_fn, tz=tz)
+            research = agent.research(
+                envelope.objective,
+                context_refs=envelope.context_refs,
+                constraints=envelope.constraints,
+            )
+            fallback_used = not research.get("ok")
+            if not research.get("ok"):
+                research = research_offline(envelope.objective)
+        subtasks = research.get("subtasks") or research_offline(envelope.objective)[
+            "subtasks"
+        ]
+        title = (
+            str(research.get("title") or "").strip()[:120]
+            or envelope.objective[:80]
+            or "untitled research"
+        )
+        critic_input = {
+            "title": title,
+            "subtasks": subtasks,
+            "draft_text": research.get("draft_text", ""),
+        }
+        if offline:
+            critic_review = review_research_offline(critic_input)
+        else:
+            critic_review = CriticAgent(router.for_role("critic")).review_research(
+                critic_input
+            )
+            if not critic_review.get("ok"):
+                critic_review = review_research_offline(critic_input)
+
+        task_id = deterministic_task_id(f"research:{key}")
+        task = store.get_task(task_id)
+        if task is None:
+            payload = envelope.payload if isinstance(envelope.payload, dict) else {}
+            task = store.create_task(
+                {
+                    "task_id": task_id,
+                    "title": title,
+                    "source_ref": {
+                        "source_id": f"research:{key}",
+                        "raw_excerpt": envelope.objective[:300],
+                        "captured_at": now_text,
+                    },
+                    "deadline": payload.get("deadline"),
+                    "estimated_minutes": max(
+                        int(research.get("estimated_minutes") or 45), 15
+                    ),
+                    "priority": "MEDIUM",
+                    "proposed_by": "research-handler",
+                }
+            )
+
+        blocks = linked_blocks(
+            subtasks,
+            task_id=task_id,
+            blocks=store.list_blocks(),
+            now_text=now_text,
+        )
+        changeset_id = None
+        status = None
+        held = False
+        if blocks:
+            diff = {"added": blocks, "moved": [], "removed": []}
+            changeset_id = deterministic_changeset_id(store.revision(), diff)
+            existing_record = store.get_changeset(changeset_id)
+            if existing_record is not None:
+                status = existing_record.get("status")
+                held = status != "Applied"
+            else:
+                draft = {
+                    "changeset_id": changeset_id,
+                    "diff": diff,
+                    "reasons": [
+                        {
+                            "title": "research subtask schedule suggestion",
+                            "evidence_refs": [f"research_draft:{key}"],
+                        }
+                    ],
+                }
+                record = commit_draft(store, draft, actor="research-handler")
+                changeset_id = record.get("changeset_id") or changeset_id
+                status = record.get("status")
+                held = status != "Applied"
+
+        _write_json(
+            draft_path,
+            {
+                "schema": DRAFT_SCHEMA,
+                "idempotency_key": envelope.idempotency_key,
+                "task_type": "research",
+                "source": envelope.source,
+                "objective": envelope.objective,
+                "context_refs": list(envelope.context_refs),
+                "constraints": list(envelope.constraints),
+                "title": title,
+                "subtasks": subtasks,
+                "draft_text": research.get("draft_text", ""),
+                "critic_review": critic_review,
+                "estimated_minutes": int(research.get("estimated_minutes") or 45),
+                "task_id": task_id,
+                "changeset_id": changeset_id,
+                "changeset_status": status,
+                "held": held,
+                "fallback_used": fallback_used,
+                "generated_at": now_text,
+            },
+        )
+
+        return HandlerResult(
+            ok=True,
+            task_type=self.name,
+            task_id=task_id,
+            changeset_ids=[changeset_id] if changeset_id else [],
+            held=held,
+            reason="ok",
+        )

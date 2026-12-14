@@ -12,7 +12,8 @@
       "properties": {
         "ingest": { "type": "string" },
         "planner": { "type": "string" },
-        "critic": { "type": "string" }
+        "critic": { "type": "string" },
+        "researcher": { "type": "string" }
       }
     },
     "handlers": { "type": "object", "additionalProperties": { "type": "boolean" } },

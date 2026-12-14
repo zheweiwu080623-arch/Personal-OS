@@ -151,6 +151,52 @@ def ingest_offline(text: str, *, split_multi: bool = False) -> list[dict]:
     ]
 
 
+def research_offline(objective: str, *, max_subtasks: int = 5) -> dict:
+    """Deterministic research decomposition fallback (no LLM involved)."""
+    text = str(objective or "").strip()
+    chunks = [
+        chunk.strip(" \t-*\u2022\u00b7")
+        for chunk in re.split(r"[\r\n;；]+", text)
+        if chunk.strip(" \t-*\u2022\u00b7")
+    ]
+    if not chunks:
+        chunks = [text or "untitled research"]
+    chunks = chunks[:max_subtasks]
+    subtasks = [
+        {
+            "title": chunk[:80],
+            "goal": f"\u5b8c\u6210\uff1a{chunk[:120]}",
+            "estimated_minutes": 45,
+        }
+        for chunk in chunks
+    ]
+    draft_text = "\n".join(f"- {item['title']}" for item in subtasks)
+    title = chunks[0] if len(chunks) == 1 else f"\u8c03\u7814\uff1a{chunks[0][:60]}"
+    return {
+        "ok": True,
+        "title": title[:100],
+        "subtasks": subtasks,
+        "draft_text": draft_text,
+        "estimated_minutes": 45 * len(subtasks),
+        "fallback_used": True,
+    }
+
+
+def review_research_offline(draft: dict) -> dict:
+    """Deterministic critic fallback for a structured research draft."""
+    subtasks = [
+        item
+        for item in (draft.get("subtasks") or [])
+        if isinstance(item, dict) and str(item.get("title") or "").strip()
+    ]
+    return {
+        "ok": True,
+        "verdict": "OnTrack" if subtasks else "NeedsRevision",
+        "findings": [] if subtasks else [{"issue": "no-subtasks", "severity": "HIGH"}],
+        "fallback_used": True,
+    }
+
+
 class IngestAgent:
     name = "ingest-agent"
 
@@ -206,6 +252,84 @@ class IngestAgent:
                     }
                 )
         return {"ok": bool(tasks), "tasks": tasks}
+
+
+def _positive_int(value, default: int) -> int:
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return default
+    return number if number > 0 else default
+
+
+class ResearcherAgent:
+    name = "researcher-agent"
+
+    def __init__(self, provider: ModelProvider, *, now=None, tz: str = "+08:00"):
+        self.provider = provider
+        self.now = now or (lambda: dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
+        self.tz = tz
+
+    def research(
+        self,
+        objective: str,
+        *,
+        context_refs=None,
+        constraints=None,
+    ) -> dict:
+        now_text = self.now()
+        prompt = (
+            "You are the research planning agent. Decompose the research "
+            "objective into ordered, concrete subtasks and a structured draft "
+            "outline. Do not invent sources or facts; list unknowns explicitly. "
+            "Return JSON with exactly: title (string), subtasks (array of "
+            "{title, goal, estimated_minutes}), draft_text (markdown string), "
+            "estimated_minutes (integer total).\n"
+            f"Current local time: {now_text} ({self.tz}).\n"
+            f"objective={json.dumps(str(objective), ensure_ascii=False)}\n"
+            f"context_refs={json.dumps(list(context_refs or []), ensure_ascii=False)}\n"
+            f"constraints={json.dumps(list(constraints or []), ensure_ascii=False)}"
+        )
+        parsed = _ask(self.provider, prompt)
+        if not isinstance(parsed, dict) or not isinstance(parsed.get("subtasks"), list):
+            return {
+                "ok": False,
+                "subtasks": [],
+                "draft_text": "",
+                "estimated_minutes": 0,
+                "fallback_used": False,
+            }
+        subtasks = []
+        for item in parsed["subtasks"]:
+            if not isinstance(item, dict) or not str(item.get("title") or "").strip():
+                continue
+            subtasks.append(
+                {
+                    "title": str(item.get("title")).strip()[:120],
+                    "goal": str(item.get("goal") or "").strip()[:400],
+                    "estimated_minutes": _positive_int(item.get("estimated_minutes"), 30),
+                }
+            )
+        if not subtasks:
+            return {
+                "ok": False,
+                "subtasks": [],
+                "draft_text": "",
+                "estimated_minutes": 0,
+                "fallback_used": False,
+            }
+        total = _positive_int(
+            parsed.get("estimated_minutes"),
+            sum(item["estimated_minutes"] for item in subtasks),
+        )
+        return {
+            "ok": True,
+            "title": str(parsed.get("title") or objective).strip()[:120] or "untitled research",
+            "subtasks": subtasks,
+            "draft_text": str(parsed.get("draft_text") or "").strip(),
+            "estimated_minutes": total,
+            "fallback_used": False,
+        }
 
 
 class PlannerAgent:
@@ -325,4 +449,38 @@ class CriticAgent:
             "ok": False,
             "verdict": "InsufficientEvidence",
             "candidate_preferences": [],
+        }
+
+    def review_research(self, draft: dict) -> dict:
+        prompt = (
+            "Review the structured research draft for missing subtasks, unclear "
+            "goals or unsupported claims. Return JSON: "
+            '{"verdict":"OnTrack|NeedsRevision|InsufficientEvidence", '
+            '"findings":[{"issue","severity(LOW|MEDIUM|HIGH)"}]}. '
+            "Do not invent sources.\n\n"
+            f"draft={json.dumps(draft, ensure_ascii=False)}"
+        )
+        parsed = _ask(self.provider, prompt)
+        if isinstance(parsed, dict):
+            verdict = parsed.get("verdict")
+            findings = [
+                item
+                for item in (parsed.get("findings") or [])
+                if isinstance(item, dict) and item.get("issue")
+            ]
+            return {
+                "ok": True,
+                "verdict": (
+                    verdict
+                    if verdict in ("OnTrack", "NeedsRevision", "InsufficientEvidence")
+                    else "InsufficientEvidence"
+                ),
+                "findings": findings,
+                "fallback_used": False,
+            }
+        return {
+            "ok": False,
+            "verdict": "InsufficientEvidence",
+            "findings": [],
+            "fallback_used": False,
         }

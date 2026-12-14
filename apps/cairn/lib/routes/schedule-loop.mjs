@@ -13,7 +13,7 @@
 
 import { createHash, randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { execFile } from 'node:child_process';
 
 import { appliedBlockEntries, readJsonCached } from '../schedule-loop-view.mjs';
@@ -28,6 +28,7 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
       process.env.SCHEDULE_LOOP_PROJECTION_PATH
       || join(
         dataDir,
+        '..',
         '..',
         '..',
         'systems',
@@ -46,6 +47,7 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
         dataDir,
         '..',
         '..',
+        '..',
         'systems',
         'university-os',
         'personal',
@@ -62,8 +64,12 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
   function tracePath() {
     return (
       process.env.SCHEDULE_LOOP_RUNS_TRACE_PATH
+      || (process.env.SCHEDULE_LOOP_PROJECTION_PATH
+        ? join(dirname(process.env.SCHEDULE_LOOP_PROJECTION_PATH), 'runs_trace.json')
+        : null)
       || join(
         dataDir,
+        '..',
         '..',
         '..',
         'systems',
@@ -77,6 +83,21 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
 
   function inboxDir() {
     return process.env.SCHEDULE_LOOP_INBOX_DIR || join(dataDir, 'schedule-loop-inbox');
+  }
+
+  function resolveScriptPath(envKey, name) {
+    const explicit = process.env[envKey];
+    if (explicit) return explicit;
+    const candidates = [];
+    const intake = process.env.SCHEDULE_LOOP_INTAKE_PATH;
+    if (intake) {
+      candidates.push(join(dirname(intake), '..', '..', '..', '..', 'scripts', name));
+    }
+    candidates.push(join(dataDir, '..', '..', '..', 'scripts', name));
+    for (const candidate of candidates) {
+      if (existsSync(candidate)) return candidate;
+    }
+    return candidates[0];
   }
 
   function readProjection() {
@@ -186,7 +207,7 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
   }
 
   function runSmoke(res) {
-    const script = join(dataDir, '..', '..', 'scripts', 'smoke-collab-loop.py');
+    const script = resolveScriptPath('SCHEDULE_LOOP_SMOKE_SCRIPT', 'smoke-collab-loop.py');
     const py = process.env.SCHEDULE_LOOP_PYTHON || 'python';
     execFile(py, ['-X', 'utf8', script], { timeout: 30000, windowsHide: true }, (error, stdout) => {
       if (error) {

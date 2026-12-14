@@ -19,6 +19,7 @@ from ..envelope import TaskEnvelope
 
 __all__ = [
     "HandlerResult",
+    "ResearchTaskHandler",
     "ScheduleTaskHandler",
     "TaskDispatcher",
     "TaskHandler",
@@ -31,6 +32,7 @@ __all__ = [
 class HandlerResult:
     ok: bool
     task_type: str
+    task_id: str | None = None
     changeset_ids: list[str] = dataclasses.field(default_factory=list)
     held: bool = False
     reason: str = ""
@@ -129,3 +131,4 @@ def commit_draft(
 
 
 from .schedule import ScheduleTaskHandler  # noqa: E402  (imported last to avoid a cycle)
+from .research import ResearchTaskHandler  # noqa: E402  (imported last to avoid a cycle)
