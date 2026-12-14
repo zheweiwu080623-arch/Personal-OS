@@ -128,17 +128,19 @@ def cmd_edit_approve(args) -> int:
         store.close()
         raise SystemExit(f"unknown changeset: {args.changeset_id}")
     edited = json.loads(pathlib.Path(args.replace).read_text(encoding="utf-8"))
-    record["diff"] = edited.get("diff", record["diff"])
-    validation = validator_mod.validate_changeset(
-        record, store.list_tasks(), store.list_blocks()
+    result = store.apply_edited_changeset(
+        args.changeset_id,
+        edited.get("diff", record["diff"]),
+        decided_by="human-cli",
+        decision_note=args.note or "edited and approved via review_cli",
     )
-    if not validation["ok"]:
+    if not result.get("ok"):
         print(
             json.dumps(
                 {
                     "ok": False,
                     "error": "edited diff fails deterministic validation",
-                    "errors": validation["errors"],
+                    "errors": result.get("errors"),
                 },
                 ensure_ascii=False,
                 indent=2,
@@ -146,16 +148,6 @@ def cmd_edit_approve(args) -> int:
         )
         store.close()
         return 1
-    record["risk_level"] = validation["risk_level"]
-    store.update_changeset(args.changeset_id, record)
-    store.apply_changeset(
-        args.changeset_id,
-        decided_by="human-cli",
-        decision_note=args.note or "edited and approved via review_cli",
-    )
-    store.append_event(
-        "edited_approved", "human-cli", refs={"changeset_id": args.changeset_id}
-    )
     _sync_if_configured(store, args)
     print(json.dumps({"ok": True, "changeset_id": args.changeset_id}))
     store.close()

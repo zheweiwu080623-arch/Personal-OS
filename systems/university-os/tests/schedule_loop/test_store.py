@@ -119,6 +119,52 @@ class StoreTests(unittest.TestCase):
         with self.assertRaises(store_mod.RevisionConflict):
             self.store.apply_changeset("cs_stale", decided_by="human")
 
+    def test_apply_edited_changeset_applies_valid_edited_diff(self):
+        self.store.create_task(self._task())
+        changeset = {
+            "changeset_id": "cs_1",
+            "base_revision": 0,
+            "diff": {"added": [self._block("blk_a")], "moved": [], "removed": []},
+            "risk_level": "LOW",
+            "proposed_by": "planner-agent",
+        }
+        self.store.propose_changeset(changeset)
+        result = self.store.apply_edited_changeset(
+            "cs_1",
+            {"added": [self._block("blk_b")], "moved": [], "removed": []},
+            decided_by="human",
+        )
+        self.assertTrue(result["ok"])
+        record = self.store.get_changeset("cs_1")
+        self.assertEqual(record["status"], "Applied")
+        self.assertEqual([b["block_id"] for b in self.store.list_blocks()], ["blk_b"])
+
+    def test_apply_edited_changeset_rejects_invalid_edited_diff(self):
+        self.store.put_block(
+            {
+                "block_id": "locked",
+                "start_time": "2026-12-13T09:00:00+08:00",
+                "end_time": "2026-12-13T10:00:00+08:00",
+                "is_human_locked": True,
+            }
+        )
+        changeset = {
+            "changeset_id": "cs_1",
+            "base_revision": 0,
+            "diff": {"added": [self._block("blk_a")], "moved": [], "removed": []},
+            "risk_level": "LOW",
+            "proposed_by": "planner-agent",
+        }
+        self.store.propose_changeset(changeset)
+        result = self.store.apply_edited_changeset(
+            "cs_1",
+            {"added": [], "moved": [], "removed": ["locked"]},
+            decided_by="human",
+        )
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["errors"][0]["kind"], "human_locked")
+        self.assertEqual(self.store.get_changeset("cs_1")["status"], "Draft")
+
 
 if __name__ == "__main__":
     unittest.main()

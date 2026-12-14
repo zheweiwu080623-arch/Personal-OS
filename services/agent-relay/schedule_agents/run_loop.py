@@ -209,7 +209,22 @@ def consume_decisions(store, inbox: pathlib.Path) -> int:
         try:
             payload = json.loads(file.read_text(encoding="utf-8"))
             decision = payload.get("decision")
-            if decision == "approve" and payload.get("changeset_id"):
+            if decision == "approve" and payload.get("edited_diff") and payload.get("changeset_id"):
+                result = store.apply_edited_changeset(
+                    payload["changeset_id"],
+                    payload["edited_diff"],
+                    decided_by="human",
+                    decision_note=payload.get("note", ""),
+                )
+                if not result.get("ok"):
+                    store.append_event(
+                        "approval_requested",
+                        actor="runner",
+                        refs={"changeset_id": payload["changeset_id"]},
+                        payload={"edited_approve_invalid": True, "errors": result.get("errors")},
+                    )
+                    continue
+            elif decision == "approve" and payload.get("changeset_id"):
                 store.apply_changeset(payload["changeset_id"], decided_by="human", decision_note=payload.get("note", ""))
             elif decision == "reject" and payload.get("changeset_id"):
                 record = store.get_changeset(payload["changeset_id"])

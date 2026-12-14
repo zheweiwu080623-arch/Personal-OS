@@ -233,6 +233,95 @@ class RunLoopDecisionTests(unittest.TestCase):
             )
         )
 
+    def test_consume_decisions_applies_edited_diff(self):
+        changeset = {
+            "changeset_id": "cs_edit",
+            "base_revision": 0,
+            "diff": {
+                "added": [
+                    {
+                        "block_id": "blk_a",
+                        "start_time": "2026-12-13T14:00:00+08:00",
+                        "end_time": "2026-12-13T15:00:00+08:00",
+                        "is_human_locked": False,
+                    }
+                ],
+                "moved": [],
+                "removed": [],
+            },
+            "risk_level": "LOW",
+            "proposed_by": "planner-agent",
+        }
+        self.store.propose_changeset(changeset)
+        inbox = pathlib.Path(self.tmp.name) / "decision-inbox"
+        inbox.mkdir()
+        (inbox / "edit-approve.json").write_text(
+            json.dumps(
+                {
+                    "decision": "approve",
+                    "changeset_id": "cs_edit",
+                    "edited_diff": {
+                        "added": [
+                            {
+                                "block_id": "blk_edited",
+                                "start_time": "2026-12-13T18:00:00+08:00",
+                                "end_time": "2026-12-13T19:00:00+08:00",
+                                "is_human_locked": False,
+                            }
+                        ],
+                        "moved": [],
+                        "removed": [],
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        consumed = consume_decisions(self.store, inbox)
+        self.assertEqual(consumed, 1)
+        self.assertEqual([b["block_id"] for b in self.store.list_blocks()], ["blk_edited"])
+        self.assertEqual(list(inbox.glob("*.json")), [])
+
+    def test_consume_decisions_keeps_invalid_edited_diff(self):
+        self.store.put_block(
+            {
+                "block_id": "locked",
+                "start_time": "2026-12-13T09:00:00+08:00",
+                "end_time": "2026-12-13T10:00:00+08:00",
+                "is_human_locked": True,
+            }
+        )
+        changeset = {
+            "changeset_id": "cs_edit",
+            "base_revision": 0,
+            "diff": {"added": [], "moved": [], "removed": []},
+            "risk_level": "LOW",
+            "proposed_by": "planner-agent",
+        }
+        self.store.propose_changeset(changeset)
+        inbox = pathlib.Path(self.tmp.name) / "decision-inbox"
+        inbox.mkdir()
+        decision_file = inbox / "edit-approve.json"
+        decision_file.write_text(
+            json.dumps(
+                {
+                    "decision": "approve",
+                    "changeset_id": "cs_edit",
+                    "edited_diff": {"added": [], "moved": [], "removed": ["locked"]},
+                }
+            ),
+            encoding="utf-8",
+        )
+        consumed = consume_decisions(self.store, inbox)
+        self.assertEqual(consumed, 0)
+        self.assertTrue(decision_file.exists())
+        self.assertTrue(
+            any(
+                event.get("kind") == "approval_requested"
+                and event.get("payload", {}).get("edited_approve_invalid")
+                for event in self.store.list_events(limit=100)
+            )
+        )
+
     def test_cursor_and_main_are_crash_safe_and_idempotent(self):
         intake_path = pathlib.Path(self.tmp.name) / "intake.jsonl"
         intake_mod.append_line(
