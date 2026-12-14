@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.proposed-asset-freeze.v1",
-  "generated_at": "2026-12-13T16:53:12.272Z",
+  "generated_at": "2026-12-14T05:47:50.555Z",
   "asset_count": 114,
   "entries": [
     {
@@ -43,7 +43,7 @@
       "source_path": "components.json",
       "target_path": "components.json",
       "content_type": "text",
-      "source_sha256": "953FE2E87700FEBDB9C8BF2C509A2C0271BB75DCEF21C1BA6944053F139856C2"
+      "source_sha256": "42A8EA7E131FE23C3AC6A988CA83B8D3CEFE6EB97A62C70F168998BD43289B87"
     },
     {
       "source_path": "components.v3.example.json",
@@ -235,19 +235,19 @@
       "source_path": "docs/engineering/SOURCE_LINEAGE.md",
       "target_path": "docs/engineering/SOURCE_LINEAGE.md",
       "content_type": "text",
-      "source_sha256": "E5655B2D6E2F3FD1CE14C63B318FBBAD58F59B455DAF77F57A09C33200F395E7"
+      "source_sha256": "CA03BF33577AA12679F8583C9357584F4F141A6CCB2D516966B0E0E87CB6304F"
     },
     {
       "source_path": "docs/engineering/source-target-manifest.json",
       "target_path": "docs/engineering/source-target-manifest.json",
       "content_type": "text",
-      "source_sha256": "878FCBFC08874F4E5724AF94C51214805B3504D996DE5746DF4B62FB4FAEFACE"
+      "source_sha256": "60D1383D30374C701007E0E9C20A574342EDEFB1E49ABF136A27C2E4796278B3"
     },
     {
       "source_path": "docs/engineering/VERIFICATION_REPORT.md",
       "target_path": "docs/engineering/VERIFICATION_REPORT.md",
       "content_type": "text",
-      "source_sha256": "7C244A700E2284AB69861CCDBC3C741BEFC415F7C877CD789C6DC2B772D15205"
+      "source_sha256": "E35CFC5CA8C509E89F007FB62C6CC95AA1658251437FDC35969051DDB9829435"
     },
     {
       "source_path": "docs/IMPLEMENTATION_MATRIX.md",

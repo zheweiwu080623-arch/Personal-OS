@@ -1,8 +1,8 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-13T16:53:41.937Z",
-  "entry_count": 1433,
-  "source_target_expected_tree_sha256": "2F40CD488989B0B25D395D6D68D62759DB0B08E5302E54DF817BF730F5CF51F0",
+  "generated_at": "2026-12-14T05:48:28.048Z",
+  "entry_count": 1437,
+  "source_target_expected_tree_sha256": "33BD97D9A227D2D3CFA82EFE889B8ABD782417CE1E60A8B0B2CB7A5DDE5006EA",
   "entries": [
     {
       "path": ".gitattributes",
@@ -3870,9 +3870,9 @@
     },
     {
       "path": "components.json",
-      "blob_oid": "d6153c1f5a8968d57e450d36ade9b705bcb1d91b",
-      "bytes": 17507,
-      "sha256": "953FE2E87700FEBDB9C8BF2C509A2C0271BB75DCEF21C1BA6944053F139856C2"
+      "blob_oid": "7d76648fded23c3a0bebdb31d92b4b1fefab9495",
+      "bytes": 17512,
+      "sha256": "42A8EA7E131FE23C3AC6A988CA83B8D3CEFE6EB97A62C70F168998BD43289B87"
     },
     {
       "path": "components.v3.example.json",
@@ -4038,9 +4038,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "c428f8cf9d97d2adc55b894dff90979a94b587b9",
+      "blob_oid": "054269bbfb99c46ad17acbe3c0d25bbfc8c27edc",
       "bytes": 28974,
-      "sha256": "3DD4BAAB602880822C2A602389C5AC8CB2523C9F8ED4EE6B3A8524A162AC83CB"
+      "sha256": "F32189060847E9CEA77D614433922C1906D03BDAE64D643AA31B8667FFAAF848"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4068,21 +4068,21 @@
     },
     {
       "path": "docs/engineering/SOURCE_LINEAGE.md",
-      "blob_oid": "2a2b9795d8b6cd9ba2639a99f0b103d954426d91",
+      "blob_oid": "f96d9de587ec8fa1ea1349d37b3126ceb22a919c",
       "bytes": 3210,
-      "sha256": "E5655B2D6E2F3FD1CE14C63B318FBBAD58F59B455DAF77F57A09C33200F395E7"
+      "sha256": "CA03BF33577AA12679F8583C9357584F4F141A6CCB2D516966B0E0E87CB6304F"
     },
     {
       "path": "docs/engineering/source-target-manifest.json",
-      "blob_oid": "fb4a3096d24c2f8fdc9f69fd7b9dc58b423e28d6",
+      "blob_oid": "45687d45f960ff309827e1b3f59fbc02ffb712a5",
       "bytes": 1169691,
-      "sha256": "878FCBFC08874F4E5724AF94C51214805B3504D996DE5746DF4B62FB4FAEFACE"
+      "sha256": "60D1383D30374C701007E0E9C20A574342EDEFB1E49ABF136A27C2E4796278B3"
     },
     {
       "path": "docs/engineering/VERIFICATION_REPORT.md",
-      "blob_oid": "96fc8618862c27dd2a30c936c16b425ca4739a8d",
+      "blob_oid": "c82cb09575c1f991684021cc8d28aecac31e6fb1",
       "bytes": 4001,
-      "sha256": "7C244A700E2284AB69861CCDBC3C741BEFC415F7C877CD789C6DC2B772D15205"
+      "sha256": "E35CFC5CA8C509E89F007FB62C6CC95AA1658251437FDC35969051DDB9829435"
     },
     {
       "path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -5429,6 +5429,18 @@
       "sha256": "863E27223A9EBD4D8647DD141E114ABE7FBF5DC4F0E9163E9A21CE22067AE191"
     },
     {
+      "path": "services/agent-relay/schedule_agents/decomposer.py",
+      "blob_oid": "2c56586c7e5079bd00758e9732ca629fc6d8ea1d",
+      "bytes": 2474,
+      "sha256": "1533D4B1C47DF40C0606F0164249E250C3E2C07BB4F14793BEE6279A8B0148D2"
+    },
+    {
+      "path": "services/agent-relay/schedule_agents/envelope.py",
+      "blob_oid": "11276b73fb606ab72a9be6fbb9e7be511ad89bfc",
+      "bytes": 1985,
+      "sha256": "BF82D1B2D3C2478659712A84E721B5B7DBC726AF39C81E868552B391A943B611"
+    },
+    {
       "path": "services/agent-relay/schedule_agents/ids.py",
       "blob_oid": "a3c3980ea46639d73dbb84e82d84d69f2cc4e32c",
       "bytes": 530,
@@ -5448,15 +5460,15 @@
     },
     {
       "path": "services/agent-relay/schedule_agents/roles.py",
-      "blob_oid": "85bfe9ca2ad5d838ead18569c3c9b249836d2fd8",
-      "bytes": 8908,
-      "sha256": "4E36B319D4760E97A50C846EE3634056F054CE471F0A12209652889666249A0B"
+      "blob_oid": "7c3eeeb1df6842f7509f8d76fe81fbc268e9b3cc",
+      "bytes": 13099,
+      "sha256": "5EC7E4A72E7A03E2CE4CCEF397ADA6A93AADF1ECFBA03CE3B3FB4B658917A7AE"
     },
     {
       "path": "services/agent-relay/schedule_agents/run_loop.py",
-      "blob_oid": "d6a8317bd854fb3c885720b01946522d3120dd3a",
-      "bytes": 11055,
-      "sha256": "3964227F478360991759D911D9758719D6EE9B97725B09129AC9D55282AA4FFA"
+      "blob_oid": "e8d9deb1d9212f0920d63ba14fd0f8b8d0f09aa2",
+      "bytes": 5983,
+      "sha256": "57EAE68CCB1DB612F21F8DA9F9FBBCFE32A269828BEB4B3754E71FBD6273C989"
     },
     {
       "path": "services/agent-relay/schedule_agents/schedule_loop.config.example.json",
@@ -5466,9 +5478,9 @@
     },
     {
       "path": "services/agent-relay/schedule_agents/workflow.py",
-      "blob_oid": "4a6e83c9ac8fa58de4bddfa889d835bc4bbcf6d5",
-      "bytes": 7102,
-      "sha256": "BAC0DD363A05264025148C818913FEA2EB0401D3709801D25BA4CC07D3DF2A0C"
+      "blob_oid": "cf5d3c0b0c64b2355a4d57b5ff6e0f7815d35fcb",
+      "bytes": 15731,
+      "sha256": "361A8D8C4198CE7BFC1C2120AC7E1D114ADC1E21FC2AA944DF66A542079A80D0"
     },
     {
       "path": "services/agent-relay/TASK_PROTOCOL.md",
@@ -5543,6 +5555,12 @@
       "sha256": "0A75C8EB8DB0DABCF96DD2413E60486C46CA2AA32066ECC2819DC985AA249A49"
     },
     {
+      "path": "services/agent-relay/tests/test_envelope.py",
+      "blob_oid": "28048fb506bde5fca04a8560e869a7de1739651e",
+      "bytes": 3529,
+      "sha256": "3240F05C94CD58003192A58BED14DA3F49008F196D8AD51BE9744DE51DF8E379"
+    },
+    {
       "path": "services/agent-relay/tests/test_pipeline.py",
       "blob_oid": "9638232075446a2fe5259233aa4ae97c857f7a6e",
       "bytes": 12996,
@@ -5556,15 +5574,15 @@
     },
     {
       "path": "services/agent-relay/tests/test_run_loop.py",
-      "blob_oid": "8f7eb0309b80f4b8794749cd3fe3c3b60fbb5658",
-      "bytes": 8998,
-      "sha256": "D31EB47138903A3B41EFE718D70AD476E6AD720DC0577C5EE0B8E6231CCE2408"
+      "blob_oid": "7a64da4bfe48a6a481f7e0b5986c212f3cd81030",
+      "bytes": 14943,
+      "sha256": "B8D7CBE914CF64CD740F9C0764ADD1C170863A1ED66E4C2D5D58C697C82A954A"
     },
     {
       "path": "services/agent-relay/tests/test_schedule_agents.py",
-      "blob_oid": "4559461007f7f9ae06d0a0f462636264ca1b9a51",
-      "bytes": 7966,
-      "sha256": "74CF93BAD2062CED544117CC3AA34D74E838D9E65EC7770235865054BE9FF828"
+      "blob_oid": "2029e3c1a9dee1aca68bbac88c2e1a67775d926d",
+      "bytes": 10656,
+      "sha256": "23563CE42FAB4D7DE3DD57E25719A0E4C49656A7A62D416627377BB7230E8267"
     },
     {
       "path": "services/agent-relay/tests/test_uos_adapter.py",
@@ -6701,6 +6719,12 @@
       "sha256": "78E96FE1CA2E8DE17CCEE599F7321884D1590E1B750EBD6C369EB83AB5F0267B"
     },
     {
+      "path": "systems/university-os/schemas/task-envelope.v1.schema.json",
+      "blob_oid": "d07d3d65066928041435de0d8d55107009b96dd3",
+      "bytes": 814,
+      "sha256": "588D405117916B18C18FF416145C7D383AF8A5F0091FDAD663B8779D5E64FA79"
+    },
+    {
       "path": "systems/university-os/SLEEP_ADAPTIVE_PLANNING_REPORT.md",
       "blob_oid": "c61b2689e5e6d82d9bba8aec36ab6a9c764d415e",
       "bytes": 515,
@@ -6840,9 +6864,9 @@
     },
     {
       "path": "systems/university-os/tests/schedule_loop/test_policy.py",
-      "blob_oid": "95c96c06e0ea72cc69aa00c52a31eccbd5ba17c7",
-      "bytes": 2854,
-      "sha256": "CE058E04DCEA42859E2470F111918BE764A707519DA59964856DBFA692AB3F0D"
+      "blob_oid": "f5e3b98a9f34dac4573b75b8e86b612236006402",
+      "bytes": 3982,
+      "sha256": "FC3A1CE731BECFFAFC790B02D4774003E76D0DE9F47C48BE4D42EA7DC5F2ED3A"
     },
     {
       "path": "systems/university-os/tests/schedule_loop/test_projection_and_cli.py",
@@ -6852,9 +6876,9 @@
     },
     {
       "path": "systems/university-os/tests/schedule_loop/test_store.py",
-      "blob_oid": "7bc1e12aff7fea9da1484fb05b0160a0ebff2288",
-      "bytes": 3705,
-      "sha256": "E98287F03941B735F07169BC1361956DBB055515E65B82711755C6FA9D38B631"
+      "blob_oid": "d01738952fadc5173eb16dc42bbbd4b6674c2544",
+      "bytes": 6470,
+      "sha256": "03F2EDEFCD809C03454D6057B58540D5756A2D618A47F260909665B340A2AA2C"
     },
     {
       "path": "systems/university-os/tests/schedule_loop/test_validator.py",
@@ -7986,9 +8010,9 @@
     },
     {
       "path": "systems/university-os/university_os/schedule_loop/policy.py",
-      "blob_oid": "b3b734b68294927eea925f7e0aa23f1285659a68",
-      "bytes": 1537,
-      "sha256": "149F5E5AD17F48188E6EBA43202C3FF49EA4AF473375CA7273EC1CC0EE82918D"
+      "blob_oid": "af79fbfdd1bf16d02491e07a793e54abfe832b55",
+      "bytes": 2047,
+      "sha256": "ECF48E84FA4129B84F01EDB57CB000EB892DC1278D8609CD85C285C5F48ECABE"
     },
     {
       "path": "systems/university-os/university_os/schedule_loop/projection.py",
@@ -7998,15 +8022,15 @@
     },
     {
       "path": "systems/university-os/university_os/schedule_loop/review_cli.py",
-      "blob_oid": "32b5ecb07c0e7f8553be988cb27b02866ba17aba",
-      "bytes": 7029,
-      "sha256": "B7EFFDBDF60200A5B90C643B48AB815AEA77A5D7A6F4AFFDEFFA93D72E3E1AC3"
+      "blob_oid": "3e0f98d21e58719b8d40d7e307716ba3f91ae8e2",
+      "bytes": 7128,
+      "sha256": "91B83BB0BF205AF32688CADE2449F2F903277828D41D708A2884F7288D40AC9F"
     },
     {
       "path": "systems/university-os/university_os/schedule_loop/store.py",
-      "blob_oid": "447775e97e188d3819220db7935a7ee478b9d678",
-      "bytes": 15251,
-      "sha256": "0DDF79669F97A3B1AC93361273C75D6EB2656C8443DC38541DEC44F5024637D7"
+      "blob_oid": "dbbde9cffa16b8cc43a416114ba76a7e83e396ad",
+      "bytes": 17079,
+      "sha256": "79DF5E9E60114073FD749A7FB397A4E131586349D382D5A26079C1226024CCA3"
     },
     {
       "path": "systems/university-os/university_os/schedule_loop/validator.py",
