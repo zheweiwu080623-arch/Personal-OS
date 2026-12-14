@@ -4,8 +4,19 @@ const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>"
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[m]));
 
-const ROLES = ['ingest', 'planner', 'critic'];
+const ROLES = ['ingest', 'planner', 'critic', 'researcher'];
 const MODELS = ['deepseek', 'openai', 'gemini', 'claude'];
+
+const STYLE = `
+  <style>
+    .ccfg { color:#e8ecf4; }
+    .ccfg .cfg-row { display:flex; align-items:center; gap:8px; margin:6px 0; }
+    .ccfg b { min-width:90px; font-size:12px; color:#9db8ff; }
+    .ccfg input, .ccfg select, .ccfg textarea { background:#0b0f16; border:1px solid #2a3140; color:#e8ecf4; border-radius:6px; padding:6px 8px; font-size:12px; }
+    .ccfg textarea { width:100%; min-height:48px; box-sizing:border-box; }
+    .ccfg .btn { background:#7aa2ff; color:#0b1220; border:none; border-radius:6px; padding:6px 12px; cursor:pointer; }
+    .ccfg .dim { color:#8b95a8; font-size:11px; }
+  </style>`;
 
 function roleRows(cfg) {
   return ROLES.map((role) => `
@@ -25,7 +36,8 @@ function handlerRows(cfg) {
 
 function renderPanel(el, cfg) {
   el.innerHTML = `
-    <div class="card">
+    ${STYLE}
+    <div class="card ccfg">
       <h3>🧭 协作配置</h3>
       <div class="cfg-error dim"></div>
       <div class="cfg-row"><b>编排引擎</b>
@@ -46,7 +58,8 @@ function renderPanel(el, cfg) {
       <div class="cfg-row"><b>DDL 缓冲（分钟）</b><input id="cfg-buffer" type="number" value="${esc(cfg.policy.buffer_minutes)}" /></div>
       <h4>密钥槽位（仅状态）</h4>
       <div class="dim">${Object.entries(cfg.key_slots || {}).map(([k, v]) => `${esc(k)}: ${v ? '已配置' : '未配置'}`).join(' · ') || '无槽位'}</div>
-      <button class="btn" id="cfg-save">保存</button>
+      <div class="cfg-row"><button class="btn" id="cfg-save">保存</button><button class="btn" id="cfg-test">测试当前角色配置</button></div>
+      <div id="cfg-test-out" class="dim"></div>
     </div>`;
 
   el.querySelector('#cfg-save').addEventListener('click', async () => {
@@ -73,6 +86,19 @@ function renderPanel(el, cfg) {
       renderPanel(el, data.config);
     } catch (error) {
       el.querySelector('.cfg-error').textContent = `保存失败：${error.message}`;
+    }
+  });
+
+  el.querySelector('#cfg-test').addEventListener('click', async () => {
+    el.querySelector('#cfg-test-out').textContent = '测试中…';
+    try {
+      const res = await fetch('/api/collab-config/test', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!data.ok) { el.querySelector('#cfg-test-out').textContent = `测试失败：${data.error || ''}`; return; }
+      const rows = (data.roles || []).map((r) => `${r.ok ? '✔' : '✘'} ${esc(r.role)}(${esc(r.provider)}) ${r.latency_ms}ms${r.format_ok ? '' : ' 格式异常'}`).join(' · ');
+      el.querySelector('#cfg-test-out').textContent = rows;
+    } catch (e) {
+      el.querySelector('#cfg-test-out').textContent = `测试失败：${e.message}`;
     }
   });
 }
