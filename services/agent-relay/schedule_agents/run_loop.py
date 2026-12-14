@@ -32,8 +32,12 @@ from .completion import (
     postpone_task,
 )
 from .collab_config import ConfigWatcher, build_router
+from .envelope import TaskEnvelope
+from .handlers import TaskDispatcher, TaskHandlerRegistry
+from .handlers.schedule import ScheduleTaskHandler
 from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
+from .trace import TraceRecorder
 from .workflow import ScheduleLoopWorkflow
 
 
@@ -170,6 +174,10 @@ def main(argv=None) -> int:
     watcher = ConfigWatcher(config_path)
     router = build_router(watcher.get())
     workflow = ScheduleLoopWorkflow(store, router)
+    registry = TaskHandlerRegistry()
+    registry.register(ScheduleTaskHandler(), ["schedule"])
+    dispatcher = TaskDispatcher(registry)
+    trace = TraceRecorder()
     processed = 0
     last_supervision = 0.0
     while True:
@@ -179,7 +187,40 @@ def main(argv=None) -> int:
         offset = read_cursor(cursor)
         entries, next_offset = read_lines(intake, offset)
         for position, line in entries:
-            result = workflow.process_intake_line(line, offline=args.mode == "offline")
+            start_ms = time.time()
+            task_type = line.get("task_type", "schedule")
+            if task_type == "schedule":
+                result = workflow.process_intake_line(line, offline=args.mode == "offline")
+            else:
+                dispatched = dispatcher.dispatch(
+                    TaskEnvelope.from_schedule_intake(line),
+                    {
+                        "store": store,
+                        "router": router,
+                        "offline": args.mode == "offline",
+                        "ts": line.get("ts", ""),
+                    },
+                )
+                result = {
+                    "task_id": None,
+                    "changeset_id": None,
+                    "duplicate": False,
+                    "reason": dispatched.reason,
+                    "unsupported": dispatched.unsupported,
+                    "held": dispatched.held,
+                }
+            total_ms = int((time.time() - start_ms) * 1000)
+            risk_level = None
+            if result.get("changeset_id"):
+                risk_level = (store.get_changeset(result["changeset_id"]) or {}).get("risk_level")
+            if args.writeback_dir:
+                trace.record(
+                    line.get("id") or f"run_{int(time.time())}",
+                    result,
+                    line,
+                    risk_level=risk_level,
+                    total_ms=total_ms,
+                )
             if not result.get("duplicate") and result.get("task_id"):
                 processed += 1
             write_cursor(cursor, position)
@@ -195,6 +236,7 @@ def main(argv=None) -> int:
         projection_mod.write_view(store, projection)
         if args.writeback_dir:
             writeback_mod.sync(store, args.writeback_dir)
+            trace.write(pathlib.Path(args.writeback_dir) / "schedule_loop" / "runs_trace.json")
             now_epoch = time.time()
             if now_epoch - last_supervision >= 60:
                 last_supervision = now_epoch

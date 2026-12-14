@@ -18,10 +18,10 @@ CONFIG_SCHEMA = "personal-os.collab-config.v1"
 DEFAULT_CONFIG = {
     "schema": CONFIG_SCHEMA,
     "backend": "local",
-    "roles": {"ingest": "deepseek", "planner": "deepseek", "critic": "deepseek"},
-    "handlers": {"schedule": True},
+    "roles": {"ingest": "deepseek", "planner": "deepseek", "critic": "deepseek", "researcher": "deepseek"},
+    "handlers": {"schedule": True, "research": True},
     "policy": {"auto_apply_risk": "LOW", "buffer_minutes": 180},
-    "role_prompts": {"ingest": "", "planner": "", "critic": ""},
+    "role_prompts": {"ingest": "", "planner": "", "critic": "", "researcher": ""},
     "key_slots": {"deepseek": "SCHEDULE_LOOP_LLM_CMD"},
     "providers": {
         "deepseek": {"type": "deepseek"},
@@ -32,7 +32,7 @@ DEFAULT_CONFIG = {
 }
 
 _ALLOWED_TOP_LEVEL = set(DEFAULT_CONFIG)
-_ALLOWED_ROLES = {"ingest", "planner", "critic"}
+_ALLOWED_ROLES = {"ingest", "planner", "critic", "researcher"}
 _ALLOWED_BACKENDS = {"local", "agno", "langgraph"}
 
 

@@ -10,18 +10,19 @@
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFile } from 'node:child_process';
 
 const CONFIG_SCHEMA = 'personal-os.collab-config.v1';
 const ALLOWED_BACKENDS = ['local', 'agno', 'langgraph'];
-const ALLOWED_ROLES = ['ingest', 'planner', 'critic'];
+const ALLOWED_ROLES = ['ingest', 'planner', 'critic', 'researcher'];
 
 const DEFAULT_CONFIG = {
   schema: CONFIG_SCHEMA,
   backend: 'local',
-  roles: { ingest: 'deepseek', planner: 'deepseek', critic: 'deepseek' },
-  handlers: { schedule: true },
+  roles: { ingest: 'deepseek', planner: 'deepseek', critic: 'deepseek', researcher: 'deepseek' },
+  handlers: { schedule: true, research: true },
   policy: { auto_apply_risk: 'LOW', buffer_minutes: 180 },
-  role_prompts: { ingest: '', planner: '', critic: '' },
+  role_prompts: { ingest: '', planner: '', critic: '', researcher: '' },
   key_slots: { deepseek: 'SCHEDULE_LOOP_LLM_CMD' },
   providers: {
     deepseek: { type: 'deepseek' },
@@ -80,6 +81,22 @@ export function createCollabConfigRoutes({ sendJson, sendError, readBody, dataDi
     return sendJson(res, 200, { ok: true, config: next });
   }
 
+  function testConfig(res) {
+    const script = join(configPath(), '..', '..', '..', '..', '..', 'scripts', 'test-collab-config.py');
+    const py = process.env.SCHEDULE_LOOP_PYTHON || 'python';
+    execFile(py, ['-X', 'utf8', script, configPath()], { timeout: 90000, windowsHide: true }, (error, stdout) => {
+      if (error) {
+        return sendJson(res, 200, { ok: false, error: String((error && error.message) || error).slice(0, 240) });
+      }
+      try {
+        return sendJson(res, 200, JSON.parse(String(stdout || '{}')));
+      } catch {
+        return sendJson(res, 200, { ok: false, error: 'invalid probe output' });
+      }
+    });
+    return undefined;
+  }
+
   return {
     handle(req, res, url) {
       if (url.pathname === '/api/collab-config' && req.method === 'GET') {
@@ -87,6 +104,9 @@ export function createCollabConfigRoutes({ sendJson, sendError, readBody, dataDi
       }
       if (url.pathname === '/api/collab-config' && req.method === 'POST') {
         return writeConfig(req, res);
+      }
+      if (url.pathname === '/api/collab-config/test' && req.method === 'POST') {
+        return testConfig(res);
       }
       return sendError(res, 404, 'collab-config route not found');
     },

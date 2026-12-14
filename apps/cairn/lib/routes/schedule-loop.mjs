@@ -14,6 +14,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFile } from 'node:child_process';
 
 import { appliedBlockEntries, readJsonCached } from '../schedule-loop-view.mjs';
 
@@ -58,6 +59,22 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
     return process.env.SCHEDULE_LOOP_INTAKE_PATH || join(dataDir, 'schedule-loop', 'intake.jsonl');
   }
 
+  function tracePath() {
+    return (
+      process.env.SCHEDULE_LOOP_RUNS_TRACE_PATH
+      || join(
+        dataDir,
+        '..',
+        '..',
+        'systems',
+        'university-os',
+        'personal',
+        'schedule_loop',
+        'runs_trace.json',
+      )
+    );
+  }
+
   function inboxDir() {
     return process.env.SCHEDULE_LOOP_INBOX_DIR || join(dataDir, 'schedule-loop-inbox');
   }
@@ -77,6 +94,13 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
   function readBlocks() {
     const entries = appliedBlockEntries(blocksPath());
     return { ok: true, blocks: entries };
+  }
+
+  function readTrace(runId) {
+    const payload = readJsonCached(tracePath());
+    const runs = (payload && Array.isArray(payload.runs)) ? payload.runs : [];
+    const filtered = runId ? runs.filter((r) => r.run_id === runId || r.idempotency_key === runId) : runs;
+    return { ok: true, runs: filtered, generated_at: (payload && payload.generated_at) || null };
   }
 
   async function recordDecision(req, res) {
@@ -146,15 +170,35 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
     const idempotencyKey = body?.idempotency_key
       ? String(body.idempotency_key).slice(0, 64)
       : `it_${createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 24)}`;
+    const taskType = ['schedule', 'research'].includes(String(body?.task_type || '').trim())
+      ? String(body.task_type).trim()
+      : 'schedule';
     const line = {
       schema: 'personal-os.schedule-loop.intake.v1',
       id: idempotencyKey,
       ts: new Date().toISOString(),
       source: body?.source || 'cairn',
+      task_type: taskType,
       text,
     };
     appendFileSync(intakePath(), `${JSON.stringify(line)}\n`, 'utf8');
-    return sendJson(res, 200, { ok: true, idempotency_key: idempotencyKey });
+    return sendJson(res, 200, { ok: true, run_id: idempotencyKey, idempotency_key: idempotencyKey, task_type: taskType });
+  }
+
+  function runSmoke(res) {
+    const script = join(dataDir, '..', '..', 'scripts', 'smoke-collab-loop.py');
+    const py = process.env.SCHEDULE_LOOP_PYTHON || 'python';
+    execFile(py, ['-X', 'utf8', script], { timeout: 30000, windowsHide: true }, (error, stdout) => {
+      if (error) {
+        return sendJson(res, 200, { ok: false, error: String((error && error.message) || error).slice(0, 240) });
+      }
+      try {
+        return sendJson(res, 200, JSON.parse(String(stdout || '{}')));
+      } catch {
+        return sendJson(res, 200, { ok: false, error: 'invalid smoke output' });
+      }
+    });
+    return undefined;
   }
 
   return {
@@ -165,6 +209,9 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
       if (url.pathname === '/api/schedule-loop/blocks' && req.method === 'GET') {
         return sendJson(res, 200, readBlocks());
       }
+      if (url.pathname === '/api/schedule-loop/trace' && req.method === 'GET') {
+        return sendJson(res, 200, readTrace(String(url.searchParams.get('run') || '')));
+      }
       if (url.pathname === '/api/schedule-loop/decision' && req.method === 'POST') {
         return recordDecision(req, res);
       }
@@ -173,6 +220,9 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
       }
       if (url.pathname === '/api/schedule-loop/envelope' && req.method === 'POST') {
         return recordEnvelope(req, res);
+      }
+      if (url.pathname === '/api/schedule-loop/smoke' && req.method === 'POST') {
+        return runSmoke(res);
       }
       return sendError(res, 404, 'schedule-loop route not found');
     },
