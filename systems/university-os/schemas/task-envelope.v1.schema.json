@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/task-envelope.v1.schema.json",
+  "title": "Phase C - generic TaskEnvelope for multi-agent dispatch",
+  "type": "object",
+  "required": ["schema", "task_type", "source", "objective", "idempotency_key"],
+  "properties": {
+    "schema": { "const": "personal-os.task-envelope.v1" },
+    "task_type": { "enum": ["schedule", "code", "document", "video"] },
+    "source": { "type": "string" },
+    "objective": { "type": "string" },
+    "context_refs": { "type": "array", "items": { "type": "string" } },
+    "constraints": { "type": "array", "items": { "type": "string" } },
+    "requested_capabilities": { "type": "array", "items": { "type": "string" } },
+    "idempotency_key": { "type": "string" },
+    "payload": { "type": "object" }
+  }
+}
