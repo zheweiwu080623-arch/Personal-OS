@@ -414,6 +414,7 @@ body[data-theme="p3r"] .bg-emblem, body[data-theme="dark"] .bg-emblem { display:
 .wk-cname { font-size: 11px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wk-cmeta, .wk-emeta { font-size: 10px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wk-ename { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-badge { display: inline-block; margin-right: 4px; padding: 0 4px; border-radius: 4px; font-size: 9px; font-weight: 700; color: #0b1220; background: #7aa2ff; vertical-align: 1px; }
 .wk-time, .tl-when { font-variant-numeric: tabular-nums; font-weight: 800; opacity: .85; margin-right: 4px; }
 
 /* 极短事件（< 30 分钟）：只显示「时间 + 标题」一行，不再硬挤第二行 */

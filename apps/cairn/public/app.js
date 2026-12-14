@@ -1581,8 +1581,10 @@ function scheduleBlockHtml(b, g) {
   }
   const conflict = b.kind === 'event' && isConflictingEvent(b.ref) ? ' conflict' : '';
   const edit = b.kind === 'event' ? 'event' : 'task';
+  const agentBadge = (b.ref && b.ref.source === 'schedule_loop')
+    ? '<span class="sl-badge">Agent 排程</span>' : '';
   return `<div class="wk-event${b.kind === 'task' ? ' wk-task' : ''} origin-${b.origin}${collapsed}${conflict}" ${meta} style="${pos};border-left-color:${b.color}" data-edit="${edit}" data-id="${b.ref.id}" aria-label="${esc(tip)}" title="${esc(tip)}">
-      <div class="wk-ename">${when}${esc(b.title)}${chip}</div>
+      <div class="wk-ename">${when}${agentBadge}${esc(b.title)}${chip}</div>
       <div class="wk-emeta">${esc(b.sub)}</div>
     </div>`;
 }
@@ -3936,6 +3938,7 @@ function renderConnectors() {
 let MODULE_REGISTRY = [];
 let MODULES_LOADED = false;
 const MODULE_NAV_ALIASES = Object.freeze({ 'course-assist-view': 'learning-hub' });
+const ALWAYS_ON_MODULES = Object.freeze(['collab-config']);
 
 /** 拉取模块清单，把 kind=view 的模块注册进导航。坏模块不会影响其它模块。 */
 async function loadModules() {
@@ -3993,7 +3996,7 @@ function applyModuleLayout() {
       ])]
     : null;
   let pages = MODULE_PAGES.filter((p) => p.tab !== 'settings').slice();
-  if (Array.isArray(sel)) pages = pages.filter((p) => sel.includes(p.tab));
+  if (Array.isArray(sel)) pages = pages.filter((p) => sel.includes(p.tab) || ALWAYS_ON_MODULES.includes(p.tab));
   const order = Array.isArray(UI_MODULES.order) ? UI_MODULES.order : [];
   // 核心页也按 order 排（没进 order 的排在功能模块前面，保持原来的观感）
   const arranged = [...core, ...pages];

@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import pathlib
+import subprocess
 import sys
 import time
 
@@ -34,6 +35,48 @@ from .collab_config import ConfigWatcher, build_router
 from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
 from .workflow import ScheduleLoopWorkflow
+
+
+def write_supervision_cache(writeback_dir, *, timeout=25) -> pathlib.Path | None:
+    """Best-effort UOS task-supervision snapshot for fast Cairn reads.
+
+    Runs ``run.py supervise --json`` in the background runner (never on the UI
+    request path) and writes ``supervision_cache.json`` next to the loop
+    projections.  A valid-but-unavailable envelope is written on failure so the
+    reader never hangs.
+    """
+    if not writeback_dir:
+        return None
+    target = pathlib.Path(writeback_dir) / "schedule_loop" / "supervision_cache.json"
+    try:
+        proc = subprocess.run(
+            [
+                sys.executable, "-X", "utf8", str(UOS_PATH / "run.py"),
+                "supervise", "--limit", "60", "--days", "7", "--json",
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+        )
+        text = (proc.stdout or "").strip()
+        payload = json.loads(text) if text else None
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        payload = None
+    if not payload or not isinstance(payload, dict):
+        payload = {
+            "schema": "uos.task_supervision.v1",
+            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()),
+            "unavailable": True,
+            "data": {"rows": []},
+            "unknowns": ["supervision snapshot not computed"],
+        }
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(target)
+    return target
 
 
 def read_cursor(path: pathlib.Path) -> int:
@@ -128,6 +171,7 @@ def main(argv=None) -> int:
     router = build_router(watcher.get())
     workflow = ScheduleLoopWorkflow(store, router)
     processed = 0
+    last_supervision = 0.0
     while True:
         config = watcher.get()
         router = build_router(config)
@@ -151,6 +195,10 @@ def main(argv=None) -> int:
         projection_mod.write_view(store, projection)
         if args.writeback_dir:
             writeback_mod.sync(store, args.writeback_dir)
+            now_epoch = time.time()
+            if now_epoch - last_supervision >= 60:
+                last_supervision = now_epoch
+                write_supervision_cache(args.writeback_dir)
         if not args.watch:
             break
         time.sleep(5)

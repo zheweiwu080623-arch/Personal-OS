@@ -22,6 +22,26 @@
 //   9. 不暴露凭据：不读 secrets、不打印 env、不把 stderr 原文透传给 UI（只给截断摘要）；
 //  10. 不做静默兜底：拿不准就报错。
 
+import { existsSync, readFileSync, statSync } from 'node:fs';
+
+const supervisionCache = new Map();
+
+function readSupervisionCache() {
+  const path = process.env.SCHEDULE_LOOP_SUPERVISION_PATH;
+  if (!path || !existsSync(path)) return null;
+  try {
+    const st = statSync(path);
+    const hit = supervisionCache.get(path);
+    if (hit && hit.mtimeMs === st.mtimeMs) return hit.payload;
+    if (Date.now() - st.mtimeMs > 120000) return null;   // 过期快照不算数
+    const payload = JSON.parse(readFileSync(path, 'utf8'));
+    supervisionCache.set(path, { mtimeMs: st.mtimeMs, payload });
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
 // ---- 元信息：Cairn 的能力登记表读这里 ----
 export const meta = {
   id: 'uos.read',
@@ -346,6 +366,19 @@ export async function query(input = {}, opts = {}) {
   if (!isSupervision && !isView(view)) {
     return { ...base, os_available: false, error: `未知视图：${view || '(空)'}`,
              hint: `只允许：${VIEWS.join(' / ')}` };
+  }
+  if (isSupervision) {
+    const cached = readSupervisionCache();
+    if (cached && cached.schema === 'uos.task_supervision.v1') {
+      return {
+        ...base, ok: !cached.unavailable, duration_ms: 0,
+        data: { schema: 'uos.integration.task_supervision.v1',
+                generated_at: cached.generated_at || null, supervision: cached },
+        generated_at: cached.generated_at || null,
+        unknowns: cached.unknowns || [], conflicts: cached.conflicts || [],
+        notes: cached.notes || [], command: view,
+      };
+    }
   }
   const runtimeBase = opts.runtime || resolveRuntime({ env: opts.env || process.env, config: opts.config });
   // 监督要读取 Cairn 任务并逐条判据；给它比 7 个 integration 视图更长的预算。
