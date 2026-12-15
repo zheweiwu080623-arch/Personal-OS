@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/workspace-context.v1.schema.json",
+  "title": "Personal OS Workspace Context v1",
+  "type": "object",
+  "required": ["schema", "domain"],
+  "properties": {
+    "schema": { "const": "personal-os.workspace-context.v1" },
+    "domain": { "type": "string", "enum": ["home", "research", "learning", "schedule", "video", "code", "doc", "workflows", "collab"] },
+    "project_ref": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/ref" }] },
+    "task_ref": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/ref" }] },
+    "workflow_run_ref": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/ref" }] },
+    "artifact_ref": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/ref" }] },
+    "view": { "type": "string" },
+    "filters": { "type": "object" },
+    "return_to": { "type": "string" },
+    "updated_at": { "type": "string" }
+  },
+  "definitions": {
+    "ref": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" }
+      }
+    }
+  }
+}

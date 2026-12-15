@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/research-context.v1.schema.json",
+  "title": "Personal OS Research Context v1",
+  "type": "object",
+  "required": ["schema", "project_id", "workflow_runs", "drafts", "critic_reviews", "pending_proposals", "experiments"],
+  "properties": {
+    "schema": { "const": "personal-os.research-context.v1" },
+    "generated_at": { "type": "string" },
+    "project_id": { "type": "string" },
+    "workflow_runs": { "type": "array", "items": {} },
+    "drafts": { "type": "array", "items": {} },
+    "critic_reviews": { "type": "array", "items": {} },
+    "pending_proposals": { "type": "array", "items": {} },
+    "experiments": { "type": "array", "items": {} },
+    "receipts": { "type": "array", "items": {} }
+  }
+}

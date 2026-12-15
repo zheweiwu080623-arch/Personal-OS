@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/learning-impact.v1.schema.json",
+  "title": "Personal OS Learning Impact Analysis v1",
+  "type": "object",
+  "required": ["schema", "task_title", "estimated_minutes", "estimation_basis", "source_refs", "risk_flags"],
+  "properties": {
+    "schema": { "const": "personal-os.learning-impact.v1" },
+    "task_title": { "type": "string" },
+    "source_kind": { "type": "string" },
+    "related_course": { "type": ["object", "null"] },
+    "project_ref": { "type": ["string", "null"] },
+    "prerequisite_units": { "type": "array", "items": { "type": "object" } },
+    "resource_refs": { "type": "array", "items": {} },
+    "estimated_minutes": { "type": "integer", "minimum": 5, "maximum": 960 },
+    "estimation_basis": { "type": "string" },
+    "deadline": { "type": ["string", "null"] },
+    "feasibility": { "type": "object" },
+    "risk_flags": { "type": "array", "items": { "type": "string" } },
+    "source_refs": { "type": "array", "items": {} },
+    "evidence_scope": { "type": "string" }
+  }
+}

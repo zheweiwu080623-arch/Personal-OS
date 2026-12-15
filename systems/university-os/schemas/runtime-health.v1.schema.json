@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/runtime-health.v1.schema.json",
+  "title": "Personal OS Runtime Health v1",
+  "type": "object",
+  "required": ["schema", "generated_at", "overall", "dependencies"],
+  "properties": {
+    "schema": { "const": "personal-os.runtime-health.v1" },
+    "generated_at": { "type": "string" },
+    "overall": { "enum": ["ok", "degraded", "unavailable"] },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "status", "detail", "checked_at"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "status": { "enum": ["ok", "degraded", "unavailable", "stale"] },
+          "detail": { "type": "string" },
+          "source": { "type": "string" },
+          "checked_at": { "type": "string" },
+          "latency_ms": { "type": "number" }
+        }
+      }
+    }
+  }
+}

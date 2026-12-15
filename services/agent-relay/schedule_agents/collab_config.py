@@ -20,7 +20,7 @@ DEFAULT_CONFIG = {
     "schema": CONFIG_SCHEMA,
     "backend": "local",
     "roles": {"ingest": "deepseek", "planner": "deepseek", "critic": "deepseek", "researcher": "deepseek"},
-    "handlers": {"schedule": True, "research": True},
+    "handlers": {"schedule": True, "research": True, "learning": True},
     "policy": {"auto_apply_risk": "LOW", "buffer_minutes": 180},
     "role_prompts": {"ingest": "", "planner": "", "critic": "", "researcher": ""},
     "key_slots": {"deepseek": "SCHEDULE_LOOP_LLM_CMD"},
@@ -30,6 +30,8 @@ DEFAULT_CONFIG = {
             "canvas_ddl": None,
             "research_topic_created": False,
             "literature_imported": False,
+            "learning_canvas_change": False,
+            "learning_material_changed": False,
         },
         "schedule": {
             "schedule_patrol": {
@@ -97,7 +99,7 @@ def sanitize_triggers(raw: dict | None) -> dict:
     if canvas is None or isinstance(canvas, bool):
         if "canvas_ddl" in event:
             base["event"]["canvas_ddl"] = canvas
-    for key in ("research_topic_created", "literature_imported"):
+    for key in ("research_topic_created", "literature_imported", "learning_canvas_change", "learning_material_changed"):
         base["event"][key] = _trigger_bool(event.get(key), base["event"][key])
     schedule = raw.get("schedule") if isinstance(raw.get("schedule"), dict) else {}
     patrol = schedule.get("schedule_patrol") if isinstance(schedule.get("schedule_patrol"), dict) else {}

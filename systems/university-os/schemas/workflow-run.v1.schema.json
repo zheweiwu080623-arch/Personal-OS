@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/workflow-run.v1.schema.json",
+  "title": "Personal OS Generic Workflow Run v1",
+  "type": "object",
+  "required": ["schema", "run_id", "domain", "task_type", "status", "steps"],
+  "properties": {
+    "schema": { "const": "personal-os.workflow-run.v1" },
+    "run_id": { "type": "string" },
+    "domain": { "type": "string" },
+    "task_type": { "type": "string" },
+    "project_ref": { "oneOf": [{ "type": "null" }, { "type": "object" }] },
+    "task_ref": { "oneOf": [{ "type": "null" }, { "type": "object" }] },
+    "status": { "enum": ["queued", "running", "waiting", "blocked", "failed", "succeeded", "verified", "accepted", "stale"] },
+    "trigger": { "type": ["object", "null"] },
+    "started_at": { "type": "string" },
+    "finished_at": { "type": "string" },
+    "total_ms": { "type": "number" },
+    "changeset_id": { "type": ["string", "null"] },
+    "risk_level": { "type": ["string", "null"] },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step_id", "name", "executor", "status"],
+        "properties": {
+          "step_id": { "type": "string" },
+          "name": { "type": "string" },
+          "executor": {
+            "type": "object",
+            "required": ["kind", "label"],
+            "properties": {
+              "kind": { "enum": ["human", "agent", "ability", "external_tool", "system"] },
+              "id": { "type": "string" },
+              "label": { "type": "string" }
+            }
+          },
+          "status": { "enum": ["queued", "running", "waiting", "blocked", "failed", "succeeded", "verified", "accepted", "stale", "skipped"] },
+          "input_summary": {},
+          "output": {},
+          "diff": {},
+          "duration_ms": { "type": "number" },
+          "attempts": { "type": "integer", "minimum": 0 },
+          "max_attempts": { "type": "integer", "minimum": 1 },
+          "error": { "type": ["string", "null"] },
+          "receipt_ref": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "evidence_refs": { "type": "array", "items": {} },
+    "artifact_refs": { "type": "array", "items": {} }
+  }
+}

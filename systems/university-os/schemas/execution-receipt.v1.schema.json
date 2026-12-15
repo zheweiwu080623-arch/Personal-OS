@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/execution-receipt.v1.schema.json",
+  "title": "Personal OS Execution Receipt v1",
+  "type": "object",
+  "required": ["schema", "receipt_id", "changeset_id", "domain", "action", "applied_revision", "issued_at", "artifact_refs", "checks", "execution_status", "verification_status", "accepted_status"],
+  "properties": {
+    "schema": { "const": "personal-os.execution-receipt.v1" },
+    "receipt_id": { "type": "string" },
+    "changeset_id": { "type": "string" },
+    "run_id": { "type": ["string", "null"] },
+    "task_id": { "type": ["string", "null"] },
+    "project_ref": { "type": ["string", "null"] },
+    "domain": { "type": "string" },
+    "action": { "type": "string" },
+    "applied_revision": { "type": "integer" },
+    "decided_by": { "type": "string" },
+    "policy": { "type": "string" },
+    "issued_at": { "type": "string" },
+    "artifact_refs": { "type": "array", "items": {} },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "status"],
+        "properties": {
+          "name": { "type": "string" },
+          "status": { "enum": ["pass", "fail", "skipped"] },
+          "detail": { "type": "string" },
+          "evidence_refs": { "type": "array", "items": {} }
+        }
+      }
+    },
+    "execution_status": { "enum": ["Succeeded", "Failed", "Blocked"] },
+    "verification_status": { "enum": ["Unverified", "Verified", "Partial"] },
+    "accepted_status": { "enum": ["Pending", "Accepted", "Rejected"] },
+    "idempotency_hash": { "type": "string" }
+  }
+}

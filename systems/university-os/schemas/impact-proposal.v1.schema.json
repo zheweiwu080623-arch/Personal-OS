@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/impact-proposal.v1.schema.json",
+  "title": "Personal OS Cross-Entity Impact Proposal v1",
+  "type": "object",
+  "required": ["schema", "proposal_id", "changeset_id", "domain", "title", "risk_level", "status", "base_revision", "impacts"],
+  "properties": {
+    "schema": { "const": "personal-os.impact-proposal.v1" },
+    "proposal_id": { "type": "string" },
+    "changeset_id": { "type": "string" },
+    "run_id": { "type": ["string", "null"] },
+    "domain": { "type": "string" },
+    "title": { "type": "string" },
+    "summary": { "type": "string" },
+    "rationale": { "type": "string" },
+    "source_refs": { "type": "array", "items": {} },
+    "risk_level": { "enum": ["LOW", "MEDIUM", "HIGH"] },
+    "status": { "enum": ["Draft", "Validated", "AwaitingApproval", "Approved", "Rejected", "Applied", "RolledBack", "Stale"] },
+    "base_revision": { "type": "integer" },
+    "snapshot_id": { "type": ["string", "null"] },
+    "expires_at": { "type": ["string", "null"] },
+    "impacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["impact_id", "entity_kind", "entity_ref", "action", "summary"],
+        "properties": {
+          "impact_id": { "type": "string" },
+          "entity_kind": { "type": "string" },
+          "entity_ref": { "type": "object" },
+          "action": { "enum": ["add", "update", "remove", "move", "link"] },
+          "before": {},
+          "after": {},
+          "summary": { "type": "string" },
+          "evidence_refs": { "type": "array", "items": {} }
+        }
+      }
+    },
+    "diff": { "type": "object" },
+    "evidence_refs": { "type": "array", "items": {} },
+    "validator": { "type": "object" },
+    "approval": { "type": ["object", "null"] },
+    "actions_allowed": { "type": "array", "items": { "type": "string" } }
+  }
+}

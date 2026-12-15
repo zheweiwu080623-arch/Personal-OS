@@ -22,13 +22,16 @@ const DEFAULT_CONFIG = {
   schema: CONFIG_SCHEMA,
   backend: 'local',
   roles: { ingest: 'deepseek', planner: 'deepseek', critic: 'deepseek', researcher: 'deepseek' },
-  handlers: { schedule: true, research: true },
+  handlers: { schedule: true, research: true, learning: true },
   policy: { auto_apply_risk: 'LOW', buffer_minutes: 180 },
   role_prompts: { ingest: '', planner: '', critic: '', researcher: '' },
   key_slots: { deepseek: 'SCHEDULE_LOOP_LLM_CMD' },
   triggers: {
     enabled: true,
-    event: { canvas_ddl: null, research_topic_created: false, literature_imported: false },
+    event: {
+      canvas_ddl: null, research_topic_created: false, literature_imported: false,
+      learning_canvas_change: false, learning_material_changed: false,
+    },
     schedule: {
       schedule_patrol: { enabled: false, times: ['08:00', '20:00'], horizon_hours: 48 },
       literature_triage: { enabled: false, interval_hours: 24, batch_limit: 10 },
@@ -64,6 +67,8 @@ function sanitizeTriggers(raw) {
   }
   base.event.research_topic_created = boolOr(event.research_topic_created, base.event.research_topic_created);
   base.event.literature_imported = boolOr(event.literature_imported, base.event.literature_imported);
+  base.event.learning_canvas_change = boolOr(event.learning_canvas_change, base.event.learning_canvas_change);
+  base.event.learning_material_changed = boolOr(event.learning_material_changed, base.event.learning_material_changed);
   const schedule = raw.schedule && typeof raw.schedule === 'object' ? raw.schedule : {};
   const patrol = schedule.schedule_patrol && typeof schedule.schedule_patrol === 'object' ? schedule.schedule_patrol : {};
   base.schedule.schedule_patrol.enabled = boolOr(patrol.enabled, base.schedule.schedule_patrol.enabled);

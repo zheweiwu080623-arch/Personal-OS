@@ -35,7 +35,9 @@
           "properties": {
             "canvas_ddl": { "type": ["boolean", "null"] },
             "research_topic_created": { "type": "boolean" },
-            "literature_imported": { "type": "boolean" }
+            "literature_imported": { "type": "boolean" },
+            "learning_canvas_change": { "type": "boolean" },
+            "learning_material_changed": { "type": "boolean" }
           }
         },
         "schedule": {
