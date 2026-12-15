@@ -57,15 +57,15 @@ function fixture() {
 }
 
 test('resolveUosDataDir follows the explicit runtime precedence', () => {
-  assert.equal(resolveUosDataDir({ dataDir: 'C:/cairn/data', env: {
-    UNIVERSITY_OS_DATA: 'C:/uos-a', UOS_DATA_DIR: 'C:/uos-b',
+  assert.equal(resolveUosDataDir({ dataDir: '/virtual/cairn/data', env: {
+    UNIVERSITY_OS_DATA: '/virtual/uos-a', UOS_DATA_DIR: '/virtual/uos-b',
   } }).source, 'env:UNIVERSITY_OS_DATA');
-  assert.equal(resolveUosDataDir({ dataDir: 'C:/cairn/data', env: {
-    UOS_DATA_DIR: 'C:/uos-b', SCHEDULE_LOOP_WRITEBACK_DIR: 'C:/uos-c',
+  assert.equal(resolveUosDataDir({ dataDir: '/virtual/cairn/data', env: {
+    UOS_DATA_DIR: '/virtual/uos-b', SCHEDULE_LOOP_WRITEBACK_DIR: '/virtual/uos-c',
   } }).source, 'env:UOS_DATA_DIR');
-  assert.equal(resolveUosDataDir({ dataDir: 'C:/cairn/data', env: {
-    SCHEDULE_LOOP_WRITEBACK_DIR: 'C:/uos-c',
-  } }).path.replaceAll('\\', '/'), 'C:/uos-c');
+  assert.equal(resolveUosDataDir({ dataDir: '/virtual/cairn/data', env: {
+    SCHEDULE_LOOP_WRITEBACK_DIR: '/virtual/uos-c',
+  } }).path.replaceAll('\\', '/'), '/virtual/uos-c');
 });
 
 test('runtime health aggregates fresh file-only dependencies without leaking paths', () => {
@@ -389,6 +389,21 @@ test('learning goal intake, mtime-cached loop view and explicit receipt acceptan
     assert.equal(accepted.ok, true);
     assert.equal(accepted.data.accepted_status, 'Accepted');
     assert.equal(accepted.data.accepted_by, 'user');
+
+    const receiptPath = join(f.uosDir, 'learning_loop', 'receipts', `${receiptId}.json`);
+    writeFileSync(receiptPath, JSON.stringify({
+      schema: 'personal-os.execution-receipt.v1', receipt_id: receiptId,
+      execution_status: 'Succeeded', verification_status: 'Verified',
+      accepted_status: 'Pending', stale: true,
+    }));
+    const rejectedStale = await routes.handle(
+      { method: 'POST' },
+      {},
+      { pathname: `/api/workspace/learning-loop/receipts/${receiptId}/accept`, searchParams: new URLSearchParams() },
+    );
+    assert.equal(rejectedStale.ok, false);
+    assert.equal(delivered.status, 409);
+    assert.match(rejectedStale.error, /stale or failed receipt/);
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }

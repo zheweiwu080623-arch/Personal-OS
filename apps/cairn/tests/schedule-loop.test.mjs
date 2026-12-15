@@ -267,7 +267,7 @@ test('applied block entries filter removed and human-locked blocks', () => {
       schema: 'personal-os.schedule-loop.blocks.v1',
       revision: 2,
       blocks: [
-        { block_id: 'a', status: 'Planned', is_human_locked: false, task_title: 'A', start_time: '2026-12-14T18:00:00+08:00', end_time: '2026-12-14T18:30:00+08:00' },
+        { block_id: 'a', status: 'Planned', is_human_locked: false, task_kind: 'learning', course_ref: 'STAT1000J', task_title: 'A', start_time: '2026-12-14T18:00:00+08:00', end_time: '2026-12-14T18:30:00+08:00' },
         { block_id: 'b', status: 'Removed', is_human_locked: false, task_title: 'B' },
         { block_id: 'c', status: 'Planned', is_human_locked: true, task_title: 'C' },
       ],
@@ -276,6 +276,8 @@ test('applied block entries filter removed and human-locked blocks', () => {
     assert.equal(entries.length, 1);
     assert.equal(entries[0].id, 'sl-a');
     assert.equal(entries[0].source, 'schedule_loop');
+    assert.equal(entries[0].task_kind, 'learning');
+    assert.equal(entries[0].course_ref, 'STAT1000J');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

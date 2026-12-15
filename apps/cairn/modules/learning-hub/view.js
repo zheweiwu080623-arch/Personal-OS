@@ -2,6 +2,7 @@ import { mountLearningProjects } from './learning-projects.js?v=20261201a';
 import { mountLearningDialogue } from './learning-dialogue.js';
 import { mountLearningPortfolio } from './learning-portfolio.js';
 import { mountLearningCapture } from './learning-capture.js';
+import { mountLearningLoop } from './learning-loop.js';
 
 // 模块：统一学习区（learning-hub）—— **自己的一页**（kind: view）。
 //
@@ -341,12 +342,20 @@ function ensureProjectStyles() {
     link.href = new URL('./learning-projects.css?v=20261201a', import.meta.url).href;
     document.head.appendChild(link);
   }
-  if (document.getElementById('learning-capture-styles')) return;
-  const capture = document.createElement('link');
-  capture.id = 'learning-capture-styles';
-  capture.rel = 'stylesheet';
-  capture.href = new URL('./learning-capture.css?v=20261120a', import.meta.url).href;
-  document.head.appendChild(capture);
+  if (!document.getElementById('learning-capture-styles')) {
+    const capture = document.createElement('link');
+    capture.id = 'learning-capture-styles';
+    capture.rel = 'stylesheet';
+    capture.href = new URL('./learning-capture.css?v=20261120a', import.meta.url).href;
+    document.head.appendChild(capture);
+  }
+  if (!document.getElementById('learning-loop-styles')) {
+    const loop = document.createElement('link');
+    loop.id = 'learning-loop-styles';
+    loop.rel = 'stylesheet';
+    loop.href = new URL('./learning-loop.css?v=20261216a', import.meta.url).href;
+    document.head.appendChild(loop);
+  }
 }
 
 function renderLearningGuide() {
@@ -410,9 +419,14 @@ export function renderUnifiedShell(active) {
           ${surfaces.map((s) => `<button class="${s.id === active ? 'active' : ''}" data-lh-surface="${s.id}">
             <span>${esc(s.icon)}</span><b>${esc(s.name)}</b>
           </button>`).join('')}
-          <div class="lw-nav-note"><b>8 个学习入口</b><span>4 门当前课程 + 4 个长期领域</span></div>
+          <div class="ll-task-list-wrap">
+            <b>当前学习任务</b>
+            <div id="lh-learning-task-list" class="ll-task-list"><div class="ll-empty">读取学习任务…</div></div>
+          </div>
+          <div class="lw-nav-note"><b>Real &amp; Verified</b><span>变更经审批后写回 University OS</span></div>
         </nav>
         <main class="lw-learning-stage">
+          <section id="lh-learning-loop-panel" aria-label="Learning multi-agent loop"></section>
           <section class="lh-surface" id="lh-surface-overview"></section>
           <section class="lh-surface" id="lh-surface-courses"></section>
           <section class="lh-surface" id="lh-surface-domains"></section>
@@ -425,6 +439,9 @@ export function renderUnifiedShell(active) {
           <section class="lh-surface" id="lh-surface-map"></section>
           <section class="lh-surface" id="lh-surface-course"></section>
         </main>
+        <aside id="lh-learning-progress" class="lw-learning-progress" aria-label="Learning Task 进度">
+          <b>当前 Task 进度</b><p class="ll-dim">读取任务检查项…</p>
+        </aside>
       </div>
       <div id="lh-learning-capture"></div>
     </div>`;
@@ -433,6 +450,7 @@ export function renderUnifiedShell(active) {
 /** Mount the simplified Learning portfolio and preserve legacy learning tools. */
 export async function mount(el, ctx = {}) {
   const { toast = () => {} } = ctx;
+  const workspace = ctx.workspace || globalThis.WorkspaceSDK || null;
   ensureProjectStyles();
   const wanted = window.__cairnLearningWanted;
   delete window.__cairnLearningWanted;
@@ -444,7 +462,9 @@ export async function mount(el, ctx = {}) {
     dialogue: 'overview',
     map: 'domains',
   };
-  let surface = surfacesId(wanted in aliases ? aliases[wanted] : wanted) || 'overview';
+  const saved = workspace?.getContext?.();
+  const savedSurface = saved?.domain === 'learning' ? surfacesId(saved.view) : '';
+  let surface = surfacesId(wanted in aliases ? aliases[wanted] : wanted) || savedSurface || 'overview';
   let tab = 'tree';
   const mounted = {
     overview: false, courses: false, domains: false, materials: false,
@@ -452,6 +472,11 @@ export async function mount(el, ctx = {}) {
     map: false, course: false,
   };
   el.innerHTML = renderUnifiedShell(surface);
+  mountLearningLoop({
+    panel: el.querySelector('#lh-learning-loop-panel'),
+    progress: el.querySelector('#lh-learning-progress'),
+    taskList: el.querySelector('#lh-learning-task-list'),
+  }, { ...ctx, workspace });
   const capture = mountLearningCapture(el.querySelector('#lh-learning-capture'), ctx);
   const stageHosts = () => el.querySelectorAll('.lh-surface');
 
@@ -471,6 +496,15 @@ export async function mount(el, ctx = {}) {
     });
     stageHosts().forEach((node) => node.classList.remove('active'));
     el.querySelector(`#lh-surface-${next}`)?.classList.add('active');
+    if (workspace?.setContext) {
+      const current = workspace.getContext?.() || {};
+      workspace.setContext({
+        domain: 'learning', view: next,
+        ...(next === 'overview'
+          ? { task_ref: current.task_ref || null }
+          : { task_ref: null, workflow_run_ref: null, artifact_ref: null }),
+      }, { replace: true, syncHash: true });
+    }
   };
 
   const portfolioOptions = {
@@ -518,7 +552,13 @@ export async function mount(el, ctx = {}) {
 
   const drawGuide = () => {
     const host = el.querySelector('#lh-surface-guide');
-    if (host) host.innerHTML = renderLearningGuide();
+    if (host) {
+      host.innerHTML = `${renderLearningGuide()}
+        <section class="lh-readonly-template" aria-label="Read-only static methodology templates">
+          <div class="lh-readonly-banner">Read-only 模板 · 不代表当前学习状态 · 无写操作</div>
+          ${renderPage({ tab: 'tree' })}
+        </section>`;
+    }
   };
 
   const drawCourse = async () => {

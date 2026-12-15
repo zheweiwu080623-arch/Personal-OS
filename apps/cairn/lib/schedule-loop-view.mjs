@@ -10,13 +10,22 @@ const cache = new Map();
 
 export function readJsonCached(path) {
   if (!path || !existsSync(path)) return null;
-  const stat = statSync(path);
+  const stat = statSync(path, { bigint: true });
   const key = String(path);
+  const mtimeNs = stat.mtimeNs.toString();
+  const size = stat.size.toString();
   const hit = cache.get(key);
-  if (hit && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) return hit.payload;
+  const mtimeMs = Number(stat.mtimeNs / 1_000_000n);
+  const recentWrite = !Number.isFinite(mtimeMs) || Math.abs(Date.now() - mtimeMs) < 100;
+  // Windows may keep the same timestamp for two writes inside its clock
+  // quantum.  For a just-written file, compare bytes once; older unchanged
+  // files stay a pure stat-only cache hit.
+  if (hit && hit.mtimeNs === mtimeNs && hit.size === size && !recentWrite) return hit.payload;
   try {
-    const payload = JSON.parse(readFileSync(path, 'utf8'));
-    cache.set(key, { mtimeMs: stat.mtimeMs, size: stat.size, payload });
+    const raw = readFileSync(path, 'utf8');
+    if (hit && hit.mtimeNs === mtimeNs && hit.size === size && hit.raw === raw) return hit.payload;
+    const payload = JSON.parse(raw);
+    cache.set(key, { mtimeNs, size, raw, payload });
     return payload;
   } catch {
     cache.delete(key);

@@ -1,0 +1,14 @@
+{
+  "schema": "module.v1",
+  "id": "video-hub",
+  "name": "Video",
+  "sub": "视频任务入口 · 执行器预留",
+  "version": "0.1.0",
+  "kind": "view",
+  "icon": "🎬",
+  "order": 21,
+  "entry": { "view": "view.js" },
+  "data": { "reads": ["runtime_health"], "writes": [], "tables": [] },
+  "permissions": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}

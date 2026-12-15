@@ -1,30 +1,41 @@
-# Module: Learning Hub
+# 学习 · Learning Workspace
 
-`kind: view` — a standalone page for long-term, project-driven learning.
+`kind: view` — the Slice 2 learning workspace. University OS remains the only
+writer for courses, units, sessions, evidence, activities, handbooks and
+preparation artifacts. Cairn may write TaskEnvelope intents and human decisions
+to loop-owned inbox files; it never writes `codex-planner.db` from this module.
 
-## Purpose
+## Task-oriented shell
 
-The habits page tracks recurring actions and the course helper organises current
-course material. The learning hub covers the longer-lived layer: a knowledge
-tree, a capability assessment, a learning route, resources, reusable prompts,
-and a review loop.
+- Left: Learning navigation plus the current Learning Task / pending proposal list.
+- Centre: a real learning-goal input, inline Impact Proposal Cards, the selected
+  task's prerequisites, acceptance criteria, segmented blocks and Critic summary,
+  followed by the existing portfolio surfaces (courses, domains, materials,
+  handbooks, assessment, projects and dialogue).
+- Right: completion checks, linked preparation artifact and ExecutionReceipt
+  status. A receipt becomes `Accepted` only after the user clicks accept.
 
-## Boundaries
+The page reads `/api/workspace/learning-loop` (mtime-cached JSON, no Python cold
+start), submits manual goals to `/api/workspace/learning-loop/goals`, and sends
+approve/edit/reject decisions through the shared proposal inbox. Manual goals
+are always available; Canvas/material event triggers default off.
 
-- Read-only: no database writes, file writes, network calls, or notifications.
-- Neutral defaults: the public release ships a generic template rather than a
-  personal learning plan.
-- Local customisation: users may edit their private copy, but should not commit
-  personal goals, schedules, identifiers, or private project names.
+## Real state vs static templates
 
-## Content
+Course cards, progress, pending materials, sessions, evidence, assessments and
+Learning Tasks are real University OS/loop projections (`Real & Verified` or an
+explicit Pending/Failed/Stale state).
 
-1. dependency-aware knowledge layers;
-2. self-assessment states;
-3. project-driven phases;
-4. a bounded resource map;
-5. weekly planning;
-6. active learning and testing;
-7. reusable teaching and evaluation prompts.
+The old methodology maps (knowledge tree, diagnosis template, route, resource
+map, weekly template and learning loop) are kept only under the Guide surface
+inside a `Read-only 模板 · 不代表当前学习状态 · 无写操作` section. They are not
+counted as progress and do not claim current course state.
 
-The long-form public template is `docs/LEARNING_FRAMEWORK.md`.
+## Closed loop
+
+Manual goal or opted-in event → `LearningTaskHandler` impact analysis → unified
+ChangeSet (structured learning task + segmented study blocks) → deterministic
+validator and HITL → applied ledger change → UOS projections → preparation
+artifact + ExecutionReceipt → user accept or rollback/Stale.
+
+`TEST_ONLY` and static guidance are never presented as real learning evidence.

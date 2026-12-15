@@ -1,7 +1,7 @@
 {
   "schema": "personal-os.monorepo-components.v3",
   "release": "1.1.0",
-  "snapshot_at": "2026-12-10",
+  "snapshot_at": "2026-12-16",
   "repository": {
     "name": "Personal-OS",
     "visibility": "Public",
@@ -166,14 +166,14 @@
             ],
             "cwd": "systems/university-os",
             "expected_exit_code": 0,
-            "expected_count": 830,
+            "expected_count": 834,
             "count_unit": "unittest-tests",
             "count_regex": "共 (\\d+) 项",
-            "expected_summary": "830/830",
+            "expected_summary": "834/834",
             "required": true
           }
         ],
-        "expected_result": "830/830",
+        "expected_result": "834/834",
         "known_gaps": [
           "published without a redistribution license (all rights reserved)"
         ]
@@ -311,14 +311,14 @@
             ],
             "cwd": "services/agent-relay",
             "expected_exit_code": 0,
-            "expected_count": 144,
+            "expected_count": 152,
             "count_unit": "unittest-tests",
             "count_regex": "Ran (\\d+) tests",
-            "expected_summary": "144/144",
+            "expected_summary": "152/152",
             "required": true
           }
         ],
-        "expected_result": "144/144",
+        "expected_result": "152/152",
         "known_gaps": [
           "published without a redistribution license (all rights reserved)"
         ]

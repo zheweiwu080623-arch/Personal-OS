@@ -230,6 +230,9 @@ class LearningLoopEffectuator:
             }),
             "stale": False,
         }
+        if isinstance(existing_receipt, dict) and accepted_status == "Accepted":
+            receipt["accepted_at"] = existing_receipt.get("accepted_at")
+            receipt["accepted_by"] = existing_receipt.get("accepted_by") or "user"
         _write_json(receipt_path, receipt)
         return receipt
 

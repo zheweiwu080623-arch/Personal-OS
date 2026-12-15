@@ -1,0 +1,14 @@
+{
+  "schema": "module.v1",
+  "id": "doc-hub",
+  "name": "Doc",
+  "sub": "文档任务入口 · 执行器预留",
+  "version": "0.1.0",
+  "kind": "view",
+  "icon": "▤",
+  "order": 23,
+  "entry": { "view": "view.js" },
+  "data": { "reads": ["runtime_health"], "writes": [], "tables": [] },
+  "permissions": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}

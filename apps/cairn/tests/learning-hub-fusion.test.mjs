@@ -30,6 +30,7 @@ ok('Course assistance is merged and hidden from the main navigation',
   course?.nav === false && course?.merged_into === 'learning-hub' && course?.settings === true);
 
 const view = await import(pathToFileURL(join(root, 'modules', 'learning-hub', 'view.js')).href);
+const loop = await import(pathToFileURL(join(root, 'modules', 'learning-hub', 'learning-loop.js')).href);
 const shell = view.renderUnifiedShell('overview');
 ok('Learning shell contains the six simplified primary destinations',
   ['学习总览', '我的课程', '长期学习', '学习资料', '讲义库', '学习评估']
@@ -40,6 +41,29 @@ ok('Legacy project, dialogue and course tool surfaces remain available as contex
   shell.includes('id="lh-surface-projects"')
     && shell.includes('id="lh-surface-dialogue"')
     && shell.includes('id="lh-surface-course"'));
+ok('Learning shell mounts the task list, central loop surface and right progress rail',
+  shell.includes('id="lh-learning-task-list"')
+    && shell.includes('id="lh-learning-loop-panel"')
+    && shell.includes('id="lh-learning-progress"'));
+
+const sampleLoop = loop.renderLearningLoopState({
+  tasks: [{
+    task_id: 'task_learning_demo', title: '复习假设检验', course_ref: 'STAT1000J',
+    execution_status: 'InProgress', estimated_minutes: 90,
+    prerequisites: ['lu_base'], acceptance_criteria: ['完成两道题'],
+    source_ref: { raw_excerpt: '复习假设检验', origin: 'manual' },
+  }],
+  blocks: [{ block_id: 'blk_l1', task_id: 'task_learning_demo', start_time: '2026-12-16T13:00:00+08:00', end_time: '2026-12-16T13:45:00+08:00', status: 'Planned' }],
+  pending_proposals: [],
+  artifacts: [{ artifact_id: 'learning_prep_cs_1', checksum: 'ABC123', tasks: [{ task_id: 'task_learning_demo' }] }],
+  receipts: [{ receipt_id: 'rcpt_learning_0123456789abcdef', task_id: 'task_learning_demo', execution_status: 'Succeeded', verification_status: 'Verified', accepted_status: 'Pending' }],
+}, 'task_learning_demo');
+ok('Learning loop renders selected task execution, prerequisites, blocks, artifact and receipt',
+  sampleLoop.mainHtml.includes('复习假设检验')
+    && sampleLoop.mainHtml.includes('lu_base')
+    && sampleLoop.mainHtml.includes('13:00–13:45')
+    && sampleLoop.progressHtml.includes('learning_prep_cs_1')
+    && sampleLoop.progressHtml.includes('接受产物'));
 
 const projectsSource = readFileSync(join(root, 'modules', 'learning-hub', 'learning-projects.js'), 'utf8');
 const dialogueSource = readFileSync(join(root, 'modules', 'learning-hub', 'learning-dialogue.js'), 'utf8');
@@ -89,6 +113,11 @@ const publicFiles = [
   'modules/course-assist-view/view.js',
   'lib/routes/learning.mjs',
 ];
+ok('Static methodology templates are explicitly separated as read-only guidance',
+  readFileSync(join(root, 'modules', 'learning-hub', 'view.js'), 'utf8').includes('Read-only 模板 · 不代表当前学习状态 · 无写操作'));
+const learningReadme = readFileSync(join(root, 'modules', 'learning-hub', 'README.md'), 'utf8');
+ok('Learning module documentation no longer mislabels the whole module as read-only',
+  learningReadme.includes('Real & Verified') && learningReadme.includes('never writes `codex-planner.db`'));
 const forbiddenPromptMarkers = [
   'POS-CAIRN-LEARNING-MERGE-P1-R1',
   '内部执行提示词',

@@ -660,7 +660,9 @@ function switchTab(tab) {
   const workspaceDomain = ({
     hub: 'home', today: 'home', calendar: 'schedule', 'schedule-loop': 'schedule',
     'research-hub': 'research', research: 'research', 'learning-hub': 'learning', learning: 'learning',
-    'collab-hub': 'workflows', 'collab-config': 'workflows', video: 'video', code: 'code', doc: 'doc',
+    'collab-hub': 'workflows', 'collab-config': 'workflows',
+    'video-hub': 'video', 'code-hub': 'code', 'doc-hub': 'doc',
+    video: 'video', code: 'code', doc: 'doc',
   })[tab];
   const workspace = window.WorkspaceSDK;
   if (workspaceDomain && workspace?.getContext && workspace.getContext().domain !== workspaceDomain) {
@@ -676,6 +678,15 @@ function switchTab(tab) {
     try { renderConnectors(); } catch { /* 渲染失败不影响切页 */ }   // 数据源那一块要先有内容
   }
   state.tab = tab;
+  const railDomain = ({
+    today: 'home', hub: 'home', 'research-hub': 'research', 'learning-hub': 'learning',
+    'video-hub': 'video', 'code-hub': 'code', 'doc-hub': 'doc', 'collab-hub': 'workflows',
+  })[tab];
+  $$('#domain-rail [data-domain-tab]').forEach((button) => {
+    const target = button.dataset.domainTab;
+    const domain = ({ today: 'home', 'research-hub': 'research', 'learning-hub': 'learning', 'video-hub': 'video', 'code-hub': 'code', 'doc-hub': 'doc', 'collab-hub': 'workflows' })[target];
+    button.classList.toggle('active', Boolean(railDomain) && domain === railDomain);
+  });
   if (tab !== 'hub') {
     lastModule = tab; hubCursor = tab;
     const m = MODULES.find((x) => x.tab === tab);
@@ -1595,8 +1606,9 @@ function scheduleBlockHtml(b, g) {
   const conflict = b.kind === 'event' && isConflictingEvent(b.ref) ? ' conflict' : '';
   const edit = b.kind === 'event' ? 'event' : 'task';
   const agentBadge = (b.ref && b.ref.source === 'schedule_loop')
-    ? '<span class="sl-badge">Agent 排程</span>' : '';
-  return `<div class="wk-event${b.kind === 'task' ? ' wk-task' : ''} origin-${b.origin}${collapsed}${conflict}" ${meta} style="${pos};border-left-color:${b.color}" data-edit="${edit}" data-id="${b.ref.id}" aria-label="${esc(tip)}" title="${esc(tip)}">
+    ? `<span class="sl-badge${b.ref.task_kind === 'learning' ? ' sl-badge-learning' : ''}">${b.ref.task_kind === 'learning' ? '学习任务' : 'Agent 排程'}</span>` : '';
+  const learningClass = b.ref && b.ref.task_kind === 'learning' ? ' sl-learning' : '';
+  return `<div class="wk-event${b.kind === 'task' ? ' wk-task' : ''} origin-${b.origin}${collapsed}${conflict}${learningClass}" ${meta} style="${pos};border-left-color:${b.color}" data-edit="${edit}" data-id="${b.ref.id}" aria-label="${esc(tip)}" title="${esc(tip)}">
       <div class="wk-ename">${when}${agentBadge}${esc(b.title)}${chip}</div>
       <div class="wk-emeta">${esc(b.sub)}</div>
     </div>`;
@@ -5695,6 +5707,9 @@ function startCourseActivityPoll() {
 
 window.addEventListener('DOMContentLoaded', async () => {
   bind();
+  $$('#domain-rail [data-domain-tab]').forEach((button) => {
+    button.onclick = () => switchTab(button.dataset.domainTab || 'today');
+  });
   await loadModules();          // 先发现模块（导航里要显示 view 类模块）
   document.title = APP_TITLE;
   const vt = document.getElementById('ver-tag'); if (vt) vt.textContent = APP_VERSION;
@@ -5738,7 +5753,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   loadWallpapers();
   switchTab('hub');
   globalThis.__cairnRestoreWorkspace = (ctx = {}) => {
-    const target = ({ home: 'hub', schedule: 'calendar', research: 'research-hub', learning: 'learning-hub', workflows: 'collab-hub', video: 'video', code: 'code', doc: 'doc' })[ctx.domain];
+    const target = ({ home: 'hub', schedule: 'calendar', research: 'research-hub', learning: 'learning-hub', workflows: 'collab-hub', video: 'video-hub', code: 'code-hub', doc: 'doc-hub' })[ctx.domain];
     if (target) switchTab(target);
   };
   document.body.dataset.appReady = '1';

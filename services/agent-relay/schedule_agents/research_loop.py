@@ -70,7 +70,11 @@ class ResearchLoopEffectuator:
         env["UNIVERSITY_OS_DATA"] = self.uos_data_dir
         try:
             proc = subprocess.run(
-                [python, "-X", "utf8", run_py, "research", "api", "--stdin"],
+                [
+                    python, "-X", "utf8", run_py,
+                    "--data-dir", self.uos_data_dir,
+                    "research", "api", "--stdin",
+                ],
                 input=json.dumps(
                     {"action": action, "payload": payload}, ensure_ascii=False
                 ),

@@ -415,6 +415,51 @@ body[data-theme="p3r"] .bg-emblem, body[data-theme="dark"] .bg-emblem { display:
 .wk-cmeta, .wk-emeta { font-size: 10px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wk-ename { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sl-badge { display: inline-block; margin-right: 4px; padding: 0 4px; border-radius: 4px; font-size: 9px; font-weight: 700; color: #0b1220; background: #7aa2ff; vertical-align: 1px; }
+.sl-badge-learning { background: #6ee7a8; color: #082116; }
+.wk-event.sl-learning { border-top: 1px solid rgba(110,231,168,.55); border-right: 1px solid rgba(110,231,168,.55); box-shadow: inset 0 0 0 1px rgba(110,231,168,.18); }
+
+/* C4.7 · Persistent domain rail and reserved domain shells */
+#app { padding-left: 78px; }
+.domain-rail {
+  position: fixed; z-index: 24; left: 8px; top: 48px;
+  display: grid; gap: 5px; width: 66px; padding: 7px 5px;
+  border: 1px solid var(--line); border-radius: 13px;
+  background: color-mix(in srgb, var(--panel) 94%, #000);
+  box-shadow: 0 10px 28px rgba(0,0,0,.3);
+}
+.domain-rail button {
+  display: grid; place-items: center; gap: 2px; min-height: 48px;
+  padding: 5px 2px; border: 1px solid transparent; border-radius: 9px;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.domain-rail button span { font-size: 16px; line-height: 1; }
+.domain-rail button b { max-width: 60px; overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.domain-rail button:hover { color: var(--text); background: var(--accent-soft); }
+.domain-rail button.active { border-color: var(--accent2); color: var(--text); background: var(--accent-soft); }
+.domain-stub {
+  display: grid; grid-template-columns: 230px minmax(0, 1fr) 260px; gap: 14px;
+  color: #e6ecf7;
+}
+.domain-stub > aside, .domain-stub > main {
+  min-height: 360px; padding: 16px; border: 1px solid #263042; border-radius: 13px;
+  background: #0d131d;
+}
+.domain-stub > main h2 { margin: 10px 0 6px; }
+.domain-stub > main p { color: #aab5c8; line-height: 1.6; }
+.domain-stub code { display: block; padding: 9px; border: 1px solid #263042; border-radius: 7px; background: #090d14; color: #9db8ff; }
+.domain-stub aside b { color: #9db8ff; }
+.domain-stub aside ul { margin: 10px 0 0; padding-left: 18px; color: #b6c2d8; line-height: 1.8; font-size: 12px; }
+.ds-empty { margin-top: 9px; color: #8b95a8; font-size: 12px; }
+.ds-boundary { display: inline-block; padding: 3px 8px; border: 1px solid #6f5721; border-radius: 999px; background: #3a2f17; color: #f3c46b; font-size: 10px; }
+@media (max-width: 900px) {
+  #app { padding-left: 0; }
+  .domain-rail {
+    position: sticky; top: 0; left: auto; z-index: 31;
+    display: flex; width: 100%; overflow-x: auto; border-radius: 0;
+  }
+  .domain-rail button { flex: 0 0 68px; }
+  .domain-stub { grid-template-columns: 1fr; }
+}
 .wk-time, .tl-when { font-variant-numeric: tabular-nums; font-weight: 800; opacity: .85; margin-right: 4px; }
 
 /* 极短事件（< 30 分钟）：只显示「时间 + 标题」一行，不再硬挤第二行 */

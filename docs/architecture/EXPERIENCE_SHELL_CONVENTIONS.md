@@ -52,3 +52,16 @@ Video / Code / Doc）。它与 `apps/cairn/public/workspace-sdk.js` 和
 Runtime Health 诊断条须展示 Cairn、Agent Relay、UOS 数据目录、桥接、Ledger、触发器
 与模块注册表的连通状态；缺失或超时显示 `Unavailable / Stale / Degraded`，不得以空白
 页面代替错误状态。
+
+## 6. 领域入口与占位边界
+
+- 固定领域栏提供 `Home / Research / Learning / Video / Code / Doc / Workflows` 直接入口。
+  Research 与 Learning 使用真实任务状态；Video / Code / Doc 在本轮只提供任务与进度骨架，
+  明确显示 `Unavailable · TaskHandler 尚未接入`，不得放置看似可执行的假按钮。
+- `Workflow Inspector` 按 `Step + Executor` 展示，节点名称来自运行数据而不是前端写死；
+  旧六节点 `nodes` 继续兼容，新运行同时写通用 `steps[]`。
+- Learning 任务执行区只展示已批准账本中的任务、segmented blocks、Critic 结果、
+  preparation artifact 与 ExecutionReceipt；静态 knowledge tree/route/weekly 模板只出现在
+  Guide 的 `Read-only 模板` 区域。
+- Today 的 Learning 闭环条是 `/api/workspace/learning-loop` 的 mtime 缓存读模型。它不读取
+  `codex-planner.db`，也不以 Canvas 通知或 agent 提案替代用户批准。

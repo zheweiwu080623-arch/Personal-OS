@@ -4,6 +4,8 @@ import sys
 import tempfile
 import unittest
 from itertools import count
+from types import SimpleNamespace
+from unittest.mock import patch
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 UOS_PATH = REPO_ROOT / "systems" / "university-os"
@@ -122,6 +124,23 @@ class ResearchDecisionHandlerTests(unittest.TestCase):
         count_before = len(calls)
         effectuator.tick()
         self.assertEqual(len(calls), count_before)
+
+    def test_effectuator_default_uos_command_passes_explicit_data_dir(self):
+        effectuator = ResearchLoopEffectuator(
+            self.store,
+            writeback_dir=self.root / "writeback",
+            uos_data_dir=str(self.root / "explicit-uos"),
+        )
+        with patch(
+            "schedule_agents.research_loop.subprocess.run",
+            return_value=SimpleNamespace(stdout='{"ok": true, "data": {"id": "rmemo_1"}}'),
+        ) as mocked:
+            result = effectuator._run_uos("generate_research_memo", {"project_id": "rproj_test"})
+        self.assertTrue(result["ok"])
+        argv = mocked.call_args.args[0]
+        data_index = argv.index("--data-dir")
+        self.assertEqual(argv[data_index + 1], str(self.root / "explicit-uos"))
+        self.assertLess(data_index, argv.index("research"))
 
 
 if __name__ == "__main__":

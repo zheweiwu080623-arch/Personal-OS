@@ -94,6 +94,13 @@ function isSyntheticWindowsPath(value, path) {
   if (/^[A-Za-z]:\\Users\\x）/.test(normalized)) return true;
   if (/^[A-Za-z]:\\Users\\\?\(x$/i.test(normalized)) return true;
   const firstSegment = normalized.split('\\').filter(Boolean)[1] || '';
+  // Historical workspace-route tests used C:/cairn and C:/uos-a|b|c purely as
+  // synthetic precedence inputs.  Keep that allowance narrow to test paths and
+  // those exact synthetic root names; real user/workspace paths remain blocked.
+  if (
+    /(?:^|\/)tests\//.test(path)
+    && /^[A-Za-z]:\\(?:cairn|uos-(?:a|b|c))(?:\\|$)/i.test(normalized)
+  ) return true;
   const syntheticRoots = /^(?:a|b|c|x|app|data|数据|课件|讲义|没有这个|missing|missing-public|none|path|Startup|ExampleWorkspace|nope|tools|media|bin|OneDrive|private|repo|proj|fake|tmp|fixtures?|example-bridge|example-wallpapers|Personal)$/i;
   if (
     /(?:^|\/)(?:tests|fixtures|examples\/synthetic)\//.test(path)

@@ -65,8 +65,8 @@
 
 ## 测试与验证口径
 
-- 组件计数：Cairn `150/150` test-file invocations、University OS `830/830`、
-  Agent Relay `144/144`。
+- 组件计数（C4 Experience Shell / Slice 2 收口后）：Cairn `150/150`
+  test-file invocations、University OS `834/834`、Agent Relay `152/152`。
 - 新增测试：`test_trace_persistence.py`、`test_research_experiments.py`、
   `test_triggers.py`、`tests/test_research_parallel.py` 与 UOS research topics
   用例、`schedule-loop.test.mjs` 的共享模型 / 触发器 / 并行作业用例。

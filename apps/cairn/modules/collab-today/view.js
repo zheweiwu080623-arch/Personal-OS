@@ -38,7 +38,7 @@ const STYLE = `
     @media (max-width: 760px) { .cht-intake { grid-template-columns:1fr; } }
   </style>`;
 
-const state = { view: {}, runs: [], notice: '', error: '', editing: {}, drafts: {}, objective: '', domain: 'schedule', busy: false };
+const state = { view: {}, runs: [], learning: {}, notice: '', error: '', editing: {}, drafts: {}, objective: '', domain: 'schedule', busy: false };
 let root = null;
 let ctxRef = null;
 let pollTimer = null;
@@ -61,13 +61,15 @@ async function getJson(path) {
 async function load() {
   if (!mounted || !root) return;
   try {
-    const [projection, trace] = await Promise.all([
+    const [projection, trace, learning] = await Promise.all([
       getJson('/api/schedule-loop').catch(() => ({ view: {} })),
       getJson('/api/schedule-loop/trace?limit=10').catch(() => ({ runs: [] })),
+      getJson('/api/workspace/learning-loop').catch(() => ({ data: {} })),
     ]);
     if (!mounted) return;
     state.view = projection.view || {};
     state.runs = sortedRuns(trace, 10);
+    state.learning = learning?.data && typeof learning.data === 'object' ? learning.data : {};
     state.error = '';
     render();
   } catch (error) {
@@ -98,6 +100,23 @@ function renderCard(item) {
     <div class="cht-row" style="margin-top:6px">
       <button class="btn" data-action="open-hub">看流水线 →</button>
     </div>
+  </div>`;
+}
+
+function renderLearningStrip() {
+  const tasks = Array.isArray(state.learning.tasks) ? state.learning.tasks : [];
+  const receipts = Array.isArray(state.learning.receipts) ? state.learning.receipts : [];
+  const pending = Array.isArray(state.learning.pending_proposals) ? state.learning.pending_proposals.length : 0;
+  const sdk = getWorkspaceSdk();
+  return `<div class="cht-learning" style="margin-top:8px;padding-top:8px;border-top:1px solid #243149">
+    <div class="cht-row" style="justify-content:space-between">
+      <span><b>Learning 闭环</b> <span class="dim">任务 ${tasks.length} · 待审批 ${pending} · 回执 ${receipts.length}</span></span>
+      <button class="btn" data-action="open-learning">打开 Learning →</button>
+    </div>
+    ${tasks.length ? `<div class="cht-chips">${tasks.slice(0, 4).map((task) => {
+      const receipt = receipts.find((item) => item.task_id === task.task_id);
+      return `<button class="cht-chip" data-learning-task="${esc(task.task_id)}">${esc(task.title)} · ${esc(sdk ? sdk.mapStatus(task.execution_status || 'Pending') : (task.execution_status || 'Pending'))}${receipt ? ` · ${esc(receipt.accepted_status || 'Pending')}` : ''}</button>`;
+    }).join('')}</div>` : '<div class="dim" style="margin-top:4px">还没有 Learning Task；可在 Learning 输入一个真实学习目标。</div>'}
   </div>`;
 }
 
@@ -134,6 +153,7 @@ function render() {
       ${state.notice ? `<div class="cht-msg">${esc(state.notice)}</div>` : ''}
       ${state.error ? `<div class="cht-msg err">${esc(state.error)}</div>` : ''}
       ${pending.length ? `<div class="cht-inbox">${pending.slice(0, 4).map(renderCard).join('')}</div>${pending.length > 4 ? `<div class="dim" style="margin-top:5px">另有 ${pending.length - 4} 条待审批，打开协作工作台查看全部。</div>` : ''}` : '<div class="dim" style="margin-top:7px">当前没有待审批变更单；实时协作流水线就绪。</div>'}
+      ${renderLearningStrip()}
       ${runs.length ? `<div class="cht-chips">${runs.map((run) => `<button class="cht-chip" data-action="open-hub" title="${esc(run.run_id)}">${esc(run.task_type || 'schedule')} · ${esc(statusLabel(run.status))} · ${Number(run.total_ms || 0)}ms · ${esc(triggerLabel(run))}</button>`).join('')}</div>` : ''}
     </section>`;
   bind();
@@ -212,6 +232,10 @@ function bind() {
         if (ctxRef && typeof ctxRef.nav === 'function') ctxRef.nav('collab-hub');
         return;
       }
+      if (action === 'open-learning') {
+        if (ctxRef && typeof ctxRef.nav === 'function') ctxRef.nav('learning-hub');
+        return;
+      }
       if (action === 'refresh') { await load(); return; }
       if (action === 'send') {
         const objectiveEl = root.querySelector('#cht-objective');
@@ -243,6 +267,23 @@ function bind() {
       }
       if (action === 'edit-cancel') { delete state.editing[cs]; render(); return; }
       if (action === 'edit-confirm') { await decideEdited(cs); }
+    });
+  });
+  root.querySelectorAll('[data-learning-task]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-learning-task') || '';
+      const task = (state.learning.tasks || []).find((item) => item.task_id === id);
+      if (ctxRef?.workspace?.setContext) {
+        ctxRef.workspace.setContext({
+          domain: 'learning',
+          project_ref: task?.project_ref ? { kind: 'learning_project', id: task.project_ref } : null,
+          task_ref: { kind: 'learning_task', id, label: task?.title || '' },
+          workflow_run_ref: null,
+          artifact_ref: null,
+          view: 'overview',
+        }, { replace: true, syncHash: true });
+      }
+      if (ctxRef && typeof ctxRef.nav === 'function') ctxRef.nav('learning-hub');
     });
   });
   const objectiveEl = root.querySelector('#cht-objective');
