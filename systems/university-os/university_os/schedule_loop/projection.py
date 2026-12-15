@@ -52,6 +52,8 @@ def build_view(store) -> dict:
         "revision": store.revision(),
         "tasks": [mask_task(t) for t in store.list_tasks()],
         "blocks": store.list_blocks(),
+        "research_decisions": store.list_research_records("decision"),
+        "research_memos": store.list_research_records("memo"),
         "pending_changesets": changesets,
         "checkpoints": [
             {"snapshot_id": c["snapshot_id"], "taken_at": c["taken_at"], "reason": c["reason"]}

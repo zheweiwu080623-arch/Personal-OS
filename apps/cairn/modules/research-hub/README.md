@@ -83,3 +83,13 @@ or a successful code run as experimental support.
   not evidence for a real benchmark claim.
 - URL context records the active research project, view and experiment filter so a refresh restores
   the workspace. All writes still go through University OS APIs or the shared decision inbox.
+
+## C4.4 evidence-backed decisions
+
+- After fixing completed runs as a comparison, the user can generate a Research Decision or Memo
+  proposal. Cairn re-reads the project from University OS, verifies every selected run belongs to
+  it and is `COMPLETED`/`REPRODUCED`, and freezes the run ids and evidence scope in the TaskEnvelope.
+- The proposal is held in the shared ledger at MEDIUM risk for explicit human approval. Only after
+  approval does the Research effectuator call University OS and issue an `ExecutionReceipt`.
+- `TEST_ONLY_SYNTHETIC_FIXTURE` inputs remain explicitly labelled as non-production evidence. Real
+  benchmark execution still requires `WAITING_FOR_APPROVAL` and the exact approval token.

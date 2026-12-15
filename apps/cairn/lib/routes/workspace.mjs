@@ -2,11 +2,12 @@
 // C4.1: Runtime Health aggregation from real files/process heartbeats only
 // (no cold Python subprocesses on the polling path).
 
-import { accessSync, constants as fsConstants, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { accessSync, appendFileSync, constants as fsConstants, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { scanModules } from '../modules.mjs';
 import { buildResearchContext } from '../research-context-view.mjs';
+import { runResearchAction } from './research.mjs';
 
 export const RUNTIME_HEALTH_SCHEMA = 'personal-os.runtime-health.v1';
 export const RELAY_RUNTIME_SCHEMA = 'personal-os.relay-runtime.v1';
@@ -152,6 +153,7 @@ export function createWorkspaceRoutes({
   dataDir = '',
   modulesDir = '',
   healthOptions = {},
+  researchAction = runResearchAction,
 } = {}) {
   async function handle(req, res, url) {
     const pathname = url.pathname;
@@ -170,6 +172,139 @@ export function createWorkspaceRoutes({
       });
       if (!context) return sendError(res, 400, 'valid project_id is required');
       return sendJson(res, 200, { ok: true, data: context });
+    }
+    if (pathname === '/api/workspace/research-decisions/propose' && method === 'POST') {
+      const body = await readBody(req);
+      const projectId = String(body?.project_id || '').trim();
+      if (!/^[A-Za-z0-9_-]{3,100}$/.test(projectId)) {
+        return sendError(res, 400, 'valid project_id is required');
+      }
+      const kind = String(body?.kind || 'decision').trim().toLowerCase();
+      if (!['decision', 'memo'].includes(kind)) {
+        return sendError(res, 400, 'kind must be decision or memo');
+      }
+      const runIds = [...new Set((Array.isArray(body?.evidence_run_ids) ? body.evidence_run_ids : [])
+        .map((value) => String(value || '').trim()).filter(Boolean))];
+      if (!runIds.length || runIds.length > 10 || runIds.some((id) => !/^rrun_[A-Za-z0-9_]+$/.test(id))) {
+        return sendError(res, 400, '1-10 valid University OS run ids are required');
+      }
+      const reason = String(body?.reason || '').trim();
+      if (!reason || reason.length > 4000) {
+        return sendError(res, 400, 'a bounded human rationale is required');
+      }
+      let loaded;
+      try {
+        loaded = await researchAction(
+          'get_research_project',
+          { project_id: projectId },
+          { dataDir },
+        );
+      } catch {
+        loaded = { ok: false, code: 'UNAVAILABLE' };
+      }
+      if (!loaded?.ok) {
+        return sendJson(res, 503, {
+          ok: false,
+          error: 'University OS research context is unavailable; no proposal was queued',
+        });
+      }
+      const detail = loaded.data && typeof loaded.data === 'object' ? loaded.data : {};
+      const projectRuns = Array.isArray(detail.runs) ? detail.runs : [];
+      const selectedRuns = runIds.map((id) => projectRuns.find((run) => run?.id === id));
+      if (selectedRuns.some((run) => !run)) {
+        return sendJson(res, 409, {
+          ok: false,
+          error: 'one or more evidence runs do not belong to this Research project',
+        });
+      }
+      const invalidRun = selectedRuns.find((run) => !['COMPLETED', 'REPRODUCED'].includes(String(run?.status || '').toUpperCase()));
+      if (invalidRun) {
+        return sendJson(res, 409, {
+          ok: false,
+          error: `run ${invalidRun.id || 'unknown'} is not completed/reproduced evidence`,
+        });
+      }
+      const isTestOnly = (run) => (
+        String(run?.fixture_mode || run?.configuration?.fixture_mode || '').toUpperCase()
+          === 'TEST_ONLY_SYNTHETIC_FIXTURE'
+      );
+      const hasTestOnly = selectedRuns.some(isTestOnly);
+      const hasReal = selectedRuns.some((run) => !isTestOnly(run));
+      const evidenceScope = hasTestOnly && hasReal
+        ? 'MIXED_TEST_ONLY_AND_REAL_HUMAN_REVIEW'
+        : hasTestOnly
+          ? 'TEST_ONLY_SYNTHETIC_FIXTURE'
+          : 'REAL_RESEARCH_RUN';
+      const evidenceRefs = selectedRuns.map((run) => ({
+        kind: 'research_run',
+        run_id: run.id,
+        job_id: run.configuration?.job_id || null,
+        label: String(run.label || run.configuration?.label || run.id).slice(0, 120),
+        status: run.status || '',
+        result_status: run.result_status || '',
+        fixture_mode: isTestOnly(run) ? 'TEST_ONLY_SYNTHETIC_FIXTURE' : 'REAL_RESEARCH_RUN',
+        created_at: run.created_at || '',
+      }));
+      const title = String(body?.title || (kind === 'memo' ? 'Research Memo' : 'Research decision')).trim().slice(0, 240)
+        || (kind === 'memo' ? 'Research Memo' : 'Research decision');
+      const memoType = String(body?.memo_type || 'RESEARCH_DECISION_BRIEF').trim().toUpperCase();
+      if (kind === 'memo' && ![
+        'RESEARCH_EXPLORATION', 'LITERATURE_REVIEW', 'EXPERIMENT_PROTOCOL',
+        'EXPERIMENT_REPORT', 'RESEARCH_PROGRESS', 'RESEARCH_DECISION_BRIEF',
+      ].includes(memoType)) {
+        return sendError(res, 400, 'invalid memo_type');
+      }
+      const decision = String(body?.decision || 'ACCEPTED').trim().toUpperCase();
+      if (kind === 'decision' && !['ACCEPTED', 'REJECTED', 'SUPERSEDED'].includes(decision)) {
+        return sendError(res, 400, 'invalid decision outcome');
+      }
+      const explicitKey = String(body?.idempotency_key || '').trim();
+      const fingerprint = createHash('sha256').update(JSON.stringify({
+        projectId, kind, runIds, reason, title, memoType, decision,
+        ...(explicitKey ? { explicitKey } : {}),
+      }), 'utf8').digest('hex').slice(0, 24);
+      const idempotencyKey = `rd_${fingerprint}`;
+      const env = healthOptions.env || process.env;
+      const intakePath = String(env.SCHEDULE_LOOP_INTAKE_PATH || join(dataDir, 'schedule-loop', 'intake.jsonl'));
+      const line = {
+        schema: 'personal-os.schedule-loop.intake.v1',
+        id: idempotencyKey,
+        ts: new Date().toISOString(),
+        source: 'cairn:workspace',
+        task_type: 'research_decision',
+        text: `${title}: ${reason}`.slice(0, 2000),
+        payload: {
+          kind,
+          project_id: projectId,
+          evidence_run_ids: runIds,
+          evidence_refs: evidenceRefs,
+          evidence_scope: evidenceScope,
+          reason,
+          title,
+          target_type: 'RESEARCH_DECISION',
+          target_id: String(body?.target_id || projectId),
+          decision,
+          memo_type: memoType,
+          decision_brief: body?.decision_brief && typeof body.decision_brief === 'object'
+            ? body.decision_brief
+            : { recommendation: reason },
+        },
+      };
+      try {
+        mkdirSync(dirname(intakePath), { recursive: true });
+        appendFileSync(intakePath, `${JSON.stringify(line)}\n`, 'utf8');
+      } catch {
+        return sendError(res, 503, 'research intake is unavailable');
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        data: {
+          run_id: idempotencyKey,
+          idempotency_key: idempotencyKey,
+          task_type: 'research_decision',
+          evidence_scope: evidenceScope,
+        },
+      });
     }
     const proposalDecision = pathname.match(/^\/api\/workspace\/proposals\/([^/]+)\/decision$/);
     if (proposalDecision && method === 'POST') {

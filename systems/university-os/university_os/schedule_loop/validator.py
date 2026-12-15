@@ -7,6 +7,7 @@ and human-lock protection. No LLM judgement is involved here.
 from __future__ import annotations
 
 import datetime as dt
+import re
 from typing import Any
 
 
@@ -147,6 +148,63 @@ def human_lock_violations(
     ]
 
 
+def _research_record_validation(diff: dict) -> tuple[list[dict], list[dict]]:
+    errors: list[dict] = []
+    warnings: list[dict] = []
+    run_id_re = re.compile(r"^rrun_[A-Za-z0-9_]+$")
+    project_re = re.compile(r"^[A-Za-z0-9_-]{3,100}$")
+    changed = 0
+    for namespace, kind, id_key in (
+        ("research_decisions", "research_decision", "decision_id"),
+        ("research_memos", "research_memo", "memo_id"),
+    ):
+        raw = diff.get(namespace)
+        if raw is None:
+            continue
+        if not isinstance(raw, dict):
+            errors.append({"kind": f"{kind}_invalid_section"})
+            continue
+        for bucket in ("added", "updated", "removed"):
+            value = raw.get(bucket, [])
+            if not isinstance(value, list):
+                errors.append({"kind": f"{kind}_invalid_{bucket}"})
+                continue
+            if bucket == "removed":
+                changed += len(value)
+                continue
+            for record in value:
+                if not isinstance(record, dict):
+                    errors.append({"kind": f"{kind}_invalid_record"})
+                    continue
+                changed += 1
+                if not str(record.get(id_key) or "").strip():
+                    errors.append({"kind": f"{kind}_missing_id"})
+                if not project_re.fullmatch(str(record.get("project_id") or "")):
+                    errors.append({"kind": f"{kind}_invalid_project"})
+                evidence_ids = record.get("evidence_run_ids")
+                if (
+                    not isinstance(evidence_ids, list)
+                    or not evidence_ids
+                    or len(evidence_ids) > 10
+                    or any(not run_id_re.fullmatch(str(item or "")) for item in evidence_ids)
+                ):
+                    errors.append({"kind": f"{kind}_invalid_evidence_runs"})
+                if not str(record.get("evidence_scope") or "").strip():
+                    errors.append({"kind": f"{kind}_missing_evidence_scope"})
+                if kind == "research_decision":
+                    if not str(record.get("reason") or "").strip():
+                        errors.append({"kind": "research_decision_missing_reason"})
+                    if str(record.get("decision") or "").upper() not in {
+                        "ACCEPTED", "REJECTED", "SUPERSEDED",
+                    }:
+                        errors.append({"kind": "research_decision_invalid_outcome"})
+                elif not str(record.get("title") or "").strip():
+                    errors.append({"kind": "research_memo_missing_title"})
+    if changed:
+        warnings.append({"kind": "research_human_review_required", "count": changed})
+    return errors, warnings
+
+
 def validate_changeset(
     changeset: dict,
     tasks: list[dict],
@@ -188,6 +246,9 @@ def validate_changeset(
     warnings.extend(load)
     if any(move for move in diff.get("moved", [])):
         warnings.append({"kind": "schedule_moved", "count": len(diff.get("moved", []))})
+    research_errors, research_warnings = _research_record_validation(diff)
+    errors.extend(research_errors)
+    warnings.extend(research_warnings)
 
     if errors:
         risk = "HIGH"

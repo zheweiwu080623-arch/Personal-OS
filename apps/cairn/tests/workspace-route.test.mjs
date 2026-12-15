@@ -243,3 +243,62 @@ test('workspace proposal decision writes the same inbox envelope as schedule-loo
   }
 });
 
+test('research evidence proposals require completed project runs and preserve TEST_ONLY scope', async () => {
+  const f = fixture();
+  try {
+    const intake = join(f.root, 'research-intake.jsonl');
+    f.env.SCHEDULE_LOOP_INTAKE_PATH = intake;
+    let body = {
+      project_id: 'rproj_test',
+      kind: 'decision',
+      evidence_run_ids: ['rrun_fixture'],
+      title: 'Fixture comparison',
+      reason: 'Human reviewed the fixture comparison; it is not a real benchmark claim.',
+    };
+    let delivered = null;
+    const runs = [
+      {
+        id: 'rrun_fixture', project_id: 'rproj_test', status: 'COMPLETED',
+        fixture_mode: 'TEST_ONLY_SYNTHETIC_FIXTURE', result_status: 'TEST_ONLY',
+        configuration: { job_id: 'exp_1' }, label: 'Config A',
+      },
+      {
+        id: 'rrun_real_wait', project_id: 'rproj_test', status: 'WAITING_FOR_APPROVAL',
+      },
+    ];
+    const routes = createWorkspaceRoutes({
+      sendJson: (res, status, payload) => { delivered = { status, payload }; return payload; },
+      sendError: (res, status, message) => {
+        delivered = { status, payload: { ok: false, error: message } };
+        return delivered.payload;
+      },
+      readBody: async () => body,
+      researchAction: async (action, payload) => {
+        assert.equal(action, 'get_research_project');
+        assert.equal(payload.project_id, 'rproj_test');
+        return { ok: true, data: { project: { id: 'rproj_test' }, runs } };
+      },
+      dataDir: f.dataDir,
+      modulesDir: f.modulesDir,
+      healthOptions: { env: f.env },
+    });
+    const url = { pathname: '/api/workspace/research-decisions/propose', searchParams: new URLSearchParams() };
+    const queued = await routes.handle({ method: 'POST' }, {}, url);
+    assert.equal(queued.ok, true);
+    assert.equal(queued.data.task_type, 'research_decision');
+    assert.equal(queued.data.evidence_scope, 'TEST_ONLY_SYNTHETIC_FIXTURE');
+    const line = JSON.parse(readFileSync(intake, 'utf8').trim());
+    assert.equal(line.task_type, 'research_decision');
+    assert.equal(line.payload.evidence_scope, 'TEST_ONLY_SYNTHETIC_FIXTURE');
+    assert.equal(line.payload.evidence_run_ids[0], 'rrun_fixture');
+
+    body = { ...body, evidence_run_ids: ['rrun_real_wait'] };
+    const waiting = await routes.handle({ method: 'POST' }, {}, url);
+    assert.equal(waiting.ok, false);
+    assert.equal(delivered.status, 409);
+    assert.match(waiting.error, /not completed\/reproduced/);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+

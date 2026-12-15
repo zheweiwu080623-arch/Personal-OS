@@ -35,10 +35,12 @@ from .collab_config import ConfigWatcher, build_router
 from .envelope import TaskEnvelope
 from .handlers import TaskDispatcher, TaskHandlerRegistry
 from .handlers.research import ResearchTaskHandler
+from .handlers.research_decision import ResearchDecisionHandler
 from .handlers.schedule import ScheduleTaskHandler
 from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
 from .research_experiments import ExperimentWorker
+from .research_loop import ResearchLoopEffectuator
 from .trace import TraceRecorder
 from .triggers import is_trigger_line, tick as triggers_tick, trigger_enabled
 from .uos_research_reader import read_literature_inbox
@@ -230,6 +232,7 @@ def main(argv=None) -> int:
     registry = TaskHandlerRegistry()
     registry.register(ScheduleTaskHandler(), ["schedule"])
     registry.register(ResearchTaskHandler(), ["research"])
+    registry.register(ResearchDecisionHandler(), ["research_decision"])
     dispatcher = TaskDispatcher(registry)
     trace_file = None
     if args.writeback_dir:
@@ -237,6 +240,7 @@ def main(argv=None) -> int:
     trace_max = int(os.environ.get("SCHEDULE_LOOP_TRACE_MAX", "50") or 50)
     trace = TraceRecorder.load(trace_file, max_runs=trace_max) if trace_file else TraceRecorder(max_runs=trace_max)
     experiment_worker = None
+    research_effectuator = None
     if args.writeback_dir:
         try:
             experiment_worker = ExperimentWorker(
@@ -248,6 +252,17 @@ def main(argv=None) -> int:
             )
         except Exception:
             experiment_worker = None
+        try:
+            research_effectuator = ResearchLoopEffectuator(
+                store,
+                writeback_dir=args.writeback_dir,
+                uos_data_dir=os.environ.get("UNIVERSITY_OS_DATA")
+                or os.environ.get("UOS_DATA_DIR")
+                or os.environ.get("SCHEDULE_LOOP_WRITEBACK_DIR")
+                or args.writeback_dir,
+            )
+        except Exception:
+            research_effectuator = None
     processed = 0
     last_supervision = 0.0
     relay_started_at = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
@@ -368,6 +383,11 @@ def main(argv=None) -> int:
         write_cursor(cursor, next_offset)
         consume_decisions(store, inbox, workflow=workflow, trace=trace, trace_path=trace_file)
         consume_completions(store, router, inbox, offline=args.mode == "offline")
+        if research_effectuator is not None:
+            try:
+                research_effectuator.tick()
+            except Exception:
+                pass
         if args.writeback_dir:
             for intent in intents_from_uos_planning(store, args.writeback_dir):
                 if intent["action"] == "complete":

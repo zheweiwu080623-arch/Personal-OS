@@ -2344,17 +2344,68 @@ class ResearchWorkspace:
             "GAP",
             "DATASET",
             "RUN",
+            "RESEARCH_DECISION",
         }:
             raise ResearchValidationError("unsupported decision target")
-        target_id = _text(payload.get("target_id"), "target_id", required=True)
+        target_id = _text(payload.get("target_id"), "target_id", required=target_type != "RESEARCH_DECISION")
         decision = _enum(
             payload.get("decision"),
             {"ACCEPTED", "REJECTED", "SUPERSEDED"},
             "decision",
         )
         reason = _text(payload.get("reason"), "reason", required=True, max_length=4000)
+        evidence_refs = copy.deepcopy(payload.get("evidence_refs") or [])
+        if not isinstance(evidence_refs, list) or len(evidence_refs) > 50:
+            raise ResearchValidationError("evidence_refs must be a bounded list")
+        evidence_run_ids = _strings(
+            payload.get("evidence_run_ids"), "evidence_run_ids"
+        )
+        evidence_scope = _text(
+            payload.get("evidence_scope"), "evidence_scope", max_length=120
+        )
+        idempotency_key = _text(
+            payload.get("idempotency_key"), "idempotency_key", max_length=180
+        )
 
         def mutate(state):
+            if idempotency_key:
+                existing = next(
+                    (
+                        row
+                        for row in state.get("decisions", [])
+                        if row.get("idempotency_key") == idempotency_key
+                    ),
+                    None,
+                )
+                if existing is not None:
+                    return copy.deepcopy(existing)
+            if target_type == "RESEARCH_DECISION":
+                project_id = _text(
+                    payload.get("project_id"), "project_id", required=True
+                )
+                self._project(state, project_id)
+                row = {
+                    "id": uid("rdec"),
+                    "schema": "uos.research.decision.v1",
+                    "project_id": project_id,
+                    "target_type": target_type,
+                    "target_id": target_id or uid("rdec_target"),
+                    "decision": decision,
+                    "reason": reason,
+                    "evidence_refs": evidence_refs,
+                    "evidence_run_ids": evidence_run_ids,
+                    "evidence_scope": evidence_scope,
+                    "idempotency_key": idempotency_key,
+                    "decision_maker": _enum(
+                        payload.get("decision_maker"),
+                        {"USER", "AGENT"},
+                        "decision_maker",
+                        "USER",
+                    ),
+                    "created_at": now_iso(),
+                }
+                state["decisions"].append(row)
+                return copy.deepcopy(row)
             mapping = {
                 "QUESTION": ("questions", QUESTION_STATUSES),
                 "HYPOTHESIS": ("hypotheses", HYPOTHESIS_STATUSES),
@@ -2436,6 +2487,10 @@ class ResearchWorkspace:
                     "USER",
                 ),
                 "created_at": now_iso(),
+                "evidence_refs": evidence_refs,
+                "evidence_run_ids": evidence_run_ids,
+                "evidence_scope": evidence_scope,
+                "idempotency_key": idempotency_key,
             }
             if payload.get("approval_token"):
                 row["approval_token_kind"] = (
@@ -3201,8 +3256,44 @@ class ResearchWorkspace:
             evidence_refs.append(paper["id"])
         for run in detail["runs"]:
             evidence_refs.append(run["id"])
+        extra_evidence_refs = copy.deepcopy(payload.get("evidence_refs") or [])
+        if not isinstance(extra_evidence_refs, list) or len(extra_evidence_refs) > 50:
+            raise ResearchValidationError("evidence_refs must be a bounded list")
+        merged_evidence_refs = []
+        seen_evidence_refs = set()
+        for ref in evidence_refs + extra_evidence_refs:
+            marker = (
+                json.dumps(ref, sort_keys=True, ensure_ascii=False)
+                if isinstance(ref, (dict, list))
+                else str(ref)
+            )
+            if marker in seen_evidence_refs:
+                continue
+            seen_evidence_refs.add(marker)
+            merged_evidence_refs.append(ref)
+        evidence_run_ids = _strings(
+            payload.get("evidence_run_ids"), "evidence_run_ids"
+        )
+        evidence_scope = _text(
+            payload.get("evidence_scope"), "evidence_scope", max_length=120
+        )
+        idempotency_key = _text(
+            payload.get("idempotency_key"), "idempotency_key", max_length=180
+        )
 
         def mutate(current):
+            if idempotency_key:
+                existing = next(
+                    (
+                        row
+                        for row in current.get("memos", [])
+                        if row.get("project_id") == project_id
+                        and row.get("idempotency_key") == idempotency_key
+                    ),
+                    None,
+                )
+                if existing is not None:
+                    return copy.deepcopy(existing)
             family = f"research:{project_id}:{memo_type}"
             same = [
                 row
@@ -3220,7 +3311,10 @@ class ResearchWorkspace:
                 "markdown": markdown,
                 "decision_brief": copy.deepcopy(decision_brief or {}),
                 "version": max([int(item.get("version") or 0) for item in same] or [0]) + 1,
-                "evidence_refs": list(dict.fromkeys(evidence_refs)),
+                "evidence_refs": merged_evidence_refs,
+                "evidence_run_ids": evidence_run_ids,
+                "evidence_scope": evidence_scope,
+                "idempotency_key": idempotency_key,
                 "unknowns": _unknowns(detail),
                 "limitations": _limitations(detail),
                 "status": "DRAFT",

@@ -4,6 +4,7 @@ from itertools import count
 from pathlib import Path
 
 from university_os.schedule_loop import store as store_mod
+from university_os.schedule_loop import validator as validator_mod
 
 
 class StoreTests(unittest.TestCase):
@@ -164,6 +165,53 @@ class StoreTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual(result["errors"][0]["kind"], "human_locked")
         self.assertEqual(self.store.get_changeset("cs_1")["status"], "Draft")
+
+    def test_cross_entity_research_records_apply_and_rollback_with_checkpoint(self):
+        decision = {
+            "decision_id": "rdec_plan_1",
+            "project_id": "rproj_test",
+            "target_type": "RESEARCH_DECISION",
+            "target_id": "rproj_test",
+            "decision": "ACCEPTED",
+            "reason": "Human reviewed the selected fixture comparison.",
+            "evidence_refs": [{"kind": "research_run", "run_id": "rrun_test_1"}],
+            "evidence_run_ids": ["rrun_test_1"],
+            "evidence_scope": "TEST_ONLY_SYNTHETIC_FIXTURE",
+        }
+        diff = {
+            "added": [], "moved": [], "removed": [],
+            "research_decisions": {"added": [decision], "updated": [], "removed": []},
+        }
+        changeset = {
+            "changeset_id": "cs_research_1",
+            "base_revision": 0,
+            "diff": diff,
+            "risk_level": "MEDIUM",
+            "proposed_by": "research-decision-handler",
+        }
+        validation = validator_mod.validate_changeset(changeset, [], [])
+        self.assertTrue(validation["ok"])
+        self.assertEqual(validation["risk_level"], "MEDIUM")
+        invalid = {
+            **changeset,
+            "diff": {
+                **diff,
+                "research_decisions": {
+                    "added": [{**decision, "evidence_run_ids": ["not-a-run"]}],
+                    "updated": [], "removed": [],
+                },
+            },
+        }
+        self.assertFalse(validator_mod.validate_changeset(invalid, [], [])["ok"])
+
+        snapshot = self.store.checkpoint("before research decision", actor="test")
+        self.store.propose_changeset(changeset)
+        self.store.apply_changeset("cs_research_1", decided_by="human")
+        self.assertEqual(len(self.store.list_research_records("decision")), 1)
+        self.assertEqual(self.store.revision(), 1)
+        self.store.rollback(snapshot["snapshot_id"], actor="human")
+        self.assertEqual(self.store.list_research_records("decision"), [])
+        self.assertEqual(self.store.revision(), 0)
 
 
 if __name__ == "__main__":

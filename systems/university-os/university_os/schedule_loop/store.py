@@ -61,6 +61,13 @@ class ScheduleLoopStore:
                     payload TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS research_records (
+                    record_id TEXT PRIMARY KEY,
+                    kind TEXT NOT NULL,
+                    project_id TEXT NOT NULL,
+                    payload TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS changesets (
                     changeset_id TEXT PRIMARY KEY,
                     payload TEXT NOT NULL
@@ -242,12 +249,69 @@ class ScheduleLoopStore:
         ).fetchone()
         return json.loads(row["payload"]) if row else None
 
+    # ---- research records (ledger-owned, synced to UOS after approval) --
+    def put_research_record(self, kind: str, record: dict) -> dict:
+        kind = str(kind or "").strip().lower()
+        if kind not in {"decision", "memo"}:
+            raise ValueError(f"invalid research record kind: {kind}")
+        record_id = str(
+            record.get("decision_id" if kind == "decision" else "memo_id")
+            or record.get("record_id")
+            or ""
+        ).strip()
+        if not record_id:
+            raise ValueError("research record id is required")
+        with self._conn:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO research_records"
+                "(record_id, kind, project_id, payload, updated_at) VALUES(?,?,?,?,?)",
+                (
+                    record_id,
+                    kind,
+                    str(record.get("project_id") or ""),
+                    json.dumps(record, ensure_ascii=False),
+                    self._now(),
+                ),
+            )
+        return record
+
+    def delete_research_record(self, kind: str, record_id: str) -> None:
+        with self._conn:
+            self._conn.execute(
+                "DELETE FROM research_records WHERE kind=? AND record_id=?",
+                (str(kind), str(record_id)),
+            )
+
+    def list_research_records(self, kind: str = "") -> list[dict]:
+        if kind:
+            rows = self._conn.execute(
+                "SELECT payload FROM research_records WHERE kind=? ORDER BY updated_at ASC",
+                (str(kind),),
+            ).fetchall()
+        else:
+            rows = self._conn.execute(
+                "SELECT payload FROM research_records ORDER BY updated_at ASC"
+            ).fetchall()
+        return [json.loads(row["payload"]) for row in rows]
+
     # ---- checkpoint / rollback --------------------------------------
     def _full_state(self) -> dict:
+        research_rows = self._conn.execute(
+            "SELECT record_id, kind, project_id, payload FROM research_records ORDER BY record_id ASC"
+        ).fetchall()
         return {
             "revision": self.revision(),
             "tasks": self.list_tasks(),
             "blocks": self.list_blocks(),
+            "research_records": [
+                {
+                    "record_id": row["record_id"],
+                    "kind": row["kind"],
+                    "project_id": row["project_id"],
+                    "payload": json.loads(row["payload"]),
+                }
+                for row in research_rows
+            ],
         }
 
     def checkpoint(self, reason: str, *, actor: str = "system") -> dict:
@@ -287,6 +351,7 @@ class ScheduleLoopStore:
         with self._conn:
             self._conn.execute("DELETE FROM tasks")
             self._conn.execute("DELETE FROM blocks")
+            self._conn.execute("DELETE FROM research_records")
             for task in state["tasks"]:
                 self._conn.execute(
                     "INSERT INTO tasks(task_id, payload, updated_at) VALUES(?,?,?)",
@@ -302,6 +367,18 @@ class ScheduleLoopStore:
                     (
                         block["block_id"],
                         json.dumps(block, ensure_ascii=False),
+                        self._now(),
+                    ),
+                )
+            for item in state.get("research_records", []):
+                self._conn.execute(
+                    "INSERT INTO research_records"
+                    "(record_id, kind, project_id, payload, updated_at) VALUES(?,?,?,?,?)",
+                    (
+                        item["record_id"],
+                        item["kind"],
+                        item.get("project_id", ""),
+                        json.dumps(item["payload"], ensure_ascii=False),
                         self._now(),
                     ),
                 )
@@ -350,6 +427,15 @@ class ScheduleLoopStore:
         ).fetchone()
         return json.loads(row["payload"]) if row else None
 
+    def list_changesets(self, status: str | None = None) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT payload FROM changesets ORDER BY json_extract(payload,'$.created_at') ASC"
+        ).fetchall()
+        records = [json.loads(row["payload"]) for row in rows]
+        if status:
+            records = [record for record in records if record.get("status") == status]
+        return records
+
     def update_changeset(self, changeset_id: str, patch: dict) -> dict:
         record = self.get_changeset(changeset_id)
         if not record:
@@ -384,6 +470,35 @@ class ScheduleLoopStore:
             )
         diff = record["diff"]
         with self._conn:
+            for namespace, kind, id_key in (
+                ("research_decisions", "decision", "decision_id"),
+                ("research_memos", "memo", "memo_id"),
+            ):
+                section = diff.get(namespace) if isinstance(diff.get(namespace), dict) else {}
+                for item in section.get("removed", []) or []:
+                    record_id = item.get(id_key) if isinstance(item, dict) else item
+                    if record_id:
+                        self._conn.execute(
+                            "DELETE FROM research_records WHERE kind=? AND record_id=?",
+                            (kind, str(record_id)),
+                        )
+                for item in list(section.get("updated", []) or []) + list(section.get("added", []) or []):
+                    if not isinstance(item, dict):
+                        continue
+                    record_id = str(item.get(id_key) or item.get("record_id") or "").strip()
+                    if not record_id:
+                        raise ValueError(f"{kind} record id is required")
+                    self._conn.execute(
+                        "INSERT OR REPLACE INTO research_records"
+                        "(record_id, kind, project_id, payload, updated_at) VALUES(?,?,?,?,?)",
+                        (
+                            record_id,
+                            kind,
+                            str(item.get("project_id") or ""),
+                            json.dumps(item, ensure_ascii=False),
+                            self._now(),
+                        ),
+                    )
             for block_id in diff.get("removed", []):
                 self._conn.execute("DELETE FROM blocks WHERE block_id=?", (block_id,))
             for move in diff.get("moved", []):

@@ -88,7 +88,9 @@
                 }
               }
             },
-            "removed": { "type": "array", "items": { "type": "string" } }
+            "removed": { "type": "array", "items": { "type": "string" } },
+            "research_decisions": { "$ref": "#/definitions/research_record_change" },
+            "research_memos": { "$ref": "#/definitions/research_record_change" }
           }
         },
         "risk_level": { "enum": ["LOW", "MEDIUM", "HIGH"] },
@@ -102,6 +104,14 @@
         "decided_by": { "type": ["string", "null"] },
         "decision_note": { "type": ["string", "null"] },
         "created_at": { "type": "string" }
+      }
+    },
+    "research_record_change": {
+      "type": "object",
+      "properties": {
+        "added": { "type": "array", "items": { "type": "object" } },
+        "updated": { "type": "array", "items": { "type": "object" } },
+        "removed": { "type": "array", "items": { "type": "string" } }
       }
     },
     "checkpoint": {

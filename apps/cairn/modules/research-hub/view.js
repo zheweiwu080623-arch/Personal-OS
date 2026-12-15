@@ -194,6 +194,8 @@ function contextDrawer() {
   const pct = Math.round((passed / checks.length) * 100);
   const runs = Array.isArray(context.workflow_runs) ? context.workflow_runs.slice(0, 5) : [];
   const drafts = Array.isArray(context.drafts) ? context.drafts.slice(0, 5) : [];
+  const decisions = (S.detail?.decisions || []).filter((row) => row.target_type === 'RESEARCH_DECISION');
+  const memos = Array.isArray(S.detail?.memos) ? S.detail.memos : [];
   const proposals = Array.isArray(context.pending_proposals) ? context.pending_proposals : [];
   const receipts = Array.isArray(context.receipts) ? context.receipts.slice(0, 5) : [];
   const sdk = getWorkspaceSdk();
@@ -208,6 +210,10 @@ function contextDrawer() {
     <section class="rs-context-block">
       <h4>Research Drafts & Critic</h4>
       ${drafts.length ? drafts.map((draft) => `<div class="rs-context-item"><b>${esc(draft.title || draft.draft_id)}</b><small>${esc(draft.critic_review?.verdict || '未审查')} · ${esc(draft.changeset_status || '无提案')}</small></div>`).join('') : '<p class="rs-dim-note">暂无草稿。</p>'}
+    </section>
+    <section class="rs-context-block">
+      <h4>Decisions & Memos</h4>
+      ${[...decisions, ...memos].length ? [...decisions.map((row) => ({ title: row.reason || row.target_id, meta: `${row.decision || 'ACCEPTED'} · ${row.evidence_scope || 'reviewed'}`, refs: row.evidence_run_ids || [] })), ...memos.map((row) => ({ title: row.title || row.memo_id, meta: `${row.memo_type || 'MEMO'} · ${row.evidence_scope || 'reviewed'}`, refs: row.evidence_run_ids || [] }))].slice(0, 6).map((row) => `<div class="rs-context-item"><b>${esc(row.title)}</b><small>${esc(row.meta)}${(row.refs || []).length ? ` · runs ${esc(row.refs.join(', '))}` : ''}</small></div>`).join('') : '<p class="rs-dim-note">尚无已批准的决定或 Memo。</p>'}
     </section>
     <section class="rs-context-block">
       <h4>待审批变更单</h4>
@@ -927,6 +933,21 @@ function parallelExperiments(detail) {
         </tbody>
       </table>
     </div>` : '<p class="rs-dim-note">勾选至少 2 个运行固定为对照列；最多同时对照 4 个。</p>';
+  const eligibleRuns = selected.filter((job) => (
+    String(job.status || '').toUpperCase() === 'COMPLETED'
+    && /^rrun_[A-Za-z0-9_]+$/.test(String(job.uos_run_id || ''))
+  ));
+  const proposalForm = eligibleRuns.length ? `
+    <form class="rs-form rs-evidence-proposal" data-rs-form="research-evidence-proposal" data-rs-runs="${esc(eligibleRuns.map((job) => job.uos_run_id).join(','))}">
+      <h4>从已选实验形成 Research Decision / Memo 草案</h4>
+      <p class="rs-dim-note">只生成审批提案，不直接写入 University OS。证据范围由 University OS 的 run 记录重新判定；TEST_ONLY 合成夹具会被强制标注为非真实实验证据，且仍须人工批准。</p>
+      <div class="rs-form-grid">
+        <label>产物类型<select name="mode"><option value="decision">Research Decision</option><option value="memo">Research Memo</option></select></label>
+        <label>标题<input name="title" placeholder="例如：检索路由对照结论（需人工确认）" required></label>
+      </div>
+      <label>人工理由 / 限制<textarea name="reason" required placeholder="说明这份证据支持什么、不能支持什么。"></textarea></label>
+      <button class="btn primary">生成审批提案</button>
+    </form>` : '';
   const configRows = configs.map((config, index) => `
     <div class="rs-exp-config-row">
       <input name="exp_label_${index}" value="${esc(config.label || `Config ${index + 1}`)}" aria-label="配置名称" />
@@ -960,6 +981,7 @@ function parallelExperiments(detail) {
           </table>
         </div>
         ${compareRows}
+        ${proposalForm}
         <p class="rs-dim-note">对比表仅展示确定性夹具指标；需要形成结论时请由你人工确认并记录研究决定。</p>` : '<div class="rs-empty compact">当前筛选下没有实验运行。</div>'}
     </section>`;
 }
@@ -1506,6 +1528,16 @@ function bind() {
         }).then((data) => {
           S.experiments = [...(data.jobs || []), ...(S.experiments || [])];
         }), '实验配置已入队；Agent Relay 将并发运行 TEST_ONLY 夹具并回写 University OS。');
+      } else if (kind === 'research-evidence-proposal') {
+        const evidenceRunIds = String(form.dataset.rsRuns || '').split(',').map((item) => item.trim()).filter(Boolean);
+        mutate(() => api('POST', '/api/workspace/research-decisions/propose', {
+          project_id: S.projectId,
+          kind: values.mode,
+          evidence_run_ids: evidenceRunIds,
+          title: values.title,
+          reason: values.reason,
+          memo_type: 'RESEARCH_DECISION_BRIEF',
+        }), 'Research Decision / Memo 提案已提交；它将进入统一审批收件箱，批准前不会写入 University OS。');
       } else if (kind === 'discover') {
         mutate(async () => {
           const data = await api('POST', '/api/research/literature/discover', {
