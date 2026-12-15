@@ -2,13 +2,16 @@
 // C4.1: Runtime Health aggregation from real files/process heartbeats only
 // (no cold Python subprocesses on the polling path).
 
-import { accessSync, constants as fsConstants, existsSync, readFileSync, statSync } from 'node:fs';
+import { accessSync, constants as fsConstants, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { scanModules } from '../modules.mjs';
+import { buildResearchContext } from '../research-context-view.mjs';
 
 export const RUNTIME_HEALTH_SCHEMA = 'personal-os.runtime-health.v1';
 export const RELAY_RUNTIME_SCHEMA = 'personal-os.relay-runtime.v1';
 export const HEARTBEAT_FRESH_MS = 15000;
+const ALLOWED_DECISIONS = new Set(['approve', 'reject', 'rollback']);
 
 function readJson(path) {
   try {
@@ -158,6 +161,55 @@ export function createWorkspaceRoutes({
         ok: true,
         health: buildRuntimeHealth({ dataDir, modulesDir, ...healthOptions }),
       });
+    }
+    if (pathname === '/api/workspace/research-context' && method === 'GET') {
+      const context = buildResearchContext({
+        dataDir,
+        projectId: url.searchParams.get('project_id') || '',
+        env: healthOptions.env || process.env,
+      });
+      if (!context) return sendError(res, 400, 'valid project_id is required');
+      return sendJson(res, 200, { ok: true, data: context });
+    }
+    const proposalDecision = pathname.match(/^\/api\/workspace\/proposals\/([^/]+)\/decision$/);
+    if (proposalDecision && method === 'POST') {
+      let changesetId = '';
+      try { changesetId = decodeURIComponent(proposalDecision[1]); } catch { changesetId = ''; }
+      const body = await readBody(req);
+      const decision = String(body?.decision || '').trim();
+      if (!ALLOWED_DECISIONS.has(decision)) {
+        return sendError(res, 400, 'decision must be approve | reject | rollback');
+      }
+      const snapshotId = String(body?.snapshot_id || '').trim();
+      if (!changesetId && decision !== 'rollback') {
+        return sendError(res, 400, 'changeset_id is required');
+      }
+      if (decision === 'rollback' && !snapshotId) {
+        return sendError(res, 400, 'snapshot_id is required');
+      }
+      const bodyChangeset = String(body?.changeset_id || '').trim();
+      if (bodyChangeset && bodyChangeset !== changesetId) {
+        return sendError(res, 400, 'changeset_id does not match proposal route');
+      }
+      const env = healthOptions.env || process.env;
+      const inbox = String(env.SCHEDULE_LOOP_INBOX_DIR || join(dataDir, 'schedule-loop-inbox'));
+      const decisionId = `decision-${Date.now()}-${randomUUID()}`;
+      const payload = {
+        schema: 'personal-os.schedule-loop.decision.v1',
+        ts: new Date().toISOString(),
+        decision,
+        changeset_id: changesetId || null,
+        snapshot_id: snapshotId || null,
+        note: String(body?.note || '').slice(0, 500),
+        edited_diff: body?.edited_diff || null,
+      };
+      try {
+        mkdirSync(inbox, { recursive: true });
+        writeFileSync(join(inbox, `${decisionId}.json`), `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+      } catch {
+        return sendError(res, 503, 'decision inbox unavailable');
+      }
+      return sendJson(res, 200, { ok: true, decision_id: decisionId, queued: true });
     }
     return sendError(res, 404, 'workspace route not found');
   }

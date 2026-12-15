@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -10,6 +10,7 @@ import {
   createWorkspaceRoutes,
   resolveUosDataDir,
 } from '../lib/routes/workspace.mjs';
+import { buildResearchContext } from '../lib/research-context-view.mjs';
 
 const NOW = Date.parse('2026-12-16T02:00:00+08:00');
 
@@ -140,6 +141,103 @@ test('workspace health route returns the frozen runtime-health envelope', async 
     assert.equal(body.ok, true);
     assert.equal(body.health.schema, 'personal-os.runtime-health.v1');
     assert.equal(body.health.overall, 'ok');
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test('research context drawer aggregates only the selected project without paths', async () => {
+  const f = fixture();
+  try {
+    mkdirSync(join(f.uosDir, 'research_drafts'), { recursive: true });
+    mkdirSync(join(f.uosDir, 'research_experiments', 'jobs'), { recursive: true });
+    mkdirSync(join(f.uosDir, 'research_loop', 'receipts'), { recursive: true });
+    writeFileSync(join(f.scheduleDir, 'runs_trace.json'), JSON.stringify({ runs: [
+      { run_id: 'run_a', task_type: 'research', status: 'applied', project_ref: { kind: 'research_project', id: 'proj_a' }, changeset_id: 'cs_a' },
+      { run_id: 'run_b', task_type: 'research', status: 'applied', project_ref: { kind: 'research_project', id: 'proj_other' }, changeset_id: 'cs_b' },
+    ] }));
+    writeFileSync(join(f.uosDir, 'research_drafts', 'draft_a.json'), JSON.stringify({
+      id: 'draft_a', project_id: 'proj_a', title: 'Draft A', objective: 'Investigate A',
+      generated_at: '2026-12-16T01:00:00Z', changeset_id: 'cs_a',
+      critic_review: { verdict: 'NeedsEvidence', findings: [{ issue: 'missing baseline' }] },
+    }));
+    writeFileSync(join(f.uosDir, 'research_drafts', 'draft_b.json'), JSON.stringify({
+      id: 'draft_b', project_id: 'proj_other', title: 'Draft B',
+    }));
+    writeFileSync(join(f.uosDir, 'research_experiments', 'jobs', 'exp_a.json'), JSON.stringify({
+      job_id: 'exp_a', project_id: 'proj_a', label: 'A', status: 'COMPLETED',
+      config: { budget: 4096, fold_count: 5, mode: 'TEST_ONLY_SYNTHETIC_FIXTURE' },
+    }));
+    writeFileSync(join(f.scheduleDir, 'proposal_view.json'), JSON.stringify({
+      revision: 7,
+      pending_changesets: [
+        { changeset_id: 'cs_a', risk_level: 'MEDIUM', diff: { added: [], moved: [], removed: [] } },
+        { changeset_id: 'cs_b', risk_level: 'HIGH', diff: { added: [], moved: [], removed: [] } },
+      ],
+    }));
+    writeFileSync(join(f.uosDir, 'research_loop', 'receipts', 'receipt_a.json'), JSON.stringify({
+      receipt_id: 'receipt_a', project_ref: { id: 'proj_a' }, execution_status: 'Succeeded',
+      verification_status: 'Verified', accepted_status: 'Pending', issued_at: '2026-12-16T01:05:00Z',
+      artifact_refs: [{ id: 'artifact_a' }],
+    }));
+    const context = buildResearchContext({ dataDir: f.dataDir, projectId: 'proj_a', env: f.env });
+    assert.equal(context.schema, 'personal-os.research-context.v1');
+    assert.deepEqual(context.workflow_runs.map((run) => run.run_id), ['run_a']);
+    assert.deepEqual(context.drafts.map((draft) => draft.draft_id), ['draft_a']);
+    assert.equal(context.critic_reviews[0].verdict, 'NeedsEvidence');
+    assert.deepEqual(context.pending_proposals.map((item) => item.changeset_id), ['cs_a']);
+    assert.deepEqual(context.experiments.map((item) => item.job_id), ['exp_a']);
+    assert.deepEqual(context.receipts.map((item) => item.receipt_id), ['receipt_a']);
+    assert.equal(JSON.stringify(context).includes(f.root), false);
+    assert.equal(buildResearchContext({ dataDir: f.dataDir, projectId: 'bad id', env: f.env }), null);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test('workspace proposal decision writes the same inbox envelope as schedule-loop', async () => {
+  const f = fixture();
+  try {
+    const inbox = join(f.root, 'inbox');
+    f.env.SCHEDULE_LOOP_INBOX_DIR = inbox;
+    let body = {
+      decision: 'approve',
+      changeset_id: 'cs_route',
+      edited_diff: { added: [], moved: [], removed: [], learning_tasks: { added: [] } },
+      note: 'reviewed in workspace',
+    };
+    let delivered = null;
+    const routes = createWorkspaceRoutes({
+      sendJson: (res, status, payload) => { delivered = { res, status, payload }; return payload; },
+      sendError: (res, status, message) => { delivered = { res, status, payload: { ok: false, error: message } }; return delivered.payload; },
+      readBody: async () => body,
+      dataDir: f.dataDir,
+      modulesDir: f.modulesDir,
+      healthOptions: { env: f.env },
+    });
+    const result = await routes.handle(
+      { method: 'POST' },
+      {},
+      { pathname: '/api/workspace/proposals/cs_route/decision', searchParams: new URLSearchParams() },
+    );
+    assert.equal(result.ok, true);
+    assert.equal(result.queued, true);
+    const files = readdirSync(inbox).filter((name) => name.endsWith('.json'));
+    assert.equal(files.length, 1);
+    const stored = JSON.parse(readFileSync(join(inbox, files[0]), 'utf8'));
+    assert.equal(stored.schema, 'personal-os.schedule-loop.decision.v1');
+    assert.equal(stored.decision, 'approve');
+    assert.equal(stored.changeset_id, 'cs_route');
+    assert.equal(stored.edited_diff.learning_tasks.added.length, 0);
+
+    body = { decision: 'approve', changeset_id: 'cs_other' };
+    const mismatch = await routes.handle(
+      { method: 'POST' },
+      {},
+      { pathname: '/api/workspace/proposals/cs_route/decision', searchParams: new URLSearchParams() },
+    );
+    assert.equal(mismatch.ok, false);
+    assert.match(mismatch.error, /does not match/);
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }

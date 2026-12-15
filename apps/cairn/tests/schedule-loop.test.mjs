@@ -14,7 +14,7 @@ import {
 import { buildTriggerLine, emitTriggerEvent, triggerLineId } from '../lib/collab-triggers.mjs';
 import { appliedBlockEntries, readJsonCached } from '../lib/schedule-loop-view.mjs';
 import {
-  createExperimentJobs, listExperimentJobs, requestCancelExperimentJob, validateExperimentConfig,
+  createExperimentJobs, listExperimentJobs, requestCancelExperimentJob, retryExperimentJob, validateExperimentConfig,
 } from '../lib/research-experiments.mjs';
 import {
   buildStageModel, diffRows, diffSummary, runStatus, sortedRuns, triggerLabel,
@@ -548,6 +548,20 @@ test('parallel experiment job files enforce TEST_ONLY whitelist and cancel flag'
     const cancelled = requestCancelExperimentJob(root, jobs[0].job_id);
     assert.equal(cancelled.cancel_requested, true);
     assert.equal(requestCancelExperimentJob(root, '../escape'), null);
+    const failedPath = join(root, 'research_experiments', 'jobs', `${jobs[1].job_id}.json`);
+    const failed = JSON.parse(readFileSync(failedPath, 'utf8'));
+    failed.status = 'FAILED';
+    failed.result_status = 'FAILED';
+    writeFileSync(failedPath, JSON.stringify(failed));
+    const retried = retryExperimentJob(root, jobs[1].job_id);
+    assert.equal(retried.retry_of, jobs[1].job_id);
+    assert.equal(retried.retry_index, 1);
+    assert.equal(retried.config.budget, jobs[1].config.budget);
+    assert.equal(retried.config.fold_count, jobs[1].config.fold_count);
+    assert.equal(retried.config.mode, 'TEST_ONLY_SYNTHETIC_FIXTURE');
+    assert.equal(retried.status, 'QUEUED');
+    assert.throws(() => retryExperimentJob(root, retried.job_id));
+    assert.equal(retryExperimentJob(root, '../escape'), null);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

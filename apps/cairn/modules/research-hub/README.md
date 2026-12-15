@@ -71,3 +71,15 @@ or a successful code run as experimental support.
   Agent Relay worker. The comparison table shows deterministic fixture metrics only; real benchmark
   runs stay `WAITING_FOR_APPROVAL` and require the exact approval token. Conclusions always require
   explicit human confirmation.
+
+## C4.3 Experience Shell
+
+- The page uses the three-column task layout: Research Topics and task navigation on the left,
+  the selected research task in the centre, and a progress/context drawer on the right.
+- The drawer reads `/api/workspace/research-context?project_id=...`, which is built from
+  loop/UOS-owned JSON files with an `mtime` cache and does not start Python.
+- Parallel experiment rows can be filtered by status, retried only from `FAILED`, and fixed as a
+  2–4 run comparison. Every comparison is explicitly labelled `TEST_ONLY_SYNTHETIC_FIXTURE` and is
+  not evidence for a real benchmark claim.
+- URL context records the active research project, view and experiment filter so a refresh restores
+  the workspace. All writes still go through University OS APIs or the shared decision inbox.

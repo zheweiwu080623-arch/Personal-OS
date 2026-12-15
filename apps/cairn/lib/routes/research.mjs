@@ -11,7 +11,7 @@ import { fetchAll as discoverArxiv, searchMetadata } from '../connectors/arxiv.m
 import { publishHandbookPdf } from '../learning-pdf.mjs';
 import { resolveLearningExportDir } from '../learning-exports.mjs';
 import {
-  createExperimentJobs, listExperimentJobs, requestCancelExperimentJob, resolveResearchWritebackDir,
+  createExperimentJobs, listExperimentJobs, requestCancelExperimentJob, resolveResearchWritebackDir, retryExperimentJob,
 } from '../research-experiments.mjs';
 import { emitTriggerEvent } from '../collab-triggers.mjs';
 
@@ -482,6 +482,16 @@ export function createResearchRoutes({ dataDir = '', sendJson, readBody = async 
       const job = requestCancelExperimentJob(resolveResearchWritebackDir(dataDir), cancelJobId);
       if (!job) return sendJson(res, 404, { ok: false, error: 'experiment job not found' });
       return sendJson(res, 200, { ok: true, data: { job } });
+    }
+    const retryJobId = pathId(pathname, '/api/research/experiments/', '/retry');
+    if (retryJobId && method === 'POST') {
+      try {
+        const job = retryExperimentJob(resolveResearchWritebackDir(dataDir), retryJobId);
+        if (!job) return sendJson(res, 404, { ok: false, error: 'experiment job not found' });
+        return sendJson(res, 200, { ok: true, data: { job } });
+      } catch (error) {
+        return sendJson(res, 409, { ok: false, error: String((error && error.message) || error) });
+      }
     }
     if (pathname === '/api/research/memos' && method === 'POST') {
       return execute(res, 'generate_research_memo', await readBody(req));

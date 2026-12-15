@@ -3,7 +3,7 @@
   "id": "research-hub",
   "name": "研究",
   "sub": "文献 · 问题 · 实验 · Memo",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "kind": "view",
   "icon": "🔬",
   "order": 19,
@@ -11,7 +11,7 @@
   "license": "MIT",
   "entry": { "view": "view.js", "readme": "README.md" },
   "data": {
-    "reads": ["research_workspace", "learning_workspace", "course_materials", "localdirs"],
+    "reads": ["research_workspace", "research_context_projection", "experiment_jobs", "learning_workspace", "course_materials", "localdirs"],
     "writes": ["research_workspace"],
     "tables": []
   },

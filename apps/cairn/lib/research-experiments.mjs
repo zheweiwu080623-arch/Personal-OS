@@ -109,3 +109,25 @@ export function requestCancelExperimentJob(writebackDir, jobId) {
   }
   return job;
 }
+
+export function retryExperimentJob(writebackDir, jobId) {
+  if (!JOB_ID_RE.test(String(jobId || ''))) return null;
+  const dir = experimentJobsDir(writebackDir);
+  const sourcePath = join(dir, `${jobId}.json`);
+  const source = readJson(sourcePath);
+  if (!source || !source.job_id) return null;
+  if (String(source.status || '').toUpperCase() !== 'FAILED') {
+    throw new Error('only FAILED experiment jobs can be retried');
+  }
+  const config = source.config && typeof source.config === 'object' ? source.config : {};
+  const retryIndex = Number(source.retry_index || 0) + 1;
+  const baseLabel = String(config.label || source.label || 'experiment').trim().slice(0, 48) || 'experiment';
+  const [retry] = createExperimentJobs(writebackDir, {
+    project_id: source.project_id,
+    configs: [{ ...config, label: `${baseLabel} retry ${retryIndex}`.slice(0, 60) }],
+  });
+  retry.retry_of = source.job_id;
+  retry.retry_index = retryIndex;
+  writeJsonAtomic(join(dir, `${retry.job_id}.json`), retry);
+  return retry;
+}

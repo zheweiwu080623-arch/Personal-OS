@@ -59,6 +59,19 @@ def _write_json(path: pathlib.Path, payload: dict) -> None:
     tmp.replace(path)
 
 
+def _research_project_id(envelope: TaskEnvelope) -> str:
+    payload = envelope.payload if isinstance(envelope.payload, dict) else {}
+    direct = str(payload.get("project_id") or "").strip()
+    if direct:
+        return direct[:100]
+    for ref in list(envelope.context_refs or []):
+        text = str(ref or "").strip()
+        for prefix in ("research_project:", "project:"):
+            if text.startswith(prefix):
+                return text[len(prefix):].strip()[:100]
+    return ""
+
+
 def _parse_iso(value):
     if not value:
         return None
@@ -144,6 +157,7 @@ class ResearchTaskHandler:
             )
         writeback = pathlib.Path(writeback)
         key = safe_key(envelope.idempotency_key, fallback_seed=envelope.objective)
+        project_id = _research_project_id(envelope)
         draft_path = writeback / "research_drafts" / f"{key}.json"
         existing = _read_json(draft_path) if draft_path.exists() else None
         if isinstance(existing, dict):
@@ -167,6 +181,7 @@ class ResearchTaskHandler:
                     "risk_level": existing.get("risk_level"),
                     "snapshot_id": existing.get("snapshot_id"),
                     "status": existing.get("changeset_status"),
+                    "project_id": existing.get("project_id") or project_id,
                     "timings": timings,
                 },
             )
@@ -297,6 +312,7 @@ class ResearchTaskHandler:
                 "idempotency_key": envelope.idempotency_key,
                 "task_type": "research",
                 "source": envelope.source,
+                "project_id": project_id,
                 "objective": envelope.objective,
                 "context_refs": list(envelope.context_refs),
                 "constraints": list(envelope.constraints),
@@ -337,6 +353,7 @@ class ResearchTaskHandler:
                 "risk_level": risk_level,
                 "snapshot_id": snapshot_id,
                 "status": status,
+                "project_id": project_id,
                 "timings": timings,
             },
         )

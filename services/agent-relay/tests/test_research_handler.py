@@ -68,7 +68,7 @@ class ResearchHandlerTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_offline_handler_writes_draft_and_auto_applies_linked_blocks(self):
-        result = self.handler.handle(research_envelope(), self.ctx)
+        result = self.handler.handle(research_envelope(payload={"project_id": "rproj_test"}), self.ctx)
         self.assertTrue(result.ok)
         self.assertEqual(result.task_type, "research")
         self.assertFalse(result.held)
@@ -79,6 +79,8 @@ class ResearchHandlerTests(unittest.TestCase):
         self.assertEqual(draft["schema"], DRAFT_SCHEMA)
         self.assertEqual(draft["idempotency_key"], "it_research_1")
         self.assertEqual(draft["task_type"], "research")
+        self.assertEqual(draft["project_id"], "rproj_test")
+        self.assertEqual(result.detail.get("project_id"), "rproj_test")
         self.assertEqual(len(draft["subtasks"]), 2)
         self.assertTrue(draft["fallback_used"])
         self.assertEqual(draft["task_id"], result.task_id)

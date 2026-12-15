@@ -12,7 +12,7 @@ import dataclasses
 import hashlib
 
 ENVELOPE_SCHEMA = "personal-os.task-envelope.v1"
-TASK_TYPES = ("schedule", "research", "code", "document", "video")
+TASK_TYPES = ("schedule", "research", "learning", "research_decision", "code", "document", "video")
 
 
 @dataclasses.dataclass

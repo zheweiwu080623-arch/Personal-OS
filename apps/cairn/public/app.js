@@ -5737,5 +5737,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   } catch { /* ignore */ }
   loadWallpapers();
   switchTab('hub');
+  globalThis.__cairnRestoreWorkspace = (ctx = {}) => {
+    const target = ({ home: 'hub', schedule: 'calendar', research: 'research-hub', learning: 'learning-hub', workflows: 'collab-hub', video: 'video', code: 'code', doc: 'doc' })[ctx.domain];
+    if (target) switchTab(target);
+  };
   document.body.dataset.appReady = '1';
 });

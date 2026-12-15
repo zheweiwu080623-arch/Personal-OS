@@ -14,6 +14,10 @@ const S = {
   notice: '',
   topicFormOpen: false,
   experiments: [],
+  context: null,
+  contextError: '',
+  expFilter: 'all',
+  compareJobs: [],
   expConfigs: [
     { label: 'Config A', budget: 4096, fold_count: 5 },
     { label: 'Config B', budget: 8192, fold_count: 5 },
@@ -22,6 +26,11 @@ const S = {
 
 let mountedRoot = null;
 let expPollTimer = null;
+let ctxRef = null;
+
+function getWorkspaceSdk() {
+  return globalThis.WorkspaceSDK || null;
+}
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -70,7 +79,7 @@ function ensureStyles() {
   const link = document.createElement('link');
   link.id = 'research-hub-styles';
   link.rel = 'stylesheet';
-  link.href = new URL('./research.css?v=20261123a', import.meta.url).href;
+  link.href = new URL('./research.css?v=20261216a', import.meta.url).href;
   document.head.appendChild(link);
 }
 
@@ -160,6 +169,63 @@ function errorBox() {
 
 function noticeBox() {
   return S.notice ? `<div class="rs-message ok"><b>已更新</b><span>${esc(S.notice)}</span></div>` : '';
+}
+
+function researchChecks() {
+  const detail = S.detail || {};
+  const context = S.context || {};
+  const questions = (detail.questions || []).length;
+  const literature = (detail.literature || []).length;
+  const experimentsDone = (S.experiments || []).filter((job) => ['COMPLETED', 'FAILED'].includes(job.status));
+  const drafts = (context.drafts || []).length;
+  return [
+    { name: '研究问题', status: questions ? 'pass' : 'pending', detail: `${questions} 个` },
+    { name: '文献证据', status: literature ? 'pass' : 'pending', detail: `${literature} 篇` },
+    { name: '实验运行', status: experimentsDone.length ? 'pass' : 'pending', detail: `${experimentsDone.length} 个已结束（TEST_ONLY 夹具）` },
+    { name: '结构化草稿', status: drafts ? 'pass' : 'pending', detail: `${drafts} 份` },
+  ];
+}
+
+function contextDrawer() {
+  if (!S.projectId) return '<aside class="rs-context"><b>当前任务进度</b><p class="rs-dim-note">选择或创建一个 Research Topic 后显示。</p></aside>';
+  const context = S.context || {};
+  const checks = researchChecks();
+  const passed = checks.filter((item) => item.status === 'pass').length;
+  const pct = Math.round((passed / checks.length) * 100);
+  const runs = Array.isArray(context.workflow_runs) ? context.workflow_runs.slice(0, 5) : [];
+  const drafts = Array.isArray(context.drafts) ? context.drafts.slice(0, 5) : [];
+  const proposals = Array.isArray(context.pending_proposals) ? context.pending_proposals : [];
+  const receipts = Array.isArray(context.receipts) ? context.receipts.slice(0, 5) : [];
+  const sdk = getWorkspaceSdk();
+  return `<aside class="rs-context" aria-label="Research Task 进度与上下文">
+    <div class="rs-context-head"><b>当前 Task 进度</b><span>${passed}/${checks.length} · ${pct}%</span></div>
+    <div class="rs-context-progress"><i style="width:${pct}%"></i></div>
+    <ul class="rs-context-checks">${checks.map((item) => `<li data-state="${item.status}"><b>${item.status === 'pass' ? '✔' : '○'} ${esc(item.name)}</b><small>${esc(item.detail)}</small></li>`).join('')}</ul>
+    <section class="rs-context-block">
+      <h4>Workflow Runs</h4>
+      ${runs.length ? runs.map((run) => `<button class="rs-context-row" data-rs-open-run="${esc(run.run_id)}"><b>${esc(run.task_type || 'research')} · ${esc(run.status || '—')}</b><small>${esc(shortIdSafe(run.run_id))} · ${esc(run.total_ms || 0)}ms</small></button>`).join('') : '<p class="rs-dim-note">当前课题尚无关联运行。</p>'}
+    </section>
+    <section class="rs-context-block">
+      <h4>Research Drafts & Critic</h4>
+      ${drafts.length ? drafts.map((draft) => `<div class="rs-context-item"><b>${esc(draft.title || draft.draft_id)}</b><small>${esc(draft.critic_review?.verdict || '未审查')} · ${esc(draft.changeset_status || '无提案')}</small></div>`).join('') : '<p class="rs-dim-note">暂无草稿。</p>'}
+    </section>
+    <section class="rs-context-block">
+      <h4>待审批变更单</h4>
+      ${proposals.length ? proposals.map((item) => sdk
+        ? sdk.renderImpactProposal(item, { noStyle: true, domain: 'research', title: `Research 提案 · ${shortIdSafe(item.changeset_id)}` })
+        : `<div class="rs-context-item"><b>${esc(shortIdSafe(item.changeset_id))}</b><small>SDK 不可用</small></div>`).join('') : '<p class="rs-dim-note">没有待审批提案。</p>'}
+    </section>
+    <section class="rs-context-block">
+      <h4>Receipts</h4>
+      ${receipts.length ? receipts.map((receipt) => `<div class="rs-context-item"><b>${esc(receipt.action || receipt.receipt_id)}</b><small>${esc(receipt.verification_status || 'Unverified')} · ${esc(receipt.accepted_status || 'Pending')}</small></div>`).join('') : '<p class="rs-dim-note">尚无研究回执。</p>'}
+    </section>
+    ${S.contextError ? `<div class="rs-message error"><b>上下文不可用</b><span>${esc(S.contextError)}</span></div>` : ''}
+  </aside>`;
+}
+
+function shortIdSafe(value) {
+  const text = String(value || '');
+  return text.length > 18 ? `${text.slice(0, 10)}…${text.slice(-5)}` : text;
 }
 
 function topicSidebar() {
@@ -283,15 +349,10 @@ function overview() {
   ];
   return `
     ${projectHeader()}
-    <div class="rs-grid three">
-      <article class="rs-card rs-next">
-        <span>唯一下一步</span>
-        <h3>${esc(portfolio.find((row) => row.recommended)?.next_required_decision || project.next_action || '先定义一次有边界的文献检索')}</h3>
-        <small>研究问题和实验执行都必须由用户明确批准</small>
-      </article>
-      <article class="rs-card"><b>${detail.literature?.length || 0}</b><span>已导入论文</span><small>${(detail.literature || []).filter((row) => row.notes && Object.keys(row.notes).length).length} 篇已有结构化阅读卡</small></article>
-      <article class="rs-card"><b>${detail.startup?.current_step || 0}</b><span>启动路径当前步骤</span><small>${detail.startup?.current_step ? `共 ${detail.startup.steps?.length || 0} 步；当前不会自动下载或运行` : '启动路径已完成或尚未配置'}</small></article>
-    </div>
+    <section class="rs-section rs-next-focus">
+      <div class="rs-section-head"><h3>唯一下一步</h3><span>用户是研究决策者</span></div>
+      <p>${esc(portfolio.find((row) => row.recommended)?.next_required_decision || project.next_action || '先定义一次有边界的文献检索')}</p>
+    </section>
     <section class="rs-section">
       <div class="rs-section-head"><h3>研究方向与研究组合</h3><span>研究问题是项目内部方向，不是四个独立项目</span></div>
       <div class="rs-direction-table">
@@ -812,29 +873,60 @@ function formatExperimentMetric(value) {
 }
 
 function parallelExperiments(detail) {
-  const jobs = Array.isArray(S.experiments) ? S.experiments : [];
+  const allJobs = Array.isArray(S.experiments) ? S.experiments : [];
+  const filter = ['all', 'running', 'completed', 'failed'].includes(S.expFilter) ? S.expFilter : 'all';
+  const jobs = allJobs.filter((job) => {
+    const status = String(job.status || '').toUpperCase();
+    if (filter === 'running') return ['QUEUED', 'RUNNING'].includes(status);
+    if (filter === 'completed') return status === 'COMPLETED';
+    if (filter === 'failed') return status === 'FAILED';
+    return true;
+  });
+  const selected = allJobs
+    .filter((job) => (S.compareJobs || []).includes(job.job_id))
+    .slice(0, 4);
   const configs = Array.isArray(S.expConfigs) && S.expConfigs.length
     ? S.expConfigs
     : [{ label: 'Config A', budget: 4096, fold_count: 5 }];
+  const sdk = getWorkspaceSdk();
+  const statusView = (status) => sdk ? sdk.statusBadgeHtml(status) : badge(status);
   const rows = jobs.map((job) => {
     const config = job.config || {};
     const metrics = job.metrics || {};
     const router = metrics.deterministic_query_feature_router || {};
     const hybrid = metrics.fixed_hybrid_rrf || {};
     const running = job.status === 'RUNNING' || job.status === 'QUEUED';
+    const checked = selected.some((item) => item.job_id === job.job_id);
     return `
       <tr>
-        <td><b>${esc(job.label || config.label || job.job_id)}</b><br><small>${esc(job.job_id || '')}</small></td>
-        <td>${badge(job.status || 'QUEUED')}${job.error ? `<br><small>${esc(job.error)}</small>` : ''}</td>
+        <td><input type="checkbox" data-rs-exp-compare="${esc(job.job_id)}" aria-label="固定为对照" ${checked ? 'checked' : ''} ${!checked && selected.length >= 4 ? 'disabled' : ''}></td>
+        <td><b>${esc(job.label || config.label || job.job_id)}</b><br><small>${esc(job.job_id || '')}${job.retry_of ? `<br>retry of ${esc(job.retry_of)}` : ''}</small></td>
+        <td>${statusView(job.status || 'QUEUED')}${job.error ? `<br><small>${esc(job.error)}</small>` : ''}</td>
         <td>${esc(config.budget ?? '—')}</td>
         <td>${esc(config.fold_count ?? '—')}</td>
         <td>${formatExperimentMetric(router['evidence_session_ndcg@10'])}</td>
         <td>${formatExperimentMetric(router['evidence_session_recall@5'])}</td>
         <td>${formatExperimentMetric(hybrid['evidence_session_ndcg@10'])}</td>
         <td>${esc(job.result_status || '—')}</td>
-        <td>${running ? `<button class="btn small" data-rs-exp-cancel="${esc(job.job_id)}">取消</button>` : ''}</td>
+        <td>${running ? `<button class="btn small" data-rs-exp-cancel="${esc(job.job_id)}">取消</button>` : ''}${String(job.status || '').toUpperCase() === 'FAILED' ? `<button class="btn small" data-rs-exp-retry="${esc(job.job_id)}">重跑</button>` : ''}</td>
       </tr>`;
   }).join('');
+  const compareRows = selected.length >= 2 ? `
+    <div class="rs-table-wrap rs-compare-wrap">
+      <div class="rs-compare-caption">固定对照 · 2–4 个运行 · <b>TEST_ONLY_SYNTHETIC_FIXTURE（不构成真实实验证据）</b></div>
+      <table class="rs-exp-table rs-compare-table">
+        <thead><tr><th>指标</th>${selected.map((job) => `<th>${esc(job.label || job.config?.label || shortIdSafe(job.job_id))}</th>`).join('')}</tr></thead>
+        <tbody>
+          <tr><td>状态</td>${selected.map((job) => `<td>${statusView(job.status || 'QUEUED')}</td>`).join('')}</tr>
+          <tr><td>Budget</td>${selected.map((job) => `<td>${esc(job.config?.budget ?? '—')}</td>`).join('')}</tr>
+          <tr><td>Folds</td>${selected.map((job) => `<td>${esc(job.config?.fold_count ?? '—')}</td>`).join('')}</tr>
+          <tr><td>Router nDCG@10</td>${selected.map((job) => `<td>${formatExperimentMetric(job.metrics?.deterministic_query_feature_router?.['evidence_session_ndcg@10'])}</td>`).join('')}</tr>
+          <tr><td>Router Recall@5</td>${selected.map((job) => `<td>${formatExperimentMetric(job.metrics?.deterministic_query_feature_router?.['evidence_session_recall@5'])}</td>`).join('')}</tr>
+          <tr><td>Hybrid nDCG@10</td>${selected.map((job) => `<td>${formatExperimentMetric(job.metrics?.fixed_hybrid_rrf?.['evidence_session_ndcg@10'])}</td>`).join('')}</tr>
+          <tr><td>result_status</td>${selected.map((job) => `<td>${esc(job.result_status || '—')}</td>`).join('')}</tr>
+        </tbody>
+      </table>
+    </div>` : '<p class="rs-dim-note">勾选至少 2 个运行固定为对照列；最多同时对照 4 个。</p>';
   const configRows = configs.map((config, index) => `
     <div class="rs-exp-config-row">
       <input name="exp_label_${index}" value="${esc(config.label || `Config ${index + 1}`)}" aria-label="配置名称" />
@@ -857,14 +949,18 @@ function parallelExperiments(detail) {
           <button class="btn primary">并发运行（TEST_ONLY）</button>
         </div>
       </form>
+      <div class="rs-filter-row" role="group" aria-label="实验状态筛选">
+        ${['all', 'running', 'completed', 'failed'].map((value) => `<button class="btn small ${filter === value ? 'primary' : ''}" data-rs-exp-filter="${value}">${({ all: '全部', running: '运行中', completed: '已完成', failed: '失败' })[value]}</button>`).join('')}
+      </div>
       ${jobs.length ? `
         <div class="rs-table-wrap">
           <table class="rs-exp-table">
-            <thead><tr><th>配置</th><th>状态</th><th>Budget</th><th>Folds</th><th>Router nDCG@10</th><th>Router Recall@5</th><th>Hybrid nDCG@10</th><th>result_status</th><th></th></tr></thead>
+            <thead><tr><th>对照</th><th>配置</th><th>状态</th><th>Budget</th><th>Folds</th><th>Router nDCG@10</th><th>Router Recall@5</th><th>Hybrid nDCG@10</th><th>result_status</th><th></th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>
-        <p class="rs-dim-note">对比表仅展示确定性夹具指标；需要形成结论时请由你人工确认并记录研究决定。</p>` : '<div class="rs-empty compact">当前课题还没有并行实验运行。添加 1–4 组参数后点击“并发运行”。</div>'}
+        ${compareRows}
+        <p class="rs-dim-note">对比表仅展示确定性夹具指标；需要形成结论时请由你人工确认并记录研究决定。</p>` : '<div class="rs-empty compact">当前筛选下没有实验运行。</div>'}
     </section>`;
 }
 
@@ -879,12 +975,6 @@ function experiments() {
   const datasetLabel = (id) => detail.datasets?.find((row) => row.id === id)?.title || 'BLOCKED — none confirmed';
   return `
     ${projectHeader()}
-    <div class="rs-grid four">
-      <article class="rs-card"><b>${detail.datasets?.length || 0}</b><span>数据集记录</span></article>
-      <article class="rs-card"><b>${protocols.length}</b><span>实验协议</span></article>
-      <article class="rs-card"><b>${currentRuns.length}</b><span>当前 v3 Run Plan</span></article>
-      <article class="rs-card"><b>${(detail.runs || []).filter((row) => ['COMPLETED','REPRODUCED'].includes(row.status)).length}</b><span>已完成真实 Run</span></article>
-    </div>
     ${parallelExperiments(detail)}
     <section class="rs-section">
       <div class="rs-section-head"><h3>数据集与许可</h3><span>UNKNOWN 不会自动变成可用</span></div>
@@ -1052,17 +1142,36 @@ function body() {
   return overview();
 }
 
+function syncWorkspaceContext() {
+  const sdk = ctxRef?.workspace || getWorkspaceSdk();
+  if (!sdk || typeof sdk.setContext !== 'function') return;
+  const project = S.detail?.project;
+  sdk.setContext({
+    domain: 'research',
+    project_ref: S.projectId ? {
+      kind: 'research_project',
+      id: S.projectId,
+      ...(project?.title ? { label: project.title } : {}),
+    } : null,
+    task_ref: null,
+    workflow_run_ref: null,
+    artifact_ref: null,
+    view: S.active,
+    filters: { experiment_status: S.expFilter },
+  }, { replace: true, syncHash: true });
+}
+
 function render() {
   if (!mountedRoot) return;
   mountedRoot.removeAttribute('aria-busy');
   mountedRoot.querySelector('.rs-shell')?.removeAttribute('aria-busy');
-  mountedRoot.innerHTML = `
+  const sdk = getWorkspaceSdk();
+  mountedRoot.innerHTML = `${sdk?.SDK_STYLE || ''}
     <div class="rs-shell">
-      <header class="rs-top">
+      <header class="rs-top rs-top-compact">
         <div>
-          <div class="rs-eyebrow">CAIRN × UNIVERSITY OS</div>
-          <h1>研究 · Research</h1>
-          <p>从文献证据到可证伪假设，再到可复现实验与保留限制的研究写作。</p>
+          <div class="rs-eyebrow">RESEARCH WORKSPACE</div>
+          <h1>研究任务</h1>
         </div>
         <div class="rs-top-meta">
           <span>${esc(S.home?.counts?.literature || 0)} imported papers</span>
@@ -1070,6 +1179,7 @@ function render() {
           <span>${esc(S.home?.counts?.literature_candidates || 0)} search candidates</span>
           <span>${esc(S.home?.counts?.questions || 0)} questions</span>
           <span>${esc(S.home?.counts?.runs || 0)} runs</span>
+          <span>Real &amp; Verified · UOS 只读投影</span>
         </div>
       </header>
       <div class="rs-layout">
@@ -1079,10 +1189,12 @@ function render() {
           ${noticeBox()}
           ${body()}
         </main>
+        ${contextDrawer()}
       </div>
     </div>
   `;
   bind();
+  syncWorkspaceContext();
 }
 
 function markBusy(label) {
@@ -1104,6 +1216,7 @@ function markBusy(label) {
 async function loadAll(projectId = '') {
   S.busy = 'load';
   S.error = '';
+  S.contextError = '';
   try {
     S.home = await api('GET', '/api/research/home');
     if (!Array.isArray(S.home.projects)) S.home.projects = [];
@@ -1113,11 +1226,19 @@ async function loadAll(projectId = '') {
     if (id) S.detail = await api('GET', `/api/research/projects/${encodeURIComponent(id)}`);
     else S.detail = null;
     if (id) {
-      try {
-        const exp = await api('GET', `/api/research/experiments?project_id=${encodeURIComponent(id)}`);
-        S.experiments = Array.isArray(exp.jobs) ? exp.jobs : [];
-      } catch { S.experiments = []; }
+      const [contextResult, experimentResult] = await Promise.all([
+        api('GET', `/api/workspace/research-context?project_id=${encodeURIComponent(id)}`)
+          .catch((error) => {
+            S.contextError = safeError(error);
+            return null;
+          }),
+        api('GET', `/api/research/experiments?project_id=${encodeURIComponent(id)}`)
+          .catch(() => ({ jobs: [] })),
+      ]);
+      S.context = contextResult || null;
+      S.experiments = Array.isArray(experimentResult.jobs) ? experimentResult.jobs : [];
     } else {
+      S.context = null;
       S.experiments = [];
     }
   } catch (error) {
@@ -1136,8 +1257,12 @@ function scheduleExperimentPoll() {
   expPollTimer = setTimeout(async () => {
     if (!mountedRoot || S.active !== 'experiments') return;
     try {
-      const data = await api('GET', `/api/research/experiments?project_id=${encodeURIComponent(S.projectId)}`);
+      const [data, context] = await Promise.all([
+        api('GET', `/api/research/experiments?project_id=${encodeURIComponent(S.projectId)}`),
+        api('GET', `/api/workspace/research-context?project_id=${encodeURIComponent(S.projectId)}`).catch(() => S.context),
+      ]);
       S.experiments = Array.isArray(data.jobs) ? data.jobs : [];
+      S.context = context || S.context;
     } catch { /* keep previous snapshot */ }
     render();
     if ((S.experiments || []).some((job) => ['QUEUED', 'RUNNING'].includes(job.status))) scheduleExperimentPoll();
@@ -1176,6 +1301,8 @@ function bind() {
       S.memo = null;
       S.discovery = [];
       S.active = 'overview';
+      S.expFilter = 'all';
+      S.compareJobs = [];
       S.notice = '';
       S.error = '';
       loadAll(id);
@@ -1206,6 +1333,62 @@ function bind() {
       () => api('POST', `/api/research/experiments/${encodeURIComponent(button.dataset.rsExpCancel)}/cancel`, {}),
       '已请求取消该实验运行。',
     );
+  });
+  mountedRoot.querySelectorAll('[data-rs-exp-filter]').forEach((button) => {
+    button.onclick = () => {
+      S.expFilter = button.dataset.rsExpFilter || 'all';
+      render();
+    };
+  });
+  mountedRoot.querySelectorAll('[data-rs-exp-compare]').forEach((input) => {
+    input.onchange = () => {
+      const id = input.dataset.rsExpCompare || '';
+      if (!id) return;
+      const current = Array.isArray(S.compareJobs) ? S.compareJobs.filter((item) => item !== id) : [];
+      S.compareJobs = input.checked ? [...current, id].slice(-4) : current;
+      render();
+    };
+  });
+  mountedRoot.querySelectorAll('[data-rs-exp-retry]').forEach((button) => {
+    button.onclick = () => mutate(
+      () => api('POST', `/api/research/experiments/${encodeURIComponent(button.dataset.rsExpRetry)}/retry`, {}),
+      '已创建隔离重跑任务；沿用原参数并继续标记为 TEST_ONLY 合成夹具。',
+    );
+  });
+  mountedRoot.querySelectorAll('[data-rs-open-run]').forEach((button) => {
+    button.onclick = () => {
+      const sdk = ctxRef?.workspace || getWorkspaceSdk();
+      if (sdk?.openEntity) sdk.openEntity('workflow_run', button.dataset.rsOpenRun || '', '', { replace: true });
+      if (ctxRef && typeof ctxRef.nav === 'function') ctxRef.nav('collab-hub');
+    };
+  });
+  mountedRoot.querySelectorAll('[data-impact-action]').forEach((button) => {
+    button.onclick = () => {
+      const action = button.dataset.impactAction || '';
+      const cs = button.dataset.changeset || '';
+      let editedDiff = null;
+      if (action === 'edit-approve') {
+        const area = button.closest('[data-ws-proposal]')?.querySelector('[data-impact-diff]');
+        try {
+          editedDiff = JSON.parse(area?.value || '');
+        } catch {
+          S.error = 'Diff JSON 解析失败，请修正后再审批。';
+          render();
+          return;
+        }
+      }
+      mutate(async () => {
+        const sdk = ctxRef?.workspace || getWorkspaceSdk();
+        const decision = action === 'edit-approve' ? 'approve' : action;
+        if (sdk?.submitProposalDecision) {
+          await sdk.submitProposalDecision(cs, decision, { editedDiff });
+          return;
+        }
+        await api('POST', `/api/workspace/proposals/${encodeURIComponent(cs)}/decision`, {
+          decision, changeset_id: cs, ...(editedDiff ? { edited_diff: editedDiff } : {}),
+        });
+      }, '人工决策已写入同一审批收件箱，等待 run_loop 重新校验与入账。');
+    };
   });
   mountedRoot.querySelectorAll('[data-rs-nav]').forEach((button) => {
     button.onclick = () => {
@@ -1451,8 +1634,16 @@ function bind() {
   });
 }
 
-export async function mount(el) {
+export async function mount(el, ctx = null) {
   ensureStyles();
   mountedRoot = el;
-  await loadAll();
+  ctxRef = ctx || null;
+  const sdk = ctxRef?.workspace || getWorkspaceSdk();
+  const restored = sdk?.getContext?.();
+  if (restored?.domain === 'research') {
+    if (restored.project_ref?.id) S.projectId = restored.project_ref.id;
+    if (restored.view) S.active = restored.view;
+    if (restored.filters?.experiment_status) S.expFilter = restored.filters.experiment_status;
+  }
+  await loadAll(S.projectId);
 }

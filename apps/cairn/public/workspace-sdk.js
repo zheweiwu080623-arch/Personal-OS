@@ -559,8 +559,10 @@ export function bootWorkspaceShell({ doc = document, win = window, fetchImpl = n
   runtime.doc = doc;
   runtime.win = win;
   runtime.fetchImpl = fetchImpl || win.fetch || globalThis.fetch;
+  let restoredFromHash = false;
   if (win.location && String(win.location.hash || '').startsWith('#/workspace')) {
     runtime.context = decodeContext(win.location.hash);
+    restoredFromHash = true;
   }
   runtime.mounted = true;
   renderShellBar();
@@ -575,6 +577,9 @@ export function bootWorkspaceShell({ doc = document, win = window, fetchImpl = n
     });
   }
   refreshRuntimeHealth();
+  if (restoredFromHash && typeof globalThis.__cairnRestoreWorkspace === 'function') {
+    try { globalThis.__cairnRestoreWorkspace(runtime.context); } catch { /* classic shell may be unavailable */ }
+  }
   if (runtime.healthTimer) clearInterval(runtime.healthTimer);
   runtime.healthTimer = setInterval(() => {
     if (!doc.hidden) refreshRuntimeHealth();
