@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-15T04:44:11.059Z",
+  "generated_at": "2026-12-15T13:53:53.713Z",
   "entry_count": 1471,
   "source_target_expected_tree_sha256": "2AB4619FDA777003122BCAEBF5CB111E471E0845CA93B78ED8216EC519A0E298",
   "entries": [
@@ -4104,9 +4104,9 @@
     },
     {
       "path": "docs/engineering/PHASE_C_COLLAB_WORKBENCH.md",
-      "blob_oid": "833da1eb3ff48bfa10f03d41cdc041ffa0c40531",
-      "bytes": 5078,
-      "sha256": "B1C7B49D0AD36818E11687E670D6405094D31B65FB91BF86C640E95C012EF686"
+      "blob_oid": "bbb40180a39f5b5881cedde140f24448bac0fd68",
+      "bytes": 5320,
+      "sha256": "3C8A667DE02BC466C575EDD5D049AF6B99B4F71FA495EDEDD2A951EEE48C48A0"
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
@@ -5190,9 +5190,9 @@
     },
     {
       "path": "scripts/manage-schedule-loop.py",
-      "blob_oid": "aa3d383df36ea9bbaa8e2bb7461185180b7af3aa",
-      "bytes": 19734,
-      "sha256": "AC4271BF42004918B48D7CB9702F6B418731BC2D68BB86D8097CA579AF3754D2"
+      "blob_oid": "cc56b0baf672375d8ddaeed4283ca7d2b233ed10",
+      "bytes": 20844,
+      "sha256": "7ED970175F048E19B1512DCC6E69203FC019D5FE838EA55743B21130FC7A5BE1"
     },
     {
       "path": "scripts/scan-private-data.mjs",

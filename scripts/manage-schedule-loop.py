@@ -33,7 +33,31 @@ INTAKE_PATH = LOOP_ROOT / "intake.jsonl"
 INBOX_DIR = CAIRN_DATA / "schedule-loop-inbox"
 LEDGER_DIR = LOOP_ROOT / "ledger"
 CURSOR_PATH = LEDGER_DIR / "intake.cursor"
-WRITEBACK_DIR = REPO / "systems" / "university-os" / "personal"
+
+
+def resolve_writeback_dir(repo: pathlib.Path = REPO, env: dict | None = None) -> pathlib.Path:
+    """Resolve the UOS data directory shared with the running instance.
+
+    Priority: UNIVERSITY_OS_DATA -> UOS_DATA_DIR -> SCHEDULE_LOOP_WRITEBACK_DIR
+    -> runtime workspace ``university-os/personal`` (if present) -> repo default.
+    """
+    env = env if env is not None else os.environ
+    for key in ("UNIVERSITY_OS_DATA", "UOS_DATA_DIR", "SCHEDULE_LOOP_WRITEBACK_DIR"):
+        value = str(env.get(key) or "").strip()
+        if value:
+            return pathlib.Path(value).expanduser()
+    # REPO lives at <workspace>/work/monorepo-staging/Personal-OS; the tray
+    # runtime's University OS data dir is <workspace>/university-os/personal.
+    try:
+        runtime_default = repo.parents[2] / "university-os" / "personal"
+    except IndexError:
+        runtime_default = None
+    if runtime_default is not None and runtime_default.exists():
+        return runtime_default
+    return repo / "systems" / "university-os" / "personal"
+
+
+WRITEBACK_DIR = resolve_writeback_dir()
 PROJECTION_PATH = WRITEBACK_DIR / "schedule_loop" / "proposal_view.json"
 BLOCKS_PATH = WRITEBACK_DIR / "schedule_loop" / "schedule_loop_blocks.json"
 BRIDGE_STATE_PATH = LOOP_ROOT / "bridge-state.json"
@@ -168,6 +192,8 @@ def runner_env(mode: str) -> dict:
         "SCHEDULE_LOOP_INTAKE_PATH": str(INTAKE_PATH),
         "SCHEDULE_LOOP_INBOX_DIR": str(INBOX_DIR),
         "SCHEDULE_LOOP_WRITEBACK_DIR": str(WRITEBACK_DIR),
+        "UNIVERSITY_OS_DATA": str(WRITEBACK_DIR),
+        "UOS_DATA_DIR": str(WRITEBACK_DIR),
         "SCHEDULE_LOOP_PROJECTION_PATH": str(PROJECTION_PATH),
     }
     if mode == "live":

@@ -57,6 +57,9 @@
   `UNIVERSITY_OS_DATA` / `UOS_DATA_DIR` / `SCHEDULE_LOOP_WRITEBACK_DIR` 指向同一
   个真实 `university-os/personal` 目录；Cairn 继续用 `UOS_RUN_PY` 指向 monorepo
   的 University OS 代码入口。
+- `scripts/manage-schedule-loop.py` 的默认写回/投影目录也按同一优先级解析
+  （环境变量 → 运行工作区 `university-os/personal` → monorepo 回退），`status`
+  与常驻 runner 读取同一份台账与投影。
 - `apps/cairn/server.mjs` 保持在 2100 行闸门内（累计仅增加 0 行：仅将已有
   `/api/collab-config` 判断扩展为前缀匹配）。
 
