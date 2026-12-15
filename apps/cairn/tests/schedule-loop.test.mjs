@@ -12,6 +12,9 @@ import {
   makeIntakeLine, readCursor, writeCursor,
 } from '../lib/schedule-loop-bridge.mjs';
 import { appliedBlockEntries, readJsonCached } from '../lib/schedule-loop-view.mjs';
+import {
+  buildStageModel, diffRows, diffSummary, runStatus, sortedRuns, triggerLabel,
+} from '../modules/collab-hub/shared.js';
 
 function harness() {
   const root = mkdtempSync(join(tmpdir(), 'cairn-schedule-loop-'));
@@ -445,5 +448,68 @@ test('collab-config test endpoint probes roles without leaking secrets', async (
   } finally {
     delete process.env.COLLAB_CONFIG_TEST_SCRIPT;
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('collab shared helpers model six workflow nodes and legacy stages', () => {
+  const run = {
+    run_id: 'it_nodes_1',
+    status: 'applied',
+    trigger: { kind: 'schedule', name: 'schedule_patrol' },
+    nodes: [
+      { id: 'intake', role: 'Intake/Trigger', status: 'done', duration_ms: 0, input_summary: { source: 'test', text: 'x' } },
+      { id: 'decomposer', role: 'Decomposer', status: 'done', duration_ms: 3, output: { tasks: [{ title: 'A' }] } },
+      { id: 'domain_solver', role: 'Domain Solver', status: 'done', duration_ms: 4, output: { diff_preview: { added: [{ block_id: 'b1', start_time: 's', end_time: 'e', task_title: 'A' }], moved: [], removed: [] } } },
+      { id: 'critic', role: 'Critic', status: 'done', duration_ms: 1, output: { verdict: 'OnTrack', findings: [] } },
+      { id: 'validator', role: 'Validator', status: 'done', duration_ms: 1, output: { ok: true, risk_level: 'LOW', errors: [], warnings: [] } },
+      { id: 'hitl_gate', role: 'HITL Gate', status: 'done', duration_ms: 0, output: { status: 'Applied', decision: 'auto_applied' } },
+    ],
+  };
+  const model = buildStageModel(run);
+  assert.deepEqual(model.map((entry) => entry.role), [
+    'Intake/Trigger', 'Decomposer', 'Domain Solver', 'Critic', 'Validator', 'HITL Gate',
+  ]);
+  assert.equal(model[1].node.duration_ms, 3);
+  assert.equal(runStatus(run), 'applied');
+  assert.equal(triggerLabel(run), '定时 · schedule_patrol');
+  assert.deepEqual(diffSummary(model[2].node.output.diff_preview), { added: 1, moved: 0, removed: 0 });
+  assert.ok(diffRows(model[2].node.output.diff_preview).includes('diff-add'));
+
+  const legacy = {
+    run_id: 'it_legacy',
+    stages: [
+      { stage: 'intake_received', status: 'done', at: 't1', duration_ms: 0 },
+      { stage: 'decomposed', status: 'done', at: 't2', duration_ms: 0 },
+      { stage: 'handler_proposal', status: 'done', at: 't3', duration_ms: 0, changeset_id: 'cs_1' },
+      { stage: 'validator', status: 'done', at: 't4', duration_ms: 0, risk_level: 'MEDIUM' },
+      { stage: 'awaiting_approval', status: 'waiting', at: 't5', duration_ms: 0 },
+    ],
+  };
+  const legacyModel = buildStageModel(legacy);
+  assert.equal(legacyModel.length, 6);
+  assert.equal(legacyModel[5].node.status, 'waiting');
+  assert.equal(runStatus({ stages: legacy.stages }), 'awaiting_approval');
+});
+
+test('trace endpoint honours the limit parameter', async () => {
+  const h = harness();
+  try {
+    const tracePath = join(h.root, 'runs_trace.json');
+    process.env.SCHEDULE_LOOP_RUNS_TRACE_PATH = tracePath;
+    writeFileSync(tracePath, JSON.stringify({
+      schema: 'personal-os.collab.run-trace.v2',
+      runs: [
+        { run_id: 'a', status: 'applied' },
+        { run_id: 'b', status: 'awaiting_approval' },
+        { run_id: 'c', status: 'rejected' },
+      ],
+    }));
+    await h.routes.handle({ method: 'GET' }, {}, new URL('http://x/api/schedule-loop/trace?limit=2'));
+    assert.equal(h.responses[0].payload.runs.length, 2);
+    assert.equal(h.responses[0].payload.total, 3);
+    assert.equal(h.responses[0].payload.schema, 'personal-os.collab.run-trace.v2');
+  } finally {
+    delete process.env.SCHEDULE_LOOP_RUNS_TRACE_PATH;
+    h.cleanup();
   }
 });

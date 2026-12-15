@@ -1052,6 +1052,7 @@ function todayHtml(sel, now) {
   // 今天的安排 = 今天有具体时刻的块（课程/日程/带时刻任务）；全天与无日期的另起一行说明去向。
   const schedule = todayScheduleFor(sel, now);
   return `
+    <div id="today-collab-slot" data-module-slot="today-top"></div>
     <div class="grid cols-3">
       <div class="card"><h3>今日日程</h3><div class="stat-row">
         <div><div class="stat">${schedule.blocks.length + schedule.allDay}</div><div class="stat-label">今天有安排</div></div>
@@ -3938,7 +3939,7 @@ function renderConnectors() {
 let MODULE_REGISTRY = [];
 let MODULES_LOADED = false;
 const MODULE_NAV_ALIASES = Object.freeze({ 'course-assist-view': 'learning-hub' });
-const ALWAYS_ON_MODULES = Object.freeze(['collab-config']);
+const ALWAYS_ON_MODULES = Object.freeze(['collab-hub', 'collab-config']);
 
 /** 拉取模块清单，把 kind=view 的模块注册进导航。坏模块不会影响其它模块。 */
 async function loadModules() {
@@ -3962,6 +3963,13 @@ async function loadModules() {
           main.appendChild(sec);
         }
       }
+    }
+    // collab-hub is pinned first among module pages; every other view module
+    // keeps its existing default (directory scan) order.
+    const hubIndex = MODULE_PAGES.findIndex((page) => page.tab === 'collab-hub');
+    if (hubIndex > 0) {
+      const [hubPage] = MODULE_PAGES.splice(hubIndex, 1);
+      MODULE_PAGES.unshift(hubPage);
     }
     MODULES_LOADED = true;
     applyModuleLayout();          // 按用户挑的清单与顺序摆（没挑过就是全都要）
@@ -4039,11 +4047,16 @@ async function mountGadgets(viewId) {
   const targets = MODULE_REGISTRY.filter((x) => (x.kind === 'gadget' && x.mount_into === viewId)
     || (x.kind === 'view' && x.id === viewId));
   for (const m of targets) {
-    let box = document.getElementById('module-' + m.id);
+    const container = (m.kind === 'gadget' && m.slot)
+      ? (host.querySelector(`[data-module-slot="${m.slot}"]`) || host)
+      : host;
+    let box = container.querySelector('#module-' + m.id);
     if (!box) {
+      const stale = document.getElementById('module-' + m.id);
+      if (stale) stale.remove();
       box = document.createElement('div');
       box.id = 'module-' + m.id;
-      host.appendChild(box);
+      container.appendChild(box);
     }
     try {
       // 带版本号导入：浏览器的模块缓存按 URL 认，**不加版本号的话"改了模块但页面还跑旧代码"**

@@ -1,0 +1,19 @@
+{
+  "schema": "module.v1",
+  "id": "collab-today",
+  "name": "Agent 实时协作",
+  "sub": "实时协作条 · 待审批卡片",
+  "version": "0.1.0",
+  "kind": "gadget",
+  "mount_into": "today",
+  "slot": "today-top",
+  "order": 0,
+  "icon": "🤝",
+  "author": { "name": "OS Contributors" },
+  "license": "MIT",
+  "entry": { "view": "view.js" },
+  "data": { "reads": ["schedule-loop", "runs-trace"], "writes": ["schedule-loop-decision-inbox", "schedule-loop-envelope"], "tables": [] },
+  "permissions": [],
+  "config": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}

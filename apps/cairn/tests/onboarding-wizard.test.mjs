@@ -184,10 +184,10 @@ const STEPS = [
   ok('③ 保存清单走 ui_modules（enabled + order）',
     view.includes('ui_modules: { enabled: S.picked, order: S.order }'));
   const app = readFileSync(join(ROOT, 'public', 'app.js'), 'utf8');
-  ok('主程序按清单筛选模块（没勾的不进导航，主页也不出现；collab-config 常驻）',
+  ok('主程序按清单筛选模块（没勾的不进导航，主页也不出现；collab-hub / collab-config 常驻）',
     app.includes('function applyModuleLayout()')
     && app.includes('pages = pages.filter((p) => sel.includes(p.tab) || ALWAYS_ON_MODULES.includes(p.tab))')
-    && app.includes("const ALWAYS_ON_MODULES = Object.freeze(['collab-config']);"));
+    && app.includes("const ALWAYS_ON_MODULES = Object.freeze(['collab-hub', 'collab-config']);"));
   ok('主程序按清单排序（order 决定先后；不在 order 里的排后面）',
     app.includes('const ia = order.indexOf(a.p.tab)') && app.includes('MODULES.push(...arranged'));
   // 2026-09-26 用户改了口径：**主菜单上的每一项都是功能**，核心页（日程/任务/养成/统计/音乐…）

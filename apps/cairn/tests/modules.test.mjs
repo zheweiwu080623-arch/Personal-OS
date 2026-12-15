@@ -99,6 +99,10 @@ ok('第二个模块证明"加一个目录就够了"（digest-preview）',
   real.some((m) => m.id === 'digest-preview' && m.kind === 'gadget' && m.mount_into === 'connectors'));
 ok('它是个挂在「数据源」页的 gadget',
   real.some((m) => m.id === 'filter-profile' && m.kind === 'gadget' && m.mount_into === 'connectors'));
+ok('collab-hub 升格为顶层 view 模块（主导航工作台）',
+  real.some((m) => m.id === 'collab-hub' && m.kind === 'view' && !!m.entry.view && !m.mount_into));
+ok('collab-today 是挂在 Today 顶部槽位的紧凑 gadget',
+  real.some((m) => m.id === 'collab-today' && m.kind === 'gadget' && m.mount_into === 'today' && m.slot === 'today-top'));
 const modView = readFileSync(join(ROOT, 'modules', 'filter-profile', 'view.js'), 'utf8');
 ok('模块导出 mount 与纯函数 renderCard',
   /export (async )?function mount\(/.test(modView) && /export function renderCard\(/.test(modView));
