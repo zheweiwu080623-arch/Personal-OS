@@ -49,13 +49,21 @@ export function makeIntakeLine(notification = {}, { now = () => new Date().toISO
   const title = String(notification.title || '').slice(0, 240);
   const message = String(notification.message || '').slice(0, 800);
   const text = [title, message].filter(Boolean).join('\n');
-  return {
+  const source = `cairn:${notification.source || 'notification'}`;
+  const origin = String(notification.source || '').toLowerCase();
+  const canvasOrDdl = origin.includes('canvas') || origin.includes('ddl');
+  const line = {
     schema: INTAKE_SCHEMA,
     id: intakeIdFor(notification),
     ts: now(),
-    source: `cairn:${notification.source || 'notification'}`,
+    source,
     text,
   };
+  if (canvasOrDdl) {
+    line.trigger = { kind: 'event', name: 'canvas_ddl' };
+    line.payload = { trigger: { kind: 'event', name: 'canvas_ddl' } };
+  }
+  return line;
 }
 
 export function bridgeStatePath(dataDir) {

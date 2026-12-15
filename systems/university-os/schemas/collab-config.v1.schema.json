@@ -26,6 +26,49 @@
     },
     "role_prompts": { "type": "object", "additionalProperties": { "type": "string" } },
     "key_slots": { "type": "object", "additionalProperties": { "type": "string" } },
+    "triggers": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "event": {
+          "type": "object",
+          "properties": {
+            "canvas_ddl": { "type": ["boolean", "null"] },
+            "research_topic_created": { "type": "boolean" },
+            "literature_imported": { "type": "boolean" }
+          }
+        },
+        "schedule": {
+          "type": "object",
+          "properties": {
+            "schedule_patrol": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "times": { "type": "array", "maxItems": 4, "items": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" } },
+                "horizon_hours": { "type": "integer", "minimum": 6, "maximum": 168 }
+              }
+            },
+            "literature_triage": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "interval_hours": { "type": "integer", "minimum": 1, "maximum": 168 },
+                "batch_limit": { "type": "integer", "minimum": 1, "maximum": 20 }
+              }
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "max_proposals_per_day": { "type": "integer", "minimum": 0, "maximum": 50 },
+            "max_runs_per_tick": { "type": "integer", "minimum": 1, "maximum": 5 }
+          }
+        },
+        "timezone": { "type": "string", "pattern": "^[+-](?:0\\d|1\\d|2[0-3]):[0-5]\\d$" }
+      }
+    },
     "providers": { "type": "object" }
   }
 }

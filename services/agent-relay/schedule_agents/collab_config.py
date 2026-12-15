@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 
 from .providers import ProviderRouter
 
@@ -23,6 +24,28 @@ DEFAULT_CONFIG = {
     "policy": {"auto_apply_risk": "LOW", "buffer_minutes": 180},
     "role_prompts": {"ingest": "", "planner": "", "critic": "", "researcher": ""},
     "key_slots": {"deepseek": "SCHEDULE_LOOP_LLM_CMD"},
+    "triggers": {
+        "enabled": True,
+        "event": {
+            "canvas_ddl": None,
+            "research_topic_created": False,
+            "literature_imported": False,
+        },
+        "schedule": {
+            "schedule_patrol": {
+                "enabled": False,
+                "times": ["08:00", "20:00"],
+                "horizon_hours": 48,
+            },
+            "literature_triage": {
+                "enabled": False,
+                "interval_hours": 24,
+                "batch_limit": 10,
+            },
+        },
+        "limits": {"max_proposals_per_day": 10, "max_runs_per_tick": 5},
+        "timezone": "+08:00",
+    },
     "providers": {
         "deepseek": {"type": "deepseek"},
         "openai": {"type": "openai-compatible", "enabled": False},
@@ -34,6 +57,86 @@ DEFAULT_CONFIG = {
 _ALLOWED_TOP_LEVEL = set(DEFAULT_CONFIG)
 _ALLOWED_ROLES = {"ingest", "planner", "critic", "researcher"}
 _ALLOWED_BACKENDS = {"local", "agno", "langgraph"}
+_HHMM_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+_TZ_RE = re.compile(r"^[+-](?:0\d|1\d|2[0-3]):[0-5]\d$")
+
+
+def _trigger_bool(value, default):
+    return value if isinstance(value, bool) else default
+
+
+def _trigger_int(value, default, minimum, maximum):
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, min(maximum, number))
+
+
+def _trigger_times(value, default):
+    if not isinstance(value, list):
+        return list(default)
+    out = []
+    for item in value:
+        text = str(item).strip()
+        if _HHMM_RE.match(text) and text not in out:
+            out.append(text)
+            if len(out) >= 4:
+                break
+    return out or list(default)
+
+
+def sanitize_triggers(raw: dict | None) -> dict:
+    """Deep-whitelist the autonomous trigger config; invalid values fall back."""
+    base = json.loads(json.dumps(DEFAULT_CONFIG["triggers"]))
+    if not isinstance(raw, dict):
+        return base
+    base["enabled"] = _trigger_bool(raw.get("enabled"), base["enabled"])
+    event = raw.get("event") if isinstance(raw.get("event"), dict) else {}
+    canvas = event.get("canvas_ddl")
+    if canvas is None or isinstance(canvas, bool):
+        if "canvas_ddl" in event:
+            base["event"]["canvas_ddl"] = canvas
+    for key in ("research_topic_created", "literature_imported"):
+        base["event"][key] = _trigger_bool(event.get(key), base["event"][key])
+    schedule = raw.get("schedule") if isinstance(raw.get("schedule"), dict) else {}
+    patrol = schedule.get("schedule_patrol") if isinstance(schedule.get("schedule_patrol"), dict) else {}
+    base["schedule"]["schedule_patrol"]["enabled"] = _trigger_bool(
+        patrol.get("enabled"), base["schedule"]["schedule_patrol"]["enabled"]
+    )
+    if "times" in patrol:
+        base["schedule"]["schedule_patrol"]["times"] = _trigger_times(
+            patrol.get("times"), base["schedule"]["schedule_patrol"]["times"]
+        )
+    if "horizon_hours" in patrol:
+        base["schedule"]["schedule_patrol"]["horizon_hours"] = _trigger_int(
+            patrol.get("horizon_hours"), 48, 6, 168
+        )
+    triage = schedule.get("literature_triage") if isinstance(schedule.get("literature_triage"), dict) else {}
+    base["schedule"]["literature_triage"]["enabled"] = _trigger_bool(
+        triage.get("enabled"), base["schedule"]["literature_triage"]["enabled"]
+    )
+    if "interval_hours" in triage:
+        base["schedule"]["literature_triage"]["interval_hours"] = _trigger_int(
+            triage.get("interval_hours"), 24, 1, 168
+        )
+    if "batch_limit" in triage:
+        base["schedule"]["literature_triage"]["batch_limit"] = _trigger_int(
+            triage.get("batch_limit"), 10, 1, 20
+        )
+    limits = raw.get("limits") if isinstance(raw.get("limits"), dict) else {}
+    if "max_proposals_per_day" in limits:
+        base["limits"]["max_proposals_per_day"] = _trigger_int(
+            limits.get("max_proposals_per_day"), 10, 0, 50
+        )
+    if "max_runs_per_tick" in limits:
+        base["limits"]["max_runs_per_tick"] = _trigger_int(
+            limits.get("max_runs_per_tick"), 5, 1, 5
+        )
+    timezone = raw.get("timezone")
+    if isinstance(timezone, str) and _TZ_RE.match(timezone.strip()):
+        base["timezone"] = timezone.strip()
+    return base
 
 
 def sanitize_config(raw: dict | None) -> dict:
@@ -43,6 +146,9 @@ def sanitize_config(raw: dict | None) -> dict:
         return merged
     for key, value in raw.items():
         if key not in _ALLOWED_TOP_LEVEL:
+            continue
+        if key == "triggers":
+            merged["triggers"] = sanitize_triggers(value)
             continue
         if key in ("roles", "handlers", "role_prompts", "key_slots", "providers", "policy"):
             if not isinstance(value, dict):
@@ -85,11 +191,11 @@ class ConfigWatcher:
     def __init__(self, path: str | os.PathLike | None = None) -> None:
         self.path = pathlib.Path(path) if path else None
         self._mtime_ns = -1
-        self._config = dict(DEFAULT_CONFIG)
+        self._config = json.loads(json.dumps(DEFAULT_CONFIG))
 
     def get(self) -> dict:
         if self.path is None or not self.path.exists():
-            return dict(DEFAULT_CONFIG)
+            return json.loads(json.dumps(DEFAULT_CONFIG))
         try:
             mtime_ns = self.path.stat().st_mtime_ns
         except OSError:

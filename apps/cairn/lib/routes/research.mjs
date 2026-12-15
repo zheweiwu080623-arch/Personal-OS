@@ -13,6 +13,7 @@ import { resolveLearningExportDir } from '../learning-exports.mjs';
 import {
   createExperimentJobs, listExperimentJobs, requestCancelExperimentJob, resolveResearchWritebackDir,
 } from '../research-experiments.mjs';
+import { emitTriggerEvent } from '../collab-triggers.mjs';
 
 export const RESEARCH_BRIDGE_SCHEMA = 'uos.research.bridge.v1';
 export const RESEARCH_TIMEOUT_MS = 30000;
@@ -265,7 +266,30 @@ export function createResearchRoutes({ dataDir = '', sendJson, readBody = async 
       });
     }
     if (pathname === '/api/research/topics' && method === 'POST') {
-      return execute(res, 'create_research_topic', await readBody(req));
+      const body = await readBody(req);
+      const result = await runResearchAction('create_research_topic', body, { dataDir });
+      if (!result.ok) {
+        return sendJson(res, statusFor(result.code), {
+          ok: false,
+          code: result.code || 'RESEARCH_ERROR',
+          error: result.error || 'Research 操作失败',
+        });
+      }
+      try {
+        const project = (result.data && result.data.project) || {};
+        emitTriggerEvent({
+          dataDir,
+          event: {
+            name: 'research_topic_created',
+            task_type: 'research',
+            source: 'trigger:research-topic',
+            objective: `新建研究课题《${project.title || ''}》：${String(body.research_question || '请生成文献调研与分阶段计划建议').slice(0, 300)}`,
+            payload: { project_id: project.id, tags: project.tags || [] },
+            anchor: project.id || '',
+          },
+        });
+      } catch { /* trigger emission must never fail the research write */ }
+      return sendJson(res, 200, { ok: true, data: result.data });
     }
     if (pathname === '/api/research/projects' && method === 'POST') {
       return execute(res, 'create_research_project', await readBody(req));
@@ -326,7 +350,30 @@ export function createResearchRoutes({ dataDir = '', sendJson, readBody = async 
       });
     }
     if (pathname === '/api/research/literature' && method === 'POST') {
-      return execute(res, 'add_research_literature', await readBody(req));
+      const body = await readBody(req);
+      const result = await runResearchAction('add_research_literature', body, { dataDir });
+      if (!result.ok) {
+        return sendJson(res, statusFor(result.code), {
+          ok: false,
+          code: result.code || 'RESEARCH_ERROR',
+          error: result.error || 'Research 操作失败',
+        });
+      }
+      try {
+        const row = result.data || {};
+        emitTriggerEvent({
+          dataDir,
+          event: {
+            name: 'literature_imported',
+            task_type: 'research',
+            source: 'trigger:literature',
+            objective: `导入新文献《${row.title || ''}》，请在所属课题中整理阅读要点并给出下一步建议。`,
+            payload: { project_id: row.project_id, literature_id: row.id, title: row.title || '' },
+            anchor: `${row.project_id || ''}:${row.id || ''}`,
+          },
+        });
+      } catch { /* trigger emission must never fail the research write */ }
+      return sendJson(res, 200, { ok: true, data: result.data });
     }
     const notesId = pathId(pathname, '/api/research/literature/', '/notes');
     if (notesId && method === 'POST') {

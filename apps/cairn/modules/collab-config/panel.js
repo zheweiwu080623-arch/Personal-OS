@@ -34,6 +34,37 @@ function handlerRows(cfg) {
     <label class="cfg-row"><input type="checkbox" data-handler="${esc(h)}" ${cfg.handlers[h] ? 'checked' : ''} /> ${esc(h)}</label>`).join('');
 }
 
+function triggerSettings(cfg) {
+  const t = cfg.triggers || {};
+  const ev = t.event || {};
+  const sch = t.schedule || {};
+  const patrol = sch.schedule_patrol || {};
+  const triage = sch.literature_triage || {};
+  const limits = t.limits || {};
+  const canvas = ev.canvas_ddl === null || ev.canvas_ddl === undefined ? 'auto' : (ev.canvas_ddl ? 'on' : 'off');
+  return `
+    <h4>自驱触发器</h4>
+    <label class="cfg-row"><input type="checkbox" id="cfg-trg-enabled" ${t.enabled !== false ? 'checked' : ''} /> 启用触发器总开关</label>
+    <div class="cfg-row"><b>事件触发</b>
+      <select id="cfg-trg-canvas">
+        <option value="auto" ${canvas === 'auto' ? 'selected' : ''}>Canvas/DDL：自动（跟随 SCHEDULE_LOOP_BRIDGE）</option>
+        <option value="on" ${canvas === 'on' ? 'selected' : ''}>Canvas/DDL：开启</option>
+        <option value="off" ${canvas === 'off' ? 'selected' : ''}>Canvas/DDL：关闭</option>
+      </select>
+    </div>
+    <label class="cfg-row"><input type="checkbox" id="cfg-trg-topic" ${ev.research_topic_created ? 'checked' : ''} /> 新建 Research Topic 时投递研究任务（默认关）</label>
+    <label class="cfg-row"><input type="checkbox" id="cfg-trg-lit" ${ev.literature_imported ? 'checked' : ''} /> 导入新文献时投递整理任务（默认关）</label>
+    <h4>定时巡检（默认关，所有提案经 Validator + 审批收件箱）</h4>
+    <label class="cfg-row"><input type="checkbox" id="cfg-trg-patrol" ${patrol.enabled ? 'checked' : ''} /> 每日日程巡检（未来未排程任务）</label>
+    <div class="cfg-row"><b>巡检时间</b><input id="cfg-trg-patrol-times" type="text" value="${esc((patrol.times || ['08:00', '20:00']).join(', '))}" placeholder="08:00, 20:00" /></div>
+    <div class="cfg-row"><b>前瞻小时</b><input id="cfg-trg-horizon" type="number" min="6" max="168" value="${esc(patrol.horizon_hours ?? 48)}" /></div>
+    <label class="cfg-row"><input type="checkbox" id="cfg-trg-triage" ${triage.enabled ? 'checked' : ''} /> 定期整理未处理文献</label>
+    <div class="cfg-row"><b>整理间隔(h)</b><input id="cfg-trg-interval" type="number" min="1" max="168" value="${esc(triage.interval_hours ?? 24)}" /></div>
+    <div class="cfg-row"><b>每批文献数</b><input id="cfg-trg-batch" type="number" min="1" max="20" value="${esc(triage.batch_limit ?? 10)}" /></div>
+    <div class="cfg-row"><b>每日提案上限</b><input id="cfg-trg-daily" type="number" min="0" max="50" value="${esc(limits.max_proposals_per_day ?? 10)}" /></div>
+    <div class="dim">触发器只生成 TaskEnvelope / 提案；LOW 按既有策略自动应用并记 Event Ledger，MEDIUM/HIGH 进入人工审批收件箱。时区 ${esc(t.timezone || '+08:00')}。</div>`;
+}
+
 function renderPanel(el, cfg) {
   el.innerHTML = `
     ${STYLE}
@@ -56,6 +87,7 @@ function renderPanel(el, cfg) {
         </select>
       </div>
       <div class="cfg-row"><b>DDL 缓冲（分钟）</b><input id="cfg-buffer" type="number" value="${esc(cfg.policy.buffer_minutes)}" /></div>
+      ${triggerSettings(cfg)}
       <h4>密钥槽位（仅状态）</h4>
       <div class="dim">${Object.entries(cfg.key_slots || {}).map(([k, v]) => `${esc(k)}: ${v ? '已配置' : '未配置'}`).join(' · ') || '无槽位'}</div>
       <div class="cfg-row"><button class="btn" id="cfg-save">保存</button><button class="btn" id="cfg-test">测试当前角色配置</button></div>
@@ -76,6 +108,32 @@ function renderPanel(el, cfg) {
       next.role_prompts[role] = el.querySelector(`[data-role="${role}"][data-field="prompt"]`).value;
     }
     el.querySelectorAll('[data-handler]').forEach((cb) => { next.handlers[cb.getAttribute('data-handler')] = cb.checked; });
+    const canvasValue = el.querySelector('#cfg-trg-canvas').value;
+    next.triggers = {
+      enabled: el.querySelector('#cfg-trg-enabled').checked,
+      event: {
+        canvas_ddl: canvasValue === 'auto' ? null : canvasValue === 'on',
+        research_topic_created: el.querySelector('#cfg-trg-topic').checked,
+        literature_imported: el.querySelector('#cfg-trg-lit').checked,
+      },
+      schedule: {
+        schedule_patrol: {
+          enabled: el.querySelector('#cfg-trg-patrol').checked,
+          times: el.querySelector('#cfg-trg-patrol-times').value.split(/[,，\s]+/).map((item) => item.trim()).filter(Boolean),
+          horizon_hours: Number(el.querySelector('#cfg-trg-horizon').value) || 48,
+        },
+        literature_triage: {
+          enabled: el.querySelector('#cfg-trg-triage').checked,
+          interval_hours: Number(el.querySelector('#cfg-trg-interval').value) || 24,
+          batch_limit: Number(el.querySelector('#cfg-trg-batch').value) || 10,
+        },
+      },
+      limits: {
+        max_proposals_per_day: Number(el.querySelector('#cfg-trg-daily').value) || 0,
+        max_runs_per_tick: (cfg.triggers && cfg.triggers.limits && cfg.triggers.limits.max_runs_per_tick) || 5,
+      },
+      timezone: (cfg.triggers && cfg.triggers.timezone) || '+08:00',
+    };
     try {
       const res = await fetch('/api/collab-config', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next),

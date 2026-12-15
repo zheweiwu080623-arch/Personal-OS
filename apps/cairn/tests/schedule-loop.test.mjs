@@ -11,6 +11,7 @@ import {
   bridgeEnabled, createScheduleLoopBridge, intakeIdFor, isBridgeableSource,
   makeIntakeLine, readCursor, writeCursor,
 } from '../lib/schedule-loop-bridge.mjs';
+import { buildTriggerLine, emitTriggerEvent, triggerLineId } from '../lib/collab-triggers.mjs';
 import { appliedBlockEntries, readJsonCached } from '../lib/schedule-loop-view.mjs';
 import {
   createExperimentJobs, listExperimentJobs, requestCancelExperimentJob, validateExperimentConfig,
@@ -198,6 +199,12 @@ test('intake line ids are stable and content is bounded', () => {
   assert.equal(a.source, 'cairn:mail:outlook');
   assert.ok(a.text.includes('作业通知'));
   assert.ok(makeIntakeLine({ title: 'x'.repeat(500) }).text.length <= 240);
+  const canvasLine = makeIntakeLine({ source: 'connector:canvas', title: 'Canvas 作业' });
+  assert.equal(canvasLine.trigger?.name, 'canvas_ddl');
+  const ddlLine = makeIntakeLine({ source: 'ddl', title: 'DDL 提醒' });
+  assert.equal(ddlLine.trigger?.name, 'canvas_ddl');
+  const mailLine = makeIntakeLine({ source: 'connector:mail', title: '普通邮件' });
+  assert.equal(mailLine.trigger, undefined);
 });
 
 test('in-process bridge appends only bridgeable notifications', () => {
@@ -542,6 +549,87 @@ test('parallel experiment job files enforce TEST_ONLY whitelist and cancel flag'
     assert.equal(cancelled.cancel_requested, true);
     assert.equal(requestCancelExperimentJob(root, '../escape'), null);
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('collab-config deep-sanitizes autonomous trigger settings', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'cairn-collab-triggers-config-'));
+  try {
+    const dataDir = join(root, 'data');
+    mkdirSync(dataDir, { recursive: true });
+    const responses = [];
+    const routes = createCollabConfigRoutes({
+      dataDir,
+      sendJson: (res, status, payload) => { responses.push({ status, payload }); return null; },
+      sendError: (res, status, message) => { responses.push({ status, payload: { ok: false, error: message } }); return null; },
+      readBody: async () => ({
+        triggers: {
+          enabled: true,
+          event: { canvas_ddl: false, research_topic_created: true, rogue: true },
+          schedule: {
+            schedule_patrol: { enabled: true, times: ['08:00', 'bad', '20:00'], horizon_hours: 999 },
+            literature_triage: { enabled: true, interval_hours: 0, batch_limit: 99 },
+          },
+          limits: { max_proposals_per_day: -1, max_runs_per_tick: 99 },
+          extra: 'drop-me',
+        },
+      }),
+    });
+    await routes.handle({ method: 'GET' }, {}, new URL('http://x/api/collab-config'));
+    const defaults = responses[0].payload.config.triggers;
+    assert.equal(defaults.event.canvas_ddl, null);
+    assert.equal(defaults.event.research_topic_created, false);
+    assert.equal(defaults.schedule.schedule_patrol.enabled, false);
+    assert.equal(defaults.schedule.literature_triage.enabled, false);
+    await routes.handle({ method: 'POST' }, {}, new URL('http://x/api/collab-config'));
+    const saved = responses[responses.length - 1].payload.config.triggers;
+    assert.equal(saved.event.canvas_ddl, false);
+    assert.equal(saved.event.research_topic_created, true);
+    assert.equal('rogue' in saved.event, false);
+    assert.deepEqual(saved.schedule.schedule_patrol.times, ['08:00', '20:00']);
+    assert.equal(saved.schedule.schedule_patrol.horizon_hours, 168);
+    assert.equal(saved.schedule.literature_triage.interval_hours, 1);
+    assert.equal(saved.schedule.literature_triage.batch_limit, 20);
+    assert.equal(saved.limits.max_proposals_per_day, 0);
+    assert.equal(saved.limits.max_runs_per_tick, 5);
+    assert.equal('extra' in saved, false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('event trigger lines carry stable ids and append to the intake path', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cairn-collab-triggers-lines-'));
+  try {
+    const intakePath = join(root, 'intake.jsonl');
+    process.env.SCHEDULE_LOOP_INTAKE_PATH = intakePath;
+    const first = buildTriggerLine({
+      name: 'research_topic_created', task_type: 'research', objective: '新建课题',
+      payload: { project_id: 'rproj_1' }, source: 'trigger:research-topic', anchor: 'rproj_1',
+      ts: '2026-12-15T00:00:00.000Z',
+    });
+    const second = buildTriggerLine({
+      name: 'research_topic_created', task_type: 'research', objective: '新建课题',
+      payload: { project_id: 'rproj_1' }, source: 'trigger:research-topic', anchor: 'rproj_1',
+      ts: '2026-12-15T00:01:00.000Z',
+    });
+    assert.equal(first.id, second.id);
+    assert.equal(first.id, triggerLineId('research_topic_created', 'rproj_1'));
+    assert.equal(first.trigger.name, 'research_topic_created');
+    assert.equal(first.task_type, 'research');
+    const emitted = emitTriggerEvent({
+      dataDir: root,
+      event: { name: 'literature_imported', task_type: 'research', objective: '导入文献', payload: { literature_id: 'rlit_1' }, anchor: 'rlit_1' },
+    });
+    assert.equal(emitted.emitted, true);
+    const rows = readFileSync(intakePath, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].trigger.kind, 'event');
+    assert.equal(rows[0].trigger.name, 'literature_imported');
+    assert.equal(rows[0].schema, 'personal-os.schedule-loop.intake.v1');
+  } finally {
+    delete process.env.SCHEDULE_LOOP_INTAKE_PATH;
     rmSync(root, { recursive: true, force: true });
   }
 });

@@ -15,6 +15,8 @@ import { execFile } from 'node:child_process';
 const CONFIG_SCHEMA = 'personal-os.collab-config.v1';
 const ALLOWED_BACKENDS = ['local', 'agno', 'langgraph'];
 const ALLOWED_ROLES = ['ingest', 'planner', 'critic', 'researcher'];
+const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const TZ_RE = /^[+-](?:0\d|1\d|2[0-3]):[0-5]\d$/;
 
 const DEFAULT_CONFIG = {
   schema: CONFIG_SCHEMA,
@@ -24,6 +26,16 @@ const DEFAULT_CONFIG = {
   policy: { auto_apply_risk: 'LOW', buffer_minutes: 180 },
   role_prompts: { ingest: '', planner: '', critic: '', researcher: '' },
   key_slots: { deepseek: 'SCHEDULE_LOOP_LLM_CMD' },
+  triggers: {
+    enabled: true,
+    event: { canvas_ddl: null, research_topic_created: false, literature_imported: false },
+    schedule: {
+      schedule_patrol: { enabled: false, times: ['08:00', '20:00'], horizon_hours: 48 },
+      literature_triage: { enabled: false, interval_hours: 24, batch_limit: 10 },
+    },
+    limits: { max_proposals_per_day: 10, max_runs_per_tick: 5 },
+    timezone: '+08:00',
+  },
   providers: {
     deepseek: { type: 'deepseek' },
     openai: { type: 'openai-compatible', enabled: false },
@@ -31,6 +43,50 @@ const DEFAULT_CONFIG = {
     claude: { type: 'openai-compatible', enabled: false },
   },
 };
+
+function boolOr(value, fallback) {
+  return typeof value === 'boolean' ? value : fallback;
+}
+
+function intClamp(value, fallback, min, max) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.max(min, Math.min(max, Math.floor(number)));
+}
+
+function sanitizeTriggers(raw) {
+  const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG.triggers));
+  if (!raw || typeof raw !== 'object') return base;
+  base.enabled = boolOr(raw.enabled, base.enabled);
+  const event = raw.event && typeof raw.event === 'object' ? raw.event : {};
+  if ('canvas_ddl' in event && (event.canvas_ddl === null || typeof event.canvas_ddl === 'boolean')) {
+    base.event.canvas_ddl = event.canvas_ddl;
+  }
+  base.event.research_topic_created = boolOr(event.research_topic_created, base.event.research_topic_created);
+  base.event.literature_imported = boolOr(event.literature_imported, base.event.literature_imported);
+  const schedule = raw.schedule && typeof raw.schedule === 'object' ? raw.schedule : {};
+  const patrol = schedule.schedule_patrol && typeof schedule.schedule_patrol === 'object' ? schedule.schedule_patrol : {};
+  base.schedule.schedule_patrol.enabled = boolOr(patrol.enabled, base.schedule.schedule_patrol.enabled);
+  if (Array.isArray(patrol.times)) {
+    const times = [];
+    for (const item of patrol.times) {
+      const text = String(item).trim();
+      if (HHMM_RE.test(text) && !times.includes(text)) times.push(text);
+      if (times.length >= 4) break;
+    }
+    if (times.length) base.schedule.schedule_patrol.times = times;
+  }
+  if ('horizon_hours' in patrol) base.schedule.schedule_patrol.horizon_hours = intClamp(patrol.horizon_hours, 48, 6, 168);
+  const triage = schedule.literature_triage && typeof schedule.literature_triage === 'object' ? schedule.literature_triage : {};
+  base.schedule.literature_triage.enabled = boolOr(triage.enabled, base.schedule.literature_triage.enabled);
+  if ('interval_hours' in triage) base.schedule.literature_triage.interval_hours = intClamp(triage.interval_hours, 24, 1, 168);
+  if ('batch_limit' in triage) base.schedule.literature_triage.batch_limit = intClamp(triage.batch_limit, 10, 1, 20);
+  const limits = raw.limits && typeof raw.limits === 'object' ? raw.limits : {};
+  if ('max_proposals_per_day' in limits) base.limits.max_proposals_per_day = intClamp(limits.max_proposals_per_day, 10, 0, 50);
+  if ('max_runs_per_tick' in limits) base.limits.max_runs_per_tick = intClamp(limits.max_runs_per_tick, 5, 1, 5);
+  if (typeof raw.timezone === 'string' && TZ_RE.test(raw.timezone.trim())) base.timezone = raw.timezone.trim();
+  return base;
+}
 
 function sanitize(raw) {
   const merged = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
@@ -54,6 +110,7 @@ function sanitize(raw) {
     const minutes = Number(raw.policy.buffer_minutes);
     if (Number.isFinite(minutes) && minutes >= 0) merged.policy.buffer_minutes = Math.floor(minutes);
   }
+  if (raw.triggers !== undefined) merged.triggers = sanitizeTriggers(raw.triggers);
   return merged;
 }
 
