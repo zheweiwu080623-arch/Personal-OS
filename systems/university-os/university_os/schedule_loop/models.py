@@ -79,6 +79,14 @@ class Task:
     execution_status: str = "Pending"
     acceptance_status: str = "NotReviewed"
     proposed_by: str = "system"
+    task_kind: str = "general"
+    project_ref: str = ""
+    course_ref: str = ""
+    prerequisites: list[str] = dataclasses.field(default_factory=list)
+    acceptance_criteria: list[str] = dataclasses.field(default_factory=list)
+    artifact_refs: list = dataclasses.field(default_factory=list)
+    evidence_refs: list = dataclasses.field(default_factory=list)
+    metadata: dict = dataclasses.field(default_factory=dict)
     created_at: str = ""
     updated_at: str = ""
 
@@ -110,6 +118,8 @@ class ScheduleBlock:
     source: str = "agent"
     status: str = "Planned"
     parent_block_id: str | None = None
+    task_kind: str = "general"
+    course_ref: str = ""
 
     def to_dict(self) -> dict:
         return dataclasses.asdict(self)

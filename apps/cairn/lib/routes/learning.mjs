@@ -47,6 +47,7 @@ const ACTIONS = new Set([
   'get_learning_handbook',
   'bootstrap_learning_portfolio',
   'learning_portfolio',
+  'learning_planning_context',
   'add_course_offering',
   'batch_add_course_offerings',
   'sync_course_resources',

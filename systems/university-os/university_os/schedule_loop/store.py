@@ -470,6 +470,32 @@ class ScheduleLoopStore:
             )
         diff = record["diff"]
         with self._conn:
+            learning_changed = 0
+            learning_section = (
+                diff.get("learning_tasks")
+                if isinstance(diff.get("learning_tasks"), dict)
+                else {}
+            )
+            for task_id in learning_section.get("removed", []) or []:
+                self._conn.execute(
+                    "DELETE FROM tasks WHERE task_id=?", (str(task_id),)
+                )
+                learning_changed += 1
+            for item in list(learning_section.get("updated", []) or []) + list(
+                learning_section.get("added", []) or []
+            ):
+                if not isinstance(item, dict):
+                    raise ValueError("learning_tasks entries must be objects")
+                learning_task = models.Task.from_dict(item).to_dict()
+                self._conn.execute(
+                    "INSERT OR REPLACE INTO tasks(task_id, payload, updated_at) VALUES(?,?,?)",
+                    (
+                        learning_task["task_id"],
+                        json.dumps(learning_task, ensure_ascii=False),
+                        learning_task.get("updated_at") or self._now(),
+                    ),
+                )
+                learning_changed += 1
             for namespace, kind, id_key in (
                 ("research_decisions", "decision", "decision_id"),
                 ("research_memos", "memo", "memo_id"),
@@ -523,7 +549,10 @@ class ScheduleLoopStore:
             "applied",
             actor=decided_by,
             refs={"changeset_id": changeset_id},
-            payload={"revision": next_revision},
+            payload={
+                "revision": next_revision,
+                "learning_tasks_changed": learning_changed,
+            },
         )
         return record
 

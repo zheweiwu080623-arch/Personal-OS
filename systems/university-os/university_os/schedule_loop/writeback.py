@@ -69,17 +69,30 @@ def _read_json_list(path: pathlib.Path) -> list[dict]:
 
 def _planning_record(task: dict) -> dict:
     completed = task.get("execution_status") == "Completed"
+    task_kind = str(task.get("task_kind") or "general")
+    tags = ["schedule_loop"]
+    if task_kind != "general" and task_kind not in tags:
+        tags.append(task_kind)
+    course_ref = str(task.get("course_ref") or "")
+    if course_ref:
+        tags.append(course_ref)
     record = {
         "id": planning_task_id(task["task_id"]),
         "kind": "task",
         "title": str(task.get("title") or "").strip(),
-        "project_id": "",
+        "project_id": str(task.get("project_ref") or ""),
         "due_at": task.get("deadline") or "",
         "priority": PRIORITY_MAP.get(str(task.get("priority", "MEDIUM")).upper(), 3),
         "status": "done" if completed else "open",
         "source": LOOP_SOURCE,
-        "tags": ["schedule_loop"],
+        "tags": list(dict.fromkeys(tags)),
         "loop_task_id": task["task_id"],
+        "task_kind": task_kind,
+        "course_ref": course_ref,
+        "prerequisites": list(task.get("prerequisites") or []),
+        "acceptance_criteria": list(task.get("acceptance_criteria") or []),
+        "artifact_refs": list(task.get("artifact_refs") or []),
+        "evidence_refs": list(task.get("evidence_refs") or []),
         "execution_status": task.get("execution_status", "Pending"),
         "acceptance_status": task.get("acceptance_status", "NotReviewed"),
         "created_at": task.get("created_at") or _now_iso(),
@@ -122,6 +135,8 @@ def sync_blocks_file(target: pathlib.Path, store, tasks: list[dict], blocks: lis
                 "task_title": (task or {}).get("title", ""),
                 "execution_status": (task or {}).get("execution_status", ""),
                 "deadline": (task or {}).get("deadline"),
+                "task_kind": (task or {}).get("task_kind", "general"),
+                "course_ref": (task or {}).get("course_ref", ""),
                 "start_time": block.get("start_time"),
                 "end_time": block.get("end_time"),
                 "is_human_locked": bool(block.get("is_human_locked")),

@@ -21,6 +21,7 @@ __all__ = [
     "HandlerResult",
     "ResearchTaskHandler",
     "ResearchDecisionHandler",
+    "LearningTaskHandler",
     "ScheduleTaskHandler",
     "TaskDispatcher",
     "TaskHandler",
@@ -135,3 +136,4 @@ def commit_draft(
 from .schedule import ScheduleTaskHandler  # noqa: E402  (imported last to avoid a cycle)
 from .research import ResearchTaskHandler  # noqa: E402  (imported last to avoid a cycle)
 from .research_decision import ResearchDecisionHandler  # noqa: E402
+from .learning import LearningTaskHandler  # noqa: E402

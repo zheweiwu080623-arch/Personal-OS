@@ -213,6 +213,61 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.store.list_research_records("decision"), [])
         self.assertEqual(self.store.revision(), 0)
 
+    def test_learning_task_and_review_blocks_share_checkpoint_cas_and_rollback(self):
+        learning_task = {
+            "task_id": "task_learning_1",
+            "title": "复习假设检验",
+            "source_ref": {"source_id": "learning:goal_1", "raw_excerpt": "复习假设检验"},
+            "deadline": None,
+            "estimated_minutes": 45,
+            "priority": "MEDIUM",
+            "execution_status": "Pending",
+            "acceptance_status": "NotReviewed",
+            "proposed_by": "learning-handler",
+            "task_kind": "learning",
+            "project_ref": "lp_course",
+            "course_ref": "STAT1000J",
+            "prerequisites": ["lu_base"],
+            "acceptance_criteria": ["完成一次练习"],
+            "artifact_refs": [],
+            "evidence_refs": ["learning:goal_1"],
+            "metadata": {
+                "risk_flags": [],
+                "feasibility": "NO_DEADLINE",
+                "estimation_basis": "explicit_user_estimate",
+            },
+        }
+        block = {
+            **self._block("blk_learning_1", "2026-12-13T11:00:00+08:00"),
+            "end_time": "2026-12-13T12:00:00+08:00",
+            "task_id": "task_learning_1",
+            "task_kind": "learning",
+            "course_ref": "STAT1000J",
+        }
+        diff = {
+            "added": [block], "moved": [], "removed": [],
+            "learning_tasks": {"added": [learning_task], "updated": [], "removed": []},
+        }
+        changeset = {
+            "changeset_id": "cs_learning_1",
+            "base_revision": 0,
+            "diff": diff,
+            "risk_level": "MEDIUM",
+            "proposed_by": "learning-handler",
+        }
+        validation = validator_mod.validate_changeset(changeset, [], [])
+        self.assertTrue(validation["ok"])
+        self.assertEqual(validation["risk_level"], "MEDIUM")
+        snapshot = self.store.checkpoint("before learning proposal", actor="test")
+        self.store.propose_changeset(changeset)
+        self.store.apply_changeset("cs_learning_1", decided_by="human")
+        self.assertEqual(self.store.get_task("task_learning_1")["course_ref"], "STAT1000J")
+        self.assertEqual(self.store.list_blocks()[0]["task_kind"], "learning")
+        self.store.rollback(snapshot["snapshot_id"], actor="human")
+        self.assertIsNone(self.store.get_task("task_learning_1"))
+        self.assertEqual(self.store.list_blocks(), [])
+        self.assertEqual(self.store.revision(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -205,6 +205,78 @@ def _research_record_validation(diff: dict) -> tuple[list[dict], list[dict]]:
     return errors, warnings
 
 
+def _learning_tasks_validation(
+    diff: dict,
+    tasks: list[dict],
+) -> tuple[list[dict], list[dict]]:
+    errors: list[dict] = []
+    warnings: list[dict] = []
+    raw = diff.get("learning_tasks")
+    if raw is None:
+        return errors, warnings
+    if not isinstance(raw, dict):
+        return [{"kind": "learning_tasks_invalid_section"}], warnings
+    existing_ids = {str(task.get("task_id") or "") for task in tasks}
+    changed = 0
+    for bucket in ("added", "updated"):
+        rows = raw.get(bucket, [])
+        if not isinstance(rows, list):
+            errors.append({"kind": f"learning_tasks_invalid_{bucket}"})
+            continue
+        for record in rows:
+            if not isinstance(record, dict):
+                errors.append({"kind": "learning_tasks_invalid_record"})
+                continue
+            changed += 1
+            task_id = str(record.get("task_id") or "").strip()
+            if not re.fullmatch(r"task_[A-Za-z0-9_]{6,80}", task_id):
+                errors.append({"kind": "learning_task_invalid_id", "task_id": task_id})
+            if not str(record.get("title") or "").strip():
+                errors.append({"kind": "learning_task_missing_title", "task_id": task_id})
+            if str(record.get("task_kind") or "learning") != "learning":
+                errors.append({"kind": "learning_task_invalid_kind", "task_id": task_id})
+            source_ref = record.get("source_ref")
+            if not isinstance(source_ref, dict) or not str(source_ref.get("source_id") or "").strip():
+                errors.append({"kind": "learning_task_missing_source_ref", "task_id": task_id})
+            try:
+                minutes = int(record.get("estimated_minutes"))
+            except (TypeError, ValueError):
+                minutes = 0
+            if minutes < 5 or minutes > 480:
+                errors.append({"kind": "learning_task_invalid_estimated_minutes", "task_id": task_id})
+            deadline = record.get("deadline")
+            if deadline and parse_iso(str(deadline)) is None:
+                errors.append({"kind": "learning_task_invalid_deadline", "task_id": task_id})
+            criteria = record.get("acceptance_criteria")
+            if not isinstance(criteria, list) or not criteria:
+                errors.append({"kind": "learning_task_missing_acceptance_criteria", "task_id": task_id})
+            for field in ("prerequisites", "artifact_refs", "evidence_refs"):
+                if field in record and not isinstance(record.get(field), list):
+                    errors.append({"kind": f"learning_task_invalid_{field}", "task_id": task_id})
+            metadata = record.get("metadata") if isinstance(record.get("metadata"), dict) else {}
+            for flag in metadata.get("risk_flags") or []:
+                if str(flag) in {
+                    "deadline_infeasible",
+                    "deadline_overdue",
+                    "deadline_tight",
+                    "context_unavailable",
+                    "missing_resources",
+                }:
+                    warnings.append({
+                        "kind": f"learning_{str(flag)}",
+                        "task_id": task_id,
+                    })
+    removed = raw.get("removed", [])
+    if not isinstance(removed, list):
+        errors.append({"kind": "learning_tasks_invalid_removed"})
+        changed += 1
+    else:
+        changed += len(removed)
+    if changed:
+        warnings.append({"kind": "learning_change_requires_review", "count": changed})
+    return errors, warnings
+
+
 def validate_changeset(
     changeset: dict,
     tasks: list[dict],
@@ -249,8 +321,37 @@ def validate_changeset(
     research_errors, research_warnings = _research_record_validation(diff)
     errors.extend(research_errors)
     warnings.extend(research_warnings)
+    learning_errors, learning_warnings = _learning_tasks_validation(diff, tasks)
+    errors.extend(learning_errors)
+    warnings.extend(learning_warnings)
+    learning_section = diff.get("learning_tasks") if isinstance(diff.get("learning_tasks"), dict) else {}
+    learning_ids = {
+        str(record.get("task_id") or "")
+        for record in list(learning_section.get("added") or []) + list(learning_section.get("updated") or [])
+        if isinstance(record, dict)
+    }
+    known_task_ids = {str(task.get("task_id") or "") for task in tasks} | learning_ids
+    for block in diff.get("added", []) or []:
+        if not isinstance(block, dict):
+            continue
+        if (
+            str(block.get("task_kind") or "") == "learning"
+            or str(block.get("task_id") or "") in learning_ids
+        ) and str(block.get("task_id") or "") not in known_task_ids:
+            errors.append({
+                "kind": "learning_block_unknown_task",
+                "block_id": block.get("block_id"),
+                "task_id": block.get("task_id"),
+            })
 
-    if errors:
+    high_risk_learning = any(
+        warning.get("kind") in {
+            "learning_deadline_infeasible",
+            "learning_deadline_overdue",
+        }
+        for warning in warnings
+    )
+    if errors or high_risk_learning:
         risk = "HIGH"
     elif warnings:
         risk = "MEDIUM"

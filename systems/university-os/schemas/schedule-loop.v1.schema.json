@@ -89,6 +89,7 @@
               }
             },
             "removed": { "type": "array", "items": { "type": "string" } },
+            "learning_tasks": { "$ref": "#/definitions/learning_task_change" },
             "research_decisions": { "$ref": "#/definitions/research_record_change" },
             "research_memos": { "$ref": "#/definitions/research_record_change" }
           }
@@ -107,6 +108,14 @@
       }
     },
     "research_record_change": {
+      "type": "object",
+      "properties": {
+        "added": { "type": "array", "items": { "type": "object" } },
+        "updated": { "type": "array", "items": { "type": "object" } },
+        "removed": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "learning_task_change": {
       "type": "object",
       "properties": {
         "added": { "type": "array", "items": { "type": "object" } },

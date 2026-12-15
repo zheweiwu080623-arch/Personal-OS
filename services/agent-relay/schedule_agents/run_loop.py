@@ -34,6 +34,7 @@ from .completion import (
 from .collab_config import ConfigWatcher, build_router
 from .envelope import TaskEnvelope
 from .handlers import TaskDispatcher, TaskHandlerRegistry
+from .handlers.learning import LearningTaskHandler
 from .handlers.research import ResearchTaskHandler
 from .handlers.research_decision import ResearchDecisionHandler
 from .handlers.schedule import ScheduleTaskHandler
@@ -233,6 +234,7 @@ def main(argv=None) -> int:
     registry.register(ScheduleTaskHandler(), ["schedule"])
     registry.register(ResearchTaskHandler(), ["research"])
     registry.register(ResearchDecisionHandler(), ["research_decision"])
+    registry.register(LearningTaskHandler(), ["learning"])
     dispatcher = TaskDispatcher(registry)
     trace_file = None
     if args.writeback_dir:

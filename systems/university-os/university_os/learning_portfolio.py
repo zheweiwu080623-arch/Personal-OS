@@ -414,6 +414,181 @@ class LearningPortfolio:
             "updated_at": detail.get("updated_at"),
         }
 
+    def planning_context(self, payload: dict) -> dict:
+        """Deterministic, read-only context for one learning-planning request.
+
+        Only approved/course-learning records already in the Learning store are
+        returned.  No course, unit, resource or evidence is created here.
+        """
+        payload = payload if isinstance(payload, dict) else {}
+        goal = _text(
+            payload.get("query")
+            or payload.get("objective")
+            or payload.get("goal")
+            or "",
+            "query",
+            max_length=2000,
+        )
+        wanted_project = str(payload.get("project_id") or "").strip()
+        wanted_course = _normalize_code(payload.get("course_ref") or "")
+        lowered = goal.lower()
+        state = self.storage.load()
+        profiles = {row["id"]: row for row in state.get("course_profiles", [])}
+
+        courses = []
+        for offering in state.get("course_offerings", []):
+            profile = profiles.get(offering.get("profile_id"))
+            project = find_by_id(state.get("projects", []), offering.get("project_id"))
+            if not profile or not project:
+                continue
+            code = str(offering.get("course_code") or profile.get("code") or "")
+            name = str(profile.get("canonical_name") or "")
+            topics = [str(item) for item in profile.get("knowledge_topics") or []]
+            haystack = " ".join([code, name, *topics]).lower()
+            score = 0
+            if wanted_project and project["id"] == wanted_project:
+                score += 1000
+            if wanted_course and _normalize_code(code) == wanted_course:
+                score += 1000
+            if lowered and (code.lower() in lowered or name.lower() in lowered):
+                score += 100
+            score += sum(4 for topic in topics if topic and topic.lower() in lowered)
+            score += sum(1 for token in set(re.findall(r"[a-z0-9_]{2,}", lowered)) if token in haystack)
+            if score <= 0:
+                continue
+            project_units = sorted(
+                (
+                    row for row in state.get("units", [])
+                    if row.get("project_id") == project["id"]
+                ),
+                key=lambda row: (row.get("position", 0), row.get("created_at", "")),
+            )
+            courses.append({
+                "score": score,
+                "offering_id": offering["id"],
+                "course_ref": code,
+                "course_code": code,
+                "course_name": name,
+                "subject_area": profile.get("subject_area", ""),
+                "knowledge_topics": topics,
+                "status": offering.get("status", ""),
+                "semester": offering.get("semester", ""),
+                "project_id": project["id"],
+                "project_title": project.get("title", ""),
+                "project_objective": project.get("objective", ""),
+                "resource_refs": _unique(
+                    list(project.get("resource_refs") or [])
+                    + list(offering.get("resource_refs") or [])
+                )[:30],
+                "unit_count": len(project_units),
+                "handbook_count": sum(
+                    1 for row in state.get("handbooks", [])
+                    if row.get("project_id") == project["id"]
+                ),
+            })
+        courses.sort(key=lambda row: (-row["score"], row["course_code"]))
+        courses = courses[:3]
+        selected = courses[0] if courses else None
+        units = []
+        selected_unit_ids = []
+        prerequisite_ids = []
+        if selected:
+            project_units = sorted(
+                (
+                    row for row in state.get("units", [])
+                    if row.get("project_id") == selected["project_id"]
+                ),
+                key=lambda row: (row.get("position", 0), row.get("created_at", "")),
+            )
+            by_id = {row["id"]: row for row in project_units}
+            scored_units = []
+            for row in project_units:
+                haystack = " ".join([
+                    str(row.get("title") or ""),
+                    str(row.get("objective") or ""),
+                    str(row.get("practice") or ""),
+                    " ".join(str(item) for item in row.get("materials") or []),
+                ]).lower()
+                score = sum(
+                    1 for token in set(re.findall(r"[a-z0-9_]{2,}", lowered))
+                    if token in haystack
+                )
+                if str(row.get("title") or "").lower() in lowered and lowered:
+                    score += 5
+                scored_units.append((score, row))
+            picked = [row for score, row in sorted(
+                scored_units, key=lambda item: (-item[0], item[1].get("position", 0))
+            ) if score > 0][:3]
+            if not picked:
+                picked = [
+                    row for row in project_units
+                    if row.get("status") not in {"VERIFIED", "COMPLETED"}
+                ][:3]
+            for row in picked:
+                if row["id"] not in selected_unit_ids:
+                    selected_unit_ids.append(row["id"])
+                pending = list(row.get("prerequisite_unit_refs") or [])
+                while pending:
+                    ref = pending.pop(0)
+                    if ref and ref in by_id and ref not in prerequisite_ids:
+                        prerequisite_ids.append(ref)
+                        pending.extend(by_id[ref].get("prerequisite_unit_refs") or [])
+            ordered_ids = prerequisite_ids + [
+                item for item in selected_unit_ids if item not in prerequisite_ids
+            ]
+            for unit_id in ordered_ids[:10]:
+                row = by_id.get(unit_id)
+                if not row:
+                    continue
+                units.append({
+                    "unit_id": row["id"],
+                    "title": row.get("title", ""),
+                    "objective": row.get("objective", ""),
+                    "status": row.get("status", ""),
+                    "workflow_state": row.get("workflow_state", ""),
+                    "mastery": row.get("mastery", "UNKNOWN"),
+                    "materials": list(row.get("materials") or []),
+                    "practice": row.get("practice", ""),
+                    "success_criteria": list(row.get("success_criteria") or []),
+                    "prerequisite_unit_refs": list(
+                        row.get("prerequisite_unit_refs") or []
+                    ),
+                    "is_selected": row["id"] in selected_unit_ids,
+                })
+        resource_refs = []
+        handbooks = []
+        if selected:
+            resource_refs.extend(selected.get("resource_refs") or [])
+            for unit in units:
+                resource_refs.extend(unit.get("materials") or [])
+            for handbook in state.get("handbooks", []):
+                if handbook.get("project_id") != selected["project_id"]:
+                    continue
+                handbooks.append({
+                    "id": handbook.get("id", ""),
+                    "title": handbook.get("title", ""),
+                    "version": handbook.get("version", 1),
+                    "resource_count": len(handbook.get("resources") or []),
+                })
+                resource_refs.extend(
+                    str(item) for item in (handbook.get("resources") or [])[:10]
+                    if isinstance(item, str)
+                )
+        return {
+            "schema": "uos.learning.planning-context.v1",
+            "generated_at": now_iso(),
+            "query": goal,
+            "matched_courses": courses,
+            "selected_project_id": selected["project_id"] if selected else "",
+            "selected_course_ref": selected["course_ref"] if selected else "",
+            "selected_course": selected,
+            "units": units,
+            "prerequisite_unit_refs": prerequisite_ids,
+            "resource_refs": _unique(resource_refs)[:40],
+            "handbooks": handbooks[:10],
+            "deadline": str(payload.get("deadline") or ""),
+        }
+
     def portfolio(self) -> dict:
         state = self.storage.load()
         profiles = {row["id"]: row for row in state["course_profiles"]}

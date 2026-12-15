@@ -467,6 +467,7 @@ def _learning_bridge(workspace, args) -> int:
         if action in {
             "bootstrap_learning_portfolio",
             "learning_portfolio",
+            "learning_planning_context",
             "add_course_offering",
             "batch_add_course_offerings",
             "sync_course_resources",
@@ -483,6 +484,8 @@ def _learning_bridge(workspace, args) -> int:
                 data = portfolio.bootstrap()
             elif action == "learning_portfolio":
                 data = portfolio.portfolio()
+            elif action == "learning_planning_context":
+                data = portfolio.planning_context(payload)
             elif action == "add_course_offering":
                 data = portfolio.add_course(payload)
             elif action == "batch_add_course_offerings":
