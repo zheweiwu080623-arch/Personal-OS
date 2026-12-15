@@ -10,6 +10,9 @@ import { spawn } from 'node:child_process';
 import { fetchAll as discoverArxiv, searchMetadata } from '../connectors/arxiv.mjs';
 import { publishHandbookPdf } from '../learning-pdf.mjs';
 import { resolveLearningExportDir } from '../learning-exports.mjs';
+import {
+  createExperimentJobs, listExperimentJobs, requestCancelExperimentJob, resolveResearchWritebackDir,
+} from '../research-experiments.mjs';
 
 export const RESEARCH_BRIDGE_SCHEMA = 'uos.research.bridge.v1';
 export const RESEARCH_TIMEOUT_MS = 30000;
@@ -410,6 +413,28 @@ export function createResearchRoutes({ dataDir = '', sendJson, readBody = async 
     }
     if (pathname === '/api/research/runs' && method === 'POST') {
       return execute(res, 'record_research_run', await readBody(req));
+    }
+    if (pathname === '/api/research/experiments' && method === 'GET') {
+      const projectId = String(url.searchParams.get('project_id') || '');
+      return sendJson(res, 200, {
+        ok: true,
+        data: { jobs: listExperimentJobs(resolveResearchWritebackDir(dataDir), projectId) },
+      });
+    }
+    if (pathname === '/api/research/experiments/parallel' && method === 'POST') {
+      const body = await readBody(req);
+      try {
+        const jobs = createExperimentJobs(resolveResearchWritebackDir(dataDir), body);
+        return sendJson(res, 200, { ok: true, data: { jobs } });
+      } catch (error) {
+        return sendJson(res, 400, { ok: false, error: String((error && error.message) || error) });
+      }
+    }
+    const cancelJobId = pathId(pathname, '/api/research/experiments/', '/cancel');
+    if (cancelJobId && method === 'POST') {
+      const job = requestCancelExperimentJob(resolveResearchWritebackDir(dataDir), cancelJobId);
+      if (!job) return sendJson(res, 404, { ok: false, error: 'experiment job not found' });
+      return sendJson(res, 200, { ok: true, data: { job } });
     }
     if (pathname === '/api/research/memos' && method === 'POST') {
       return execute(res, 'generate_research_memo', await readBody(req));

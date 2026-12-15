@@ -724,6 +724,8 @@ def _research_retrieval_cmd(args) -> int:
                 dataset_path=pathlib.Path(args.fixture),
                 output_root=pathlib.Path(args.output),
                 protocol_path=pathlib.Path(args.protocol) if args.protocol else None,
+                budget=getattr(args, "budget", None),
+                fold_count=getattr(args, "folds", None),
             )
             _print({
                 "ok": True,
@@ -923,6 +925,8 @@ def build_parser() -> argparse.ArgumentParser:
     retrieval_fixture.add_argument("--fixture", required=True)
     retrieval_fixture.add_argument("--output", required=True)
     retrieval_fixture.add_argument("--protocol")
+    retrieval_fixture.add_argument("--budget", type=int, default=None)
+    retrieval_fixture.add_argument("--folds", type=int, default=None)
     retrieval_preflight = retrieval_sub.add_parser("preflight")
     retrieval_preflight.add_argument("--dataset")
     retrieval_preflight.add_argument("--output", required=True)

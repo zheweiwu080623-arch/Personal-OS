@@ -468,3 +468,15 @@
 .rs-topic-form input, .rs-topic-form textarea { width: 100%; box-sizing: border-box; background: #0b0f16; color: #e8ecf4; border: 1px solid #2a3446; border-radius: 6px; padding: 6px 8px; font-size: 12px; }
 .rs-topic-form textarea { min-height: 44px; resize: vertical; }
 .rs-topic-form-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Parallel Experiment Runs */
+.rs-experiment-form { margin-top: 10px; }
+.rs-exp-configs { display: grid; gap: 6px; margin-bottom: 8px; }
+.rs-exp-config-row { display: grid; grid-template-columns: 1fr 130px 130px auto; gap: 6px; align-items: center; }
+.rs-exp-config-row input, .rs-exp-config-row select { background: #0b0f16; color: #e8ecf4; border: 1px solid #2a3446; border-radius: 6px; padding: 6px 8px; font-size: 12px; }
+.rs-table-wrap { overflow-x: auto; margin-top: 10px; }
+.rs-exp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.rs-exp-table th, .rs-exp-table td { border-bottom: 1px solid rgba(148, 163, 184, .16); padding: 7px 8px; text-align: left; vertical-align: top; }
+.rs-exp-table th { color: #9db8ff; font-weight: 600; white-space: nowrap; }
+.rs-exp-table small { color: #8b95a8; }
+@media (max-width: 760px) { .rs-exp-config-row { grid-template-columns: 1fr; } }

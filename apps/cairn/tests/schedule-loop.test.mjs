@@ -13,6 +13,9 @@ import {
 } from '../lib/schedule-loop-bridge.mjs';
 import { appliedBlockEntries, readJsonCached } from '../lib/schedule-loop-view.mjs';
 import {
+  createExperimentJobs, listExperimentJobs, requestCancelExperimentJob, validateExperimentConfig,
+} from '../lib/research-experiments.mjs';
+import {
   buildStageModel, diffRows, diffSummary, runStatus, sortedRuns, triggerLabel,
 } from '../modules/collab-hub/shared.js';
 
@@ -511,5 +514,34 @@ test('trace endpoint honours the limit parameter', async () => {
   } finally {
     delete process.env.SCHEDULE_LOOP_RUNS_TRACE_PATH;
     h.cleanup();
+  }
+});
+
+test('parallel experiment job files enforce TEST_ONLY whitelist and cancel flag', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cairn-research-experiments-'));
+  try {
+    const jobs = createExperimentJobs(root, {
+      project_id: 'rproj_test',
+      configs: [
+        { label: 'A', budget: 4096, fold_count: 5 },
+        { label: 'B', budget: 8192, fold_count: 3 },
+      ],
+    });
+    assert.equal(jobs.length, 2);
+    assert.equal(jobs[0].status, 'QUEUED');
+    assert.equal(jobs[0].config.mode, 'TEST_ONLY_SYNTHETIC_FIXTURE');
+    assert.equal(listExperimentJobs(root, 'rproj_test').length, 2);
+    assert.equal(listExperimentJobs(root, 'rproj_other').length, 0);
+    assert.throws(() => validateExperimentConfig('rproj_test', { budget: 9999, fold_count: 5 }));
+    assert.throws(() => validateExperimentConfig('rproj_test', { budget: 4096, fold_count: 7 }));
+    assert.throws(() => createExperimentJobs(root, {
+      project_id: 'rproj_test',
+      configs: [{ label: 'A', budget: 4096, fold_count: 5, mode: 'REAL_BENCHMARK' }],
+    }));
+    const cancelled = requestCancelExperimentJob(root, jobs[0].job_id);
+    assert.equal(cancelled.cancel_requested, true);
+    assert.equal(requestCancelExperimentJob(root, '../escape'), null);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

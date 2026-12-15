@@ -13,9 +13,15 @@ const S = {
   error: '',
   notice: '',
   topicFormOpen: false,
+  experiments: [],
+  expConfigs: [
+    { label: 'Config A', budget: 4096, fold_count: 5 },
+    { label: 'Config B', budget: 8192, fold_count: 5 },
+  ],
 };
 
 let mountedRoot = null;
+let expPollTimer = null;
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -800,6 +806,68 @@ function questions() {
   `;
 }
 
+function formatExperimentMetric(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toFixed(3) : '—';
+}
+
+function parallelExperiments(detail) {
+  const jobs = Array.isArray(S.experiments) ? S.experiments : [];
+  const configs = Array.isArray(S.expConfigs) && S.expConfigs.length
+    ? S.expConfigs
+    : [{ label: 'Config A', budget: 4096, fold_count: 5 }];
+  const rows = jobs.map((job) => {
+    const config = job.config || {};
+    const metrics = job.metrics || {};
+    const router = metrics.deterministic_query_feature_router || {};
+    const hybrid = metrics.fixed_hybrid_rrf || {};
+    const running = job.status === 'RUNNING' || job.status === 'QUEUED';
+    return `
+      <tr>
+        <td><b>${esc(job.label || config.label || job.job_id)}</b><br><small>${esc(job.job_id || '')}</small></td>
+        <td>${badge(job.status || 'QUEUED')}${job.error ? `<br><small>${esc(job.error)}</small>` : ''}</td>
+        <td>${esc(config.budget ?? '—')}</td>
+        <td>${esc(config.fold_count ?? '—')}</td>
+        <td>${formatExperimentMetric(router['evidence_session_ndcg@10'])}</td>
+        <td>${formatExperimentMetric(router['evidence_session_recall@5'])}</td>
+        <td>${formatExperimentMetric(hybrid['evidence_session_ndcg@10'])}</td>
+        <td>${esc(job.result_status || '—')}</td>
+        <td>${running ? `<button class="btn small" data-rs-exp-cancel="${esc(job.job_id)}">取消</button>` : ''}</td>
+      </tr>`;
+  }).join('');
+  const configRows = configs.map((config, index) => `
+    <div class="rs-exp-config-row">
+      <input name="exp_label_${index}" value="${esc(config.label || `Config ${index + 1}`)}" aria-label="配置名称" />
+      <select name="exp_budget_${index}" aria-label="Token budget">
+        ${[2048, 4096, 8192, 16384].map((value) => `<option value="${value}" ${Number(config.budget) === value ? 'selected' : ''}>${value}</option>`).join('')}
+      </select>
+      <select name="exp_folds_${index}" aria-label="Fold count">
+        ${[3, 5, 10].map((value) => `<option value="${value}" ${Number(config.fold_count) === value ? 'selected' : ''}>${value} folds</option>`).join('')}
+      </select>
+      <button type="button" class="btn small" data-rs-exp-remove="${index}">移除</button>
+    </div>`).join('');
+  return `
+    <section class="rs-section">
+      <div class="rs-section-head"><h3>Parallel Experiment Runs</h3><span>仅 TEST_ONLY 合成夹具 · 并发上限 2（可配置到 4）· 不构成实验证据</span></div>
+      <div class="rs-message pending"><b>边界</b><span>这里只运行 TEST_ONLY_SYNTHETIC_FIXTURE 的确定性检索夹具并横向比较指标；真实 benchmark 仍停在 WAITING_FOR_APPROVAL，必须人工填写精确审批 token。任何结论或协议改动都需人工确认。</span></div>
+      <form class="rs-experiment-form" data-rs-form="parallel-experiment">
+        <div class="rs-exp-configs">${configRows}</div>
+        <div class="rs-topic-form-actions">
+          <button type="button" class="btn small" data-rs-exp-add ${configs.length >= 4 ? 'disabled' : ''}>+ 添加配置</button>
+          <button class="btn primary">并发运行（TEST_ONLY）</button>
+        </div>
+      </form>
+      ${jobs.length ? `
+        <div class="rs-table-wrap">
+          <table class="rs-exp-table">
+            <thead><tr><th>配置</th><th>状态</th><th>Budget</th><th>Folds</th><th>Router nDCG@10</th><th>Router Recall@5</th><th>Hybrid nDCG@10</th><th>result_status</th><th></th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <p class="rs-dim-note">对比表仅展示确定性夹具指标；需要形成结论时请由你人工确认并记录研究决定。</p>` : '<div class="rs-empty compact">当前课题还没有并行实验运行。添加 1–4 组参数后点击“并发运行”。</div>'}
+    </section>`;
+}
+
 function experiments() {
   const detail = S.detail;
   if (!detail) return empty('先创建研究项目', '实验必须绑定问题、协议、数据集和不可变 run。');
@@ -817,6 +885,7 @@ function experiments() {
       <article class="rs-card"><b>${currentRuns.length}</b><span>当前 v3 Run Plan</span></article>
       <article class="rs-card"><b>${(detail.runs || []).filter((row) => ['COMPLETED','REPRODUCED'].includes(row.status)).length}</b><span>已完成真实 Run</span></article>
     </div>
+    ${parallelExperiments(detail)}
     <section class="rs-section">
       <div class="rs-section-head"><h3>数据集与许可</h3><span>UNKNOWN 不会自动变成可用</span></div>
       <div class="rs-list">${(detail.datasets || []).map((row) => `
@@ -1043,12 +1112,36 @@ async function loadAll(projectId = '') {
     S.projectId = id;
     if (id) S.detail = await api('GET', `/api/research/projects/${encodeURIComponent(id)}`);
     else S.detail = null;
+    if (id) {
+      try {
+        const exp = await api('GET', `/api/research/experiments?project_id=${encodeURIComponent(id)}`);
+        S.experiments = Array.isArray(exp.jobs) ? exp.jobs : [];
+      } catch { S.experiments = []; }
+    } else {
+      S.experiments = [];
+    }
   } catch (error) {
     S.error = safeError(error);
   } finally {
     S.busy = '';
     render();
+    if (S.active === 'experiments' && (S.experiments || []).some((job) => ['QUEUED', 'RUNNING'].includes(job.status))) {
+      scheduleExperimentPoll();
+    }
   }
+}
+
+function scheduleExperimentPoll() {
+  if (expPollTimer) clearTimeout(expPollTimer);
+  expPollTimer = setTimeout(async () => {
+    if (!mountedRoot || S.active !== 'experiments') return;
+    try {
+      const data = await api('GET', `/api/research/experiments?project_id=${encodeURIComponent(S.projectId)}`);
+      S.experiments = Array.isArray(data.jobs) ? data.jobs : [];
+    } catch { /* keep previous snapshot */ }
+    render();
+    if ((S.experiments || []).some((job) => ['QUEUED', 'RUNNING'].includes(job.status))) scheduleExperimentPoll();
+  }, 1500);
 }
 
 async function mutate(task, success) {
@@ -1092,6 +1185,28 @@ function bind() {
   if (topicNew) topicNew.onclick = () => { S.topicFormOpen = !S.topicFormOpen; render(); };
   const topicCancel = mountedRoot.querySelector('[data-rs-topic-cancel]');
   if (topicCancel) topicCancel.onclick = () => { S.topicFormOpen = false; render(); };
+  mountedRoot.querySelectorAll('[data-rs-exp-add]').forEach((button) => {
+    button.onclick = () => {
+      if (S.expConfigs.length >= 4) return;
+      const next = String.fromCharCode(65 + S.expConfigs.length);
+      S.expConfigs = [...S.expConfigs, { label: `Config ${next}`, budget: 4096, fold_count: 5 }];
+      render();
+    };
+  });
+  mountedRoot.querySelectorAll('[data-rs-exp-remove]').forEach((button) => {
+    button.onclick = () => {
+      const index = Number(button.dataset.rsExpRemove);
+      if (!Number.isInteger(index) || S.expConfigs.length <= 1) return;
+      S.expConfigs = S.expConfigs.filter((_, position) => position !== index);
+      render();
+    };
+  });
+  mountedRoot.querySelectorAll('[data-rs-exp-cancel]').forEach((button) => {
+    button.onclick = () => mutate(
+      () => api('POST', `/api/research/experiments/${encodeURIComponent(button.dataset.rsExpCancel)}/cancel`, {}),
+      '已请求取消该实验运行。',
+    );
+  });
   mountedRoot.querySelectorAll('[data-rs-nav]').forEach((button) => {
     button.onclick = () => {
       S.active = button.dataset.rsNav;
@@ -1196,6 +1311,18 @@ function bind() {
           S.projectId = data.project.id;
           S.topicFormOpen = false;
         }), 'Research Topic 已创建；研究问题与种子文献已写入 University OS。');
+      } else if (kind === 'parallel-experiment') {
+        const configs = S.expConfigs.map((_, index) => ({
+          label: values[`exp_label_${index}`],
+          budget: Number(values[`exp_budget_${index}`]),
+          fold_count: Number(values[`exp_folds_${index}`]),
+        }));
+        mutate(() => api('POST', '/api/research/experiments/parallel', {
+          project_id: S.projectId,
+          configs,
+        }).then((data) => {
+          S.experiments = [...(data.jobs || []), ...(S.experiments || [])];
+        }), '实验配置已入队；Agent Relay 将并发运行 TEST_ONLY 夹具并回写 University OS。');
       } else if (kind === 'discover') {
         mutate(async () => {
           const data = await api('POST', '/api/research/literature/discover', {

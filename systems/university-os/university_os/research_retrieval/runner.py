@@ -482,7 +482,23 @@ def run_experiment(
     approval_token: str = "",
     protocol_path: Path | None = None,
     command: str = "",
+    budget: int | None = None,
+    fold_count: int | None = None,
 ) -> dict:
+    try:
+        budget_value = int(
+            EXPERIMENT_CONFIG.evidence_token_budget if budget is None else budget
+        )
+    except (TypeError, ValueError) as exc:
+        raise ValueError("budget must be an integer") from exc
+    if not 512 <= budget_value <= 32768:
+        raise ValueError("budget must be between 512 and 32768")
+    try:
+        fold_value = int(EXPERIMENT_CONFIG.fold_count if fold_count is None else fold_count)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("fold_count must be an integer") from exc
+    if not 2 <= fold_value <= 10:
+        raise ValueError("fold_count must be between 2 and 10")
     if fixture:
         dataset = load_longmemeval(dataset_path)
         if dataset.fixture_status != "TEST_ONLY_SYNTHETIC_FIXTURE":
@@ -509,10 +525,14 @@ def run_experiment(
         command=command,
         fixture=fixture,
     )
+    manifest["config"]["evidence_token_budget"] = budget_value
+    manifest["config"]["fold_count"] = fold_value
     write_json(run_dir / "RUN_MANIFEST.json", manifest)
     started = utc_now()
     try:
-        summary, per_question, fold_manifest = evaluate_dataset(dataset)
+        summary, per_question, fold_manifest = evaluate_dataset(
+            dataset, budget=budget_value, fold_count=fold_value
+        )
         write_jsonl(run_dir / "per_question.jsonl", per_question)
         write_json(run_dir / "FOLD_MANIFEST.json", fold_manifest)
         write_json(run_dir / "RUN_RESULT.json", summary)
@@ -557,12 +577,16 @@ def run_fixture_experiment(
     dataset_path: Path,
     output_root: Path,
     protocol_path: Path | None = None,
+    budget: int | None = None,
+    fold_count: int | None = None,
 ) -> dict:
     return run_experiment(
         dataset_path=dataset_path,
         output_root=output_root,
         fixture=True,
         protocol_path=protocol_path,
+        budget=budget,
+        fold_count=fold_count,
         command="python -m university_os.research_retrieval.cli test-fixtures",
     )
 

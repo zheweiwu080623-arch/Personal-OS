@@ -21,6 +21,8 @@ def build_parser() -> argparse.ArgumentParser:
     fixture.add_argument("--fixture", required=True)
     fixture.add_argument("--output", required=True)
     fixture.add_argument("--protocol")
+    fixture.add_argument("--budget", type=int, default=None)
+    fixture.add_argument("--folds", type=int, default=None)
 
     preflight = commands.add_parser("preflight", help="validate readiness without downloading")
     preflight.add_argument("--dataset")
@@ -50,6 +52,8 @@ def main(argv: list[str] | None = None) -> int:
                 dataset_path=Path(args.fixture),
                 output_root=Path(args.output),
                 protocol_path=Path(args.protocol) if args.protocol else None,
+                budget=args.budget,
+                fold_count=args.folds,
             )
             _print({
                 "ok": True,

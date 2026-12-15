@@ -38,6 +38,7 @@ from .handlers.research import ResearchTaskHandler
 from .handlers.schedule import ScheduleTaskHandler
 from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
+from .research_experiments import ExperimentWorker
 from .trace import TraceRecorder
 from .workflow import ScheduleLoopWorkflow
 
@@ -197,10 +198,27 @@ def main(argv=None) -> int:
         trace_file = pathlib.Path(args.writeback_dir) / "schedule_loop" / "runs_trace.json"
     trace_max = int(os.environ.get("SCHEDULE_LOOP_TRACE_MAX", "50") or 50)
     trace = TraceRecorder.load(trace_file, max_runs=trace_max) if trace_file else TraceRecorder(max_runs=trace_max)
+    experiment_worker = None
+    if args.writeback_dir:
+        try:
+            experiment_worker = ExperimentWorker(
+                writeback_dir=args.writeback_dir,
+                uos_data_dir=os.environ.get("UNIVERSITY_OS_DATA")
+                or os.environ.get("SCHEDULE_LOOP_WRITEBACK_DIR")
+                or args.writeback_dir,
+                max_parallel=int(os.environ.get("COLLAB_MAX_PARALLEL_RUNS", "2") or 2),
+            )
+        except Exception:
+            experiment_worker = None
     processed = 0
     last_supervision = 0.0
     while True:
         config = watcher.get()
+        if experiment_worker is not None:
+            try:
+                experiment_worker.tick()
+            except Exception:
+                pass
         router = build_router(config)
         workflow = ScheduleLoopWorkflow(store, router)
         offset = read_cursor(cursor)

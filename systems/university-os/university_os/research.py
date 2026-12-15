@@ -3009,6 +3009,95 @@ class ResearchWorkspace:
         )
         return result
 
+    def record_parallel_experiment_result(self, payload: dict) -> dict:
+        """Record the final outcome of a TEST_ONLY parallel fixture experiment.
+
+        Idempotent by ``job_id`` within the project.  Only relative artifact
+        references are accepted (no machine absolute paths).
+        """
+        if not isinstance(payload, dict):
+            raise ResearchValidationError("parallel experiment payload must be an object")
+        job_id = _text(payload.get("job_id"), "job_id", required=True, max_length=128)
+        status = _enum(
+            payload.get("status"),
+            {"COMPLETED", "FAILED", "CANCELLED", "BLOCKED"},
+            "status",
+            "COMPLETED",
+        )
+        log_ref = _text(payload.get("log_ref"), "log_ref", max_length=500)
+        if status in {"COMPLETED", "FAILED"} and not log_ref:
+            raise ResearchValidationError(
+                "completed or failed runs require a log reference"
+            )
+        artifact_refs = _strings(payload.get("artifact_refs"), "artifact_refs")
+        for ref in artifact_refs:
+            if ":" in ref or ref.startswith(("/", "\\")) or ".." in ref:
+                raise ResearchValidationError("artifact_refs must be relative names")
+
+        def mutate(state):
+            project_id = str(payload.get("project_id") or "")
+            self._project(state, project_id)
+            for existing in state.get("runs", []):
+                config = existing.get("configuration") or {}
+                if (
+                    existing.get("project_id") == project_id
+                    and config.get("job_id") == job_id
+                ):
+                    return copy.deepcopy(existing)
+            timestamp = now_iso()
+            configuration = copy.deepcopy(payload.get("configuration") or {})
+            if not isinstance(configuration, dict):
+                raise ResearchValidationError("configuration must be an object")
+            configuration["job_id"] = job_id
+            configuration.setdefault("fixture_mode", "TEST_ONLY_SYNTHETIC_FIXTURE")
+            row = {
+                "id": uid("rrun"),
+                "schema": "uos.research.run.v1",
+                "project_id": project_id,
+                "protocol_id": _text(payload.get("protocol_id"), "protocol_id"),
+                "protocol_version": 0,
+                "protocol_hash": _text(payload.get("protocol_hash"), "protocol_hash").upper(),
+                "plan_class": "PARALLEL_FIXTURE",
+                "execution_approval": "NOT_REQUIRED_TEST_ONLY_FIXTURE",
+                "monitor_phase": status,
+                "fixture_mode": "TEST_ONLY_SYNTHETIC_FIXTURE",
+                "label": _text(payload.get("label"), "label", max_length=120),
+                "configuration": configuration,
+                "random_seeds": [],
+                "command": _text(payload.get("command"), "command", max_length=1000),
+                "started_at": _text(payload.get("started_at"), "started_at"),
+                "ended_at": _text(payload.get("ended_at"), "ended_at"),
+                "status": status,
+                "exit_status": _text(payload.get("exit_status") or status, "exit_status"),
+                "log_ref": log_ref,
+                "artifact_refs": artifact_refs,
+                "artifact_hashes": copy.deepcopy(payload.get("artifact_hashes") or {}),
+                "metrics": copy.deepcopy(payload.get("metrics") or {}),
+                "result_status": _text(payload.get("result_status"), "result_status"),
+                "deviations": [],
+                "reproduction_of": "",
+                "reproduction_status": "NOT_ATTEMPTED",
+                "config_hash": _hash_json(configuration),
+                "created_at": timestamp,
+            }
+            state["runs"].append(row)
+            return copy.deepcopy(row)
+
+        result, _ = self.storage.mutate(
+            mutate,
+            lambda row, _state: {
+                "event_type": "research.run.recorded",
+                "project_id": row["project_id"],
+                "payload": {
+                    "run_id": row["id"],
+                    "job_id": job_id,
+                    "status": row["status"],
+                    "plan_class": "PARALLEL_FIXTURE",
+                },
+            },
+        )
+        return result
+
     def prepare_retrieval_run_plan(self, protocol_id: str) -> dict:
         state = self.storage.load()
         protocol = _find(state["protocols"], protocol_id)
@@ -3521,6 +3610,7 @@ def api_dispatch(workspace: ResearchWorkspace, action: str, payload: dict):
             payload.get("patch") or {},
         ),
         "record_research_run": lambda: workspace.record_run(payload),
+        "record_parallel_experiment_result": lambda: workspace.record_parallel_experiment_result(payload),
         "prepare_research_run_plan": lambda: workspace.prepare_retrieval_run_plan(
             str(payload.get("protocol_id") or "")
         ),
