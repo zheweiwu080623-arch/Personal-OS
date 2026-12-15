@@ -633,3 +633,29 @@ test('event trigger lines carry stable ids and append to the intake path', () =>
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('triggers endpoint exposes trigger config and persisted state', async () => {
+  const h = harness();
+  try {
+    const statePath = join(h.root, 'trigger_state.json');
+    const configPath = join(h.dataDir, 'collab-config.json');
+    writeFileSync(statePath, JSON.stringify({
+      schema: 'personal-os.collab.trigger-state.v1',
+      rules: { schedule_patrol: { last_window: '2026-12-15T08:00', last_result: 'noop:no-unscheduled-tasks' } },
+      daily: { date: '2026-12-15', count: 0 },
+    }));
+    writeFileSync(configPath, JSON.stringify({ triggers: { enabled: true, event: { canvas_ddl: null } } }));
+    process.env.SCHEDULE_LOOP_TRIGGER_STATE_PATH = statePath;
+    process.env.COLLAB_CONFIG_PATH = configPath;
+    await h.routes.handle({ method: 'GET' }, {}, new URL('http://x/api/schedule-loop/triggers'));
+    const payload = h.responses[0].payload;
+    assert.equal(payload.ok, true);
+    assert.equal(payload.state.rules.schedule_patrol.last_window, '2026-12-15T08:00');
+    assert.equal(payload.triggers.enabled, true);
+    assert.equal(payload.triggers.event.canvas_ddl, null);
+  } finally {
+    delete process.env.SCHEDULE_LOOP_TRIGGER_STATE_PATH;
+    delete process.env.COLLAB_CONFIG_PATH;
+    h.cleanup();
+  }
+});

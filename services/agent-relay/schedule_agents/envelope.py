@@ -45,13 +45,19 @@ class TaskEnvelope:
     def from_schedule_intake(cls, line: dict, *, source: str = "cairn") -> "TaskEnvelope":
         text = str(line.get("text") or "").strip()
         key = line.get("id") or ("it_" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:24])
+        payload = {"intake_id": key}
+        if isinstance(line.get("payload"), dict):
+            payload.update(line["payload"])
+        if isinstance(line.get("trigger"), dict):
+            payload.setdefault("trigger", line["trigger"])
+            payload["trigger_name"] = line["trigger"].get("name") or ""
         return cls(
             task_type="schedule",
-            source=source,
+            source=str(line.get("source") or source),
             objective=text,
             idempotency_key=key,
             requested_capabilities=["schedule-loop"],
-            payload={"intake_id": key},
+            payload=payload,
         )
 
     @classmethod
@@ -69,9 +75,12 @@ class TaskEnvelope:
         payload = {"intake_id": key}
         if isinstance(line.get("payload"), dict):
             payload.update(line["payload"])
+        if isinstance(line.get("trigger"), dict):
+            payload.setdefault("trigger", line["trigger"])
+            payload["trigger_name"] = line["trigger"].get("name") or ""
         return cls(
             task_type=task_type,
-            source=source,
+            source=str(line.get("source") or source),
             objective=text,
             idempotency_key=key,
             requested_capabilities=[task_type],

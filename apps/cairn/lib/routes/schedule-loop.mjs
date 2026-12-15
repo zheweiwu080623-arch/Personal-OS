@@ -85,6 +85,28 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
     return process.env.SCHEDULE_LOOP_INBOX_DIR || join(dataDir, 'schedule-loop-inbox');
   }
 
+  function triggerStatePath() {
+    if (process.env.SCHEDULE_LOOP_TRIGGER_STATE_PATH) return process.env.SCHEDULE_LOOP_TRIGGER_STATE_PATH;
+    if (process.env.SCHEDULE_LOOP_PROJECTION_PATH) {
+      return join(dirname(process.env.SCHEDULE_LOOP_PROJECTION_PATH), 'trigger_state.json');
+    }
+    return join(dataDir, '..', '..', '..', 'systems', 'university-os', 'personal', 'schedule_loop', 'trigger_state.json');
+  }
+
+  function collabConfigPath() {
+    return process.env.COLLAB_CONFIG_PATH || join(dataDir, 'collab-config.json');
+  }
+
+  function readTriggers() {
+    const state = readJsonCached(triggerStatePath());
+    const config = readJsonCached(collabConfigPath());
+    return {
+      ok: true,
+      state: state || null,
+      triggers: (config && config.triggers) || null,
+    };
+  }
+
   function resolveScriptPath(envKey, name) {
     const explicit = process.env[envKey];
     if (explicit) return explicit;
@@ -241,6 +263,9 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
       }
       if (url.pathname === '/api/schedule-loop/trace' && req.method === 'GET') {
         return sendJson(res, 200, readTrace(String(url.searchParams.get('run') || ''), Number(url.searchParams.get('limit') || 0)));
+      }
+      if (url.pathname === '/api/schedule-loop/triggers' && req.method === 'GET') {
+        return sendJson(res, 200, readTriggers());
       }
       if (url.pathname === '/api/schedule-loop/decision' && req.method === 'POST') {
         return recordDecision(req, res);

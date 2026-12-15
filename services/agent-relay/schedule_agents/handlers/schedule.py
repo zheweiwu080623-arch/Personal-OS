@@ -25,14 +25,25 @@ class ScheduleTaskHandler:
         if store is None or router is None:
             return HandlerResult(ok=False, task_type=self.name, reason="store and router are required")
         workflow = ScheduleLoopWorkflow(store, router)
-        line = {
-            "schema": "personal-os.schedule-loop.intake.v1",
-            "id": envelope.idempotency_key,
-            "ts": ctx.get("ts", ""),
-            "source": envelope.source,
-            "text": envelope.objective,
-        }
-        result = workflow.process_intake_line(line, offline=offline)
+        payload = envelope.payload if isinstance(envelope.payload, dict) else {}
+        trigger = payload.get("trigger") if isinstance(payload.get("trigger"), dict) else {}
+        trigger_name = trigger.get("name") or payload.get("trigger_name") or ""
+        if trigger_name == "schedule_patrol":
+            result = workflow.patrol_unscheduled(
+                horizon_hours=payload.get("horizon_hours", 48),
+                now=ctx.get("now"),
+                tz=ctx.get("tz", "+08:00"),
+                offline=offline,
+            )
+        else:
+            line = {
+                "schema": "personal-os.schedule-loop.intake.v1",
+                "id": envelope.idempotency_key,
+                "ts": ctx.get("ts", ""),
+                "source": envelope.source,
+                "text": envelope.objective,
+            }
+            result = workflow.process_intake_line(line, offline=offline)
         changeset_id = result.get("changeset_id")
         return HandlerResult(
             ok=bool(result.get("task_id")) and not result.get("duplicate", True),

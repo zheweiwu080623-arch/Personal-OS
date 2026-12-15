@@ -40,6 +40,8 @@ from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
 from .research_experiments import ExperimentWorker
 from .trace import TraceRecorder
+from .triggers import is_trigger_line, tick as triggers_tick, trigger_enabled
+from .uos_research_reader import read_literature_inbox
 from .workflow import ScheduleLoopWorkflow
 
 
@@ -219,6 +221,20 @@ def main(argv=None) -> int:
                 experiment_worker.tick()
             except Exception:
                 pass
+        if args.writeback_dir:
+            try:
+                uos_data_dir = os.environ.get("UNIVERSITY_OS_DATA") or args.writeback_dir
+                triggers_tick(
+                    store=store,
+                    config=config,
+                    writeback_dir=args.writeback_dir,
+                    intake_path=intake,
+                    uos_reader=lambda limit: read_literature_inbox(
+                        uos_data_dir=uos_data_dir, limit=limit
+                    ),
+                )
+            except Exception:
+                pass
         router = build_router(config)
         workflow = ScheduleLoopWorkflow(store, router)
         offset = read_cursor(cursor)
@@ -228,7 +244,17 @@ def main(argv=None) -> int:
             started_at = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
             task_type = str(line.get("task_type") or "schedule").strip() or "schedule"
             handlers_enabled = config.get("handlers") or {}
-            if task_type == "schedule":
+            if is_trigger_line(line) and not trigger_enabled(config, line.get("trigger")):
+                result = {
+                    "task_id": None,
+                    "changeset_id": None,
+                    "duplicate": False,
+                    "reason": "trigger-disabled",
+                    "unsupported": True,
+                    "held": False,
+                    "detail": {"status": "skipped"},
+                }
+            elif task_type == "schedule" and not is_trigger_line(line):
                 result = workflow.process_intake_line(line, offline=args.mode == "offline")
             elif handlers_enabled.get(task_type, True) is False:
                 result = {
