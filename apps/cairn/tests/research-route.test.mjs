@@ -235,6 +235,37 @@ try {
   ok('A protocol can become READY only after an explicit USER decision',
     ready.ok === true && ready.data.status === 'READY' && ready.data.version === 2);
 
+  nextBody = {
+    title: 'Second Research Topic',
+    research_area: 'Human computer interaction',
+    research_question: 'How do users resume interrupted work?',
+    tags: ['hci', 'resume'],
+    seed_literature: [{ title: 'Seed Paper' }],
+  };
+  const topicCreated = await routes.handleResearch(
+    request('POST'),
+    {},
+    url('/api/research/topics'),
+  );
+  ok('A research topic can be created with question, tags and seed literature',
+    topicCreated.ok === true
+      && topicCreated.data.project.tags.includes('hci')
+      && topicCreated.data.question.text === 'How do users resume interrupted work?'
+      && topicCreated.data.literature.length === 1
+      && topicCreated.data.literature[0].source_state === 'METADATA_RETRIEVED',
+    JSON.stringify(topicCreated));
+  const topicList = await routes.handleResearch(
+    request('GET'),
+    {},
+    url('/api/research/topics'),
+  );
+  ok('GET /api/research/topics lists every topic from the same UOS store',
+    topicList.ok === true
+      && Array.isArray(topicList.data.topics)
+      && topicList.data.topics.length >= 2
+      && topicList.data.topics.some((row) => row.title === 'Second Research Topic'),
+    JSON.stringify(topicList));
+
   const invalid = await routes.handleResearch(
     request('GET'),
     {},

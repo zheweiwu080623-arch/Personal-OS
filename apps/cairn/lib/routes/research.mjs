@@ -19,6 +19,8 @@ export const RESEARCH_ACTIONS = new Set([
   'research_home',
   'get_research_project',
   'create_research_project',
+  'create_research_topic',
+  'research_literature_inbox',
   'update_research_project',
   'record_research_literature_candidates',
   'add_research_literature',
@@ -240,6 +242,27 @@ export function createResearchRoutes({ dataDir = '', sendJson, readBody = async 
     }
     if (pathname === '/api/research/home' && method === 'GET') {
       return execute(res, 'research_home');
+    }
+    if (pathname === '/api/research/topics' && method === 'GET') {
+      const result = await runResearchAction('research_home', {}, { dataDir });
+      if (!result.ok) {
+        return sendJson(res, statusFor(result.code), {
+          ok: false,
+          code: result.code || 'RESEARCH_ERROR',
+          error: result.error || 'Research 操作失败',
+        });
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        data: {
+          topics: (result.data && result.data.projects) || [],
+          counts: (result.data && result.data.counts) || {},
+          active_project_id: (result.data && result.data.active_project_id) || null,
+        },
+      });
+    }
+    if (pathname === '/api/research/topics' && method === 'POST') {
+      return execute(res, 'create_research_topic', await readBody(req));
     }
     if (pathname === '/api/research/projects' && method === 'POST') {
       return execute(res, 'create_research_project', await readBody(req));

@@ -452,3 +452,19 @@
   .rs-search { display: grid; }
   .rs-search input:first-child { min-width: 0; }
 }
+
+/* Research Topics sidebar (multi-topic) */
+.rs-topics { border-bottom: 1px solid rgba(148, 163, 184, .18); margin-bottom: 10px; padding-bottom: 10px; }
+.rs-topics-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 7px; }
+.rs-topics-head b { font-size: 12px; letter-spacing: .04em; color: #9db8ff; }
+.rs-topic { display: block; width: 100%; text-align: left; background: rgba(15, 23, 42, .55); border: 1px solid rgba(148, 163, 184, .16); border-radius: 8px; padding: 7px 8px; margin-bottom: 6px; color: #e2e8f0; cursor: pointer; }
+.rs-topic:hover { border-color: rgba(125, 162, 255, .55); }
+.rs-topic.active { border-color: #7aa2ff; background: rgba(37, 64, 120, .42); }
+.rs-topic-title { display: block; font-size: 12px; font-weight: 600; line-height: 1.35; }
+.rs-topic small { display: block; margin-top: 2px; font-size: 10px; color: #8b95a8; }
+.rs-topic-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.rs-topic-tags i { font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(125, 162, 255, .16); color: #b9ccff; }
+.rs-topic-form { display: grid; gap: 6px; margin-top: 8px; padding: 8px; border: 1px solid rgba(148, 163, 184, .2); border-radius: 8px; background: rgba(9, 13, 20, .7); }
+.rs-topic-form input, .rs-topic-form textarea { width: 100%; box-sizing: border-box; background: #0b0f16; color: #e8ecf4; border: 1px solid #2a3446; border-radius: 6px; padding: 6px 8px; font-size: 12px; }
+.rs-topic-form textarea { min-height: 44px; resize: vertical; }
+.rs-topic-form-actions { display: flex; gap: 6px; flex-wrap: wrap; }

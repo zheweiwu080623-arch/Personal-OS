@@ -12,6 +12,7 @@ const S = {
   busy: '',
   error: '',
   notice: '',
+  topicFormOpen: false,
 };
 
 let mountedRoot = null;
@@ -155,6 +156,33 @@ function noticeBox() {
   return S.notice ? `<div class="rs-message ok"><b>已更新</b><span>${esc(S.notice)}</span></div>` : '';
 }
 
+function topicSidebar() {
+  const projects = Array.isArray(S.home?.projects) ? S.home.projects : [];
+  const list = projects.map((project) => `
+    <button class="rs-topic ${project.id === S.projectId ? 'active' : ''}" data-rs-topic="${esc(project.id)}">
+      <span class="rs-topic-title">${esc(project.title)}</span>
+      <small>${esc(project.stage || '')}${project.research_area ? ` · ${esc(project.research_area)}` : ''}</small>
+      ${(project.tags || []).length ? `<span class="rs-topic-tags">${project.tags.map((tag) => `<i>${esc(tag)}</i>`).join('')}</span>` : ''}
+    </button>`).join('');
+  const form = S.topicFormOpen ? `
+    <form class="rs-topic-form" data-rs-form="topic">
+      <input name="title" placeholder="课题标题" required>
+      <input name="research_area" placeholder="研究领域（如 Agent Memory）" required>
+      <textarea name="research_question" placeholder="核心研究问题（可选）"></textarea>
+      <input name="tags" placeholder="标签（逗号分隔，最多 8 个）">
+      <textarea name="seed_literature" placeholder="种子文献（每行：标题 | URL 或 arXiv/DOI，可选）"></textarea>
+      <div class="rs-topic-form-actions">
+        <button class="btn primary small">创建课题</button>
+        <button class="btn small" type="button" data-rs-topic-cancel>取消</button>
+      </div>
+    </form>` : '';
+  return `<section class="rs-topics">
+    <div class="rs-topics-head"><b>Research Topics</b><button class="btn small" data-rs-topic-new>+ 新建 Research Topic</button></div>
+    ${list || '<div class="rs-dim-note">还没有课题。</div>'}
+    ${form}
+  </section>`;
+}
+
 function nav() {
   const items = [
     ['overview', '⌂', '研究组合'],
@@ -165,7 +193,7 @@ function nav() {
     ['experiments', '⌁', '实验工作室'],
     ['writing', '▭', '结果与写作'],
   ];
-  return `<nav class="rs-nav">${items.map(([id, icon, text]) => `
+  return `<nav class="rs-nav">${topicSidebar()}${items.map(([id, icon, text]) => `
     <button class="${S.active === id ? 'active' : ''}" data-rs-nav="${id}">
       <span>${icon}</span><b>${text}</b>
     </button>
@@ -200,6 +228,7 @@ function projectHeader() {
         <div class="rs-eyebrow">RESEARCH PROJECT · ${esc(project.research_area)}</div>
         <h2>${esc(project.title)}</h2>
         <p>${esc(project.motivation || '动机尚未填写。')}</p>
+        ${(project.tags || []).length ? `<div class="rs-topic-tags">${project.tags.map((tag) => `<i>${esc(tag)}</i>`).join('')}</div>` : ''}
         <div class="rs-context-links">
           ${(project.learning_refs || []).map((ref) => `<span>${esc(contextLabel(ref))}</span>`).join('')}
           ${(project.engineering_refs || []).map((ref) => `<span>${esc(contextLabel(ref))}</span>`).join('')}
@@ -1008,7 +1037,9 @@ async function loadAll(projectId = '') {
   S.error = '';
   try {
     S.home = await api('GET', '/api/research/home');
-    const id = projectId || S.projectId || S.home.active_project?.id || '';
+    if (!Array.isArray(S.home.projects)) S.home.projects = [];
+    const current = S.home.projects.some((project) => project.id === S.projectId) ? S.projectId : '';
+    const id = projectId || current || S.home.active_project_id || S.home.active_project?.id || S.home.projects[0]?.id || '';
     S.projectId = id;
     if (id) S.detail = await api('GET', `/api/research/projects/${encodeURIComponent(id)}`);
     else S.detail = null;
@@ -1043,6 +1074,24 @@ function formValues(form) {
 
 function bind() {
   if (!mountedRoot) return;
+  mountedRoot.querySelectorAll('[data-rs-topic]').forEach((button) => {
+    button.onclick = () => {
+      const id = button.dataset.rsTopic;
+      if (!id || id === S.projectId) return;
+      S.projectId = id;
+      S.literatureId = '';
+      S.memo = null;
+      S.discovery = [];
+      S.active = 'overview';
+      S.notice = '';
+      S.error = '';
+      loadAll(id);
+    };
+  });
+  const topicNew = mountedRoot.querySelector('[data-rs-topic-new]');
+  if (topicNew) topicNew.onclick = () => { S.topicFormOpen = !S.topicFormOpen; render(); };
+  const topicCancel = mountedRoot.querySelector('[data-rs-topic-cancel]');
+  if (topicCancel) topicCancel.onclick = () => { S.topicFormOpen = false; render(); };
   mountedRoot.querySelectorAll('[data-rs-nav]').forEach((button) => {
     button.onclick = () => {
       S.active = button.dataset.rsNav;
@@ -1127,6 +1176,26 @@ function bind() {
           maturity: 'IDEA_ONLY',
           next_action: '完成有界文献检索',
         }).then((project) => { S.projectId = project.id; }), '探索项目已创建。');
+      } else if (kind === 'topic') {
+        const seeds = lines(values.seed_literature).map((line) => {
+          const parts = line.split('|').map((part) => part.trim());
+          const seed = { title: parts[0] || '' };
+          const ref = parts[1] || '';
+          if (/^10\./.test(ref)) seed.doi = ref;
+          else if (/^arxiv:/i.test(ref) || /^\d{4}\.\d{4,5}/.test(ref)) seed.arxiv_id = ref.replace(/^arxiv:/i, '');
+          else if (ref) seed.url = ref;
+          return seed;
+        }).filter((seed) => seed.title);
+        mutate(() => api('POST', '/api/research/topics', {
+          title: values.title,
+          research_area: values.research_area || '未分类',
+          research_question: (values.research_question || '').trim(),
+          tags: csv(values.tags),
+          seed_literature: seeds,
+        }).then((data) => {
+          S.projectId = data.project.id;
+          S.topicFormOpen = false;
+        }), 'Research Topic 已创建；研究问题与种子文献已写入 University OS。');
       } else if (kind === 'discover') {
         mutate(async () => {
           const data = await api('POST', '/api/research/literature/discover', {

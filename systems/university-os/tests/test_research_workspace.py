@@ -537,5 +537,92 @@ class ResearchWorkspaceTests(unittest.TestCase):
         self.assertTrue(any(row["event_type"] == "research.literature.upserted" for row in events))
 
 
+class ResearchTopicsTests(unittest.TestCase):
+    def setUp(self):
+        config.scratch_dir().mkdir(parents=True, exist_ok=True)
+        self.tmp = tempfile.TemporaryDirectory(
+            prefix="uos-research-topics-",
+            dir=str(config.scratch_dir()),
+        )
+        self.addCleanup(self.tmp.cleanup)
+        self.workspace = ResearchWorkspace(pathlib.Path(self.tmp.name))
+        self.workspace.initialize()
+
+    def test_create_topic_adds_project_question_tags_and_seed_literature(self):
+        created = self.workspace.create_topic({
+            "title": "RAG for Personal Knowledge",
+            "research_area": "Retrieval augmented generation",
+            "tags": ["RAG", "rag", " personal-kb ", "evaluation"],
+            "research_question": "Does hybrid retrieval improve evidence recall?",
+            "seed_literature": [
+                {"title": "Seed Paper One", "arxiv_id": "2410.10813", "year": 2024},
+                {"title": "Seed Paper Two", "url": "https://example.org/paper-two"},
+            ],
+        })
+        project = created["project"]
+        self.assertEqual(project["tags"], ["RAG", "personal-kb", "evaluation"])
+        self.assertEqual(created["question"]["text"], "Does hybrid retrieval improve evidence recall?")
+        self.assertEqual(len(created["literature"]), 2)
+        self.assertEqual(created["seed_errors"], [])
+        for row in created["literature"]:
+            self.assertEqual(row["project_id"], project["id"])
+            self.assertEqual(row["source_state"], "METADATA_RETRIEVED")
+        home = self.workspace.home()
+        self.assertIn("projects", home)
+        self.assertEqual(home["projects"][0]["id"], project["id"])
+        self.assertEqual(home["projects"][0]["tags"], ["RAG", "personal-kb", "evaluation"])
+        self.assertEqual(home["projects"][0]["counts"]["literature"], 2)
+
+    def test_multiple_topics_are_isolated_and_home_lists_all(self):
+        first = self.workspace.create_topic({
+            "title": "Topic A",
+            "research_area": "Area A",
+            "research_question": "Question A",
+            "seed_literature": ["Paper A"],
+        })
+        second = self.workspace.create_topic({
+            "title": "Topic B",
+            "research_area": "Area B",
+            "tags": "b, second",
+            "research_question": "Question B",
+            "seed_literature": ["Paper B"],
+        })
+        home = self.workspace.home()
+        self.assertEqual(len(home["projects"]), 2)
+        ids = {row["id"] for row in home["projects"]}
+        self.assertEqual(ids, {first["project"]["id"], second["project"]["id"]})
+        detail_a = self.workspace.project_detail(first["project"]["id"])
+        detail_b = self.workspace.project_detail(second["project"]["id"])
+        self.assertEqual([row["title"] for row in detail_a["literature"]], ["Paper A"])
+        self.assertEqual([row["title"] for row in detail_b["literature"]], ["Paper B"])
+        self.assertEqual(detail_a["project"]["tags"], [])
+        self.assertEqual(detail_b["project"]["tags"], ["b", "second"])
+        with self.assertRaises(ResearchValidationError):
+            self.workspace.create_topic({"title": "Too many", "research_area": "x", "tags": ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9"]})
+
+    def test_literature_inbox_lists_unread_and_skips_read_items(self):
+        created = self.workspace.create_topic({
+            "title": "Inbox Topic",
+            "research_area": "Systems",
+            "seed_literature": ["Unread Paper", "Already Read Paper"],
+        })
+        unread, read_row = created["literature"]
+        self.workspace.update_literature_reading(
+            read_row["id"], {"status": "READ"}
+        )
+        inbox = self.workspace.literature_inbox(limit=10)
+        ids = [row["id"] for row in inbox["items"]]
+        self.assertIn(unread["id"], ids)
+        self.assertNotIn(read_row["id"], ids)
+        self.assertEqual(inbox["items"][0]["project_id"], created["project"]["id"])
+        limited = self.workspace.literature_inbox(limit=1)
+        self.assertLessEqual(len(limited["items"]), 1)
+        from university_os.research import api_dispatch
+        home_dispatch = api_dispatch(self.workspace, "research_literature_inbox", {"limit": 5})
+        self.assertIn("items", home_dispatch)
+        topic_dispatch = api_dispatch(self.workspace, "create_research_topic", {"title": "Via dispatch", "research_area": "X"})
+        self.assertTrue(topic_dispatch["project"]["id"].startswith("rproj_"))
+
+
 if __name__ == "__main__":
     unittest.main()

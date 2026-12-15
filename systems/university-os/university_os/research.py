@@ -167,6 +167,38 @@ def _strings(value, field: str) -> list[str]:
     return result
 
 
+def _topic_tags(value) -> list[str]:
+    """Normalize research topic tags: unique, <=8 items, each <=32 chars."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        value = [
+            part.strip()
+            for part in value.replace("，", ",").replace(";", ",").replace("\n", ",").split(",")
+            if part.strip()
+        ]
+    if not isinstance(value, (list, tuple)):
+        raise ResearchValidationError("tags must be a list of strings")
+    out: list[str] = []
+    seen: set[str] = set()
+    for item in value:
+        if not isinstance(item, str):
+            raise ResearchValidationError("tags must be a list of strings")
+        tag = item.strip()
+        if not tag:
+            continue
+        if len(tag) > 32:
+            raise ResearchValidationError("each tag must be at most 32 characters")
+        key = tag.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(tag)
+        if len(out) > 8:
+            raise ResearchValidationError("at most 8 tags are allowed")
+    return out
+
+
 def _enum(value, allowed: set[str], field: str, default: str = "") -> str:
     text = str(value or default).strip().upper()
     if text not in allowed:
@@ -453,6 +485,13 @@ def _validate_state(state: dict) -> None:
     for project in state.get("projects", []):
         if project.get("stage") not in PROJECT_STAGES:
             raise ResearchValidationError("project stage is invalid")
+        tags = project.get("tags")
+        if tags is not None:
+            if not isinstance(tags, list) or len(tags) > 8:
+                raise ResearchValidationError("project tags are invalid")
+            for tag in tags:
+                if not isinstance(tag, str) or not tag.strip() or len(tag) > 32:
+                    raise ResearchValidationError("project tags are invalid")
     for record in state.get("literature", []):
         if record.get("source_state") not in SOURCE_STATES:
             raise ResearchValidationError("literature source_state is invalid")
@@ -918,6 +957,26 @@ class ResearchWorkspace:
                 "memos": len(state["memos"]),
             },
             "active_project": copy.deepcopy(active),
+            "active_project_id": active.get("id") if active else None,
+            "projects": [
+                {
+                    "id": project.get("id"),
+                    "title": project.get("title", ""),
+                    "research_area": project.get("research_area", ""),
+                    "tags": list(project.get("tags") or []),
+                    "stage": project.get("stage"),
+                    "maturity": project.get("maturity"),
+                    "next_action": project.get("next_action", ""),
+                    "updated_at": project.get("updated_at", ""),
+                    "counts": {
+                        "literature": sum(1 for row in state["literature"] if row.get("project_id") == project.get("id")),
+                        "questions": sum(1 for row in state["questions"] if row.get("project_id") == project.get("id")),
+                        "protocols": sum(1 for row in state["protocols"] if row.get("project_id") == project.get("id")),
+                        "runs": sum(1 for row in state["runs"] if row.get("project_id") == project.get("id")),
+                    },
+                }
+                for project in state["projects"]
+            ],
             "directions": directions,
             "recent_literature": [
                 _literature_summary(row)
@@ -1010,6 +1069,7 @@ class ResearchWorkspace:
                 "research_area": _text(
                     payload.get("research_area"), "research_area", required=True, max_length=300
                 ),
+                "tags": _topic_tags(payload.get("tags")),
                 "motivation": _text(payload.get("motivation"), "motivation"),
                 "question_origin": _text(payload.get("question_origin"), "question_origin"),
                 "long_term_goal_refs": _strings(
@@ -1051,6 +1111,135 @@ class ResearchWorkspace:
         )
         return result
 
+    def create_topic(self, payload: dict) -> dict:
+        """Create an independent Research Topic (project + question + seed literature).
+
+        University OS stays the only writer for research state.  Seed literature
+        is recorded as metadata-only (``METADATA_RETRIEVED``) and never claims
+        full-text inspection.
+        """
+        if not isinstance(payload, dict):
+            raise ResearchValidationError("research topic payload must be an object")
+        title = _text(payload.get("title"), "title", required=True, max_length=240)
+        research_area = _text(
+            payload.get("research_area") or "未分类",
+            "research_area",
+            required=True,
+            max_length=300,
+        )
+        tags = _topic_tags(payload.get("tags"))
+        seeds = payload.get("seed_literature") or []
+        if not isinstance(seeds, list):
+            raise ResearchValidationError("seed_literature must be a list")
+        if len(seeds) > 20:
+            raise ResearchValidationError("at most 20 seed literature items are allowed")
+
+        project = self.create_project(
+            {
+                "title": title,
+                "research_area": research_area,
+                "tags": tags,
+                "motivation": payload.get("motivation") or "",
+                "question_origin": payload.get("question_origin") or "",
+                "stage": payload.get("stage") or "EXPLORATION",
+                "maturity": payload.get("maturity") or "IDEA_ONLY",
+                "next_action": payload.get("next_action") or "完成有界文献检索",
+            }
+        )
+        question = None
+        question_text = _text(
+            payload.get("research_question") or payload.get("question") or "",
+            "research_question",
+            max_length=4000,
+        )
+        if question_text:
+            question = self.create_question(
+                {
+                    "project_id": project["id"],
+                    "text": question_text,
+                    "candidate_gap": payload.get("candidate_gap") or "",
+                }
+            )
+        literature: list[dict] = []
+        seed_errors: list[dict] = []
+        for index, seed in enumerate(seeds):
+            if isinstance(seed, str):
+                seed = {"title": seed}
+            if not isinstance(seed, dict) or not str(seed.get("title") or "").strip():
+                seed_errors.append({"index": index, "error": "seed title is required"})
+                continue
+            try:
+                row = self.add_literature(
+                    {
+                        "project_id": project["id"],
+                        "title": seed.get("title"),
+                        "url": seed.get("url") or "",
+                        "arxiv_id": seed.get("arxiv_id") or "",
+                        "doi": seed.get("doi") or "",
+                        "authors": seed.get("authors") or [],
+                        "year": seed.get("year"),
+                        "source_state": "METADATA_RETRIEVED",
+                        "publication_status": seed.get("publication_status") or "UNKNOWN",
+                    }
+                )
+                literature.append(row)
+            except Exception as error:  # noqa: BLE001 - report per-seed failure instead of losing the topic
+                seed_errors.append({"index": index, "error": str(error)})
+        return {
+            "project": project,
+            "question": question,
+            "literature": literature,
+            "seed_errors": seed_errors,
+        }
+
+    def literature_inbox(self, *, limit: int = 10) -> dict:
+        """Read-only list of unprocessed literature across topics (for triggers)."""
+        try:
+            cap = max(1, min(50, int(limit)))
+        except (TypeError, ValueError):
+            cap = 10
+        state = self.storage.load()
+        project_titles = {
+            row.get("id"): row.get("title", "") for row in state.get("projects", [])
+        }
+        rows = []
+        for row in state.get("literature", []):
+            reading = row.get("reading") if isinstance(row.get("reading"), dict) else {}
+            reading_status = reading.get("status")
+            notes = row.get("notes") if isinstance(row.get("notes"), dict) else {}
+            processed = reading_status in {"READ", "NOTES_COMPLETED", "CLOSE_READ_COMPLETED"} or bool(
+                notes.get("problem") or notes.get("main_contribution")
+            )
+            if processed:
+                continue
+            unread = reading_status in {"TO_READ", "READING"} or row.get("source_state") in {
+                "DISCOVERED",
+                "METADATA_RETRIEVED",
+                "FULL_TEXT_RETRIEVED",
+                "PARSED",
+                "INSPECTED",
+            }
+            if not unread:
+                continue
+            rows.append(
+                {
+                    "id": row.get("id"),
+                    "project_id": row.get("project_id"),
+                    "project_title": project_titles.get(row.get("project_id"), ""),
+                    "title": row.get("title", ""),
+                    "source_state": row.get("source_state", ""),
+                    "reading_status": reading_status or "UNREAD",
+                    "url": row.get("url") or "",
+                    "updated_at": row.get("updated_at") or row.get("created_at") or "",
+                }
+            )
+        rows.sort(key=lambda item: str(item.get("updated_at") or ""))
+        return {
+            "schema": "uos.research.literature-inbox.v1",
+            "total": len(rows),
+            "items": rows[:cap],
+        }
+
     def update_project(self, project_id: str, patch: dict) -> dict:
         allowed = {
             "title",
@@ -1064,6 +1253,7 @@ class ResearchWorkspace:
             "open_questions",
             "next_action",
             "maturity",
+            "tags",
         }
         unknown = set(patch) - allowed
         if unknown:
@@ -1080,6 +1270,8 @@ class ResearchWorkspace:
                     row[key] = _enum(value, PROJECT_STAGES, key)
                 elif key == "maturity":
                     row[key] = _enum(value, MATURITY_LABELS, key)
+                elif key == "tags":
+                    row[key] = _topic_tags(value)
                 else:
                     row[key] = _text(value, key, required=key in {"title", "research_area"})
             row["updated_at"] = now_iso()
@@ -3276,6 +3468,10 @@ def api_dispatch(workspace: ResearchWorkspace, action: str, payload: dict):
             str(payload.get("project_id") or "")
         ),
         "create_research_project": lambda: workspace.create_project(payload),
+        "create_research_topic": lambda: workspace.create_topic(payload),
+        "research_literature_inbox": lambda: workspace.literature_inbox(
+            limit=payload.get("limit") or 10
+        ),
         "update_research_project": lambda: workspace.update_project(
             str(payload.get("project_id") or ""),
             payload.get("patch") or {},
