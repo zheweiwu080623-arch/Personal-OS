@@ -197,6 +197,37 @@ def review_research_offline(draft: dict) -> dict:
     }
 
 
+def review_schedule_plan_offline(validation: dict, diff: dict | None = None) -> dict:
+    """Deterministic structural critic for a schedule plan (non-authoritative)."""
+    validation = validation if isinstance(validation, dict) else {}
+    findings = []
+    for item in validation.get("errors") or []:
+        if isinstance(item, dict):
+            findings.append({"issue": str(item.get("kind") or "error"), "severity": "HIGH"})
+    for item in validation.get("warnings") or []:
+        if isinstance(item, dict):
+            findings.append({"issue": str(item.get("kind") or "warning"), "severity": "MEDIUM"})
+    if validation.get("errors"):
+        verdict = "Blocked"
+    elif validation.get("warnings"):
+        verdict = "NeedsAttention"
+    else:
+        verdict = "OnTrack"
+    diff = diff if isinstance(diff, dict) else {}
+    return {
+        "ok": True,
+        "verdict": verdict,
+        "findings": findings[:12],
+        "fallback_used": True,
+        "mode": "deterministic-structural",
+        "diff_size": {
+            "added": len(diff.get("added") or []),
+            "moved": len(diff.get("moved") or []),
+            "removed": len(diff.get("removed") or []),
+        },
+    }
+
+
 class IngestAgent:
     name = "ingest-agent"
 

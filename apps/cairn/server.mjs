@@ -1771,7 +1771,7 @@ async function handleJson(req, res, url) {
   // ---------- 自动备份（审阅反馈 2026-09-24）：接口在 lib/backup-stack.mjs ----------
   if (p === '/api/backups' || p.startsWith('/api/backups/')) return backups.handleBackups(req, res, url);
   // ---------- DDL 到点提醒（D5）：接口在 lib/ddl-stack.mjs ----------
-  if (p === '/api/ddl' || p.startsWith('/api/ddl/')) return ddl.handleDdl(req, res, url); if (p === '/api/schedule-loop' || p.startsWith('/api/schedule-loop/')) return createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDir: DATA_DIR }).handle(req, res, url); if (p === '/api/collab-config') return createCollabConfigRoutes({ sendJson, sendError, readBody, dataDir: DATA_DIR }).handle(req, res, url);
+  if (p === '/api/ddl' || p.startsWith('/api/ddl/')) return ddl.handleDdl(req, res, url); if (p === '/api/schedule-loop' || p.startsWith('/api/schedule-loop/')) return createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDir: DATA_DIR }).handle(req, res, url); if (p === '/api/collab-config' || p.startsWith('/api/collab-config/')) return createCollabConfigRoutes({ sendJson, sendError, readBody, dataDir: DATA_DIR }).handle(req, res, url);
   if (p === '/api/lab-deadlines' || p.startsWith('/api/lab-deadlines/')) return lab.handleLab(req, res, url);   // lab 讲义里的截止时间
   // ---------- 每日 18:00 开工（D5）：接口在 lib/daily-stack.mjs ----------
   if (p === '/api/daily' || p.startsWith('/api/daily/')) return daily.handleDaily(req, res, url);

@@ -22,6 +22,7 @@ import hashlib
 import json
 import pathlib
 import re
+import time
 
 from ..envelope import TaskEnvelope
 from ..ids import deterministic_changeset_id, deterministic_task_id
@@ -126,6 +127,8 @@ class ResearchTaskHandler:
         return task_type == self.name
 
     def handle(self, envelope: TaskEnvelope, ctx: dict) -> HandlerResult:
+        started = time.time()
+        timings = {"decompose_ms": 0, "critic_ms": 0, "validate_ms": 0, "apply_ms": 0}
         store = ctx.get("store")
         router = ctx.get("router")
         if store is None or router is None:
@@ -153,6 +156,19 @@ class ResearchTaskHandler:
                 ),
                 held=bool(existing.get("held")),
                 reason="already-processed",
+                detail={
+                    "proposed_by": "researcher-agent",
+                    "decomposer_agent": "researcher-agent",
+                    "subtasks": existing.get("subtasks") or [],
+                    "draft_text": existing.get("draft_text") or "",
+                    "critic_review": existing.get("critic_review") or {},
+                    "diff": existing.get("diff_preview") or {},
+                    "reasons": existing.get("reasons") or [],
+                    "risk_level": existing.get("risk_level"),
+                    "snapshot_id": existing.get("snapshot_id"),
+                    "status": existing.get("changeset_status"),
+                    "timings": timings,
+                },
             )
 
         offline = bool(ctx.get("offline", False))
@@ -175,6 +191,7 @@ class ResearchTaskHandler:
             fallback_used = not research.get("ok")
             if not research.get("ok"):
                 research = research_offline(envelope.objective)
+        timings["decompose_ms"] = int((time.time() - started) * 1000)
         subtasks = research.get("subtasks") or research_offline(envelope.objective)[
             "subtasks"
         ]
@@ -188,6 +205,7 @@ class ResearchTaskHandler:
             "subtasks": subtasks,
             "draft_text": research.get("draft_text", ""),
         }
+        critic_started = time.time()
         if offline:
             critic_review = review_research_offline(critic_input)
         else:
@@ -196,6 +214,7 @@ class ResearchTaskHandler:
             )
             if not critic_review.get("ok"):
                 critic_review = review_research_offline(critic_input)
+        timings["critic_ms"] = int((time.time() - critic_started) * 1000)
 
         task_id = deterministic_task_id(f"research:{key}")
         task = store.get_task(task_id)
@@ -228,13 +247,17 @@ class ResearchTaskHandler:
         changeset_id = None
         status = None
         held = False
+        commit_started = time.time()
+        diff_for_detail = {"added": [], "moved": [], "removed": []}
         if blocks:
             diff = {"added": blocks, "moved": [], "removed": []}
+            diff_for_detail = diff
             changeset_id = deterministic_changeset_id(store.revision(), diff)
             existing_record = store.get_changeset(changeset_id)
             if existing_record is not None:
                 status = existing_record.get("status")
                 held = status != "Applied"
+                diff_for_detail = existing_record.get("diff") or diff
             else:
                 draft = {
                     "changeset_id": changeset_id,
@@ -250,6 +273,22 @@ class ResearchTaskHandler:
                 changeset_id = record.get("changeset_id") or changeset_id
                 status = record.get("status")
                 held = status != "Applied"
+                diff_for_detail = record.get("diff") or diff
+        timings["validate_ms"] = int((time.time() - commit_started) * 1000)
+        record_after = store.get_changeset(changeset_id) if changeset_id else None
+        reasons_for_detail = (record_after or {}).get("reasons") or []
+        snapshot_id = (record_after or {}).get("snapshot_id")
+        risk_level = (record_after or {}).get("risk_level")
+        validation_detail = (
+            {
+                "ok": status == "Applied",
+                "risk_level": risk_level,
+                "errors": [] if status == "Applied" else [{"kind": "held_for_approval"}],
+                "warnings": [],
+            }
+            if changeset_id
+            else None
+        )
 
         _write_json(
             draft_path,
@@ -272,6 +311,10 @@ class ResearchTaskHandler:
                 "held": held,
                 "fallback_used": fallback_used,
                 "generated_at": now_text,
+                "diff_preview": diff_for_detail,
+                "reasons": reasons_for_detail,
+                "risk_level": risk_level,
+                "snapshot_id": snapshot_id,
             },
         )
 
@@ -282,4 +325,18 @@ class ResearchTaskHandler:
             changeset_ids=[changeset_id] if changeset_id else [],
             held=held,
             reason="ok",
+            detail={
+                "proposed_by": "researcher-agent",
+                "decomposer_agent": "researcher-agent",
+                "subtasks": subtasks,
+                "draft_text": research.get("draft_text", ""),
+                "critic_review": critic_review,
+                "diff": diff_for_detail,
+                "reasons": reasons_for_detail,
+                "validation": validation_detail,
+                "risk_level": risk_level,
+                "snapshot_id": snapshot_id,
+                "status": status,
+                "timings": timings,
+            },
         )

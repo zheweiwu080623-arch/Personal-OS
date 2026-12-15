@@ -37,6 +37,7 @@ class HandlerResult:
     held: bool = False
     reason: str = ""
     unsupported: bool = False
+    detail: dict = dataclasses.field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return dataclasses.asdict(self)

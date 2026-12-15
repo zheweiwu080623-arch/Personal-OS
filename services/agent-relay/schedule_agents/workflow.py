@@ -12,11 +12,12 @@ import datetime as dt
 import hashlib
 import json
 import sys
+import time
 from pathlib import Path
 
 from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
-from .roles import CriticAgent, IngestAgent, PlannerAgent, ingest_offline
+from .roles import CriticAgent, IngestAgent, PlannerAgent, ingest_offline, review_schedule_plan_offline
 
 
 def _load_loop_store():
@@ -205,6 +206,8 @@ class ScheduleLoopWorkflow:
         """Deterministic, idempotent ingestion used by the resident loop."""
         store_mod, validator_mod, policy_mod = _load_loop_store()
         del store_mod
+        started = time.time()
+        timings = {"decompose_ms": 0, "plan_ms": 0, "validate_ms": 0, "apply_ms": 0}
         now_fn = now or (lambda: dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
         text = str(line.get("text") or "").strip()
         intake_id = line.get("id") or hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -226,8 +229,30 @@ class ScheduleLoopWorkflow:
             fallback_used = not specs
             if not specs:
                 specs = ingest_offline(text, split_multi=bool(line.get("split_multi")))
+
+        def detail(extra=None):
+            base = {
+                "proposed_by": "planner-agent",
+                "decomposer_agent": "ingest-agent",
+                "tasks": [
+                    {
+                        "title": spec.get("title"),
+                        "deadline": spec.get("deadline"),
+                        "estimated_minutes": int(spec.get("estimated_minutes") or 30),
+                        "priority": spec.get("priority", "MEDIUM"),
+                    }
+                    for spec in specs
+                    if isinstance(spec, dict)
+                ],
+                "timings": dict(timings),
+            }
+            if extra:
+                base.update(extra)
+            return base
+
         if not specs:
-            return {"task_id": None, "changeset_id": None, "duplicate": False, "reason": "no-tasks"}
+            timings["decompose_ms"] = int((time.time() - started) * 1000)
+            return {"task_id": None, "changeset_id": None, "duplicate": False, "reason": "no-tasks", "detail": detail()}
 
         first_task_id = deterministic_task_id(f"{intake_id}:0")
         preexisting_ids = {task["task_id"] for task in existing_tasks}
@@ -254,7 +279,9 @@ class ScheduleLoopWorkflow:
                 }
             )
             new_task_ids.append(task_id)
+        timings["decompose_ms"] = int((time.time() - started) * 1000)
 
+        plan_started = time.time()
         planner = PlannerAgent(self.router.for_role("planner"), now=now_fn, tz=tz)
         plan = (
             planner.plan(self.store.list_tasks(), self.store.list_blocks())
@@ -266,35 +293,65 @@ class ScheduleLoopWorkflow:
                 self.store.list_tasks(), self.store.list_blocks(), now=now_fn()
             )
         diff = plan["diff"]
+        timings["plan_ms"] = int((time.time() - plan_started) * 1000)
         if not (diff.get("added") or diff.get("moved") or diff.get("removed")):
             return {
                 "task_id": first_task_id,
                 "changeset_id": None,
                 "duplicate": not new_task_ids,
                 "reason": "empty-diff",
+                "detail": detail({"diff": diff, "reasons": plan.get("reasons", [])}),
             }
 
         changeset_id = deterministic_changeset_id(self.store.revision(), diff)
         record = self.store.get_changeset(changeset_id)
         if record is not None:
             if record["status"] == "Draft":
+                validate_started = time.time()
                 validation = validator_mod.validate_changeset(
                     record, self.store.list_tasks(), self.store.list_blocks()
                 )
+                timings["validate_ms"] = int((time.time() - validate_started) * 1000)
+                apply_started = time.time()
                 policy_mod.apply_or_hold(self.store, record, validation, actor="runner")
+                timings["apply_ms"] = int((time.time() - apply_started) * 1000)
+                recovered = self.store.get_changeset(changeset_id) or record
                 return {
                     "task_id": first_task_id,
                     "changeset_id": changeset_id,
                     "duplicate": False,
                     "recovered_draft": True,
+                    "held": recovered.get("status") == "AwaitingApproval",
+                    "detail": detail(
+                        {
+                            "diff": recovered.get("diff") or diff,
+                            "reasons": recovered.get("reasons") or plan.get("reasons", []),
+                            "validation": validation,
+                            "critic_review": review_schedule_plan_offline(validation, diff),
+                            "risk_level": recovered.get("risk_level") or validation.get("risk_level"),
+                            "snapshot_id": recovered.get("snapshot_id"),
+                            "status": recovered.get("status"),
+                        }
+                    ),
                 }
             return {
                 "task_id": first_task_id,
                 "changeset_id": changeset_id,
                 "duplicate": True,
                 "existing_status": record["status"],
+                "held": record["status"] == "AwaitingApproval",
+                "detail": detail(
+                    {
+                        "diff": record.get("diff") or diff,
+                        "reasons": record.get("reasons") or plan.get("reasons", []),
+                        "risk_level": record.get("risk_level"),
+                        "snapshot_id": record.get("snapshot_id"),
+                        "status": record.get("status"),
+                    }
+                ),
             }
 
+        apply_started = time.time()
         snapshot = self.store.checkpoint(f"before intake {intake_id}", actor="runner")
         changeset = {
             "changeset_id": changeset_id,
@@ -305,13 +362,17 @@ class ScheduleLoopWorkflow:
             "reasons": plan.get("reasons", []),
             "snapshot_id": snapshot["snapshot_id"],
         }
+        validate_started = time.time()
         validation = validator_mod.validate_changeset(
             changeset, self.store.list_tasks(), self.store.list_blocks()
         )
+        timings["validate_ms"] = int((time.time() - validate_started) * 1000)
         changeset["risk_level"] = validation["risk_level"]
         self.store.propose_changeset(changeset, actor="planner-agent")
         policy_mod.apply_or_hold(self.store, changeset, validation, actor="runner")
-        applied = (self.store.get_changeset(changeset_id) or {}).get("status") == "Applied"
+        record = self.store.get_changeset(changeset_id) or changeset
+        applied = record.get("status") == "Applied"
+        timings["apply_ms"] = int((time.time() - apply_started) * 1000)
         return {
             "task_id": first_task_id,
             "changeset_id": changeset_id,
@@ -319,6 +380,22 @@ class ScheduleLoopWorkflow:
             "created_tasks": new_task_ids,
             "fallback_used": fallback_used,
             "held": not applied,
+            "detail": detail(
+                {
+                    "diff": diff,
+                    "reasons": plan.get("reasons", []),
+                    "validation": {
+                        "ok": validation["ok"],
+                        "risk_level": validation["risk_level"],
+                        "errors": validation["errors"],
+                        "warnings": validation["warnings"],
+                    },
+                    "critic_review": review_schedule_plan_offline(validation, diff),
+                    "risk_level": record.get("risk_level"),
+                    "snapshot_id": snapshot["snapshot_id"],
+                    "status": record.get("status"),
+                }
+            ),
         }
 
     def apply_decision(self, payload: dict) -> dict:

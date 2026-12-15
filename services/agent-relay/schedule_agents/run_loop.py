@@ -126,7 +126,7 @@ def process_line(store, router, line, *, offline: bool, now=None, tz: str = "+08
     return workflow.process_intake_line(line, offline=offline, now=now, tz=tz)
 
 
-def consume_decisions(store, inbox: pathlib.Path, *, workflow=None) -> int:
+def consume_decisions(store, inbox: pathlib.Path, *, workflow=None, trace=None, trace_path=None) -> int:
     wf = workflow or ScheduleLoopWorkflow(store, ProviderRouter.from_config({}))
     if not inbox.exists():
         return 0
@@ -139,6 +139,19 @@ def consume_decisions(store, inbox: pathlib.Path, *, workflow=None) -> int:
         result = wf.apply_decision(payload)
         if result.get("ok"):
             applied += 1
+            if trace is not None:
+                changeset_id = payload.get("changeset_id") or result.get("changeset_id")
+                if changeset_id:
+                    record = store.get_changeset(changeset_id)
+                    if trace.update_decision(
+                        changeset_id,
+                        payload.get("decision", "approve"),
+                        (record or {}).get("status"),
+                    ) and trace_path is not None:
+                        try:
+                            trace.write(trace_path)
+                        except OSError:
+                            pass
             try:
                 file.unlink()
             except OSError:
@@ -179,7 +192,11 @@ def main(argv=None) -> int:
     registry.register(ScheduleTaskHandler(), ["schedule"])
     registry.register(ResearchTaskHandler(), ["research"])
     dispatcher = TaskDispatcher(registry)
-    trace = TraceRecorder()
+    trace_file = None
+    if args.writeback_dir:
+        trace_file = pathlib.Path(args.writeback_dir) / "schedule_loop" / "runs_trace.json"
+    trace_max = int(os.environ.get("SCHEDULE_LOOP_TRACE_MAX", "50") or 50)
+    trace = TraceRecorder.load(trace_file, max_runs=trace_max) if trace_file else TraceRecorder(max_runs=trace_max)
     processed = 0
     last_supervision = 0.0
     while True:
@@ -190,6 +207,7 @@ def main(argv=None) -> int:
         entries, next_offset = read_lines(intake, offset)
         for position, line in entries:
             start_ms = time.time()
+            started_at = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
             task_type = str(line.get("task_type") or "schedule").strip() or "schedule"
             handlers_enabled = config.get("handlers") or {}
             if task_type == "schedule":
@@ -235,6 +253,7 @@ def main(argv=None) -> int:
                         "reason": dispatched.reason,
                         "unsupported": dispatched.unsupported,
                         "held": dispatched.held,
+                        "detail": dispatched.detail or {},
                     }
             total_ms = int((time.time() - start_ms) * 1000)
             risk_level = None
@@ -247,12 +266,19 @@ def main(argv=None) -> int:
                     line,
                     risk_level=risk_level,
                     total_ms=total_ms,
+                    detail=result.get("detail") or {},
+                    started_at=started_at,
                 )
+                if trace_file is not None:
+                    try:
+                        trace.write(trace_file)
+                    except OSError:
+                        pass
             if not result.get("duplicate") and result.get("task_id"):
                 processed += 1
             write_cursor(cursor, position)
         write_cursor(cursor, next_offset)
-        consume_decisions(store, inbox, workflow=workflow)
+        consume_decisions(store, inbox, workflow=workflow, trace=trace, trace_path=trace_file)
         consume_completions(store, router, inbox, offline=args.mode == "offline")
         if args.writeback_dir:
             for intent in intents_from_uos_planning(store, args.writeback_dir):
@@ -263,7 +289,8 @@ def main(argv=None) -> int:
         projection_mod.write_view(store, projection)
         if args.writeback_dir:
             writeback_mod.sync(store, args.writeback_dir)
-            trace.write(pathlib.Path(args.writeback_dir) / "schedule_loop" / "runs_trace.json")
+            if trace_file is not None:
+                trace.write(trace_file)
             now_epoch = time.time()
             if now_epoch - last_supervision >= 60:
                 last_supervision = now_epoch
@@ -272,6 +299,11 @@ def main(argv=None) -> int:
             break
         time.sleep(5)
     final_revision = store.revision()
+    if trace_file is not None:
+        try:
+            trace.write(trace_file)
+        except OSError:
+            pass
     store.close()
     print(json.dumps({"ok": True, "processed": processed, "revision": final_revision}))
     return 0

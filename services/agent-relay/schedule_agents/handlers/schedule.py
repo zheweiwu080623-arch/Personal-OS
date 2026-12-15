@@ -41,4 +41,5 @@ class ScheduleTaskHandler:
             changeset_ids=[changeset_id] if changeset_id else [],
             held=bool(result.get("held")),
             reason=result.get("reason", ""),
+            detail=result.get("detail") or {},
         )

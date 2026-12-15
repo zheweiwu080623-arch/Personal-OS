@@ -117,11 +117,20 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
     return { ok: true, blocks: entries };
   }
 
-  function readTrace(runId) {
+  function readTrace(runId, limit = 0) {
     const payload = readJsonCached(tracePath());
     const runs = (payload && Array.isArray(payload.runs)) ? payload.runs : [];
     const filtered = runId ? runs.filter((r) => r.run_id === runId || r.idempotency_key === runId) : runs;
-    return { ok: true, runs: filtered, generated_at: (payload && payload.generated_at) || null };
+    const cap = Number(limit) > 0 ? Math.min(100, Math.floor(Number(limit))) : 0;
+    const limited = cap > 0 ? filtered.slice(0, cap) : filtered;
+    return {
+      ok: true,
+      runs: limited,
+      total: filtered.length,
+      schema: (payload && payload.schema) || null,
+      max_runs: (payload && payload.max_runs) || null,
+      generated_at: (payload && payload.generated_at) || null,
+    };
   }
 
   async function recordDecision(req, res) {
@@ -231,7 +240,7 @@ export function createScheduleLoopRoutes({ sendJson, sendError, readBody, dataDi
         return sendJson(res, 200, readBlocks());
       }
       if (url.pathname === '/api/schedule-loop/trace' && req.method === 'GET') {
-        return sendJson(res, 200, readTrace(String(url.searchParams.get('run') || '')));
+        return sendJson(res, 200, readTrace(String(url.searchParams.get('run') || ''), Number(url.searchParams.get('limit') || 0)));
       }
       if (url.pathname === '/api/schedule-loop/decision' && req.method === 'POST') {
         return recordDecision(req, res);
