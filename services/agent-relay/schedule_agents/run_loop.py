@@ -103,6 +103,42 @@ def write_cursor(path: pathlib.Path, offset: int) -> None:
     tmp.replace(path)
 
 
+def write_relay_heartbeat(
+    writeback_dir,
+    *,
+    mode: str,
+    pid: int | None = None,
+    started_at: str | None = None,
+    ledger_revision: int | None = None,
+    now: str | None = None,
+) -> pathlib.Path | None:
+    """Publish a small liveness file for Cairn's file-only Runtime Health view.
+
+    The heartbeat is advisory and best-effort: a filesystem error must never stop
+    the resident collaboration loop.  No user content or credentials are stored.
+    """
+    if not writeback_dir:
+        return None
+    target = pathlib.Path(writeback_dir) / "schedule_loop" / "relay_runtime.json"
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        stamp = now or time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
+        payload = {
+            "schema": "personal-os.relay-runtime.v1",
+            "pid": int(pid if pid is not None else os.getpid()),
+            "mode": mode,
+            "started_at": started_at or stamp,
+            "last_heartbeat_at": stamp,
+            "ledger_revision": ledger_revision,
+        }
+        tmp = target.with_suffix(".tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(target)
+        return target
+    except OSError:
+        return None
+
+
 def read_lines(path: pathlib.Path, offset: int) -> tuple[list[tuple[int, dict]], int]:
     if not path.exists():
         return [], offset
@@ -214,6 +250,14 @@ def main(argv=None) -> int:
             experiment_worker = None
     processed = 0
     last_supervision = 0.0
+    relay_started_at = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
+    if args.writeback_dir:
+        write_relay_heartbeat(
+            args.writeback_dir,
+            mode=args.mode,
+            started_at=relay_started_at,
+            ledger_revision=store.revision(),
+        )
     while True:
         config = watcher.get()
         if experiment_worker is not None:
@@ -335,6 +379,12 @@ def main(argv=None) -> int:
             writeback_mod.sync(store, args.writeback_dir)
             if trace_file is not None:
                 trace.write(trace_file)
+            write_relay_heartbeat(
+                args.writeback_dir,
+                mode=args.mode,
+                started_at=relay_started_at,
+                ledger_revision=store.revision(),
+            )
             now_epoch = time.time()
             if now_epoch - last_supervision >= 60:
                 last_supervision = now_epoch

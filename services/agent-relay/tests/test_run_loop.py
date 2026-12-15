@@ -22,6 +22,7 @@ from schedule_agents.run_loop import (
     read_cursor,
     read_lines,
     write_cursor,
+    write_relay_heartbeat,
 )
 
 
@@ -391,6 +392,26 @@ class CursorTests(unittest.TestCase):
 
     def test_task_id_is_deterministic(self):
         self.assertEqual(deterministic_task_id("it_x"), deterministic_task_id("it_x"))
+
+    def test_relay_heartbeat_is_atomic_file_only_and_advisory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            target = write_relay_heartbeat(
+                root,
+                mode="offline",
+                pid=4242,
+                started_at="2026-12-16T00:00:00+00:00",
+                ledger_revision=7,
+                now="2026-12-16T00:00:05+00:00",
+            )
+            self.assertEqual(target, root / "schedule_loop" / "relay_runtime.json")
+            payload = json.loads(target.read_text(encoding="utf-8"))
+            self.assertEqual(payload["schema"], "personal-os.relay-runtime.v1")
+            self.assertEqual(payload["mode"], "offline")
+            self.assertEqual(payload["ledger_revision"], 7)
+            self.assertEqual(payload["last_heartbeat_at"], "2026-12-16T00:00:05+00:00")
+            self.assertFalse(target.with_suffix(".tmp").exists())
+            self.assertIsNone(write_relay_heartbeat(None, mode="offline"))
 
 
 if __name__ == "__main__":

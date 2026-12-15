@@ -61,6 +61,8 @@
       </div>
     </header>
 
+    <div id="workspace-shell-bar"></div>
+
     <main id="main">
       <header id="page-head">
         <div>
@@ -148,6 +150,7 @@
   <!-- Display Layer 4 首页控制器（只读 /api/attention + 面板；删掉这三行即可整体摘掉） -->
   <script src="/attention-band.js?v=20261027a"></script>
   <!-- ViewModel 层：把 viewmodel.js（ES 模块）挂成 window.PlannerVM 供 app.js 使用 -->
+  <script type="module" src="/workspace-sdk.js?v=c4-0"></script>
   <script type="module" src="/vm-bridge.js?v=b20260927i"></script>
 </body>
 </html>

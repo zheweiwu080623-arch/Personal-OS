@@ -657,6 +657,18 @@ function switchTab(tab) {
     if (requested === 'course-assist-view') window.__cairnLearningWanted = 'course';
     tab = alias;
   }
+  const workspaceDomain = ({
+    hub: 'home', today: 'home', calendar: 'schedule', 'schedule-loop': 'schedule',
+    'research-hub': 'research', research: 'research', 'learning-hub': 'learning', learning: 'learning',
+    'collab-hub': 'workflows', 'collab-config': 'workflows', video: 'video', code: 'code', doc: 'doc',
+  })[tab];
+  const workspace = window.WorkspaceSDK;
+  if (workspaceDomain && workspace?.getContext && workspace.getContext().domain !== workspaceDomain) {
+    workspace.setContext({
+      domain: workspaceDomain, project_ref: null, task_ref: null,
+      workflow_run_ref: null, artifact_ref: null, view: '', filters: {},
+    }, { syncHash: false });
+  }
   // 「数据源」这个词还活在别处（入门卡、能力搭建、五步向导…）：一律转成"设置页的数据源页签"。
   if (tab === 'connectors' || tab === 'codex') {
     window.__cairnSettingsWanted = 'sources';
@@ -4094,7 +4106,7 @@ async function mountGadgets(viewId) {
  */
 function moduleCtx() {
   return {
-    api, esc, toast, refresh, DB, state, nav: switchTab,
+    api, esc, toast, refresh, DB, state, nav: switchTab, workspace: window.WorkspaceSDK || null,
     pickablePages: pickablePages(), applyLayout: reloadModuleLayout,
     mountWallpaper: mountWallpaperPanel,
     mountProfile: (host) => mountModuleById(host, 'filter-profile'),
