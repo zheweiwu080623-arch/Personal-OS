@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { publishHandbookPdf } from '../learning-pdf.mjs';
 import { ingestLearningMaterial } from '../learning-material-intake.mjs';
+import { emitTriggerEvent } from '../collab-triggers.mjs';
 import {
   learningExportFolderName,
   openLocalPath,
@@ -365,6 +366,25 @@ export function createLearningRoutes({
           error: '资料已由 Cairn durable 保存，但 University OS 收件箱记录失败；可安全重试。',
           retryable: true,
           cairn_ref: material.cairn_ref,
+        });
+      }
+      if (!ingested.deduplicated) {
+        emitTriggerEvent({
+          dataDir,
+          event: {
+            name: 'learning_material_changed',
+            task_type: 'learning',
+            objective: `新课程资料待规划：${material.original_filename || material.cairn_ref}`,
+            payload: {
+              material_id: linked.data?.id || material.id || null,
+              cairn_ref: material.cairn_ref,
+              title: material.original_filename || '新课程资料',
+              media_type: material.media_type || '',
+              source: material.source || 'cairn-material',
+            },
+            anchor: material.cairn_ref,
+            source: 'trigger:learning-material',
+          },
         });
       }
       return sendJson(res, ingested.deduplicated ? 200 : 201, {

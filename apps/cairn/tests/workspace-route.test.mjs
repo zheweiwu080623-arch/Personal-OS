@@ -302,3 +302,95 @@ test('research evidence proposals require completed project runs and preserve TE
   }
 });
 
+test('learning goal intake, mtime-cached loop view and explicit receipt acceptance use loop files', async () => {
+  const f = fixture();
+  try {
+    const intake = join(f.root, 'learning-intake.jsonl');
+    f.env.SCHEDULE_LOOP_INTAKE_PATH = intake;
+    mkdirSync(join(f.uosDir, 'learning_loop', 'receipts'), { recursive: true });
+    const receiptId = 'rcpt_learning_0123456789abcdef';
+    writeFileSync(join(f.uosDir, 'learning_loop', 'index.json'), JSON.stringify({
+      schema: 'personal-os.learning-loop-state.v1',
+      generated_at: '2026-12-16T04:00:00Z',
+      revision: 3,
+      tasks: [
+        { task_id: 'task_learn_1', project_ref: 'lp_course', course_ref: 'STAT1000J', title: 'Review hypothesis tests' },
+        { task_id: 'task_other', project_ref: 'lp_other', title: 'Other' },
+      ],
+      blocks: [
+        { block_id: 'blk_learn_1', task_id: 'task_learn_1', task_kind: 'learning' },
+      ],
+      artifacts: [
+        { artifact_id: 'learning_prep_cs_1', project_ref: { kind: 'learning_project', id: 'lp_course' }, tasks: [{ task_id: 'task_learn_1' }] },
+      ],
+      receipts: [
+        { receipt_id: receiptId, task_id: 'task_learn_1', project_ref: { id: 'lp_course' }, execution_status: 'Succeeded', verification_status: 'Verified', accepted_status: 'Pending', stale: false },
+      ],
+      runs: [],
+    }));
+    writeFileSync(join(f.uosDir, 'learning_loop', 'receipts', `${receiptId}.json`), JSON.stringify({
+      schema: 'personal-os.execution-receipt.v1', receipt_id: receiptId, task_id: 'task_learn_1',
+      execution_status: 'Succeeded', verification_status: 'Verified', accepted_status: 'Pending', stale: false,
+    }));
+    writeFileSync(join(f.scheduleDir, 'proposal_view.json'), JSON.stringify({
+      revision: 8,
+      pending_changesets: [
+        { changeset_id: 'cs_learning_pending', proposed_by: 'learning-handler', diff: { added: [], moved: [], removed: [], learning_tasks: { added: [{ task_id: 'task_learn_2', project_ref: 'lp_course' }] } } },
+        { changeset_id: 'cs_other', proposed_by: 'planner-agent', diff: { added: [], moved: [], removed: [] } },
+      ],
+    }));
+    let body = {
+      goal: '复习 STAT1000J 假设检验',
+      project_id: 'lp_course',
+      course_ref: 'STAT1000J',
+      deadline: '2026-12-20T18:00:00+08:00',
+      estimated_minutes: 90,
+    };
+    let delivered = null;
+    const routes = createWorkspaceRoutes({
+      sendJson: (res, status, payload) => { delivered = { status, payload }; return payload; },
+      sendError: (res, status, message) => {
+        delivered = { status, payload: { ok: false, error: message } };
+        return delivered.payload;
+      },
+      readBody: async () => body,
+      dataDir: f.dataDir,
+      modulesDir: f.modulesDir,
+      healthOptions: { env: f.env },
+    });
+    const postUrl = { pathname: '/api/workspace/learning-loop/goals', searchParams: new URLSearchParams() };
+    const first = await routes.handle({ method: 'POST' }, {}, postUrl);
+    const second = await routes.handle({ method: 'POST' }, {}, postUrl);
+    assert.equal(first.ok, true);
+    assert.equal(first.data.task_type, 'learning');
+    assert.equal(first.data.idempotency_key, second.data.idempotency_key);
+    const lines = readFileSync(intake, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+    assert.equal(lines[0].task_type, 'learning');
+    assert.equal(lines[0].trigger, undefined);
+    assert.equal(lines[0].payload.course_ref, 'STAT1000J');
+
+    const view = await routes.handle(
+      { method: 'GET' },
+      {},
+      new URL('http://local/api/workspace/learning-loop?project_id=lp_course'),
+    );
+    assert.equal(view.ok, true);
+    assert.equal(view.data.tasks.length, 1);
+    assert.equal(view.data.tasks[0].task_id, 'task_learn_1');
+    assert.equal(view.data.pending_proposals.length, 1);
+    assert.equal(view.data.receipts[0].accepted_status, 'Pending');
+
+    body = {};
+    const accepted = await routes.handle(
+      { method: 'POST' },
+      {},
+      { pathname: `/api/workspace/learning-loop/receipts/${receiptId}/accept`, searchParams: new URLSearchParams() },
+    );
+    assert.equal(accepted.ok, true);
+    assert.equal(accepted.data.accepted_status, 'Accepted');
+    assert.equal(accepted.data.accepted_by, 'user');
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+

@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 export const INTAKE_SCHEMA = 'personal-os.schedule-loop.intake.v1';
 export const EVENT_TRIGGER_NAMES = Object.freeze([
   'canvas_ddl', 'research_topic_created', 'literature_imported',
+  'learning_canvas_change', 'learning_material_changed',
 ]);
 
 export function resolveIntakePath(dataDir) {

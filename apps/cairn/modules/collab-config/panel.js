@@ -54,6 +54,8 @@ function triggerSettings(cfg) {
     </div>
     <label class="cfg-row"><input type="checkbox" id="cfg-trg-topic" ${ev.research_topic_created ? 'checked' : ''} /> 新建 Research Topic 时投递研究任务（默认关）</label>
     <label class="cfg-row"><input type="checkbox" id="cfg-trg-lit" ${ev.literature_imported ? 'checked' : ''} /> 导入新文献时投递整理任务（默认关）</label>
+    <label class="cfg-row"><input type="checkbox" id="cfg-trg-learn-canvas" ${ev.learning_canvas_change ? 'checked' : ''} /> Canvas 作业 / 课程变化时生成学习提案（默认关）</label>
+    <label class="cfg-row"><input type="checkbox" id="cfg-trg-learn-material" ${ev.learning_material_changed ? 'checked' : ''} /> 新课程资料入库时生成学习提案（默认关）</label>
     <h4>定时巡检（默认关，所有提案经 Validator + 审批收件箱）</h4>
     <label class="cfg-row"><input type="checkbox" id="cfg-trg-patrol" ${patrol.enabled ? 'checked' : ''} /> 每日日程巡检（未来未排程任务）</label>
     <div class="cfg-row"><b>巡检时间</b><input id="cfg-trg-patrol-times" type="text" value="${esc((patrol.times || ['08:00', '20:00']).join(', '))}" placeholder="08:00, 20:00" /></div>
@@ -115,6 +117,8 @@ function renderPanel(el, cfg) {
         canvas_ddl: canvasValue === 'auto' ? null : canvasValue === 'on',
         research_topic_created: el.querySelector('#cfg-trg-topic').checked,
         literature_imported: el.querySelector('#cfg-trg-lit').checked,
+        learning_canvas_change: el.querySelector('#cfg-trg-learn-canvas').checked,
+        learning_material_changed: el.querySelector('#cfg-trg-learn-material').checked,
       },
       schedule: {
         schedule_patrol: {

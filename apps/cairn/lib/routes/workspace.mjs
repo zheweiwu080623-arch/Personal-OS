@@ -2,11 +2,12 @@
 // C4.1: Runtime Health aggregation from real files/process heartbeats only
 // (no cold Python subprocesses on the polling path).
 
-import { accessSync, appendFileSync, constants as fsConstants, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { accessSync, appendFileSync, constants as fsConstants, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { scanModules } from '../modules.mjs';
 import { buildResearchContext } from '../research-context-view.mjs';
+import { readLearningLoopView, resolveLearningDataDir } from '../learning-loop-view.mjs';
 import { runResearchAction } from './research.mjs';
 
 export const RUNTIME_HEALTH_SCHEMA = 'personal-os.runtime-health.v1';
@@ -163,6 +164,111 @@ export function createWorkspaceRoutes({
         ok: true,
         health: buildRuntimeHealth({ dataDir, modulesDir, ...healthOptions }),
       });
+    }
+    if (pathname === '/api/workspace/learning-loop' && method === 'GET') {
+      const projectId = String(url.searchParams.get('project_id') || '').trim();
+      if (projectId && !/^[A-Za-z0-9_-]{2,100}$/.test(projectId)) {
+        return sendError(res, 400, 'invalid project_id');
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        data: readLearningLoopView({
+          dataDir,
+          projectId,
+          env: healthOptions.env || process.env,
+        }),
+      });
+    }
+    if (pathname === '/api/workspace/learning-loop/goals' && method === 'POST') {
+      const body = await readBody(req);
+      const goal = String(body?.goal || body?.objective || body?.text || '').trim();
+      if (!goal || goal.length > 2000) {
+        return sendError(res, 400, 'goal is required and must be at most 2000 characters');
+      }
+      const projectId = String(body?.project_id || '').trim();
+      if (projectId && !/^[A-Za-z0-9_-]{2,100}$/.test(projectId)) {
+        return sendError(res, 400, 'invalid project_id');
+      }
+      const deadline = String(body?.deadline || body?.due_at || '').trim();
+      if (deadline && Number.isNaN(Date.parse(deadline))) {
+        return sendError(res, 400, 'deadline must be an ISO timestamp');
+      }
+      const estimated = body?.estimated_minutes === undefined || body?.estimated_minutes === ''
+        ? null
+        : Number(body.estimated_minutes);
+      if (estimated !== null && (!Number.isFinite(estimated) || estimated < 5 || estimated > 480)) {
+        return sendError(res, 400, 'estimated_minutes must be between 5 and 480');
+      }
+      const courseRef = String(body?.course_ref || body?.course_code || '').trim().slice(0, 100);
+      const title = String(body?.title || goal.split(/\r?\n/)[0] || '学习任务').trim().slice(0, 240);
+      const priority = ['LOW', 'MEDIUM', 'HIGH'].includes(String(body?.priority || '').toUpperCase())
+        ? String(body.priority).toUpperCase()
+        : 'MEDIUM';
+      const explicitKey = String(body?.idempotency_key || '').trim();
+      const fingerprint = createHash('sha256').update(JSON.stringify({
+        goal, projectId, courseRef, deadline, title, estimated, priority,
+        ...(explicitKey ? { explicitKey } : {}),
+      }), 'utf8').digest('hex').slice(0, 24);
+      const idempotencyKey = `lg_${fingerprint}`;
+      const env = healthOptions.env || process.env;
+      const intakePath = String(env.SCHEDULE_LOOP_INTAKE_PATH || join(dataDir, 'schedule-loop', 'intake.jsonl'));
+      const line = {
+        schema: 'personal-os.schedule-loop.intake.v1',
+        id: idempotencyKey,
+        ts: new Date().toISOString(),
+        source: 'cairn:manual-learning-goal',
+        task_type: 'learning',
+        text: goal,
+        payload: {
+          goal,
+          title,
+          project_id: projectId || undefined,
+          course_ref: courseRef || undefined,
+          deadline: deadline || undefined,
+          estimated_minutes: estimated === null ? undefined : estimated,
+          priority,
+        },
+      };
+      try {
+        mkdirSync(dirname(intakePath), { recursive: true });
+        appendFileSync(intakePath, `${JSON.stringify(line)}\n`, 'utf8');
+      } catch {
+        return sendError(res, 503, 'learning intake is unavailable');
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        data: { run_id: idempotencyKey, idempotency_key: idempotencyKey, task_type: 'learning' },
+      });
+    }
+    const learningAccept = pathname.match(/^\/api\/workspace\/learning-loop\/receipts\/([^/]+)\/accept$/);
+    if (learningAccept && method === 'POST') {
+      let receiptId = '';
+      try { receiptId = decodeURIComponent(learningAccept[1]); } catch { receiptId = ''; }
+      if (!/^rcpt_learning_[a-f0-9]{16}$/.test(receiptId)) {
+        return sendError(res, 400, 'invalid learning receipt id');
+      }
+      const env = healthOptions.env || process.env;
+      const root = resolveLearningDataDir({ dataDir, env });
+      const receiptPath = join(root, 'learning_loop', 'receipts', `${receiptId}.json`);
+      let receipt = null;
+      try { receipt = JSON.parse(readFileSync(receiptPath, 'utf8')); } catch { receipt = null; }
+      if (!receipt || typeof receipt !== 'object') {
+        return sendError(res, 404, 'learning receipt not found');
+      }
+      if (receipt.stale === true || receipt.execution_status !== 'Succeeded') {
+        return sendError(res, 409, 'stale or failed receipt cannot be accepted');
+      }
+      receipt.accepted_status = 'Accepted';
+      receipt.accepted_at = new Date().toISOString();
+      receipt.accepted_by = 'user';
+      try {
+        const tmp = `${receiptPath}.tmp`;
+        writeFileSync(tmp, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
+        renameSync(tmp, receiptPath);
+      } catch {
+        return sendError(res, 503, 'learning receipt is not writable');
+      }
+      return sendJson(res, 200, { ok: true, data: receipt });
     }
     if (pathname === '/api/workspace/research-context' && method === 'GET') {
       const context = buildResearchContext({

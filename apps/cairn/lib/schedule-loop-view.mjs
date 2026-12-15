@@ -41,6 +41,8 @@ export function appliedBlockEntries(blocksPath) {
       end_at: block.end_time || null,
       title: block.task_title || block.task_id || '(未命名)',
       source: 'schedule_loop',
+      task_kind: block.task_kind || 'general',
+      course_ref: block.course_ref || '',
       all_day: false,
       schedule_loop: true,
     }));

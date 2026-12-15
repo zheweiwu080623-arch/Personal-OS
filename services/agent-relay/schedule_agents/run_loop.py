@@ -42,6 +42,7 @@ from .ids import deterministic_changeset_id, deterministic_task_id
 from .providers import ProviderRouter
 from .research_experiments import ExperimentWorker
 from .research_loop import ResearchLoopEffectuator
+from .learning_loop import LearningLoopEffectuator
 from .trace import TraceRecorder
 from .triggers import is_trigger_line, tick as triggers_tick, trigger_enabled
 from .uos_research_reader import read_literature_inbox
@@ -243,6 +244,7 @@ def main(argv=None) -> int:
     trace = TraceRecorder.load(trace_file, max_runs=trace_max) if trace_file else TraceRecorder(max_runs=trace_max)
     experiment_worker = None
     research_effectuator = None
+    learning_effectuator = None
     if args.writeback_dir:
         try:
             experiment_worker = ExperimentWorker(
@@ -265,6 +267,13 @@ def main(argv=None) -> int:
             )
         except Exception:
             research_effectuator = None
+        try:
+            learning_effectuator = LearningLoopEffectuator(
+                store,
+                writeback_dir=args.writeback_dir,
+            )
+        except Exception:
+            learning_effectuator = None
     processed = 0
     last_supervision = 0.0
     relay_started_at = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
@@ -388,6 +397,11 @@ def main(argv=None) -> int:
         if research_effectuator is not None:
             try:
                 research_effectuator.tick()
+            except Exception:
+                pass
+        if learning_effectuator is not None:
+            try:
+                learning_effectuator.tick()
             except Exception:
                 pass
         if args.writeback_dir:

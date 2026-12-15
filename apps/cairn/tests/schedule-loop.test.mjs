@@ -9,7 +9,7 @@ import { createScheduleLoopRoutes } from '../lib/routes/schedule-loop.mjs';
 import { createCollabConfigRoutes } from '../lib/routes/collab-config.mjs';
 import {
   bridgeEnabled, createScheduleLoopBridge, intakeIdFor, isBridgeableSource,
-  makeIntakeLine, readCursor, writeCursor,
+  makeIntakeLine, makeLearningIntakeLine, readCursor, writeCursor,
 } from '../lib/schedule-loop-bridge.mjs';
 import { buildTriggerLine, emitTriggerEvent, triggerLineId } from '../lib/collab-triggers.mjs';
 import { appliedBlockEntries, readJsonCached } from '../lib/schedule-loop-view.mjs';
@@ -205,6 +205,14 @@ test('intake line ids are stable and content is bounded', () => {
   assert.equal(ddlLine.trigger?.name, 'canvas_ddl');
   const mailLine = makeIntakeLine({ source: 'connector:mail', title: '普通邮件' });
   assert.equal(mailLine.trigger, undefined);
+  const learningLine = makeLearningIntakeLine({
+    source: 'connector:canvas', external_id: 'asg-1', course_code: 'STAT1000J',
+    title: 'Canvas 作业更新', due_at: '2026-12-20T18:00:00+08:00',
+  }, { now: () => '2026-12-16T02:00:00Z' });
+  assert.equal(learningLine.task_type, 'learning');
+  assert.equal(learningLine.trigger.name, 'learning_canvas_change');
+  assert.equal(learningLine.payload.course_code, 'STAT1000J');
+  assert.equal(makeLearningIntakeLine({ source: 'ddl', title: 'DDL' }), null);
 });
 
 test('in-process bridge appends only bridgeable notifications', () => {
@@ -221,6 +229,15 @@ test('in-process bridge appends only bridgeable notifications', () => {
     const row = JSON.parse(rows[0]);
     assert.equal(row.source, 'cairn:ddl');
     assert.equal(row.id, intakeIdFor({ source: 'ddl', title: '交作业' }));
+    assert.equal(bridge.pushNotification({
+      source: 'connector:canvas', external_id: 'asg-1', title: 'Canvas 作业更新', message: '明天截止',
+    }), true);
+    const canvasRows = readFileSync(bridge.intakePath, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+    assert.equal(canvasRows.length, 3);
+    assert.equal(canvasRows[1].trigger.name, 'canvas_ddl');
+    assert.equal(canvasRows[2].task_type, 'learning');
+    assert.equal(canvasRows[2].trigger.name, 'learning_canvas_change');
+    assert.notEqual(canvasRows[1].id, canvasRows[2].id);
   } finally {
     if (previous === undefined) delete process.env.SCHEDULE_LOOP_BRIDGE;
     else process.env.SCHEDULE_LOOP_BRIDGE = previous;
@@ -580,7 +597,10 @@ test('collab-config deep-sanitizes autonomous trigger settings', async () => {
       readBody: async () => ({
         triggers: {
           enabled: true,
-          event: { canvas_ddl: false, research_topic_created: true, rogue: true },
+          event: {
+            canvas_ddl: false, research_topic_created: true,
+            learning_canvas_change: true, learning_material_changed: true, rogue: true,
+          },
           schedule: {
             schedule_patrol: { enabled: true, times: ['08:00', 'bad', '20:00'], horizon_hours: 999 },
             literature_triage: { enabled: true, interval_hours: 0, batch_limit: 99 },
@@ -594,12 +614,16 @@ test('collab-config deep-sanitizes autonomous trigger settings', async () => {
     const defaults = responses[0].payload.config.triggers;
     assert.equal(defaults.event.canvas_ddl, null);
     assert.equal(defaults.event.research_topic_created, false);
+    assert.equal(defaults.event.learning_canvas_change, false);
+    assert.equal(defaults.event.learning_material_changed, false);
     assert.equal(defaults.schedule.schedule_patrol.enabled, false);
     assert.equal(defaults.schedule.literature_triage.enabled, false);
     await routes.handle({ method: 'POST' }, {}, new URL('http://x/api/collab-config'));
     const saved = responses[responses.length - 1].payload.config.triggers;
     assert.equal(saved.event.canvas_ddl, false);
     assert.equal(saved.event.research_topic_created, true);
+    assert.equal(saved.event.learning_canvas_change, true);
+    assert.equal(saved.event.learning_material_changed, true);
     assert.equal('rogue' in saved.event, false);
     assert.deepEqual(saved.schedule.schedule_patrol.times, ['08:00', '20:00']);
     assert.equal(saved.schedule.schedule_patrol.horizon_hours, 168);

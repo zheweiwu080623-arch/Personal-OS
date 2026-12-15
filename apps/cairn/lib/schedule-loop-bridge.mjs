@@ -66,6 +66,39 @@ export function makeIntakeLine(notification = {}, { now = () => new Date().toISO
   return line;
 }
 
+export function makeLearningIntakeLine(notification = {}, { now = () => new Date().toISOString() } = {}) {
+  const title = String(notification.title || '').slice(0, 240);
+  const message = String(notification.message || '').slice(0, 800);
+  const text = [title, message].filter(Boolean).join('\n');
+  if (!text) return null;
+  const source = String(notification.source || '').toLowerCase();
+  if (!source.includes('canvas')) return null;
+  const anchor = String(notification.external_id || notification.notification_key || title);
+  const digest = createHash('sha256')
+    .update(`learning_canvas_change\u001f${notification.source || ''}\u001f${anchor}`, 'utf8')
+    .digest('hex')
+    .slice(0, 24);
+  const ts = now();
+  return {
+    schema: INTAKE_SCHEMA,
+    id: `trg_evt_learning_canvas_change_${digest}`,
+    ts,
+    source: `cairn:${notification.source || 'canvas'}`,
+    task_type: 'learning',
+    text: `学习通知：${text}`.slice(0, 1200),
+    trigger: { kind: 'event', name: 'learning_canvas_change' },
+    payload: {
+      trigger: { kind: 'event', name: 'learning_canvas_change' },
+      title: title || 'Canvas 作业 / 课程变化',
+      external_id: notification.external_id || notification.notification_key || null,
+      course_code: String(notification.course_code || notification.course || '').slice(0, 80) || null,
+      due_at: notification.due_at || notification.deadline || null,
+      url: notification.url || null,
+      source: notification.source || 'canvas',
+    },
+  };
+}
+
 export function bridgeStatePath(dataDir) {
   return join(String(dataDir || ''), 'schedule-loop', 'bridge-state.json');
 }
@@ -113,6 +146,10 @@ export function createScheduleLoopBridge({ dataDir, log = () => {}, now = () => 
       const line = makeIntakeLine(notification, { now });
       try {
         appendFileSync(intakePath, `${JSON.stringify(line)}\n`, 'utf8');
+        const learningLine = makeLearningIntakeLine(notification, { now });
+        if (learningLine) {
+          appendFileSync(intakePath, `${JSON.stringify(learningLine)}\n`, 'utf8');
+        }
       } catch (error) {
         log(`[schedule-loop] 写 intake 失败：${error && error.message}`);
         return false;

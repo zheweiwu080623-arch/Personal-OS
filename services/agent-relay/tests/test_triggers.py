@@ -60,7 +60,13 @@ class TriggerGateTests(unittest.TestCase):
         config = {
             "triggers": {
                 "enabled": True,
-                "event": {"canvas_ddl": None, "research_topic_created": False, "literature_imported": False},
+                "event": {
+                    "canvas_ddl": None,
+                    "research_topic_created": False,
+                    "literature_imported": False,
+                    "learning_canvas_change": False,
+                    "learning_material_changed": False,
+                },
                 "schedule": {"schedule_patrol": {"enabled": False}},
             }
         }
@@ -70,6 +76,15 @@ class TriggerGateTests(unittest.TestCase):
         off = {"triggers": {**config["triggers"], "event": {"canvas_ddl": False}}}
         self.assertFalse(trigger_enabled(off, canvas, env={"SCHEDULE_LOOP_BRIDGE": "on"}))
         self.assertFalse(trigger_enabled(config, {"kind": "event", "name": "research_topic_created"}))
+        self.assertFalse(trigger_enabled(config, {"kind": "event", "name": "learning_canvas_change"}))
+        enabled_learning = {
+            "triggers": {
+                **config["triggers"],
+                "event": {**config["triggers"]["event"], "learning_canvas_change": True},
+            }
+        }
+        self.assertTrue(trigger_enabled(enabled_learning, {"kind": "event", "name": "learning_canvas_change"}))
+        self.assertFalse(trigger_enabled(config, {"kind": "event", "name": "learning_material_changed"}))
         self.assertFalse(trigger_enabled(config, {"kind": "schedule", "name": "schedule_patrol"}))
         self.assertFalse(trigger_enabled({"triggers": {"enabled": False}}, canvas, env={"SCHEDULE_LOOP_BRIDGE": "on"}))
 

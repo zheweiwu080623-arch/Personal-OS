@@ -51,6 +51,8 @@ class CollabConfigTests(unittest.TestCase):
         self.assertIsNone(default["triggers"]["event"]["canvas_ddl"])
         self.assertFalse(default["triggers"]["event"]["research_topic_created"])
         self.assertFalse(default["triggers"]["event"]["literature_imported"])
+        self.assertFalse(default["triggers"]["event"]["learning_canvas_change"])
+        self.assertFalse(default["triggers"]["event"]["learning_material_changed"])
         self.assertFalse(default["triggers"]["schedule"]["schedule_patrol"]["enabled"])
         self.assertFalse(default["triggers"]["schedule"]["literature_triage"]["enabled"])
         self.assertEqual(default["triggers"]["limits"]["max_runs_per_tick"], 5)
@@ -58,7 +60,13 @@ class CollabConfigTests(unittest.TestCase):
             {
                 "triggers": {
                     "enabled": True,
-                    "event": {"canvas_ddl": False, "research_topic_created": True, "evil": True},
+                    "event": {
+                        "canvas_ddl": False,
+                        "research_topic_created": True,
+                        "learning_canvas_change": True,
+                        "learning_material_changed": True,
+                        "evil": True,
+                    },
                     "schedule": {
                         "schedule_patrol": {
                             "enabled": True,
@@ -76,6 +84,8 @@ class CollabConfigTests(unittest.TestCase):
         triggers = cfg["triggers"]
         self.assertIs(triggers["event"]["canvas_ddl"], False)
         self.assertTrue(triggers["event"]["research_topic_created"])
+        self.assertTrue(triggers["event"]["learning_canvas_change"])
+        self.assertTrue(triggers["event"]["learning_material_changed"])
         self.assertNotIn("evil", triggers["event"])
         self.assertEqual(triggers["schedule"]["schedule_patrol"]["times"], ["08:00", "20:00", "22:00"])
         self.assertEqual(triggers["schedule"]["schedule_patrol"]["horizon_hours"], 168)
