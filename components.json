@@ -166,14 +166,14 @@
             ],
             "cwd": "systems/university-os",
             "expected_exit_code": 0,
-            "expected_count": 825,
+            "expected_count": 830,
             "count_unit": "unittest-tests",
             "count_regex": "共 (\\d+) 项",
-            "expected_summary": "825/825",
+            "expected_summary": "830/830",
             "required": true
           }
         ],
-        "expected_result": "825/825",
+        "expected_result": "830/830",
         "known_gaps": [
           "published without a redistribution license (all rights reserved)"
         ]
@@ -311,14 +311,14 @@
             ],
             "cwd": "services/agent-relay",
             "expected_exit_code": 0,
-            "expected_count": 125,
+            "expected_count": 144,
             "count_unit": "unittest-tests",
             "count_regex": "Ran (\\d+) tests",
-            "expected_summary": "125/125",
+            "expected_summary": "144/144",
             "required": true
           }
         ],
-        "expected_result": "125/125",
+        "expected_result": "144/144",
         "known_gaps": [
           "published without a redistribution license (all rights reserved)"
         ]

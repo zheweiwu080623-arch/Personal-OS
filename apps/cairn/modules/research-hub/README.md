@@ -60,3 +60,14 @@ or a successful code run as experimental support.
   enter this view.
 - Literature Desk now renders Chinese reading cards from all 13 existing records with Tier A/B/C
   priority, exact stored page/section references, reading questions and RQ connections.
+
+## Phase C2/C3 additions
+
+- The left sidebar now lists **Research Topics** (all University OS projects) with a
+  `+ 新建 Research Topic` form (title, research area, question, tags, seed literature). Topics are
+  stored by University OS only; seed literature is metadata-only and never claims full-text inspection.
+- The Experiment Studio adds **Parallel Experiment Runs** for `TEST_ONLY_SYNTHETIC_FIXTURE` only,
+  with whitelisted `budget` / `fold_count` configs executed in isolated per-run directories by the
+  Agent Relay worker. The comparison table shows deterministic fixture metrics only; real benchmark
+  runs stay `WAITING_FOR_APPROVAL` and require the exact approval token. Conclusions always require
+  explicit human confirmation.
