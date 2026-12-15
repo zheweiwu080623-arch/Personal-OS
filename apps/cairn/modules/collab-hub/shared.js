@@ -1,6 +1,14 @@
 // Shared, DOM-free helpers for the collab workbench and the Today strip.
 // Importable from Node tests as well as browser modules.
 
+// The Experience Shell SDK is a browser ESM served at /workspace-sdk.js.
+// Modules are also imported by Node tests, where a root-absolute import would
+// fail, so resolve the browser singleton lazily instead of embedding a second
+// copy or a broken relative URL.
+export function getWorkspaceSdk() {
+  return globalThis.WorkspaceSDK || null;
+}
+
 export const NODE_SPECS = Object.freeze([
   { id: 'intake', role: 'Intake/Trigger', label: 'Intake / Trigger' },
   { id: 'decomposer', role: 'Decomposer', label: 'Decomposer' },

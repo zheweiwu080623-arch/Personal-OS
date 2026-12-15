@@ -89,6 +89,71 @@ def _node(node_id: str, role: str, status: str, *, at=None, duration_ms=0, outpu
     return node
 
 
+def _step_status(node_status: str) -> str:
+    value = str(node_status or "").lower()
+    return {
+        "done": "succeeded",
+        "passed": "succeeded",
+        "failed": "failed",
+        "waiting": "waiting",
+        "blocked": "blocked",
+        "skipped": "skipped",
+        "stale": "stale",
+    }.get(value, value or "queued")
+
+
+def _executor_for(node: dict, *, task_type: str = "schedule") -> dict:
+    """Resolve a step executor without hard-coding the six legacy node names."""
+    explicit = node.get("executor")
+    if isinstance(explicit, dict) and explicit.get("kind") and explicit.get("label"):
+        return explicit
+    node_id = str(node.get("id") or "")
+    output = node.get("output") if isinstance(node.get("output"), dict) else {}
+    agent = str(output.get("agent") or node.get("agent") or "").strip()
+    if node_id == "decomposer":
+        return {"kind": "agent", "id": agent or "decomposer", "label": agent or "decomposer-agent"}
+    if node_id == "domain_solver":
+        fallback = "researcher-agent" if task_type in {"research", "research_decision"} else "planner-agent"
+        return {"kind": "agent", "id": agent or fallback, "label": agent or fallback}
+    if node_id == "critic":
+        return {"kind": "agent", "id": agent or "critic", "label": agent or "critic-agent"}
+    if node_id == "validator":
+        return {"kind": "ability", "id": "schedule_loop.validator", "label": "Deterministic Validator"}
+    if node_id == "hitl_gate":
+        return {"kind": "human", "id": "human-approval", "label": "HITL Policy Gate"}
+    if node_id == "intake":
+        return {"kind": "system", "id": "cairn.intake", "label": "Cairn Intake"}
+    return {"kind": "system", "id": node_id or "step", "label": str(node.get("role") or "system")}
+
+
+def steps_from_nodes(nodes, *, task_type: str = "schedule", receipt_ref: str | None = None) -> list[dict]:
+    """Project legacy/compatible six nodes into the generic Step+Executor view."""
+    steps = []
+    for index, node in enumerate(list(nodes or [])):
+        if not isinstance(node, dict):
+            continue
+        output = node.get("output") if isinstance(node.get("output"), dict) else {}
+        step = {
+            "step_id": str(node.get("id") or f"step_{index + 1}"),
+            "name": str(node.get("role") or node.get("name") or node.get("id") or f"Step {index + 1}"),
+            "executor": _executor_for(node, task_type=task_type),
+            "status": _step_status(node.get("status")),
+            "at": node.get("at") or now_iso(),
+            "input_summary": node.get("input_summary"),
+            "output": output,
+            "diff": output.get("diff_preview") or node.get("diff") or None,
+            "duration_ms": int(node.get("duration_ms") or 0),
+            "attempts": int(node.get("attempts") or 1),
+            "max_attempts": int(node.get("max_attempts") or max(1, int(node.get("attempts") or 1))),
+            "error": node.get("error") or None,
+            "receipt_ref": node.get("receipt_ref") or (
+                receipt_ref if str(node.get("id") or "") == "hitl_gate" else None
+            ),
+        }
+        steps.append(step)
+    return steps
+
+
 def build_run(
     run_id: str,
     result: dict,
@@ -207,12 +272,28 @@ def build_run(
     nodes.append(_node("hitl_gate", "HITL Gate", hitl_status, duration_ms=timings.get("apply_ms", 0), output=hitl_output))
 
     stages = run_stages(result, line, risk_level=risk)
+    task_type = str(line.get("task_type") or "schedule")
+    domain = (
+        "learning" if task_type == "learning"
+        else "research" if task_type in {"research", "research_decision"}
+        else "schedule" if task_type == "schedule"
+        else "collab"
+    )
+    payload = line.get("payload") if isinstance(line.get("payload"), dict) else {}
+    payload_context = payload.get("context") if isinstance(payload.get("context"), dict) else {}
+    project_id = detail.get("project_id") or payload.get("project_id") or payload_context.get("project_id")
+    project_ref = detail.get("project_ref")
+    if not isinstance(project_ref, dict) and project_id:
+        project_ref = {"kind": "research_project" if domain == "research" else "project", "id": str(project_id)}
+    steps = steps_from_nodes(nodes, task_type=task_type, receipt_ref=detail.get("receipt_ref"))
     return {
         "schema": TRACE_SCHEMA,
         "run_id": run_id,
-        "task_type": line.get("task_type") or "schedule",
+        "task_type": task_type,
+        "domain": domain,
         "idempotency_key": line.get("id") or run_id,
         "trigger": trigger,
+        "project_ref": project_ref,
         "status": status_value,
         "started_at": started,
         "finished_at": finished,
@@ -220,6 +301,7 @@ def build_run(
         "changeset_id": changeset_id,
         "risk_level": risk,
         "nodes": nodes,
+        "steps": steps,
         "stages": stages,
     }
 
@@ -281,8 +363,15 @@ def _normalize_legacy_run(raw: dict) -> dict:
         "schema": TRACE_SCHEMA,
         "run_id": run_id,
         "task_type": raw.get("task_type") or "schedule",
+        "domain": raw.get("domain") or (
+            "learning" if raw.get("task_type") == "learning"
+            else "research" if raw.get("task_type") in {"research", "research_decision"}
+            else "schedule" if (raw.get("task_type") or "schedule") == "schedule"
+            else "collab"
+        ),
         "idempotency_key": raw.get("idempotency_key") or run_id,
         "trigger": raw.get("trigger") if isinstance(raw.get("trigger"), dict) else None,
+        "project_ref": raw.get("project_ref"),
         "status": "applied" if applied else ("awaiting_approval" if awaiting else raw.get("status") or "unknown"),
         "started_at": raw.get("started_at") or raw.get("finished_at") or now_iso(),
         "finished_at": raw.get("finished_at") or "",
@@ -290,6 +379,7 @@ def _normalize_legacy_run(raw: dict) -> dict:
         "changeset_id": raw.get("changeset_id") or (by_stage.get("handler_proposal") or {}).get("changeset_id"),
         "risk_level": raw.get("risk_level") or (validator or {}).get("risk_level"),
         "nodes": nodes,
+        "steps": steps_from_nodes(nodes, task_type=str(raw.get("task_type") or "schedule")),
         "stages": stages,
     }
 
@@ -354,6 +444,14 @@ class TraceRecorder:
             if not isinstance(item, dict):
                 continue
             run = item if item.get("schema") == TRACE_SCHEMA or "nodes" in item else _normalize_legacy_run(item)
+            if isinstance(run, dict) and not isinstance(run.get("steps"), list):
+                run = {
+                    **run,
+                    "steps": steps_from_nodes(
+                        run.get("nodes"),
+                        task_type=str(run.get("task_type") or "schedule"),
+                    ),
+                }
             run_id = str(run.get("run_id") or "")
             if not run_id or run_id in seen:
                 continue
@@ -421,6 +519,20 @@ class TraceRecorder:
                     run["status"] = "applied"
                 if status:
                     output["status"] = status
+            for step in run.get("steps") or []:
+                if step.get("step_id") != "hitl_gate":
+                    continue
+                normalized = str(decision or "").lower()
+                step["status"] = "failed" if normalized in ("reject", "rejected") else "succeeded"
+                step["at"] = now_iso()
+                step.setdefault("output", {})
+                step["output"]["decision"] = (
+                    "rejected" if normalized in ("reject", "rejected")
+                    else "rolled_back" if normalized in ("rollback", "rolled_back")
+                    else "approved"
+                )
+                if status:
+                    step["output"]["status"] = status
             return run
         return None
 

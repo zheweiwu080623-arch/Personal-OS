@@ -53,6 +53,9 @@ class TracePersistenceTests(unittest.TestCase):
             self.assertEqual(run["status"], "awaiting_approval")
             self.assertEqual(run["changeset_id"], "cs_1")
             self.assertEqual(run["nodes"][-1]["status"], "waiting")
+            self.assertEqual(len(run["steps"]), 6)
+            self.assertEqual(run["steps"][0]["executor"]["kind"], "system")
+            self.assertEqual(run["steps"][-1]["executor"]["kind"], "human")
 
     def test_rolling_window_dedupes_and_persists_across_restart(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -114,6 +117,11 @@ class TracePersistenceTests(unittest.TestCase):
         self.assertEqual(run["nodes"][3]["output"]["verdict"], "OnTrack")
         self.assertEqual(run["nodes"][4]["status"], "done")
         self.assertEqual(run["nodes"][5]["output"]["status"], "Applied")
+        self.assertEqual(len(run["steps"]), 6)
+        self.assertEqual(run["steps"][2]["executor"]["kind"], "agent")
+        self.assertEqual(run["steps"][2]["executor"]["label"], "researcher-agent")
+        self.assertEqual(run["steps"][4]["executor"]["kind"], "ability")
+        self.assertEqual(run["steps"][2]["status"], "succeeded")
 
     def test_decision_updates_hitl_node(self):
         recorder = TraceRecorder()
@@ -131,6 +139,8 @@ class TracePersistenceTests(unittest.TestCase):
         self.assertEqual(gate["status"], "done")
         self.assertEqual(gate["output"]["decision"], "approved")
         self.assertEqual(gate["output"]["status"], "Applied")
+        self.assertEqual(updated["steps"][-1]["status"], "succeeded")
+        self.assertEqual(updated["steps"][-1]["output"]["decision"], "approved")
 
     def test_run_loop_persists_detailed_trace_across_runs(self):
         with tempfile.TemporaryDirectory() as tmp:

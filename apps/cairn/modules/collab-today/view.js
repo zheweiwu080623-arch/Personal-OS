@@ -3,7 +3,7 @@
 
 import {
   buildStageModel, diffRows, diffSummary, esc, postDecision, postEnvelope,
-  safeJson, shortId, sortedRuns, statusLabel, triggerLabel,
+  getWorkspaceSdk, safeJson, shortId, sortedRuns, statusLabel, triggerLabel,
 } from '../collab-hub/shared.js';
 
 const STYLE = `
@@ -90,25 +90,14 @@ function scheduleNextPoll() {
 
 function renderCard(item) {
   const cs = item.changeset_id;
-  const editing = Boolean(state.editing[cs]);
-  const draft = state.drafts[cs] !== undefined ? state.drafts[cs] : safeJson(item.diff || {});
-  const counts = diffSummary(item.diff || {});
+  const diff = item.diff && typeof item.diff === 'object' ? item.diff : {};
+  const domain = diff.learning_tasks ? 'learning' : (diff.research_decisions || diff.research_memos ? 'research' : 'schedule');
+  const sdk = getWorkspaceSdk();
   return `<div class="cht-card" data-cs="${esc(cs)}">
-    <div class="cht-row" style="justify-content:space-between">
-      <span class="cht-row"><span class="cht-chip wait">${esc(item.risk_level || '风险')}</span><b>${esc(shortId(cs))}</b></span>
-      <span class="dim">${esc(item.proposed_by || '')}</span>
-    </div>
-    <div class="dim" style="margin-top:4px">＋${counts.added} ↕${counts.moved} －${counts.removed} · ${esc((item.reasons || []).map((r) => r.title || r.reason || '').filter(Boolean).join('；') || '待审批变更')}</div>
-    ${counts.added || counts.moved || counts.removed ? `<ul>${diffRows(item.diff || {})}</ul>` : ''}
+    ${sdk ? sdk.renderImpactProposal(item, { noStyle: true, domain, title: `影响分析提案 · ${shortId(cs)}` }) : `<div class="cht-msg err">Experience Shell SDK 不可用；提案 ${esc(cs)} 暂无法渲染。</div>`}
     <div class="cht-row" style="margin-top:6px">
-      <button class="btn primary" data-action="approve" data-cs="${esc(cs)}">批准</button>
-      ${editing
-        ? `<button class="btn primary" data-action="edit-confirm" data-cs="${esc(cs)}">确认编辑并批准</button><button class="btn" data-action="edit-cancel" data-cs="${esc(cs)}">取消</button>`
-        : `<button class="btn" data-action="edit-open" data-cs="${esc(cs)}">编辑后批准</button>`}
-      <button class="btn danger" data-action="reject" data-cs="${esc(cs)}">驳回</button>
       <button class="btn" data-action="open-hub">看流水线 →</button>
     </div>
-    ${editing ? `<div class="cht-edit"><textarea data-edit-json="${esc(cs)}">${esc(draft)}</textarea></div>` : ''}
   </div>`;
 }
 
@@ -119,14 +108,15 @@ function render() {
   const latest = runs[0];
   const stateLabel = latest ? statusLabel(latest.status) : '空闲';
   const gateWaiting = latest ? buildStageModel(latest).some((e) => e.id === 'hitl_gate' && e.node.status === 'waiting') : false;
-  root.innerHTML = `${STYLE}
+  const sdk = getWorkspaceSdk();
+  root.innerHTML = `${STYLE}${sdk?.SDK_STYLE || ''}
     <section class="cht" aria-label="Agent 实时协作">
       <div class="cht-head">
         <div class="cht-row">
           <span class="cht-title"><span class="cht-dot ${pending.length ? 'wait' : ''}"></span>🤝 Agent 实时协作</span>
           <span class="cht-chip">revision ${esc(state.view.revision ?? '—')}</span>
           <span class="cht-chip ${pending.length ? 'wait' : ''}">待审批 ${pending.length}</span>
-          <span class="cht-chip ${latest?.status === 'applied' ? 'ok' : gateWaiting ? 'wait' : ''}">最近：${esc(stateLabel)}</span>
+          ${latest && sdk ? sdk.statusBadgeHtml(latest.status) : `<span class="cht-chip">最近：${esc(stateLabel)}</span>`}
         </div>
         <div class="cht-row">
           <button class="btn" data-action="refresh">刷新</button>
@@ -194,6 +184,23 @@ async function decideEdited(cs) {
 
 function bind() {
   if (!root) return;
+  root.querySelectorAll('[data-impact-action]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const action = btn.getAttribute('data-impact-action');
+      const cs = btn.getAttribute('data-changeset') || '';
+      if (action === 'approve' || action === 'reject') {
+        await decide(cs, action);
+        return;
+      }
+      if (action === 'edit-approve') {
+        const card = btn.closest('[data-ws-proposal]');
+        const area = card?.querySelector('[data-impact-diff]');
+        if (!area) { state.error = '没有找到可编辑的 Diff JSON。'; render(); return; }
+        state.drafts[cs] = area.value;
+        await decideEdited(cs);
+      }
+    });
+  });
   root.querySelectorAll('[data-edit-json]').forEach((area) => {
     area.addEventListener('input', () => { state.drafts[area.getAttribute('data-edit-json')] = area.value; });
   });

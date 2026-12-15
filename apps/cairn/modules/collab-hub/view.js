@@ -4,7 +4,7 @@
 
 import {
   buildStageModel, diffRows, diffSummary, esc, postDecision, postEnvelope,
-  safeJson, shortId, sortedRuns, statusLabel, triggerLabel,
+  getWorkspaceSdk, safeJson, shortId, sortedRuns, statusLabel, triggerLabel,
 } from './shared.js';
 
 const STYLE = `
@@ -137,14 +137,34 @@ function pendingMap() {
 }
 
 function statusChip(status) {
-  const value = String(status || '').toLowerCase();
-  const cls = value === 'applied' ? 'ok' : value === 'awaiting_approval' ? 'wait' : value === 'rejected' || value === 'rolled_back' ? 'fail' : '';
-  return `<span class="chip ${cls}">${esc(statusLabel(value))}</span>`;
+  const sdk = getWorkspaceSdk();
+  return sdk ? sdk.statusBadgeHtml(status) : esc(statusLabel(status));
 }
 
 function nodeChip(status) {
-  const cls = status === 'done' ? 'ok' : status === 'waiting' ? 'wait' : status === 'failed' ? 'fail' : '';
-  return `<span class="chip ${cls}">${esc(statusLabel(status))}</span>`;
+  const sdk = getWorkspaceSdk();
+  return sdk ? sdk.statusBadgeHtml(status === 'done' ? 'succeeded' : status) : esc(statusLabel(status));
+}
+
+function proposalDomain(item) {
+  const diff = item && item.diff && typeof item.diff === 'object' ? item.diff : {};
+  if (diff.learning_tasks) return 'learning';
+  if (diff.research_decisions || diff.research_memos) return 'research';
+  return 'schedule';
+}
+
+function proposalCard(item, run = null) {
+  const safeItem = item && typeof item === 'object' ? item : {};
+  const csId = safeItem.changeset_id || run?.changeset_id || '';
+  if (!csId) return '';
+  const sdk = getWorkspaceSdk();
+  if (!sdk) return `<div class="chw-msg err">Experience Shell SDK 不可用；提案 ${esc(csId)} 暂无法渲染。</div>`;
+  return sdk.renderImpactProposal({ ...safeItem, changeset_id: csId }, {
+    noStyle: true,
+    domain: proposalDomain(safeItem),
+    run_id: run?.run_id || safeItem.run_id || null,
+    title: `影响分析提案 · ${shortId(csId)}`,
+  });
 }
 
 function listItems(items, formatter) {
@@ -242,20 +262,12 @@ function nodeBody(entry, run, pending) {
 }
 
 function renderFlow(run, pending) {
-  if (!run) return '<div class="chw-card dim">暂无运行记录。投递一条任务或等待事件触发后，这里会展示完整六节点流水线。</div>';
-  const model = buildStageModel(run);
-  const stages = model.map((entry) => {
-    const status = entry.node.status || 'skipped';
-    const collapsed = Boolean(state.collapsed[`${run.run_id}:${entry.id}`]);
-    return `<div class="chw-node ${esc(status)}">
-      <div class="chw-node-head" data-action="toggle-node" data-key="${esc(run.run_id)}:${esc(entry.id)}">
-        <span class="chw-node-title">${esc(entry.label)} <span class="dim">· ${esc(entry.node.agent || '')}</span></span>
-        <span class="row">${nodeChip(status)}<span class="dim">${Number(entry.node.duration_ms || 0)} ms</span><span class="dim">${collapsed ? '▸' : '▾'}</span></span>
-      </div>
-      ${collapsed ? '' : `<div class="chw-node-body">${nodeBody(entry, run, pending)}</div>`}
-    </div>`;
-  }).join('');
-  const summary = diffSummary(model.find((entry) => entry.id === 'domain_solver')?.node?.output?.diff_preview || {});
+  if (!run) return '<div class="chw-card dim">暂无运行记录。投递一条任务或等待事件触发后，这里会展示通用 Step + Executor 流水线。</div>';
+  const csId = run.changeset_id || '';
+  const pendingItem = pending.get(csId);
+  const inlineProposal = pendingItem
+    ? `<div class="chw-card" style="margin-top:10px"><h3>内联人工审批</h3>${proposalCard(pendingItem, run)}</div>`
+    : (csId ? '<div class="chw-msg">运行关联的变更单当前不在待审批队列中；如需继续操作请刷新或到 Decision Inbox 查看。</div>' : '');
   return `<div class="chw-card">
     <div class="row" style="justify-content:space-between">
       <div><h3 style="margin:0">运行 ${esc(run.run_id)}</h3>
@@ -263,27 +275,15 @@ function renderFlow(run, pending) {
       </div>
       <div class="row">${statusChip(run.status)}<span class="dim">${Number(run.total_ms || 0)} ms</span></div>
     </div>
-    <div class="dim" style="margin-top:5px">Diff：＋${summary.added} ↕${summary.moved} －${summary.removed}${run.risk_level ? ` · 风险 ${esc(run.risk_level)}` : ''}</div>
-    <div class="chw-flow" style="margin-top:10px">${stages}</div>
+    <div class="chw-flow" style="margin-top:10px">${getWorkspaceSdk()?.renderWorkflowInspector(run, { noStyle: true, title: `${run.task_type || 'schedule'} · ${shortId(run.run_id)}` }) || '<div class="chw-msg err">Experience Shell SDK 不可用。</div>'}</div>
+    ${inlineProposal}
   </div>`;
 }
 
 function renderInbox(pending) {
   const items = state.view.pending_changesets || [];
   if (!items.length) return '<div class="dim">当前没有待审批变更单。</div>';
-  return items.map((item) => {
-    const cs = item.changeset_id;
-    const reasons = Array.isArray(item.reasons) ? item.reasons.map((r) => r.title || r.reason || '').filter(Boolean).join('；') : '';
-    return `<div class="chw-inbox-item" data-cs="${esc(cs)}">
-      <div class="row" style="justify-content:space-between">
-        <span class="row"><span class="chip wait">${esc(item.risk_level || '—')}</span><b>${esc(cs)}</b></span>
-        <span class="dim">${esc(item.proposed_by || '')}</span>
-      </div>
-      <ul class="chw-list">${diffRows(item.diff || {}) || '<li class="dim">无 diff 明细</li>'}</ul>
-      ${reasons ? `<div class="dim">理由：${esc(reasons)}</div>` : ''}
-      ${actionBlock(cs, item.diff || {}, 'inbox')}
-    </div>`;
-  }).join('');
+  return items.map((item) => proposalCard(item)).join('');
 }
 
 function render() {
@@ -292,7 +292,7 @@ function render() {
   const selected = runs.find((run) => run.run_id === state.selectedRunId) || runs[0] || null;
   const pending = pendingMap();
   const rev = state.view.revision;
-  root.innerHTML = `${STYLE}
+  root.innerHTML = `${STYLE}${getWorkspaceSdk()?.SDK_STYLE || ''}
     <div class="chw">
       <div class="chw-head">
         <div>
@@ -421,6 +421,23 @@ async function pollRun(runId) {
 
 function bind() {
   if (!root) return;
+  root.querySelectorAll('[data-impact-action]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const action = btn.getAttribute('data-impact-action');
+      const cs = btn.getAttribute('data-changeset') || '';
+      if (action === 'approve' || action === 'reject') {
+        await submitDecision(cs, action);
+        return;
+      }
+      if (action === 'edit-approve') {
+        const card = btn.closest('[data-ws-proposal]');
+        const area = card?.querySelector('[data-impact-diff]');
+        if (!area) { state.error = '没有找到可编辑的 Diff JSON。'; render(); return; }
+        state.drafts[cs] = area.value;
+        await submitEdited(cs);
+      }
+    });
+  });
   root.querySelectorAll('[data-run-select]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.selectedRunId = btn.getAttribute('data-run-select') || '';
