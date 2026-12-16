@@ -361,6 +361,54 @@ def validate_new_task(record: dict, tasks: list[dict]) -> dict:
     return {"ok": not errors, "errors": errors, "warnings": warnings}
 
 
+def validate_task_command(task: dict, command: str) -> dict:
+    """Validate an explicit TaskStatus transition without touching Run axes."""
+    current = str(task.get("task_status") or "")
+    if current not in {
+        "planned", "ready", "in_progress", "blocked",
+        "waiting_review", "done", "cancelled",
+    }:
+        if task.get("acceptance_status") == "Accepted" or task.get("execution_status") == "Completed":
+            current = "done"
+        else:
+            current = {
+                "InProgress": "in_progress",
+                "Paused": "blocked",
+                "Blocked": "blocked",
+            }.get(str(task.get("execution_status") or ""), "planned")
+    transitions = {
+        "mark_ready": ({"planned"}, "ready"),
+        "start": ({"ready"}, "in_progress"),
+        "block": ({"in_progress"}, "blocked"),
+        "unblock": ({"blocked"}, "ready"),
+        "request_review": ({"in_progress"}, "waiting_review"),
+        "complete": ({"waiting_review"}, "done"),
+        "cancel": ({"planned", "ready", "in_progress", "blocked", "waiting_review"}, "cancelled"),
+    }
+    spec = transitions.get(str(command or ""))
+    if spec is None:
+        return {
+            "ok": False,
+            "errors": [{"kind": "task_command_unsupported", "command": str(command or "")}],
+            "from": current,
+            "to": None,
+        }
+    allowed_from, target = spec
+    if current not in allowed_from:
+        return {
+            "ok": False,
+            "errors": [{
+                "kind": "task_transition_invalid",
+                "from": current,
+                "to": target,
+                "command": command,
+            }],
+            "from": current,
+            "to": target,
+        }
+    return {"ok": True, "errors": [], "from": current, "to": target}
+
+
 def validate_changeset(
     changeset: dict,
     tasks: list[dict],

@@ -47,6 +47,7 @@ from .trace import TraceRecorder
 from .triggers import is_trigger_line, tick as triggers_tick, trigger_enabled
 from .uos_research_reader import read_literature_inbox
 from .workflow import ScheduleLoopWorkflow
+from .workspace_commands import WORKSPACE_COMMAND_SCHEMAS, consume_workspace_commands
 
 
 def write_supervision_cache(writeback_dir, *, timeout=25) -> pathlib.Path | None:
@@ -169,15 +170,26 @@ def process_line(store, router, line, *, offline: bool, now=None, tz: str = "+08
     return workflow.process_intake_line(line, offline=offline, now=now, tz=tz)
 
 
-def consume_decisions(store, inbox: pathlib.Path, *, workflow=None, trace=None, trace_path=None) -> int:
+def consume_decisions(
+    store,
+    inbox: pathlib.Path,
+    *,
+    workflow=None,
+    trace=None,
+    trace_path=None,
+    receipt_roots=None,
+) -> int:
     wf = workflow or ScheduleLoopWorkflow(store, ProviderRouter.from_config({}))
     if not inbox.exists():
         return 0
+    consume_workspace_commands(store, inbox, receipt_roots=receipt_roots)
     applied = 0
     for file in sorted(inbox.glob("*.json")):
         try:
             payload = json.loads(file.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
+            continue
+        if payload.get("schema") in WORKSPACE_COMMAND_SCHEMAS:
             continue
         result = wf.apply_decision(payload)
         if result.get("ok"):
@@ -392,7 +404,22 @@ def main(argv=None) -> int:
                 processed += 1
             write_cursor(cursor, position)
         write_cursor(cursor, next_offset)
-        consume_decisions(store, inbox, workflow=workflow, trace=trace, trace_path=trace_file)
+        receipt_roots = [
+            root for root in (
+                pathlib.Path(args.writeback_dir) if args.writeback_dir else None,
+                data_dir,
+                pathlib.Path(os.environ["UNIVERSITY_OS_DATA"]) if os.environ.get("UNIVERSITY_OS_DATA") else None,
+            )
+            if root is not None
+        ]
+        consume_decisions(
+            store,
+            inbox,
+            workflow=workflow,
+            trace=trace,
+            trace_path=trace_file,
+            receipt_roots=receipt_roots,
+        )
         consume_completions(store, router, inbox, offline=args.mode == "offline")
         if research_effectuator is not None:
             try:

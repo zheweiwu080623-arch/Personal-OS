@@ -71,6 +71,7 @@ EVENT_KINDS = (
     "rolled_back",
     "task_completed",
     "task_postponed",
+    "task_status_changed",
     "critic_candidates_recorded",
 )
 

@@ -228,6 +228,97 @@ class ScheduleLoopStore:
             )
         return record
 
+    def apply_task_command(
+        self,
+        task_id: str,
+        command: str,
+        *,
+        expected_revision: int,
+        command_id: str = "",
+        actor: str = "user",
+        note: str = "",
+    ) -> dict:
+        """Apply an explicit TaskStatus command with CAS, checkpoint and audit."""
+        record = self.get_task(task_id)
+        if not record:
+            raise KeyError(f"unknown task: {task_id}")
+        metadata = dict(record.get("metadata") or {})
+        applied_commands = list(metadata.get("applied_commands") or [])
+        if command_id and command_id in applied_commands:
+            return {
+                "ok": True,
+                "idempotent": True,
+                "revision": self.revision(),
+                "task": record,
+            }
+        if int(expected_revision) != self.revision():
+            raise RevisionConflict(
+                f"stale task command {command_id or command}: "
+                f"expected_revision={expected_revision} != current_revision={self.revision()}"
+            )
+        validation = validator_mod.validate_task_command(record, command)
+        if not validation["ok"]:
+            raise InvalidTransition(
+                f"invalid task command {command}: {validation['from']} -> {validation['to']}"
+            )
+        snapshot = self.checkpoint(
+            f"task command {command} for {task_id}",
+            actor=actor,
+        )
+        execution = {
+            "start": "InProgress",
+            "block": "Blocked",
+            "unblock": "Pending",
+            "request_review": "Completed",
+            "complete": "Completed",
+        }.get(command, record.get("execution_status", "Pending"))
+        record["task_status"] = validation["to"]
+        record["execution_status"] = execution
+        if command == "cancel":
+            record["cancelled_at"] = self._now()
+        metadata.update({
+            "last_command_id": command_id or None,
+            "last_command": command,
+            "last_command_note": str(note or "")[:2000],
+            "last_command_by": actor,
+            "applied_commands": list(dict.fromkeys(applied_commands + [command_id]))[-50:]
+            if command_id else applied_commands[-50:],
+        })
+        record["metadata"] = metadata
+        record["updated_at"] = self._now()
+        with self._conn:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO tasks(task_id, payload, updated_at) VALUES(?,?,?)",
+                (
+                    record["task_id"],
+                    json.dumps(record, ensure_ascii=False),
+                    record["updated_at"],
+                ),
+            )
+            next_revision = self._bump_revision(self._conn)
+        refs = {"task_id": task_id}
+        if command_id:
+            refs["command_id"] = command_id
+        self.append_event(
+            "task_status_changed",
+            actor=actor,
+            refs=refs,
+            payload={
+                "command": command,
+                "from": validation["from"],
+                "to": validation["to"],
+                "note": str(note or "")[:500],
+                "snapshot_id": snapshot["snapshot_id"],
+            },
+        )
+        return {
+            "ok": True,
+            "idempotent": False,
+            "revision": next_revision,
+            "snapshot_id": snapshot["snapshot_id"],
+            "task": record,
+        }
+
     def list_tasks(self) -> list[dict]:
         rows = self._conn.execute(
             "SELECT payload FROM tasks ORDER BY updated_at ASC"

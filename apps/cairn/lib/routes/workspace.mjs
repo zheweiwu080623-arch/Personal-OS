@@ -9,6 +9,7 @@ import { scanModules } from '../modules.mjs';
 import { buildResearchContext } from '../research-context-view.mjs';
 import { readLearningLoopView, resolveLearningDataDir } from '../learning-loop-view.mjs';
 import { runResearchAction } from './research.mjs';
+import { createWorkspacePlatformRoutes } from './workspace-platform.mjs';
 
 export const RUNTIME_HEALTH_SCHEMA = 'personal-os.runtime-health.v1';
 export const RELAY_RUNTIME_SCHEMA = 'personal-os.relay-runtime.v1';
@@ -156,9 +157,18 @@ export function createWorkspaceRoutes({
   healthOptions = {},
   researchAction = runResearchAction,
 } = {}) {
+  const platformRoutes = createWorkspacePlatformRoutes({
+    sendJson,
+    sendError,
+    readBody,
+    dataDir,
+    env: healthOptions.env || process.env,
+    now: healthOptions.now || (() => Date.now()),
+  });
   async function handle(req, res, url) {
     const pathname = url.pathname;
     const method = req.method;
+    if (await platformRoutes.handle(req, res, url)) return;
     if (pathname === '/api/workspace/health' && method === 'GET') {
       return sendJson(res, 200, {
         ok: true,

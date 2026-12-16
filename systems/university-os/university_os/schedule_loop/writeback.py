@@ -76,11 +76,18 @@ def _planning_record(task: dict) -> dict:
     course_ref = str(task.get("course_ref") or "")
     if course_ref:
         tags.append(course_ref)
+    project_ref = task.get("project_ref")
+    project_id = (
+        project_ref.get("id", "")
+        if isinstance(project_ref, dict)
+        else str(project_ref or "")
+    )
     record = {
         "id": planning_task_id(task["task_id"]),
         "kind": "task",
         "title": str(task.get("title") or "").strip(),
-        "project_id": str(task.get("project_ref") or ""),
+        "project_id": project_id,
+        "project_ref": project_ref,
         "due_at": task.get("deadline") or "",
         "priority": PRIORITY_MAP.get(str(task.get("priority", "MEDIUM")).upper(), 3),
         "status": "done" if completed else "open",
@@ -94,6 +101,8 @@ def _planning_record(task: dict) -> dict:
         "artifact_refs": list(task.get("artifact_refs") or []),
         "evidence_refs": list(task.get("evidence_refs") or []),
         "execution_status": task.get("execution_status", "Pending"),
+        "task_status": task.get("task_status", ""),
+        "verification_status": task.get("verification_status", "unverified"),
         "acceptance_status": task.get("acceptance_status", "NotReviewed"),
         "created_at": task.get("created_at") or _now_iso(),
         "updated_at": task.get("updated_at") or _now_iso(),
