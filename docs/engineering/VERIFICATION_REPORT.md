@@ -92,3 +92,33 @@ University OS, Agent Relay, the Platform, F1, Dataset Recorder and UOS Metadata
 Projection remain unlicensed for public redistribution. Actual staging-tree
 tests on the real subtree history and DSH final review remain required before
 this report can be promoted from preview evidence to final migration evidence.
+
+## Project Task Workbench verification — 2026-12-16
+
+【实测】The `feat/project-task-workbench` slice was verified locally in an
+isolated/disposable environment. Historical counts above are retained as the
+migration baseline rather than overwritten.
+
+| Check | Result |
+| --- | ---: |
+| Cairn portable (`node tests/run-portable.mjs --json`, UTC) | `153/153`, zero failures |
+| University OS (`python -X utf8 tests/run_tests.py`) | `837` tests, 0 failures/errors, 1 environment-optional skip |
+| Agent Relay (`python -X utf8 -m unittest discover -s tests -p "test_*.py"`) | `161/161` |
+| Project Task Workbench real Chrome E2E | `26/26` |
+| Documentation validator | PASS |
+| Proposed asset freeze (`--freeze ... --tree .`) | PASS, 114/114 targets |
+| Schemas / P0 object contracts | PASS |
+
+The browser run used a disposable Cairn server, disposable synthetic
+Research/Learning owner files and a disposable ScheduleLoop ledger. It drove
+the real Relay CLI for Intent processing, approval, receipt acceptance and
+rollback. Covered evidence includes exact TaskRef Run isolation, refresh and
+cross-domain focus restore, explicit Research receipt acceptance, Learning
+Artifact/receipt preparation, HITL approval before an Agent Task enters the
+ledger, rollback to retained Stale audit records, repeated mount cleanup and
+1440/900/600 responsive layouts. No uncaught browser exception or failed
+module/API request occurred.
+
+`apps/cairn/server.mjs` remains at 2,098 lines. No publication approval,
+license decision, governance exception or redistribution-rights record was
+created or rewritten by this slice. No push or merge was performed.

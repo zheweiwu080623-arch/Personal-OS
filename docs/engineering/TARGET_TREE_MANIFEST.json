@@ -1,7 +1,7 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-16T04:30:07.376Z",
-  "entry_count": 1505,
+  "generated_at": "2026-12-16T12:05:28.714Z",
+  "entry_count": 1572,
   "source_target_expected_tree_sha256": "FDE04B0E702CFAB0E958758FFA897EC450A4A49C31275624327E7C987C8FC2C6",
   "entries": [
     {
@@ -1403,10 +1403,16 @@
       "sha256": "EDEF6696044B8FAF6685352848DAFC90381A436F11A22D1E1F3D11A6B67BBD71"
     },
     {
+      "path": "apps/cairn/lib/routes/workspace-platform.mjs",
+      "blob_oid": "12e3e5da3c2ab656af42c120d49456d58f16f92e",
+      "bytes": 8772,
+      "sha256": "BD0354C8157BFB92DC5EF31E0D61ABE3622D4CAD3A2659BBEA49686954785E3D"
+    },
+    {
       "path": "apps/cairn/lib/routes/workspace.mjs",
-      "blob_oid": "e8de0ee7aa7e7e8799e4dca6616ed59032326d01",
-      "bytes": 21976,
-      "sha256": "E208FA1E1D165B85D0427553E17ADFC7BED0FA66BB1988D8E97C629C4FD7CC3F"
+      "blob_oid": "137596600c8d10f778a2b351078e37dfeea5d306",
+      "bytes": 22601,
+      "sha256": "A79599231A25C9EA3C2982D9301CF51755256B43C528AEC6B99F5403E181B8BF"
     },
     {
       "path": "apps/cairn/lib/schedule-audit-stack.mjs",
@@ -1509,6 +1515,66 @@
       "blob_oid": "c745f766e92a9ce0569f2e4ce1550c1c1ea61788",
       "bytes": 15488,
       "sha256": "75C9354A0D37F9FAAB567A673137DB31C400FB46A8335FAF5C2CA4BCF29EDF74"
+    },
+    {
+      "path": "apps/cairn/lib/workspace/cache.mjs",
+      "blob_oid": "3371080683c4bea0391ca3820c03db6326592942",
+      "bytes": 2014,
+      "sha256": "9214578E93E2F6E128DCDDB942DA403F036D9CED5D2933911E9F2A2E36E34123"
+    },
+    {
+      "path": "apps/cairn/lib/workspace/command-service.mjs",
+      "blob_oid": "270b813205fc3b646866a545949f9ec327e8f275",
+      "bytes": 8619,
+      "sha256": "06544A5432BE3AA637AC5B62D84E7EBA4DA348CC60EDDE8F6BB420F1479D3ADF"
+    },
+    {
+      "path": "apps/cairn/lib/workspace/read-models.mjs",
+      "blob_oid": "2234aa8641272540ef9ad93ddb89be44b9a1a90b",
+      "bytes": 11500,
+      "sha256": "021F7C722444660A74A030853F3CE6EA5449D9BA1B269A5A7DF5FB03E2ED4AF6"
+    },
+    {
+      "path": "apps/cairn/lib/workspace/refs.mjs",
+      "blob_oid": "30ae9e7d896bab3484edb0572132c9136f804bd2",
+      "bytes": 2753,
+      "sha256": "2FF386250CE610716207167F3386CF45B39D48D44C5C0CDDAACF47DDA0E40C6B"
+    },
+    {
+      "path": "apps/cairn/lib/workspace/snapshot.mjs",
+      "blob_oid": "b5a451eadbf3839256ce0ac527fc05f0b976e810",
+      "bytes": 17778,
+      "sha256": "50865E509A93267454129614DCBEF6C7B98B8E4E328468A9A41168A13E916ED6"
+    },
+    {
+      "path": "apps/cairn/lib/workspace/source-adapters/learning-projects.mjs",
+      "blob_oid": "a91e81fb9efa420279bb5d82806dde8b33b4e777",
+      "bytes": 2218,
+      "sha256": "1481ACAC42E74E038CE303100DAF010A4B508772AA58667614C701AD3604B6CE"
+    },
+    {
+      "path": "apps/cairn/lib/workspace/source-adapters/research-projects.mjs",
+      "blob_oid": "351c450687c2cca1e7172e93866bc5db66028dce",
+      "bytes": 2498,
+      "sha256": "D1C8044EC287899F4842E456A5DB248C83318C1E714DB327AFA113CFC3C112EF"
+    },
+    {
+      "path": "apps/cairn/lib/workspace/source-adapters/schedule-loop-tasks.mjs",
+      "blob_oid": "3274f0d4c4c57ac6a4068901a0c70d7c849b27d9",
+      "bytes": 4902,
+      "sha256": "3A880C4698B19E8EAE2789FEAECA05E898AB513DD863061621B00EBB61C8EF73"
+    },
+    {
+      "path": "apps/cairn/lib/workspace/source-adapters/workflow-traces.mjs",
+      "blob_oid": "94bc18da1b8cb763224fad6f850231de565238f7",
+      "bytes": 3731,
+      "sha256": "006A80838086876D4A719683F3AAB2A01A6DE57F376005CEA6EBD54BB5648ABB"
+    },
+    {
+      "path": "apps/cairn/lib/workspace/status.mjs",
+      "blob_oid": "06283f629bc7ba923563bb3fe91d1637e1732ec8",
+      "bytes": 2199,
+      "sha256": "52BFC86150BB91151BED44EC991C038A6EE38BAAF2FA9314FD75E0CFF6612783"
     },
     {
       "path": "apps/cairn/lib/zip.mjs",
@@ -1877,6 +1943,24 @@
       "sha256": "13761C6668463659DB22DD61D0A8E132E9D16E8D3235B6039067E6C83FB2158C"
     },
     {
+      "path": "apps/cairn/modules/learning-hub/learning-task-adapter.js",
+      "blob_oid": "6bfb75aa5b073c60d856acfbc5b8173299068a67",
+      "bytes": 1043,
+      "sha256": "578E3B6BBFD157B9A3FB100E48B40B3A586ACB3CC51845644E11442BB6C3EB48"
+    },
+    {
+      "path": "apps/cairn/modules/learning-hub/learning-task-content-view.js",
+      "blob_oid": "85091981c9767c6a6810eb4ed8d6ecd5e96f87d7",
+      "bytes": 5715,
+      "sha256": "49451F19280DE92B3792486D2DF3F5FFE875D6599BEC129A86D231FD5AC17608"
+    },
+    {
+      "path": "apps/cairn/modules/learning-hub/learning-task-content.js",
+      "blob_oid": "d3210cc58de65f72b359270f8dae9daa821286e8",
+      "bytes": 6212,
+      "sha256": "CBD1709F34754EC49E1525D904D7C53CD818CBC2746A062FFF78EE10AF66928F"
+    },
+    {
       "path": "apps/cairn/modules/learning-hub/module.json",
       "blob_oid": "fd2641e88da6ffbba190800c53f36623c0679f45",
       "bytes": 669,
@@ -2001,6 +2085,24 @@
       "blob_oid": "9c45856b4117f883f2db9fe9e1f25c54a2d7d0c7",
       "bytes": 5954,
       "sha256": "B5C5DEAC02A40EA2EECACCFD76E299C364FDC55705E33E7E17DE70873509BF87"
+    },
+    {
+      "path": "apps/cairn/modules/research-hub/research-task-adapter.js",
+      "blob_oid": "ffec3941e798cf4f7231f21981ceb9c4e35b35a0",
+      "bytes": 2092,
+      "sha256": "D3EE1BCCFD7622A86C5FBA10594AE1F6CE33AD0188DD8AA39614600AF4E35243"
+    },
+    {
+      "path": "apps/cairn/modules/research-hub/research-task-content-view.js",
+      "blob_oid": "cf8f11df3d42b4ec09f4df95518ad7464a097f3a",
+      "bytes": 3848,
+      "sha256": "24BC8C26C1E83E6E4737805D76545A88F9620DC08AECE35B902C8E813A686932"
+    },
+    {
+      "path": "apps/cairn/modules/research-hub/research-task-content.js",
+      "blob_oid": "631fc692ce3b44ff520fa81450b80d979869f5dc",
+      "bytes": 5938,
+      "sha256": "9D4FE3B21A8BB6986F5B28C737FE0118C79661119EEE3FB0CF80B98E5176A398"
     },
     {
       "path": "apps/cairn/modules/research-hub/research.css",
@@ -2129,6 +2231,60 @@
       "sha256": "D0ED8EFFB299ECAF25DEFA9F91A19AE79F031A8A4001027D2FCFF7E1ACF44181"
     },
     {
+      "path": "apps/cairn/modules/workspace-hub/dom.js",
+      "blob_oid": "e5c1bc54f2c231815c5643e2a0cf5b83c881da84",
+      "bytes": 2126,
+      "sha256": "E16A0BD8680F8051EBCC0A38B1ACBE07D6922DEF0D1A29F50A402FB1BF684643"
+    },
+    {
+      "path": "apps/cairn/modules/workspace-hub/home-view.js",
+      "blob_oid": "4a7dc5251f8d3da94ee3c71bcb2d136fab157aa9",
+      "bytes": 3137,
+      "sha256": "EA32D71D647BC8D3F52B02AA298BC84CF86E8602475F9C0D280E4AE2AA1900D7"
+    },
+    {
+      "path": "apps/cairn/modules/workspace-hub/inbox-view.js",
+      "blob_oid": "ff6f13da1475af1709dff73401990902ba0d423b",
+      "bytes": 5783,
+      "sha256": "BB1F176DA8FDB47497D60D2FD0EEAEB98CCD0374B8A125E94E0E6CA932055DE1"
+    },
+    {
+      "path": "apps/cairn/modules/workspace-hub/index.js",
+      "blob_oid": "64a45799aa236274b7b6761f6a23fb41af35af66",
+      "bytes": 2266,
+      "sha256": "136B48821E3C61E9BF92BA8E7A9573211E60F56B9B3D5061B6A5935D9B8BC162"
+    },
+    {
+      "path": "apps/cairn/modules/workspace-hub/projects-view.js",
+      "blob_oid": "dd479dfb52cf4257cba3e584c45790bbcb95b2d1",
+      "bytes": 5566,
+      "sha256": "4DED3F9474B7E7FF2A0F3EAACDA5FBB3D9900D5B61477B0CD668D6BFB5F8AE1E"
+    },
+    {
+      "path": "apps/cairn/modules/workspace-hub/task-canvas.js",
+      "blob_oid": "efaa003ffb6c102c4abf655ff6d179b6048bbfcf",
+      "bytes": 6964,
+      "sha256": "56BBB73B27F5D95D53901513729A9864A20689EF6163D54CF6FF6CA5190D5C8B"
+    },
+    {
+      "path": "apps/cairn/modules/workspace-hub/task-list-pane.js",
+      "blob_oid": "a58068689ab481126c0f7dc0854a6333c82cac03",
+      "bytes": 9624,
+      "sha256": "10C678F25E96AEF03570BB24674C780F51D734A5F74019ABAA7C22AF759D3DA7"
+    },
+    {
+      "path": "apps/cairn/modules/workspace-hub/task-workbench-view.js",
+      "blob_oid": "b960e19649e742ef011340b8576054594b009b05",
+      "bytes": 11543,
+      "sha256": "1B3E7AB3FE0CA0CD5BC5F168C1023D377D0B4BFA601CCBC6BC9374FAAAE58725"
+    },
+    {
+      "path": "apps/cairn/modules/workspace-hub/workflow-side-panel.js",
+      "blob_oid": "ffc913e1f081a593f462b324de7f44cb18b97567",
+      "bytes": 8458,
+      "sha256": "8382DB843646D74E89F52F3D9B49BC6475F3E9524A630DFF2D83C812A9A908E3"
+    },
+    {
       "path": "apps/cairn/package-lock.json",
       "blob_oid": "a57c7190d934dfd4d9be8f1ad497fd3bc6176771",
       "bytes": 2384,
@@ -2148,9 +2304,9 @@
     },
     {
       "path": "apps/cairn/public/app.js",
-      "blob_oid": "543689e9e0a9cefeda8b568c427ccab529ecc869",
-      "bytes": 304450,
-      "sha256": "F9BA413EDF0348390DB9F4173DBBEF17B036FA4901343A62EA79761927DD73CB"
+      "blob_oid": "8e3fe578b329f2c7652ea68e34af86ffb1ae609f",
+      "bytes": 304558,
+      "sha256": "08A1D483E6EB1ED9C30BF224388EC97FC8E997B0CE6F519EE3B639194F431383"
     },
     {
       "path": "apps/cairn/public/attention-band.js",
@@ -2181,6 +2337,54 @@
       "blob_oid": "3ebfaf339002d894a6a76968d4ebec8d52b68783",
       "bytes": 16409,
       "sha256": "2A2B55E35AB8E3828DC5A4EB5D84FB9B036C416ED3A97AD3213BF60DCEC905C7"
+    },
+    {
+      "path": "apps/cairn/public/data/api-client.js",
+      "blob_oid": "f4cf8d906912b1d7dbbc2cc817464891b6c0cfa9",
+      "bytes": 2434,
+      "sha256": "2901B5B6D725D4F9E48C44EB2DDCD6D3A7ACE461ED374D8C929E00CF58B04809"
+    },
+    {
+      "path": "apps/cairn/public/data/artifact-repository.js",
+      "blob_oid": "18c913a72448c971010d7c5254611ef7a2c2ae33",
+      "bytes": 301,
+      "sha256": "EA83D73606BA1492C56959F500D9A4C1A11F6FD82B67BA9AECB877E7440C0186"
+    },
+    {
+      "path": "apps/cairn/public/data/create-repositories.js",
+      "blob_oid": "ba425de23bed5aa556d2f38c5953549b4eb76ab5",
+      "bytes": 563,
+      "sha256": "4ACDBF8F9D3B250B4DD509705AAC7F089454633911996B3ABBA383750909AC7F"
+    },
+    {
+      "path": "apps/cairn/public/data/inbox-repository.js",
+      "blob_oid": "5435956f5c3a18b6ee37775e57386cb0965e47c7",
+      "bytes": 1205,
+      "sha256": "AB675F6341AE54647412B21E4894CA1E0653ECDD619AE7F805B6AA232333973F"
+    },
+    {
+      "path": "apps/cairn/public/data/project-repository.js",
+      "blob_oid": "5e4e26904db4351dc7dbe188102e61cfff1aabed",
+      "bytes": 670,
+      "sha256": "0406BCD97FC9B976ED2FE42A4C2EF885013E98EFA82A778F9D03EA7E318B4FED"
+    },
+    {
+      "path": "apps/cairn/public/data/repository-utils.js",
+      "blob_oid": "8deddbedd2d5ab12eac7b727cf65377ff9eb2ec1",
+      "bytes": 381,
+      "sha256": "D227D6CD58E3ACBC1F16BABBD15AD85CE180751C0BDDBA35F5A11B650B63BA26"
+    },
+    {
+      "path": "apps/cairn/public/data/task-repository.js",
+      "blob_oid": "07ee62a16b4c17850267197c1392556f95216045",
+      "bytes": 917,
+      "sha256": "93531E1CC09D73562D87613CD86B35FCD29B26B571AA91B9053958E22C440D35"
+    },
+    {
+      "path": "apps/cairn/public/data/workflow-repository.js",
+      "blob_oid": "91edd6ccfa19d7537ad51f7d0dfe94dadce3d55f",
+      "bytes": 434,
+      "sha256": "6A2D65BB7249B7F8EDAFF1E5B7D8F7B2EFB2F12BB6C2F2C67BD59E6A40E5096C"
     },
     {
       "path": "apps/cairn/public/display-layer-2.css",
@@ -2232,9 +2436,51 @@
     },
     {
       "path": "apps/cairn/public/index.html",
-      "blob_oid": "5b359d0318dc13470d15129557142784e3cca977",
-      "bytes": 8567,
-      "sha256": "AC6032BD15D61CD8E857CB505D9CC1B5B222E383C44F0FC5910887DD9D966FCB"
+      "blob_oid": "a5f0277e1094d8b585d2dfaddbb0416a79eb96f2",
+      "bytes": 8765,
+      "sha256": "EC09914425D240FB2AB6087D6724ECB0510444D74707A3A560DBA27DBA822AE7"
+    },
+    {
+      "path": "apps/cairn/public/platform/context.js",
+      "blob_oid": "da017f94a7017e8b5fcdd603a6f6c12d8009348a",
+      "bytes": 2865,
+      "sha256": "2482A3354BBBFB7580A34D3AFA54682383D5F6181BF935B7EC89217AFEF9164E"
+    },
+    {
+      "path": "apps/cairn/public/platform/event-bus.js",
+      "blob_oid": "76d8019a87ffb6a224a7c8204be702270aeee8a7",
+      "bytes": 694,
+      "sha256": "B62C5D40490124B0B091D5510116E9D215ECFB32F7C8CA72DD6AA79309BD2911"
+    },
+    {
+      "path": "apps/cairn/public/platform/module-host.js",
+      "blob_oid": "291823f7d6a7227e6de1b9b79e0d38996f27beb9",
+      "bytes": 5142,
+      "sha256": "38AA5EEBCA8D000151BD1709C4D404886790843752DEC673B9CD7B56BADFCA5D"
+    },
+    {
+      "path": "apps/cairn/public/platform/refs.js",
+      "blob_oid": "f85c206c368120578c4448ac5492f1f6fc8a88cd",
+      "bytes": 2583,
+      "sha256": "65EFEDD373518DDD3779B00E02940632B22BE7B35060DC89BE5FAE7AB3206ACC"
+    },
+    {
+      "path": "apps/cairn/public/platform/route-codec.js",
+      "blob_oid": "a2934faf842cd3669f55e43fed6a4af6fdeb9979",
+      "bytes": 6297,
+      "sha256": "7C649B7C4BBB9BFA444509A4478B5B2C3CB6591BCCBF283558BC0167F98410A5"
+    },
+    {
+      "path": "apps/cairn/public/platform/router.js",
+      "blob_oid": "e9a382a00abb77ae636a721df2d3c902f7b9c3b3",
+      "bytes": 2293,
+      "sha256": "1DE9BC04F77C82985E53FF773F743A919DEBF09A4FEE230F1FCBABC24C26C772"
+    },
+    {
+      "path": "apps/cairn/public/platform/workspace-store.js",
+      "blob_oid": "befd602636d425db3458353502774b9436342daa",
+      "bytes": 2660,
+      "sha256": "6E18FDE2678BA283493DD283C93A7770F72DC4CC141EF33A32A52A8E1E1F12CD"
     },
     {
       "path": "apps/cairn/public/schedule-input.js",
@@ -2247,6 +2493,18 @@
       "blob_oid": "d2185392a3191f5318e0be06ab33f124b546d687",
       "bytes": 12019,
       "sha256": "410F7B4D85DEE169940E902A1C7821AC1B0274589EC6C1FA50B24C8BAF72E238"
+    },
+    {
+      "path": "apps/cairn/public/shell/primary-navigation.js",
+      "blob_oid": "9aacb816d3e81beb2f5404452fd8ecf25d7081b5",
+      "bytes": 1525,
+      "sha256": "F7ED6A44596E9737797623A6BE51C88974C833CD2F3629E985A02CD71AC9E64D"
+    },
+    {
+      "path": "apps/cairn/public/shell/workbench-shell.js",
+      "blob_oid": "8c0c78f34999aadce1edd5b995d8568e906abf32",
+      "bytes": 3297,
+      "sha256": "13FDF31945550FDC3DF00F09D2EFC00BFCEE8D675B1C8424F7FE54C61AB2CFC1"
     },
     {
       "path": "apps/cairn/public/styles.css",
@@ -2697,6 +2955,24 @@
       "blob_oid": "603814a624775c8280d72b4e9dcf69d803db214a",
       "bytes": 1407,
       "sha256": "D697A84D778B976F96E16B098428BC9574DC1F693340642854B2D50EDA01AF77"
+    },
+    {
+      "path": "apps/cairn/public/workbench.css",
+      "blob_oid": "1cad89306036690def1d3106170b81f5f7037cd8",
+      "bytes": 13257,
+      "sha256": "FAF86C967FD91013240A815C68D394C97D12F1F308C30705ABA87296D43744FD"
+    },
+    {
+      "path": "apps/cairn/public/workbench.html",
+      "blob_oid": "fd1075db6c67d26eda2ab90b8e5c2f26ccb9e61c",
+      "bytes": 476,
+      "sha256": "E3DD76AB07AC016A5AC13E7FD5F79BEA533115477213AC7E7181F2567397704B"
+    },
+    {
+      "path": "apps/cairn/public/workbench.js",
+      "blob_oid": "6ea05fe0215ff3f20e334fada6a02381e132146d",
+      "bytes": 2208,
+      "sha256": "AA36873F11A501C394A051F3E141A6939386E8CF61BB290EC2E74F0EF3753D2E"
     },
     {
       "path": "apps/cairn/public/workspace-sdk.js",
@@ -3695,6 +3971,12 @@
       "sha256": "6CBF2F52020A024D4D76355347AC1DA8845386CA4B4ADC033E3F352F4E2D1989"
     },
     {
+      "path": "apps/cairn/tests/project-task-workbench-browser.mjs",
+      "blob_oid": "5212a625bec1e40649875a8aeea7d251389f38b4",
+      "bytes": 35104,
+      "sha256": "4CD0865147A45DAAC4A057F88893D004EF239671135A0F2AEFD1E1D31649BEA9"
+    },
+    {
       "path": "apps/cairn/tests/qq-intake-route.test.mjs",
       "blob_oid": "225712d177047a801188f8eed03f98b36befb6db",
       "bytes": 2411,
@@ -3756,9 +4038,9 @@
     },
     {
       "path": "apps/cairn/tests/run-portable.mjs",
-      "blob_oid": "aa653b0b26e8327db96b0a1291fb7bbe35fd5fd4",
-      "bytes": 9288,
-      "sha256": "FD2BE3EB237033B3509261E23AFF80AEDAC25B0D01863B06E9A9F2A006CF4233"
+      "blob_oid": "94df4a43f62b4296a0521de7283600aa015c8d61",
+      "bytes": 9386,
+      "sha256": "F95E36CACD4C305B2DF140E09F89FA0FDF6884947BC2485D2BDE7258566586C6"
     },
     {
       "path": "apps/cairn/tests/schedule-audit.test.mjs",
@@ -3849,6 +4131,12 @@
       "blob_oid": "b062d997d52493c759d04a36e0c7fda7f06addfc",
       "bytes": 1926,
       "sha256": "D4538F169A12BBBA16542DF6A58787C1C10F70A6A6457260F7FE896C3B6C7373"
+    },
+    {
+      "path": "apps/cairn/tests/task-workbench-ui.test.mjs",
+      "blob_oid": "257a39bb0ec32a541233cd252e96e77d11e1817f",
+      "bytes": 18894,
+      "sha256": "32F61B691B526A36FA220703F057E452CF9F8AD5BC2AAF12E5DC0650BC2F8B42"
     },
     {
       "path": "apps/cairn/tests/tasks-html.test.mjs",
@@ -3947,10 +4235,22 @@
       "sha256": "91AD1C9602670444E82EFFB3F3D0EB7E5F5F4B5B653B8DDFC11327CBF565E2D1"
     },
     {
+      "path": "apps/cairn/tests/workbench-platform.test.mjs",
+      "blob_oid": "921761740776bed914b30a264f5d75a6d98f754b",
+      "bytes": 15395,
+      "sha256": "E00F860E9F838E26B7B33291FABA490B81E4F1EDC3C6FE8191CBBBB7A2253305"
+    },
+    {
+      "path": "apps/cairn/tests/workspace-platform.test.mjs",
+      "blob_oid": "e24880510a7ae773801ef98166d04e3ae4d6c4a9",
+      "bytes": 18957,
+      "sha256": "100FB97B0988F94845CB401C2797F8D4CBFE078CC82FA8497D7EF32A4F458382"
+    },
+    {
       "path": "apps/cairn/tests/workspace-route.test.mjs",
-      "blob_oid": "7e976191090dc5d1db32935e02beaa403d308185",
-      "bytes": 18759,
-      "sha256": "A675E98D7B50A29C25335E4FE1617E27D52B5F9321A162AA17CBB3F6C57AFB80"
+      "blob_oid": "9143b7ba89bcabdba31e3e66358c2f9a48f268c6",
+      "bytes": 18852,
+      "sha256": "37B4E532679275C11CC769E68BB2EBA6A7241DDF494993E244D192C4338B44AB"
     },
     {
       "path": "apps/cairn/tests/workspace-sdk.test.mjs",
@@ -4020,9 +4320,9 @@
     },
     {
       "path": "components.json",
-      "blob_oid": "c4d1acfb50f0ff595893517ba7aef1f60be74b36",
-      "bytes": 17512,
-      "sha256": "55CE6449624FD86117EC6001E57261C08B4183B9DD5F7C04E9B9B0D2E720187C"
+      "blob_oid": "2530b9fc4b5e972f39c2a761b6089045002cf25a",
+      "bytes": 17552,
+      "sha256": "6A64FFAD732BB56EE7B94BF1B97763962AF2473C4CE93E0EF049E523D0334B69"
     },
     {
       "path": "components.v3.example.json",
@@ -4038,9 +4338,9 @@
     },
     {
       "path": "docs/architecture/EXPERIENCE_SHELL_CONVENTIONS.md",
-      "blob_oid": "7445a84fcc4ac382345c4958210e516c0854f80e",
-      "bytes": 3788,
-      "sha256": "74FCE514E0FFBB5880460980595460228ADD78B3258A8776EE6395CAEF497322"
+      "blob_oid": "ec356063954f24c580a444c2894ab4105c0a76d0",
+      "bytes": 5886,
+      "sha256": "B564A7FF55EC479D841D9D1779F71D6F34594A5DDF387DB84045D4AC4CF63300"
     },
     {
       "path": "docs/architecture/glossary.md",
@@ -4158,9 +4458,9 @@
     },
     {
       "path": "docs/engineering/EXPERIENCE_SHELL_AND_LEARNING_SLICE.md",
-      "blob_oid": "7268eee0df23056c6e2055f493f35ee819b9468f",
-      "bytes": 10066,
-      "sha256": "61E325CF1F41C563FD891EE398B9913A61F6A9630873ED8EB3613CF928FEB78E"
+      "blob_oid": "5fa9c918f6919eb4d5537f2a4fe73b0da30c2479",
+      "bytes": 10710,
+      "sha256": "D5F773339F48E200B79BF163C1323943CFA1E6083F0E16F2660C8ADAE1756833"
     },
     {
       "path": "docs/engineering/F1_ORIGINAL_PROVENANCE/MANIFEST.json",
@@ -4206,9 +4506,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "a252d3fec833e47696f799cd3da2f24542b318a4",
+      "blob_oid": "0746f36400fe3ef7c741c248cdfa58ddc1325acf",
       "bytes": 28974,
-      "sha256": "498C9D40879C4DED0D6FEA464858A8CDE0ECECCDA0D03A2C650ECA29CC00C57F"
+      "sha256": "327671ACF51D81DB9F6E91360D03FEE8420975C6F32DD80CDAA225622736CF03"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4248,15 +4548,57 @@
     },
     {
       "path": "docs/engineering/VERIFICATION_REPORT.md",
-      "blob_oid": "cd77d69ebcadfb56eebbe8b359d8d578e436dab1",
-      "bytes": 4099,
-      "sha256": "901162114C533EC7EC1668C39F048E89AC00720ACB8DD7003A35F6188E93552E"
+      "blob_oid": "911f9f7cc7ea1059d2ce6ad3bf36a22bc2c9615b",
+      "bytes": 5741,
+      "sha256": "D48A58B4E46E92E852A2C612145A6EB2DF6538F16B70A2A005BCCD70C6F6BEB1"
     },
     {
       "path": "docs/IMPLEMENTATION_MATRIX.md",
       "blob_oid": "35997ff324eab686073a92d939b02c02128452f7",
       "bytes": 5784,
       "sha256": "C0F4EA093281723103044D95A113E2632187E1AB8A4C6FA76E4054DF114C2E1F"
+    },
+    {
+      "path": "docs/milestones/project-task-workbench/phase-0.md",
+      "blob_oid": "b02b4a514b63a8b3af7e4d48267838fb2600c3f4",
+      "bytes": 2556,
+      "sha256": "CB03ED305ED88D7A96CAEB1D7BA2322A962D989E2970D03A3037A5389A4FE680"
+    },
+    {
+      "path": "docs/milestones/project-task-workbench/phase-1.md",
+      "blob_oid": "d64ed0d44322ba2ae655198c7e4b97fdea887eb2",
+      "bytes": 2679,
+      "sha256": "05E294DD13DE0556595ADE1B070AB817CAF3A923D6CB60D8BB14219E6387F5A2"
+    },
+    {
+      "path": "docs/milestones/project-task-workbench/phase-2.md",
+      "blob_oid": "e6452fd391a2bc1f00704d84894fcb1a4de513db",
+      "bytes": 2521,
+      "sha256": "C095A113A4F3517D02BDD7DA77694EE102ED232AD6E8C7AAA16EE7905AAECAFC"
+    },
+    {
+      "path": "docs/milestones/project-task-workbench/phase-3.md",
+      "blob_oid": "d4e07e70d5ddc873fedabc9960f5a75db3686587",
+      "bytes": 2759,
+      "sha256": "3EB37D09B97B3C129EEB4E3C79CC1323C1A5AB7F969FD993087302C5813E6D6A"
+    },
+    {
+      "path": "docs/milestones/project-task-workbench/phase-4a.md",
+      "blob_oid": "262c8f0295290b752eba56d5c59c491d149b9d06",
+      "bytes": 2783,
+      "sha256": "C910590DE82C2CEE5D169D094F2E3206D16EC2DEF2708C648F1370CD986DBF2C"
+    },
+    {
+      "path": "docs/milestones/project-task-workbench/phase-4b.md",
+      "blob_oid": "ef6c7beb9848c0ba289fd1525689e96bc597b811",
+      "bytes": 3203,
+      "sha256": "027E35EEEB0567995AA23DC554BB3F18AF037EC6344ED098DD81521549E875B4"
+    },
+    {
+      "path": "docs/milestones/project-task-workbench/phase-5.md",
+      "blob_oid": "c076d34deb1b5d4f2f60c08d3908fa69845c371a",
+      "bytes": 3341,
+      "sha256": "BF3CB7A7CF7A485A08B9B032FACB28A925CE161EC919F658052DE8105F6A93BC"
     },
     {
       "path": "docs/README.md",
@@ -5160,9 +5502,9 @@
     },
     {
       "path": "README.md",
-      "blob_oid": "a2d1ec9f77211afb972b4dce4fa159e2ae2078c1",
-      "bytes": 8998,
-      "sha256": "468FB0342E31ECF029C2D5FCEB68410E4E6C49041CADDC6C4AC2E569E97BD1D5"
+      "blob_oid": "5ad2c30069bf9ddbc492c79b532f6c050d7a109c",
+      "bytes": 9305,
+      "sha256": "59E5D0BEC17B29561B47D8711FE0DD55F2E84F5C0EF95080256AC5F095C0E8DC"
     },
     {
       "path": "RELEASE_NOTES_v1.0.0.md",
@@ -5232,9 +5574,9 @@
     },
     {
       "path": "scripts/eval-fixtures/collab-today-and-research.json",
-      "blob_oid": "03c953db3c3f3931d5359f820aa609952c22e334",
-      "bytes": 6223,
-      "sha256": "32D1600CC3FCBB69D76250B700C3DB737DA16593E39639E2793EEFF86E482ABD"
+      "blob_oid": "ae6d1d55df87eca45e3e58f3921265704994477b",
+      "bytes": 6434,
+      "sha256": "332ACBE2FB7019C95CC75C58C886BA53DAF58E9B3B36C98B887C6D5EDF8B5DDA"
     },
     {
       "path": "scripts/eval-fixtures/schedule-loop-real-inputs.json",
@@ -5652,21 +5994,21 @@
     },
     {
       "path": "services/agent-relay/schedule_agents/handlers/learning.py",
-      "blob_oid": "fcfd01574e78dbe59e445f68e18d4caba5926c81",
-      "bytes": 18474,
-      "sha256": "DEFDA2AE1DBBDB4EBFD11598E7ABDF8F111023B1E19D0FCB0A528852C4FE9569"
+      "blob_oid": "ec254157b9b51199b91a75d8700a4b3449eb91cc",
+      "bytes": 19722,
+      "sha256": "8197B785C70449A0803A0739E3570D8517E8AF540F6355E5A14327DBF91E736F"
     },
     {
       "path": "services/agent-relay/schedule_agents/handlers/research_decision.py",
-      "blob_oid": "5eb8bfc01fff8fdfe64647431407fb47d45bdaa0",
-      "bytes": 9404,
-      "sha256": "D78FE1485002A08200B3D9DBB80EAAC2D424866CB902BC4FC566EB09742A6321"
+      "blob_oid": "17b29dbf919a64cc922c7a771d18f73156285c11",
+      "bytes": 10713,
+      "sha256": "435FBF9AD110F69F2F2E072CFC257AA864EFD11D39C7B226E823F74695F909E9"
     },
     {
       "path": "services/agent-relay/schedule_agents/handlers/research.py",
-      "blob_oid": "703c5ad1d454de7c1415ea4da9f865814bfc7dfe",
-      "bytes": 13741,
-      "sha256": "3D3E3F349191426600D0CDD4EBD31C075A97566F223EA5E755C56622BF59038A"
+      "blob_oid": "1d02ae489fdde6990c1410d7185a3bd80533ceb6",
+      "bytes": 17244,
+      "sha256": "E724A25117D9FE77F59334D1341448549C2716FCAD774FC49C7676883BF6DE39"
     },
     {
       "path": "services/agent-relay/schedule_agents/handlers/schedule.py",
@@ -5682,9 +6024,9 @@
     },
     {
       "path": "services/agent-relay/schedule_agents/learning_loop.py",
-      "blob_oid": "40959909e246fbf07b75c659d839b9a05b8ccddb",
-      "bytes": 13249,
-      "sha256": "1BC8CDDBD7B7C7F040D71A492DD901EA44229D21399E017DF525766AE5A9753A"
+      "blob_oid": "988aceb0485a36f146ded1e52189ba181dedb63b",
+      "bytes": 15724,
+      "sha256": "60760A25E904D5EF70FC24C607740007DC1081EF6DCB385092DCFD1C04F915FF"
     },
     {
       "path": "services/agent-relay/schedule_agents/providers.py",
@@ -5706,9 +6048,9 @@
     },
     {
       "path": "services/agent-relay/schedule_agents/research_loop.py",
-      "blob_oid": "55938bd58cfdfcf102fba523f646e1f6a279654c",
-      "bytes": 12733,
-      "sha256": "52A8136AD3A197D4207684C8BB3BA1AC24A724B0385FD3B8C88A54FC27E1164A"
+      "blob_oid": "6314cabb394dc9b02f929739ab7151fe244711a5",
+      "bytes": 13293,
+      "sha256": "0D2BE5CD7DF6DE052A7A14307B68B5A3EC577CFD94533C06350D7E8F6D23549D"
     },
     {
       "path": "services/agent-relay/schedule_agents/roles.py",
@@ -5718,9 +6060,9 @@
     },
     {
       "path": "services/agent-relay/schedule_agents/run_loop.py",
-      "blob_oid": "2bda6c4a1f6ba808c82f2b44686da0194ca6cc48",
-      "bytes": 17958,
-      "sha256": "29F859D1B31680AA820E0CE24CA3AEF39E948507D7A0AB6F3F454EC110798F84"
+      "blob_oid": "b086360b8c8af9f1756938105ec64bb39db6a16b",
+      "bytes": 18700,
+      "sha256": "D03214A81890DF66636EBD6CD4CEC5FC895FAC03AF5CC4F2559D19CB09F1C336"
     },
     {
       "path": "services/agent-relay/schedule_agents/schedule_loop.config.example.json",
@@ -5730,9 +6072,9 @@
     },
     {
       "path": "services/agent-relay/schedule_agents/trace.py",
-      "blob_oid": "90b0aff913c234f75d501f42abda69b8dcca5293",
-      "bytes": 22379,
-      "sha256": "534CE4D2C902CE2A8154A62801113FC62661A92F77E98B19BCE5B28B3A044E2D"
+      "blob_oid": "d5b2d0716f7d82f2712d9724946ae1f55320f7d6",
+      "bytes": 26896,
+      "sha256": "41DBD4F277BB105BE32CC7E4A21CECB3AF93864C23F8226FA8C93625D6A2D9BC"
     },
     {
       "path": "services/agent-relay/schedule_agents/triggers.py",
@@ -5757,6 +6099,12 @@
       "blob_oid": "8d488905cf1d2d927a0d7f1c8c5262efb072142b",
       "bytes": 29210,
       "sha256": "D6CB49FB9A2AC964F1FA3688D1B95BBD562182DA1A924EF440EBDA1EB95B8F17"
+    },
+    {
+      "path": "services/agent-relay/schedule_agents/workspace_commands.py",
+      "blob_oid": "89f0f6d3c8bb31a7c1bddef861a82a8b83f8b675",
+      "bytes": 4102,
+      "sha256": "861B14B4AD585692534F21AFDD9819FCD27FE2A94E54C8E8F23B8C2533C8C0E6"
     },
     {
       "path": "services/agent-relay/TASK_PROTOCOL.md",
@@ -5856,15 +6204,15 @@
     },
     {
       "path": "services/agent-relay/tests/test_learning_handler.py",
-      "blob_oid": "51d540c8790f413e06b7135a87e208f5b6c0b512",
-      "bytes": 7337,
-      "sha256": "5AA01FD5C84CC7796111E78977F8058445E030B31FA76A0C57AF5C4140ED86B4"
+      "blob_oid": "67a1cbeb76505149f52110e5046bbbd5092038c1",
+      "bytes": 9638,
+      "sha256": "7BC081C1022DF8F2640ACCDF040A2A37BB122379A7390AC80D6799D810A2415A"
     },
     {
       "path": "services/agent-relay/tests/test_learning_loop.py",
-      "blob_oid": "46a93da1ec08162c15ff2e4c75ea456583f00951",
-      "bytes": 5007,
-      "sha256": "8D400CEAE9D94400BD1778CBBF358B34F0909D02FF5256040ABE905BD8CD5CDF"
+      "blob_oid": "4f87baddf381bc3adcf15945681d1460b2686d65",
+      "bytes": 5484,
+      "sha256": "65C6947B6C1AA2A74A8FA019383D52CD2ABCA40A3D51EEA38DA8390076BDBE15"
     },
     {
       "path": "services/agent-relay/tests/test_pipeline.py",
@@ -5880,9 +6228,9 @@
     },
     {
       "path": "services/agent-relay/tests/test_research_decision_handler.py",
-      "blob_oid": "4b14f0d1e1faeedbc6495bd92226c2c0a9b5ea91",
-      "bytes": 6289,
-      "sha256": "8F2624C17579B3B684F327FED2633D9BF2C6CDF46C26B0DDCD5DD44BE8DACDB1"
+      "blob_oid": "ad9d4c35601fcb596aec2d6906030e79a593cfab",
+      "bytes": 8843,
+      "sha256": "8E689FD4810C907035A7301AD60D202351DCBFB78B3A58972CD1C9931966D164"
     },
     {
       "path": "services/agent-relay/tests/test_research_experiments.py",
@@ -5892,9 +6240,9 @@
     },
     {
       "path": "services/agent-relay/tests/test_research_handler.py",
-      "blob_oid": "311a8d5caec167f21570c99be597ac7e78a74293",
-      "bytes": 12016,
-      "sha256": "BB97F2F419650641F349999638F3875B3E7A8AF99ABD51585E27FB8643D09161"
+      "blob_oid": "88a6289cd5e9f97d7a53fd4e92b97fa284810470",
+      "bytes": 14581,
+      "sha256": "338F2F5A7F5A62F198231B4E5193BFE4E294E1F5AEB46360A011372DD099E4B4"
     },
     {
       "path": "services/agent-relay/tests/test_run_loop.py",
@@ -5910,9 +6258,9 @@
     },
     {
       "path": "services/agent-relay/tests/test_trace_persistence.py",
-      "blob_oid": "d2346bb1d693be8163ea899d4dce0bbd67a80204",
-      "bytes": 9407,
-      "sha256": "72D059FA8F70076CA982B7F6B58F66B9EE3C0C1A5B45CA207286BCAE3F23AECA"
+      "blob_oid": "69f789f19983e515b792aa04feb798116e56f30b",
+      "bytes": 10798,
+      "sha256": "125510660615B1EED91E58C3C88DC879F5534CD3284F52CBE1F6BE3929EA59F8"
     },
     {
       "path": "services/agent-relay/tests/test_triggers.py",
@@ -5925,6 +6273,12 @@
       "blob_oid": "a0934f603ed1a29a477d76be376908c92548bba9",
       "bytes": 5576,
       "sha256": "49F480A7396271032AE029EBE396C712DE05205F4FEDBBD96BB590691F453B3D"
+    },
+    {
+      "path": "services/agent-relay/tests/test_workspace_commands.py",
+      "blob_oid": "54906d0b6376304644910021c44d236a9bbb04f3",
+      "bytes": 6122,
+      "sha256": "22FFC5FB99B9E49D1DE2CABE81CB73D754256A34C2A2F51EF2E4E214E4B7948D"
     },
     {
       "path": "services/agent-relay/uos_adapter.py",
@@ -7079,6 +7433,12 @@
       "sha256": "8AA5EAB6578F431054A1CA6E290352FC3038D5C8CC07DC58F8C82F789C816579"
     },
     {
+      "path": "systems/university-os/schemas/project.v1.schema.json",
+      "blob_oid": "f47ead30da00ead7ecbf97e22be540c7c1918c24",
+      "bytes": 1341,
+      "sha256": "23ACFF75E42AC8F71AA033A8EC480C5570B3A703C01D109BD1F62BF465B866A0"
+    },
+    {
       "path": "systems/university-os/schemas/research-context.v1.schema.json",
       "blob_oid": "5aaedbb0493fe54e8e206c5bb481ad88669eac9f",
       "bytes": 785,
@@ -7103,16 +7463,46 @@
       "sha256": "83811E2CF4BFF995A5B7EC7A18CADB2A886FE5C94BDDD6B960384E316B3892CF"
     },
     {
+      "path": "systems/university-os/schemas/task-intent.v1.schema.json",
+      "blob_oid": "3dcaf092e51c970ebf659563174f8caac7493291",
+      "bytes": 1532,
+      "sha256": "ECE755AAB97192BBC9F7A009A0607A2E7B46EDA385B375AB0C300E0E24ED11F3"
+    },
+    {
+      "path": "systems/university-os/schemas/task.v1.schema.json",
+      "blob_oid": "f432fab0d33e12f4b74ab25413ee8b1564f4991a",
+      "bytes": 2570,
+      "sha256": "9655B04B037CB39B39D522B485D88FF6EC1C50E04004CAA368144549836CDC5E"
+    },
+    {
       "path": "systems/university-os/schemas/workflow-run.v1.schema.json",
       "blob_oid": "953af466c3cd0e51354dada2e1901468ca1feb1d",
       "bytes": 2203,
       "sha256": "3DC07C41E86D0D1476AD5D87592237FCAB5A71A52888C897446C11CFB6AB9872"
     },
     {
+      "path": "systems/university-os/schemas/workflow-run.v2.schema.json",
+      "blob_oid": "7353da40902c4d790dca38dffda7999e91333f15",
+      "bytes": 2498,
+      "sha256": "C4087659DAF044A129E657114A4A691CB08D891793AEAA5B8422591D50A9D749"
+    },
+    {
+      "path": "systems/university-os/schemas/workspace-command.v1.schema.json",
+      "blob_oid": "3fe0a18ac9391116da23294e9e83c7b3e3405dec",
+      "bytes": 766,
+      "sha256": "8854EB7E9EC5617822ACC8F83BE29BD063682DAC7091713348E5BB298EB17D73"
+    },
+    {
       "path": "systems/university-os/schemas/workspace-context.v1.schema.json",
       "blob_oid": "5ac91b12585006689baa967bbc466d10635e7f2c",
       "bytes": 1213,
       "sha256": "C90910B662DFB53B2F01C9A1CE896B685C1A25218F046547140212C66FFF59EC"
+    },
+    {
+      "path": "systems/university-os/schemas/workspace-context.v2.schema.json",
+      "blob_oid": "fa5d793de9223b047c1ed8b11f0e6d8d7a4dfb0f",
+      "bytes": 3402,
+      "sha256": "C40DF6D0830F37CDC7D0724935657C3973B81430A7FE9D5352C4C6991F46BEE8"
     },
     {
       "path": "systems/university-os/SLEEP_ADAPTIVE_PLANNING_REPORT.md",
@@ -7248,9 +7638,9 @@
     },
     {
       "path": "systems/university-os/tests/schedule_loop/test_models.py",
-      "blob_oid": "35646d6ed0e032426027feb85ad8e321fc2273c4",
-      "bytes": 1863,
-      "sha256": "CFD13A243EE009F59CDEE1D718DA1808B2D5005981D5402413117A8B3D7E97FA"
+      "blob_oid": "249fb51a64a1aa98e64a7c6f0a9f4c3e52f6a9d4",
+      "bytes": 3098,
+      "sha256": "2A557727BFED6CF3ACCB2627D1402B81B6F9067627DD581EFABF8045320B6F50"
     },
     {
       "path": "systems/university-os/tests/schedule_loop/test_policy.py",
@@ -7275,6 +7665,12 @@
       "blob_oid": "1cc24557d210210798882158f2cf04febd1edf58",
       "bytes": 3615,
       "sha256": "DACF72E5EC16E1199D1C6A2AA01507CDD9D2FCAE3FD660F7436E834FFC025488"
+    },
+    {
+      "path": "systems/university-os/tests/schedule_loop/test_workspace_commands.py",
+      "blob_oid": "5d49b2032a031ade23ab3c6af7d876ade3e06166",
+      "bytes": 2861,
+      "sha256": "FE8EE001723231964CA6D7B739D2C114536D92BB556D60A0C22DA1C23611D91E"
     },
     {
       "path": "systems/university-os/tests/schedule_loop/test_writeback.py",
@@ -7599,6 +7995,12 @@
       "blob_oid": "1275846b058985e7f65d873ca6fcda2e4039e062",
       "bytes": 21839,
       "sha256": "769AA25DDD8865AD07DFA238B358746AAB6E410CA0EA72660983A1D635997738"
+    },
+    {
+      "path": "systems/university-os/tests/test_workbench_contracts.py",
+      "blob_oid": "258dcc0a3486e9b0dffbd0089579013ada591ac2",
+      "bytes": 4997,
+      "sha256": "E42C2AC46516339E48375FDF72E88678AD0A98A8B19C02D50CB1E0953732E07C"
     },
     {
       "path": "systems/university-os/tests/test_workflow_process_day3.py",
@@ -8412,9 +8814,9 @@
     },
     {
       "path": "systems/university-os/university_os/schedule_loop/models.py",
-      "blob_oid": "f00578dd7c5c4f42ef6b21d1cefd8eb9338bfcd6",
-      "bytes": 5894,
-      "sha256": "F7E73FF8BD79C7F6287C9474A292F5FA018FF3C48B0E0C902DBA6ECC188440A8"
+      "blob_oid": "4141a442f846731b2eff562eb9bdff631d9e1874",
+      "bytes": 9289,
+      "sha256": "41EFFFAE154C3ACA8CC0F3957A3246B9A186ADB17028CB2013A58B0E3361038E"
     },
     {
       "path": "systems/university-os/university_os/schedule_loop/policy.py",
@@ -8436,21 +8838,21 @@
     },
     {
       "path": "systems/university-os/university_os/schedule_loop/store.py",
-      "blob_oid": "fae1f1e5f38249d005fa083df5130038e27b5c1a",
-      "bytes": 23608,
-      "sha256": "EE2DC48BC39181F970B0B4CBF5CEF51CE27DFCB90AA0F0ECA64C18A919A87228"
+      "blob_oid": "66ccf0a79e63c46c810616b613473eb9cc30d99e",
+      "bytes": 28710,
+      "sha256": "6B8F494640015D4AB6D50DCF6150D7CE01999C0D9C49EE37175F45845B6D3E1C"
     },
     {
       "path": "systems/university-os/university_os/schedule_loop/validator.py",
-      "blob_oid": "940207849439f8cc0c6f72d83ba06ad121383245",
-      "bytes": 14788,
-      "sha256": "972C8BB0AF3FCF764E905E85A85AC7B952A746C700660AA0FD863EB871EB6D7F"
+      "blob_oid": "af08a17dd2092a540e0e2bd4100d2506ea93d715",
+      "bytes": 21227,
+      "sha256": "0EF18B05A7FE17AC2453C0DC2D313E6966A4C7CDD96EC9E385B7CD1084DD88EB"
     },
     {
       "path": "systems/university-os/university_os/schedule_loop/writeback.py",
-      "blob_oid": "048367e9555e643508811595b0bf4e08816aecec",
-      "bytes": 6795,
-      "sha256": "9503E4CD8CB11126AC6CEC48F9992EA2F1A1BA518BB6FC036294A7F1253BF2E6"
+      "blob_oid": "e35a69e6b585d064117e5e9dcae269983cadceb9",
+      "bytes": 7115,
+      "sha256": "9C6A251789E48050E2A1581CBCF848F74309C33F4B6ED0A217A0A28966B9C60E"
     },
     {
       "path": "systems/university-os/university_os/scheduling.py",

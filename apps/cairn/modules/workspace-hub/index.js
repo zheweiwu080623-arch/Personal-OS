@@ -1,3 +1,4 @@
+import { element } from './dom.js';
 import { mountHomeView } from './home-view.js';
 import { mountInboxView } from './inbox-view.js';
 import { mountProjectsView } from './projects-view.js';

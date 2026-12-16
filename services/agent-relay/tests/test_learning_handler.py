@@ -1,9 +1,11 @@
 import json
+import os
 import pathlib
 import sys
 import tempfile
 import unittest
 from itertools import count
+from unittest.mock import patch
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 UOS_PATH = REPO_ROOT / "systems" / "university-os"
@@ -142,6 +144,44 @@ class LearningHandlerTests(unittest.TestCase):
         self.assertEqual(applied_task["verification_status"], "unverified")
         self.assertEqual(applied_task["acceptance_status"], "pending")
         self.assertEqual(len(self.store.list_blocks()), 3)
+
+    def test_user_explicit_learning_task_is_validated_and_enters_before_block_review(self):
+        envelope = self.envelope(
+            goal="复习假设检验",
+            key="learn_explicit_1",
+            creation_mode="user_explicit",
+            course_ref="STAT1000J",
+            estimated_minutes=45,
+            acceptance_criteria=["Explain p-value and complete one exercise"],
+        )
+        result = self.handler.handle(envelope, self.ctx)
+        self.assertTrue(result.ok)
+        self.assertTrue(result.detail["task_persisted"])
+        task = self.store.get_task(result.task_id)
+        self.assertEqual(task["task_status"], "planned")
+        self.assertEqual(
+            task["project_ref"],
+            {"kind": "learning_project", "id": "lp_course"},
+        )
+        record = self.store.get_changeset(result.changeset_ids[0])
+        self.assertNotIn("learning_tasks", record["diff"])
+        self.assertEqual(record["status"], "Applied")
+        self.assertEqual(len(self.store.list_tasks()), 1)
+        with patch.dict(os.environ, {"UNIVERSITY_OS_DATA": str(self.writeback)}):
+            from schedule_agents.learning_loop import LearningLoopEffectuator
+
+            effectuator = LearningLoopEffectuator(
+                self.store, writeback_dir=self.writeback
+            )
+            self.assertEqual(effectuator.tick()["processed"], 1)
+        index = json.loads(
+            (self.writeback / "learning_loop" / "index.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(index["receipts"][0]["task_ref"], {"kind": "task", "id": task["task_id"]})
+        self.assertEqual(index["receipts"][0]["accepted_status"], "Pending")
+        self.assertEqual(
+            index["artifacts"][0]["tasks"][0]["task_id"], task["task_id"]
+        )
 
     def test_tight_deadline_is_high_risk_and_replay_never_duplicates(self):
         result = self.handler.handle(

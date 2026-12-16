@@ -4,6 +4,34 @@
 Video / Code / Doc）。它与 `apps/cairn/public/workspace-sdk.js` 和
 `systems/university-os/schemas/workspace-*.json` 一起构成 Contract-first 约束。
 
+## 0 · Project Task Workbench v2（2026-12-16）
+
+`/workbench.html` 是新的共享 Project / Task 入口；下方原有的领域三栏规范保留为
+Phase C 历史与兼容层，新页面以本节和
+`personal-os.workspace-context.v2` / `workflow-run.v2` 为准。
+
+- Task 是操作锚点；可用 `task_ref` 精确关联合法 Run 才进入右侧，历史缺少
+  `task_ref` 的 Run 只在 Project Activity 标为 `Unlinked`。
+- 新契约把四条轴分开，禁止压成一个进度徽章：
+  `TaskStatus = planned | ready | in_progress | blocked | waiting_review | done | cancelled`；
+  `RunStatus = queued | running | waiting_approval | succeeded | failed | cancelled | blocked`；
+  `VerificationStatus = unverified | partial | verified | rejected | stale`；
+  `AcceptanceStatus = pending | accepted | rejected`。
+- `WorkspaceContextStore` 只保存焦点、过滤与返回路径；`ApiClient` 和按领域拆分的
+  Repository 只取事实/发命令，不能改当前选中对象。
+- 路由用 typed `ProjectRef(kind+id)` 与 `TaskRef(task+id)`。域名过滤或 Research/Learning
+  lens 切换不清空 Ref；用户明确选另一 Task 时才清理旧 Run/Artifact 焦点。
+- 三栏是 `TaskListPane` / `TaskCanvas` / `WorkflowSidePanel`。Intent 与 ChangeSet
+  只在 Inbox；Formal Task List 不接受它们。无关联 Run 时显示明确空状态，不展示
+  Project 检查项、失败实验或推算百分比。
+- `ModuleHost` 为每次挂载创建独立 `AbortController`，卸载时 abort、调用 unmount 并执行
+  cleanup；同 key 再挂载先清理旧实例，晚到的旧请求不能复活。
+- 写路径只进入 owner intake / Relay inbox。用户显式创建 Task 经 Validator 入账；Agent
+  自动生成的 Task 先为 Intent/Proposal，经 HITL 后入账。Receipt 的 `Verified` 不等于
+  `Accepted`，回滚后旧 Artifact/Receipt 保留为 `Stale`。
+- Research 内容只认显式 `target_ref` 或 owner `task_id`；Learning 只认同 `task_id` 的
+  segmented blocks / preparation Artifact / Receipt。静态指南只读隔离，不是 Evidence。
+
 ## 1. 统一三栏主从结构
 
 领域工作区优先采用：

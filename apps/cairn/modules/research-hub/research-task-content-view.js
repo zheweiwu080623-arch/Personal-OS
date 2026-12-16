@@ -62,11 +62,8 @@ export function renderResearchTaskContent(root, content, { signal } = {}) {
   }
   const record = content.record;
   const heading = record.title || record.objective || record.text || content.record_id || 'Research record';
-  article.append(
-    element(doc, 'h4', { text: heading }),
-    element(doc, 'div', { className: 'wb-inline-actions' }),
-  );
-  const badges = article.children.at(-1);
+  const badges = element(doc, 'div', { className: 'wb-inline-actions' });
+  article.append(element(doc, 'h4', { text: heading }), badges);
   badges.append(badge(doc, content.record_id || 'record', 'source'));
   for (const value of [record.status, record.source_state, record.result_status, record.reading?.status]) {
     if (value) badges.append(badge(doc, value, 'domain'));

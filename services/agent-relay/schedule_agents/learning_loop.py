@@ -356,6 +356,45 @@ class LearningLoopEffectuator:
         _write_json(self.loop_dir() / "index.json", index)
         return index
 
+    def _materialize_explicit_tasks(self) -> int:
+        existing = [
+            item
+            for item in (
+                _read_json(path)
+                for path in sorted(self.artifacts_dir().glob("*.json"))
+            )
+            if isinstance(item, dict) and not item.get("stale")
+        ]
+        created = 0
+        for task in self.store.list_tasks():
+            if str(task.get("task_kind") or "") != "learning":
+                continue
+            task_id = str(task.get("task_id") or "")
+            already_bound = any(
+                str(artifact.get("task_id") or "") == task_id
+                or any(
+                    str(row.get("task_id") or "") == task_id
+                    for row in (artifact.get("tasks") or [])
+                )
+                for artifact in existing
+            )
+            if already_bound:
+                continue
+            blocks = [
+                block
+                for block in self.store.list_blocks()
+                if str(block.get("task_id") or "") == task_id
+            ]
+            synthetic = {
+                "changeset_id": f"direct_task_{task_id}",
+                "decided_by": "user",
+                "snapshot_id": None,
+                "risk_level": "USER_EXPLICIT",
+            }
+            self._materialize(synthetic, [task], blocks)
+            created += 1
+        return created
+
     def tick(self) -> dict:
         processed = 0
         for changeset in self.store.list_changesets(status="Applied"):
@@ -367,6 +406,7 @@ class LearningLoopEffectuator:
                 continue
             self._materialize(changeset, tasks, blocks)
             processed += 1
+        processed += self._materialize_explicit_tasks()
         self._reconcile_stale()
         self._write_index()
         return {"ok": True, "processed": processed}

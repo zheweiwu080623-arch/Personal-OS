@@ -363,16 +363,34 @@ class LearningTaskHandler:
             tz=tz,
             course_ref=course_ref,
         )
-        diff = {
-            "added": blocks,
-            "moved": [],
-            "removed": [],
-            "learning_tasks": {
-                "added": [learning_task],
-                "updated": [],
+        explicit_user_task = (
+            payload.get("creation_mode") == "user_explicit"
+            or payload.get("user_explicit") is True
+        )
+        if explicit_user_task:
+            if store.get_task(task_id) is None:
+                try:
+                    store.create_task(learning_task)
+                except ValueError as exc:
+                    return HandlerResult(
+                        ok=False,
+                        task_type=self.name,
+                        reason=str(exc),
+                    )
+            # The user-created Task is already validated and persisted. Only
+            # suggested schedule blocks still depend on schedule-risk review.
+            diff = {"added": blocks, "moved": [], "removed": []}
+        else:
+            diff = {
+                "added": blocks,
+                "moved": [],
                 "removed": [],
-            },
-        }
+                "learning_tasks": {
+                    "added": [learning_task],
+                    "updated": [],
+                    "removed": [],
+                },
+            }
         impact = {
             "schema": IMPACT_SCHEMA,
             "related_course": {
@@ -468,7 +486,7 @@ class LearningTaskHandler:
         status = record.get("status")
         risk_level = record.get("risk_level")
         held = status == "AwaitingApproval"
-        task_persisted = status == "Applied"
+        task_persisted = explicit_user_task or status == "Applied"
         return HandlerResult(
             ok=True,
             task_type=self.name,

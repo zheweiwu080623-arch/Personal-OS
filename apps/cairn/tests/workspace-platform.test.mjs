@@ -263,6 +263,7 @@ test('workspace read models aggregate typed Projects, Tasks, Runs, Artifacts and
     assert.equal(learningWorkspace.payload.data.domain_payload.data.artifacts[0].artifact_id, 'artifact_learning01');
     assert.equal(learningWorkspace.payload.data.domain_payload.data.receipts[0].acceptance_status, 'pending');
     assert.equal(learningWorkspace.payload.data.domain_payload.data.blocks.length, 2);
+    assert.equal(learningWorkspace.payload.data.receipts[0].receipt_id, 'rcpt_learning_01');
     assert.deepEqual(learningWorkspace.payload.data.workflow_runs.map((run) => run.run_id), ['it_learning_01']);
     const inbox = await request(harness, 'GET', '/api/workspace/inbox');
     assert.equal(inbox.payload.data.intents[0].intent_id, 'intent_intake01');

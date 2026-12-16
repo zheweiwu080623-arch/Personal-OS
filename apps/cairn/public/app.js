@@ -567,7 +567,6 @@ const pill = (text, cls) => `<span class="pill ${cls || ''}">${text}</span>`;
 const MODULES = [
   { tab: 'today', ico: '◇', name: '今日', en: 'TODAY', sub: '总览', ensub: 'OVERVIEW' },
   { tab: 'calendar', ico: '▦', name: '日程', en: 'CALENDAR', sub: '月 · 周 · 日', ensub: 'MONTH · WEEK · DAY' },
-  { tab: 'tasks', ico: '✓', name: '任务', en: 'TASKS', sub: '待办与进展', ensub: 'TO-DO' },
   { tab: 'habits', ico: '△', name: '养成', en: 'HABITS', sub: '习惯 · 番茄', ensub: 'ROUTINE' },
   { tab: 'notifications', ico: '◉', name: '通知', en: 'ALERTS', sub: '提醒', ensub: 'REMIND' },
   { tab: 'stats', ico: '▤', name: '统计', en: 'STATUS', sub: '洞察', ensub: 'STATS' },
@@ -576,6 +575,9 @@ const MODULES = [
 // 2026-09-26（用户要求）：**主菜单上的每一项都是"功能"，都要能被勾选/排序** ——
 // 包括今日 / 日程 / 任务 / 养成 / 通知 / 统计 / 音乐这些本来写死在 MODULES 里的。
 // 「今日」是落地页，不允许取消（其余都能取消：有人确实不需要日程或音乐）。
+// P5: formal Project/Task work moved to /workbench.html.  The legacy
+// view-tasks implementation remains as an explicit compatibility deep link,
+// but it is no longer a primary/core navigation destination.
 const CORE_PAGES = MODULES.slice();
 const ALWAYS_ON = ['today'];
 /** 可以给用户挑的"功能"= 核心页（除落地页）+ 功能模块；「设置」「五步上手」永不入列。 */

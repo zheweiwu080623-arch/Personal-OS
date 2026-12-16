@@ -5,6 +5,15 @@
 定位：**MINI_COLLABORATION_LOOP** 的 Contract-first + Vertical Slice 前端与学习闭环。
 不是通用 CWP（Collaboration Kernel），也不是密封 F1 运行时。
 
+> **2026-12-16 · Project Task Workbench follow-up**：本节以下保留 Phase C 的实现与
+> 历史证据。新的 `/workbench.html` 已用 `WorkspaceContext v2`、四条独立状态轴、
+> `TaskListPane / TaskCanvas / WorkflowSidePanel`、typed repositories 与
+> `ModuleHost` 收敛共享入口；Research 五类任务与 Learning Loop 分别通过 adapter
+> 接入。旧 `view-tasks` 代码仍是 Cairn 本地 operational-task 兼容深链，但已退出
+> 主菜单，主入口改为 `/workbench.html`。最新实测见
+> `docs/milestones/project-task-workbench/phase-5.md` 与仓库根
+> `docs/engineering/VERIFICATION_REPORT.md`。
+
 ## Objective
 
 把前端从“功能模块堆砌”收敛为以 `Project → Task → Workflow → Artifact → Evidence`

@@ -72,6 +72,7 @@ export class ModuleHost {
       ...mountContext,
       key: id,
       root,
+      document: this.#doc,
       signal: controller.signal,
       registerCleanup,
       host: this,

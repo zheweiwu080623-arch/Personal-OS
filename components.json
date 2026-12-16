@@ -34,7 +34,7 @@
         "design": "Defined",
         "contract": "Defined",
         "implementation": "Partial",
-        "tests": "Verified: public 126/126 baseline and internal 150/150 candidate",
+        "tests": "Verified: public 126/126 baseline and internal 153/153 Project Task Workbench candidate",
         "end_to_end": "Not Verified",
         "public_reproducible": "Partial: public 126/126 baseline only"
       },
@@ -82,17 +82,17 @@
             ],
             "cwd": "apps/cairn",
             "expected_exit_code": 0,
-            "expected_count": 150,
+            "expected_count": 153,
             "count_unit": "test-file-invocations",
             "count_regex": "\"passed\":\\s*(\\d+)",
-            "expected_summary": "150/150 test-file invocations",
+            "expected_summary": "153/153 test-file invocations",
             "required": true
           }
         ],
-        "expected_result": "150/150 internal test-file invocations",
+        "expected_result": "153/153 internal test-file invocations",
         "known_gaps": [
           "Public 7a8c82d baseline has 126 test-file invocations",
-          "Internal/candidate overlay has 150 test-file invocations but is not yet public"
+          "Internal/candidate overlay has 153 test-file invocations after the Project Task Workbench tests"
         ]
       },
       "source_lineage": {
@@ -166,14 +166,14 @@
             ],
             "cwd": "systems/university-os",
             "expected_exit_code": 0,
-            "expected_count": 834,
+            "expected_count": 837,
             "count_unit": "unittest-tests",
             "count_regex": "共 (\\d+) 项",
-            "expected_summary": "834/834",
+            "expected_summary": "837/837",
             "required": true
           }
         ],
-        "expected_result": "834/834",
+        "expected_result": "837/837",
         "known_gaps": [
           "published without a redistribution license (all rights reserved)"
         ]
@@ -311,14 +311,14 @@
             ],
             "cwd": "services/agent-relay",
             "expected_exit_code": 0,
-            "expected_count": 152,
+            "expected_count": 161,
             "count_unit": "unittest-tests",
             "count_regex": "Ran (\\d+) tests",
-            "expected_summary": "152/152",
+            "expected_summary": "161/161",
             "required": true
           }
         ],
-        "expected_result": "152/152",
+        "expected_result": "161/161",
         "known_gaps": [
           "published without a redistribution license (all rights reserved)"
         ]

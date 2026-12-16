@@ -168,6 +168,9 @@ export const PORTABLE_TESTS = [
   'server-shell.test.mjs',
   'tray-guard.test.mjs',
   'schedule-loop.test.mjs',
+  'workspace-platform.test.mjs',
+  'workbench-platform.test.mjs',
+  'task-workbench-ui.test.mjs',
   'feedback-fixes.test.mjs',
   'feedback-ux.test.mjs',
 ];
