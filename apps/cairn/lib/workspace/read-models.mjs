@@ -1,4 +1,5 @@
 import { sameRef } from './refs.mjs';
+import { buildResearchTaskContent } from '../../modules/research-hub/research-task-content.js';
 
 export class WorkspaceQueryError extends Error {
   constructor(message, status = 400) {
@@ -220,6 +221,9 @@ export function taskWorkspace(snapshot, taskId) {
   const artifacts = taskArtifacts(snapshot, taskId);
   const receipts = taskReceipts(snapshot, taskId);
   const blocks = snapshot.blocks.filter((block) => block.task_id === taskId);
+  const researchContent = task.domain === 'research'
+    ? buildResearchTaskContent(task, snapshot.domainSources?.researchState)
+    : null;
   const activity = [
     ...snapshot.activity.filter((event) => event.task_id === taskId),
     ...runs.map((run) => ({
@@ -248,13 +252,15 @@ export function taskWorkspace(snapshot, taskId) {
     task,
     domain_payload: {
       domain: task.domain,
-      type: 'task_summary',
-      data: {
+      type: researchContent ? 'research_task_content' : 'task_summary',
+      data: researchContent || {
         task_kind: task.task_kind,
         objective: task.objective,
         project: project ? { ref: project.ref, title: project.title } : null,
       },
-      boundary: task.project_ref ? 'read_only' : 'unavailable',
+      boundary: researchContent
+        ? researchContent.boundary
+        : (task.project_ref ? 'read_only' : 'unavailable'),
     },
     workflow_runs: runs,
     artifacts,

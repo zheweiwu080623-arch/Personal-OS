@@ -30,6 +30,7 @@ from . import HandlerResult, commit_draft
 
 DRAFT_SCHEMA = "personal-os.research-loop.draft.v1"
 _SAFE_KEY_RE = re.compile(r"[^A-Za-z0-9._-]+")
+_RESEARCH_TASK_KINDS = {"literature", "question", "protocol", "experiment", "memo"}
 
 
 def safe_key(value: str, *, fallback_seed: str = "") -> str:
@@ -69,6 +70,19 @@ def _research_project_id(envelope: TaskEnvelope) -> str:
             if text.startswith(prefix):
                 return text[len(prefix):].strip()[:100]
     return ""
+
+
+def _research_target(payload: dict, task_kind: str) -> dict | None:
+    direct = payload.get("target_ref")
+    if isinstance(direct, dict):
+        kind = str(direct.get("kind") or "").strip().lower().replace("research_", "")
+        ref_id = str(direct.get("id") or "").strip()
+        if kind in _RESEARCH_TASK_KINDS and ref_id and len(ref_id) <= 160:
+            return {"kind": kind, "id": ref_id}
+    named_id = str(payload.get(f"{task_kind}_id") or "").strip()
+    if task_kind in _RESEARCH_TASK_KINDS and named_id and len(named_id) <= 160:
+        return {"kind": task_kind, "id": named_id}
+    return None
 
 
 def _parse_iso(value):
@@ -242,6 +256,20 @@ class ResearchTaskHandler:
         task_id = deterministic_task_id(f"research:{key}")
         payload = envelope.payload if isinstance(envelope.payload, dict) else {}
         explicit_user_task = payload.get("creation_mode") == "user_explicit"
+        task_kind = str(payload.get("task_kind") or "research").strip().lower()
+        if task_kind not in _RESEARCH_TASK_KINDS:
+            task_kind = "research"
+        target_ref = _research_target(payload, task_kind)
+        evidence_refs = (
+            list(payload.get("evidence_refs") or [])[:50]
+            if isinstance(payload.get("evidence_refs"), list)
+            else []
+        )
+        artifact_refs = (
+            list(payload.get("artifact_refs") or [])[:50]
+            if isinstance(payload.get("artifact_refs"), list)
+            else []
+        )
         project_ref = (
             {"kind": "research_project", "id": project_id}
             if project_id
@@ -260,7 +288,7 @@ class ResearchTaskHandler:
             "title": title,
             "domain": "research",
             "objective": envelope.objective[:4000],
-            "task_kind": str(payload.get("task_kind") or "research")[:80],
+            "task_kind": task_kind,
             "project_ref": project_ref,
             "source_ref": {
                 "source_id": f"research:{key}",
@@ -276,11 +304,12 @@ class ResearchTaskHandler:
             "priority": "MEDIUM",
             "dependencies": [],
             "acceptance_criteria": criteria,
-            "artifact_refs": [],
-            "evidence_refs": [],
+            "artifact_refs": artifact_refs,
+            "evidence_refs": evidence_refs,
             "proposed_by": "research-handler",
             "metadata": {
                 "creation_mode": "user_explicit" if explicit_user_task else "agent_proposal",
+                **({"target_ref": target_ref} if target_ref else {}),
             },
         }
         task = store.get_task(task_id)

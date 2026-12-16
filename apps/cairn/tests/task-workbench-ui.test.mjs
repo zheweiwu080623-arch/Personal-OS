@@ -6,6 +6,8 @@ import { TaskCanvas } from '../modules/workspace-hub/task-canvas.js';
 import { TaskListPane } from '../modules/workspace-hub/task-list-pane.js';
 import { WorkflowSidePanel } from '../modules/workspace-hub/workflow-side-panel.js';
 import { WorkspaceContextStore } from '../public/platform/workspace-store.js';
+import { researchTaskAdapter } from '../modules/research-hub/research-task-adapter.js';
+import { buildResearchTaskContent } from '../modules/research-hub/research-task-content.js';
 
 class MiniNode {
   constructor(tag = 'div', doc = null) {
@@ -303,4 +305,97 @@ test('mounted TaskWorkbench calls repositories, preserves focus and never shows 
   handle.unmount();
   assert.equal(root.children.length, 0);
   assert.deepEqual(workspaceCalls.slice(0, 1), [task.task_id]);
+});
+
+test('Research adapter covers five Task kinds only through explicit record bindings', async () => {
+  const researchState = {
+    id: 'current',
+    projects: [{ id: 'rproj_1', title: 'Memory', motivation: 'Explain memory' }],
+    literature: [
+      { id: 'rlit_1', project_id: 'rproj_1', task_id: task.task_id, title: 'Memory paper', abstract: 'Evidence summary' },
+      { id: 'rlit_unbound', project_id: 'rproj_1', title: 'Unrelated paper' },
+    ],
+    questions: [{ id: 'rq_1', project_id: 'rproj_1', text: 'Which mechanism matters?', status: 'CANDIDATE' }],
+    protocols: [{ id: 'rprot_1', project_id: 'rproj_1', objective: 'Compare retrieval', status: 'DRAFT' }],
+    runs: [{ id: 'rrun_1', project_id: 'rproj_1', label: 'Pilot', status: 'PLANNED', result_status: 'NO_RESULT' }],
+    memos: [{ id: 'rmemo_1', project_id: 'rproj_1', title: 'Decision memo', excerpt: 'Bounded memo' }],
+  };
+  const literature = buildResearchTaskContent(task, researchState);
+  assert.equal(literature.available, true);
+  assert.equal(literature.record_id, 'rlit_1');
+  assert.equal(literature.link_state, 'record_task_ref');
+  assert.equal(literature.record.abstract, 'Evidence summary');
+  const document = new MiniDocument();
+  const host = document.createElement('div');
+  const handle = researchTaskAdapter.renderContent(host, literature);
+  assert.match(host.text, /Memory paper/);
+  assert.match(host.text, /Evidence summary/);
+  handle.unmount();
+  assert.equal(host.text, '');
+
+  for (const [kind, recordId, stateKey, marker] of [
+    ['question', 'rq_1', 'questions', 'Which mechanism matters?'],
+    ['protocol', 'rprot_1', 'protocols', 'Compare retrieval'],
+    ['experiment', 'rrun_1', 'runs', 'Pilot'],
+    ['memo', 'rmemo_1', 'memos', 'Decision memo'],
+  ]) {
+    const variant = {
+      ...task,
+      task_id: `task_${kind}01`,
+      task_kind: kind,
+      metadata: { target_ref: { kind: `research_${kind}`, id: recordId } },
+      evidence_refs: [{ kind: `research_${kind}`, id: recordId }],
+    };
+    const content = buildResearchTaskContent(variant, researchState);
+    assert.equal(content.available, true, kind);
+    assert.equal(content.type, kind);
+    assert.equal(content.record_id, recordId);
+    assert.equal(content.link_state, 'explicit_target_ref');
+    assert.match(JSON.stringify(content.record), new RegExp(marker, 'i'));
+    assert.ok(content.evidence_refs.some((ref) => ref.id === recordId));
+    assert.ok(researchTaskAdapter.supports(variant));
+  }
+  const unbound = buildResearchTaskContent({
+    ...task,
+    task_id: 'task_unbound01',
+    metadata: {},
+    source_ref: { source_id: 'research:unbound' },
+  }, researchState);
+  assert.equal(unbound.available, false);
+  assert.equal(unbound.boundary, 'unavailable');
+  assert.equal(unbound.record, null);
+  assert.equal(unbound.link_state, 'unbound');
+
+  const experimentTask = {
+    ...task,
+    task_kind: 'experiment',
+    metadata: { experiment_job_id: 'exp_job_1' },
+  };
+  const researchRun = {
+    ...linkedRun,
+    domain: 'research',
+    task_ref: { kind: 'task', id: task.task_id },
+  };
+  assert.equal(researchTaskAdapter.canRetryRun(experimentTask, researchRun), true);
+  assert.equal(researchTaskAdapter.canRetryRun(experimentTask, { ...researchRun, task_ref: { kind: 'task', id: 'task_other01' } }), false);
+  let posted = null;
+  const retry = await researchTaskAdapter.retryRun(researchRun, {
+    task: experimentTask,
+    api: {
+      post: async (path, body, options) => {
+        posted = { path, body, options };
+        return { ok: true, data: { job_id: 'exp_job_retry_1' } };
+      },
+    },
+    signal: new AbortController().signal,
+  });
+  assert.equal(posted.path, '/api/research/experiments/exp_job_1/retry');
+  assert.equal(retry.job_id, 'exp_job_retry_1');
+  await assert.rejects(
+    () => researchTaskAdapter.retryRun({ ...researchRun, task_ref: { kind: 'task', id: 'task_other01' } }, {
+      task: experimentTask,
+      api: { post: async () => { throw new Error('must not call'); } },
+    }),
+    /no explicit experiment_job_id binding/,
+  );
 });

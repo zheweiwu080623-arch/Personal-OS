@@ -143,6 +143,14 @@ class ResearchLoopEffectuator:
             return previous
 
         project_id = str(record.get("project_id") or "")
+        bound_task_id = str(record.get("task_id") or "").strip() or None
+        if bound_task_id and self.store.get_task(bound_task_id) is None:
+            bound_task_id = None
+        task_ref = (
+            {"kind": "task", "id": bound_task_id}
+            if bound_task_id
+            else None
+        )
         seen_at = _now_iso()
         base_checks = [
             {
@@ -173,6 +181,7 @@ class ResearchLoopEffectuator:
                 "Blocked",
                 "applied research change lacks human approval",
                 seen_at,
+                task_id=bound_task_id,
             )
             self._write_receipt(receipt_id, receipt)
             return receipt
@@ -222,6 +231,7 @@ class ResearchLoopEffectuator:
                 "Failed",
                 str((result or {}).get("error") or "UOS rejected the research record"),
                 seen_at,
+                task_id=bound_task_id,
             )
             self._write_receipt(receipt_id, receipt)
             return receipt
@@ -247,7 +257,8 @@ class ResearchLoopEffectuator:
             "receipt_id": receipt_id,
             "changeset_id": changeset_id,
             "run_id": changeset.get("run_id"),
-            "task_id": None,
+            "task_id": bound_task_id,
+            "task_ref": task_ref,
             "project_ref": {"kind": "research_project", "id": project_id},
             "domain": "research",
             "action": action,
@@ -286,13 +297,16 @@ class ResearchLoopEffectuator:
         status_value: str,
         error: str,
         issued_at: str,
+        *,
+        task_id: str | None = None,
     ) -> dict:
         return {
             "schema": "personal-os.execution-receipt.v1",
             "receipt_id": receipt_id,
             "changeset_id": changeset.get("changeset_id"),
             "run_id": changeset.get("run_id"),
-            "task_id": None,
+            "task_id": task_id,
+            "task_ref": {"kind": "task", "id": task_id} if task_id else None,
             "project_ref": {"kind": "research_project", "id": project_id},
             "domain": "research",
             "action": (

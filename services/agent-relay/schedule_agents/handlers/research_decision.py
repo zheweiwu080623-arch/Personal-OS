@@ -22,6 +22,7 @@ from .research import safe_key
 HANDLER_NAME = "research-decision-handler"
 PROJECT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{3,100}$")
 RUN_ID_RE = re.compile(r"^rrun_[A-Za-z0-9_]+$")
+TASK_ID_RE = re.compile(r"^task_[A-Za-z0-9_]{6,96}$")
 
 
 def _clean_refs(value) -> list:
@@ -67,6 +68,19 @@ class ResearchDecisionHandler:
             return HandlerResult(
                 ok=False, task_type=self.name, reason="valid project_id is required"
             )
+        bound_task_id = str(payload.get("task_id") or "").strip() or None
+        if bound_task_id:
+            task = store.get_task(bound_task_id) if TASK_ID_RE.fullmatch(bound_task_id) else None
+            task_project = task.get("project_ref") if isinstance(task, dict) else None
+            if not isinstance(task_project, dict) or (
+                task_project.get("kind") != "research_project"
+                or str(task_project.get("id") or "") != project_id
+            ):
+                return HandlerResult(
+                    ok=False,
+                    task_type=self.name,
+                    reason="bound task_id must reference a Research Task in this project",
+                )
         run_ids = [
             str(item).strip()
             for item in (payload.get("evidence_run_ids") or [])
@@ -108,6 +122,12 @@ class ResearchDecisionHandler:
                 record = {
                     "decision_id": f"rdec_plan_{fingerprint[:12]}",
                     "project_id": project_id,
+                    "task_id": bound_task_id,
+                    "task_ref": (
+                        {"kind": "task", "id": bound_task_id}
+                        if bound_task_id
+                        else None
+                    ),
                     "target_type": str(
                         payload.get("target_type") or "RESEARCH_DECISION"
                     ).upper(),
@@ -138,6 +158,12 @@ class ResearchDecisionHandler:
                 record = {
                     "memo_id": f"rmemo_plan_{fingerprint[:12]}",
                     "project_id": project_id,
+                    "task_id": bound_task_id,
+                    "task_ref": (
+                        {"kind": "task", "id": bound_task_id}
+                        if bound_task_id
+                        else None
+                    ),
                     "title": str(
                         payload.get("title") or envelope.objective or "Research Memo"
                     ).strip()[:240],
@@ -214,13 +240,14 @@ class ResearchDecisionHandler:
         return HandlerResult(
             ok=True,
             task_type=self.name,
-            task_id=task_id,
+            task_id=bound_task_id or task_id,
             changeset_ids=[changeset_id],
             held=held,
             reason="ok",
             detail={
                 "proposed_by": HANDLER_NAME,
                 "project_id": project_id,
+                "task_persisted": bool(bound_task_id),
                 "evidence_scope": scope,
                 "diff": existing.get("diff") or {},
                 "reasons": existing.get("reasons") or [],

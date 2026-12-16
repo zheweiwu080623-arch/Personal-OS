@@ -206,6 +206,7 @@ function normalizeProposal(item) {
     risk_level: item?.risk_level || null,
     domain,
     project_ref: resolveProjectRef(projectRefValue, { domain }).ref,
+    task_ref: taskRef(first?.task_id),
     summary: first?.title
       ? `Proposed Task: ${String(first.title).slice(0, 240)}`
       : 'Proposed workspace change',
@@ -406,6 +407,11 @@ export function loadWorkspaceSnapshot({
       project_revision: research.revision || learning.revision,
       workflow_generated_at: runs.generated_at,
       artifact_generated_at: learningIndexData.generated_at || null,
+    },
+    domainSources: {
+      researchState: sources.researchState.data,
+      learningState: sources.learningState.data,
+      learningIndex: learningIndexData,
     },
     projects,
     tasks,

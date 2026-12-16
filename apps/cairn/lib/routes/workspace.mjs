@@ -295,6 +295,10 @@ export function createWorkspaceRoutes({
       if (!/^[A-Za-z0-9_-]{3,100}$/.test(projectId)) {
         return sendError(res, 400, 'valid project_id is required');
       }
+      const boundTaskId = String(body?.task_id || '').trim();
+      if (boundTaskId && !/^task_[A-Za-z0-9_]{6,96}$/.test(boundTaskId)) {
+        return sendError(res, 400, 'invalid bound task_id');
+      }
       const kind = String(body?.kind || 'decision').trim().toLowerCase();
       if (!['decision', 'memo'].includes(kind)) {
         return sendError(res, 400, 'kind must be decision or memo');
@@ -376,7 +380,7 @@ export function createWorkspaceRoutes({
       }
       const explicitKey = String(body?.idempotency_key || '').trim();
       const fingerprint = createHash('sha256').update(JSON.stringify({
-        projectId, kind, runIds, reason, title, memoType, decision,
+        projectId, kind, runIds, reason, title, memoType, decision, boundTaskId,
         ...(explicitKey ? { explicitKey } : {}),
       }), 'utf8').digest('hex').slice(0, 24);
       const idempotencyKey = `rd_${fingerprint}`;
@@ -392,6 +396,7 @@ export function createWorkspaceRoutes({
         payload: {
           kind,
           project_id: projectId,
+          ...(boundTaskId ? { task_id: boundTaskId } : {}),
           evidence_run_ids: runIds,
           evidence_refs: evidenceRefs,
           evidence_scope: evidenceScope,

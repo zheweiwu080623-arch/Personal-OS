@@ -250,6 +250,7 @@ test('research evidence proposals require completed project runs and preserve TE
     f.env.SCHEDULE_LOOP_INTAKE_PATH = intake;
     let body = {
       project_id: 'rproj_test',
+      task_id: 'task_research01',
       kind: 'decision',
       evidence_run_ids: ['rrun_fixture'],
       title: 'Fixture comparison',
@@ -291,6 +292,7 @@ test('research evidence proposals require completed project runs and preserve TE
     assert.equal(line.task_type, 'research_decision');
     assert.equal(line.payload.evidence_scope, 'TEST_ONLY_SYNTHETIC_FIXTURE');
     assert.equal(line.payload.evidence_run_ids[0], 'rrun_fixture');
+    assert.equal(line.payload.task_id, 'task_research01');
 
     body = { ...body, evidence_run_ids: ['rrun_real_wait'] };
     const waiting = await routes.handle({ method: 'POST' }, {}, url);

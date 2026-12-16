@@ -19,6 +19,7 @@ export function mountTaskWorkbench({
   router,
   store,
   repositories,
+  api,
   taskAdapters = [],
   idFactory = newKey,
 }) {
@@ -129,6 +130,27 @@ export function mountTaskWorkbench({
       schedule(loadTask, 900);
       return result;
     },
+    canRetryRun: (run) => {
+      const task = workspace?.task;
+      const adapter = task ? taskAdapters.find((candidate) => candidate?.supports?.(task)) : null;
+      return Boolean(adapter?.retryRun && (
+        !adapter.canRetryRun || adapter.canRetryRun(task, run)
+      ));
+    },
+    onRetryRun: async (run) => {
+      const task = workspace?.task;
+      const adapter = task ? taskAdapters.find((candidate) => candidate?.supports?.(task)) : null;
+      if (!adapter?.retryRun) throw new Error('No domain retry adapter is bound to this Run.');
+      const result = await adapter.retryRun(run, {
+        task,
+        workspace,
+        repositories,
+        api,
+        signal,
+      });
+      schedule(loadTask, 900);
+      return result;
+    },
   });
   columns.append(listPane.element, canvas.element, sidePanel.element);
 
@@ -173,7 +195,12 @@ export function mountTaskWorkbench({
       const adapter = taskAdapters.find((candidate) => candidate?.supports?.(loaded.task));
       if (adapter?.loadContent && adapter?.renderContent) {
         const adapterGeneration = domainAdapterGeneration;
-        const content = await adapter.loadContent(loaded.task, { signal: controller.signal });
+        const content = await adapter.loadContent(loaded.task, {
+          signal: controller.signal,
+          workspace: loaded,
+          repositories,
+          api,
+        });
         if (controller.signal.aborted || adapterGeneration !== domainAdapterGeneration) return;
         const host = doc.createElement('div');
         const handle = await adapter.renderContent(host, content, {
@@ -182,6 +209,7 @@ export function mountTaskWorkbench({
           router,
           store,
           repositories,
+          api,
           signal: controller.signal,
         });
         if (controller.signal.aborted || adapterGeneration !== domainAdapterGeneration) {

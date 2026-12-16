@@ -142,6 +142,55 @@ class ResearchDecisionHandlerTests(unittest.TestCase):
         self.assertEqual(argv[data_index + 1], str(self.root / "explicit-uos"))
         self.assertLess(data_index, argv.index("research"))
 
+    def test_bound_research_task_is_carried_into_approval_and_receipt(self):
+        task = self.store.create_task({
+            "task_id": "task_research01",
+            "title": "Write the decision memo",
+            "source_ref": {"source_id": "research:bound"},
+            "project_ref": {"kind": "research_project", "id": "rproj_test"},
+            "task_kind": "memo",
+            "task_status": "waiting_review",
+            "acceptance_status": "pending",
+        })
+        envelope = decision_envelope("rd_bound_1", kind="memo")
+        envelope.payload["task_id"] = task["task_id"]
+        result = self.handler.handle(envelope, {"store": self.store})
+        self.assertTrue(result.ok)
+        self.assertTrue(result.held)
+        self.assertEqual(result.task_id, task["task_id"])
+        self.assertTrue(result.detail["task_persisted"])
+        record = self.store.get_changeset(result.changeset_ids[0])
+        memo = record["diff"]["research_memos"]["added"][0]
+        self.assertEqual(memo["task_id"], task["task_id"])
+        self.assertEqual(memo["task_ref"], {"kind": "task", "id": task["task_id"]})
+        self.store.apply_changeset(result.changeset_ids[0], decided_by="human")
+        effectuator = ResearchLoopEffectuator(
+            self.store,
+            writeback_dir=self.root / "writeback",
+            uos_data_dir=str(self.root / "uos"),
+            runner=lambda _action, _payload: {"ok": True, "data": {"id": "rmemo_bound_1"}},
+        )
+        effectuator.tick()
+        receipt_file = next((self.root / "uos" / "research_loop" / "receipts").glob("*.json"))
+        receipt = json.loads(receipt_file.read_text(encoding="utf-8"))
+        self.assertEqual(receipt["task_id"], task["task_id"])
+        self.assertEqual(receipt["task_ref"], {"kind": "task", "id": task["task_id"]})
+        self.assertEqual(receipt["accepted_status"], "Pending")
+
+    def test_bound_research_task_must_belong_to_the_same_project(self):
+        self.store.create_task({
+            "task_id": "task_research02",
+            "title": "Other project task",
+            "source_ref": {"source_id": "research:other"},
+            "project_ref": {"kind": "research_project", "id": "rproj_other"},
+        })
+        envelope = decision_envelope("rd_wrong_project")
+        envelope.payload["task_id"] = "task_research02"
+        result = self.handler.handle(envelope, {"store": self.store})
+        self.assertFalse(result.ok)
+        self.assertIn("in this project", result.reason)
+        self.assertEqual(self.store.list_changesets(), [])
+
 
 if __name__ == "__main__":
     unittest.main()

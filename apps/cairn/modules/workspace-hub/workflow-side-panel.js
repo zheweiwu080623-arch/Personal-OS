@@ -7,12 +7,14 @@ export class WorkflowSidePanel {
     onReview,
     onAcceptReceipt,
     onRetryRun,
+    canRetryRun,
   } = {}) {
     this.doc = doc;
     this.onRunSelect = onRunSelect;
     this.onReview = onReview;
     this.onAcceptReceipt = onAcceptReceipt;
     this.onRetryRun = onRetryRun;
+    this.canRetryRun = canRetryRun;
     this.selectedRunId = null;
     this.last = { task: null, workspace: null };
     this.element = element(doc, 'aside', {
@@ -186,7 +188,10 @@ export class WorkflowSidePanel {
       text: `Started ${formatTime(run.started_at)} · finished ${formatTime(run.finished_at)}`,
     }));
     if (run.run_status === 'failed') {
-      const retry = button(doc, this.onRetryRun ? 'Retry Run' : 'Retry unavailable', async () => {
+      const retryAvailable = Boolean(
+        this.onRetryRun && (!this.canRetryRun || this.canRetryRun(run)),
+      );
+      const retry = button(doc, retryAvailable ? 'Retry Run' : 'Retry unavailable', async () => {
         retry.disabled = true;
         try {
           const result = await this.onRetryRun(run);
@@ -196,8 +201,8 @@ export class WorkflowSidePanel {
           retry.disabled = false;
         }
       }, {
-        disabled: !this.onRetryRun,
-        title: this.onRetryRun ? '' : 'No domain retry adapter is bound to this Run.',
+        disabled: !retryAvailable,
+        title: retryAvailable ? '' : 'No domain retry adapter is bound to this exact Task and Run.',
         dataset: { action: 'retry-run' },
       });
       detail.append(retry);

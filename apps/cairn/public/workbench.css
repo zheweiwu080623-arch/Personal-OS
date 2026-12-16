@@ -124,6 +124,13 @@ button { color: inherit; }
 .wb-section p { line-height: 1.5; }
 .wb-section blockquote { margin: .5rem 0; padding: .55rem .75rem; border-left: 3px solid var(--wb-line); background: #f6f4ed; }
 .wb-detail-list { margin: .3rem 0; padding-left: 1.2rem; line-height: 1.55; }
+.wb-domain-content { border: 1px solid #b9d5cb; border-radius: 10px; padding: .8rem; background: #f2f8f5; }
+.wb-domain-content h4 { margin: .25rem 0 .5rem; }
+.wb-domain-content h5 { margin: .8rem 0 .3rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--wb-muted); }
+.wb-research-fields { display: grid; grid-template-columns: minmax(110px, 170px) minmax(0, 1fr); gap: .35rem .7rem; margin: .7rem 0; }
+.wb-research-fields dt { font-weight: 750; color: var(--wb-muted); }
+.wb-research-fields dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.wb-evidence-list { margin: .3rem 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
 
 .wb-workflow-empty { padding: 1rem .4rem; color: var(--wb-muted); }
 .wb-workflow-empty h3 { color: var(--wb-ink); }
@@ -185,4 +192,6 @@ button { color: inherit; }
   .wb-list-filters { grid-template-columns: 1fr; }
   .wb-list-filters input[type="search"] { grid-column: auto; }
   .wb-page-header h1 { font-size: 1.65rem; }
+  .wb-research-fields { grid-template-columns: 1fr; }
+  .wb-research-fields dd { margin-bottom: .35rem; }
 }

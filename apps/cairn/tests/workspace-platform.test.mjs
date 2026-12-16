@@ -30,6 +30,11 @@ function fixture() {
     id: 'current',
     updated_at: '2026-12-16T03:50:00Z',
     projects: [{ id: 'rproj_alpha', title: 'Memory research', motivation: 'Test memory' }],
+    literature: [{
+      id: 'rlit_alpha01', project_id: 'rproj_alpha', task_id: 'task_research01',
+      title: 'Working Memory Paper', abstract: 'A bounded abstract', source_state: 'INSPECTED',
+      reading: { status: 'READING' },
+    }],
   }]);
   writeJson(join(uosDir, 'store', 'learning_workspace.json'), [{
     id: 'current',
@@ -237,6 +242,10 @@ test('workspace read models aggregate typed Projects, Tasks, Runs, Artifacts and
     assert.deepEqual(project.payload.data.unlinked_runs.map((run) => run.run_id), ['it_unlinked_01']);
     const workspace = await request(harness, 'GET', '/api/workspace/tasks/task_research01/workspace');
     assert.equal(workspace.payload.data.schema, 'personal-os.task-workspace.v1');
+    assert.equal(workspace.payload.data.domain_payload.type, 'research_task_content');
+    assert.equal(workspace.payload.data.domain_payload.data.record_id, 'rlit_alpha01');
+    assert.equal(workspace.payload.data.domain_payload.data.available, true);
+    assert.equal(workspace.payload.data.domain_payload.data.link_state, 'record_task_ref');
     assert.deepEqual(workspace.payload.data.workflow_runs.map((run) => run.run_id), ['it_linked_01']);
     assert.equal(workspace.payload.data.receipts[0].verification_status, 'verified');
     assert.equal(workspace.payload.data.receipts[0].acceptance_status, 'pending');
@@ -248,6 +257,7 @@ test('workspace read models aggregate typed Projects, Tasks, Runs, Artifacts and
     const inbox = await request(harness, 'GET', '/api/workspace/inbox');
     assert.equal(inbox.payload.data.intents[0].intent_id, 'intent_intake01');
     assert.equal(inbox.payload.data.proposals[0].changeset_id, 'cs_pending01');
+    assert.deepEqual(inbox.payload.data.proposals[0].task_ref, { kind: 'task', id: 'task_proposed01' });
     assert.equal(inbox.payload.data.decisions[0].decision, 'apply');
     assert.deepEqual(fileDigest(f.root), before, 'GET aggregation must not change any owner file or mtime');
   } finally {

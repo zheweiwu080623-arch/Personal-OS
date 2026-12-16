@@ -129,6 +129,22 @@ class ResearchHandlerTests(unittest.TestCase):
         self.assertEqual(len(self.store.list_tasks()), 1)
         self.assertEqual(len(self.store.list_blocks()), 2)
 
+    def test_user_research_task_persists_explicit_kind_target_and_evidence(self):
+        envelope = research_envelope(payload={
+            "creation_mode": "user_explicit",
+            "task_kind": "literature",
+            "target_ref": {"kind": "research_literature", "id": "rlit_123"},
+            "evidence_refs": [{"kind": "research_literature", "id": "rlit_123"}],
+        })
+        result = self.handler.handle(envelope, self.ctx)
+        self.assertTrue(result.ok)
+        self.assertFalse(result.held)
+        task = self.store.get_task(result.task_id)
+        self.assertEqual(task["task_kind"], "literature")
+        self.assertEqual(task["metadata"]["target_ref"], {"kind": "literature", "id": "rlit_123"})
+        self.assertEqual(task["evidence_refs"], [{"kind": "research_literature", "id": "rlit_123"}])
+        self.assertTrue(result.detail["task_persisted"])
+
     def test_replay_is_idempotent_and_keeps_ledger_untouched(self):
         first = self.handler.handle(research_envelope(), self.ctx)
         revision = self.store.revision()
