@@ -6,6 +6,7 @@ import { WorkspaceContextStore } from '/platform/workspace-store.js';
 import { WorkbenchShell } from '/shell/workbench-shell.js';
 import { mount as mountWorkspaceHub } from '/modules/workspace-hub/index.js';
 import { researchTaskAdapter } from '/modules/research-hub/research-task-adapter.js';
+import { learningTaskAdapter } from '/modules/learning-hub/learning-task-adapter.js';
 
 const root = document.getElementById('workbench-root');
 const store = new WorkspaceContextStore();
@@ -46,7 +47,7 @@ async function boot() {
     api,
     repositories,
     ModuleHost,
-    taskAdapters: [researchTaskAdapter],
+    taskAdapters: [researchTaskAdapter, learningTaskAdapter],
     reportError: report,
   });
 }

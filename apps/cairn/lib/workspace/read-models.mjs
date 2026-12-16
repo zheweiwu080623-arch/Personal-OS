@@ -1,5 +1,6 @@
 import { sameRef } from './refs.mjs';
 import { buildResearchTaskContent } from '../../modules/research-hub/research-task-content.js';
+import { buildLearningTaskContent } from '../../modules/learning-hub/learning-task-content.js';
 
 export class WorkspaceQueryError extends Error {
   constructor(message, status = 400) {
@@ -203,7 +204,10 @@ export function taskRuns(snapshot, taskId) {
 
 export function taskArtifacts(snapshot, taskId) {
   if (!getTask(snapshot, taskId)) return null;
-  return snapshot.artifacts.filter((artifact) => artifact.task_id === taskId);
+  return snapshot.artifacts.filter((artifact) => (
+    artifact.task_id === taskId
+    || (Array.isArray(artifact.task_ids) && artifact.task_ids.includes(taskId))
+  ));
 }
 
 export function taskReceipts(snapshot, taskId) {
@@ -223,6 +227,12 @@ export function taskWorkspace(snapshot, taskId) {
   const blocks = snapshot.blocks.filter((block) => block.task_id === taskId);
   const researchContent = task.domain === 'research'
     ? buildResearchTaskContent(task, snapshot.domainSources?.researchState)
+    : null;
+  const learningContent = task.domain === 'learning'
+    ? buildLearningTaskContent(task, {
+      learningIndex: snapshot.domainSources?.learningIndex,
+      blocks: snapshot.blocks,
+    })
     : null;
   const activity = [
     ...snapshot.activity.filter((event) => event.task_id === taskId),
@@ -252,14 +262,16 @@ export function taskWorkspace(snapshot, taskId) {
     task,
     domain_payload: {
       domain: task.domain,
-      type: researchContent ? 'research_task_content' : 'task_summary',
-      data: researchContent || {
+      type: researchContent
+        ? 'research_task_content'
+        : learningContent ? 'learning_task_content' : 'task_summary',
+      data: researchContent || learningContent || {
         task_kind: task.task_kind,
         objective: task.objective,
         project: project ? { ref: project.ref, title: project.title } : null,
       },
-      boundary: researchContent
-        ? researchContent.boundary
+      boundary: researchContent || learningContent
+        ? (researchContent || learningContent).boundary
         : (task.project_ref ? 'read_only' : 'unavailable'),
     },
     workflow_runs: runs,

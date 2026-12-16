@@ -68,6 +68,12 @@ function fixture() {
     blocks: [{
       block_id: 'blk_research01', task_id: 'task_research01', start_time: '2026-12-17T09:00:00Z',
       end_time: '2026-12-17T10:00:00Z', status: 'Planned', source: 'human',
+    }, {
+      block_id: 'blk_learning01', task_id: 'task_learning01', start_time: '2026-12-17T11:00:00Z',
+      end_time: '2026-12-17T11:25:00Z', status: 'Planned', source: 'agent',
+    }, {
+      block_id: 'blk_learning02', task_id: 'task_learning01', start_time: '2026-12-17T12:00:00Z',
+      end_time: '2026-12-17T12:25:00Z', status: 'Planned', source: 'agent',
     }],
     pending_changesets: [{
       changeset_id: 'cs_pending01', proposed_by: 'research-handler', status: 'AwaitingApproval',
@@ -253,6 +259,10 @@ test('workspace read models aggregate typed Projects, Tasks, Runs, Artifacts and
     assert.ok(workspace.payload.data.warnings.some((warning) => warning.code === 'legacy_project_ref_untyped'));
     const learningWorkspace = await request(harness, 'GET', '/api/workspace/tasks/task_learning01/workspace');
     assert.deepEqual(learningWorkspace.payload.data.artifacts.map((item) => item.id), ['artifact_learning01']);
+    assert.equal(learningWorkspace.payload.data.domain_payload.type, 'learning_task_content');
+    assert.equal(learningWorkspace.payload.data.domain_payload.data.artifacts[0].artifact_id, 'artifact_learning01');
+    assert.equal(learningWorkspace.payload.data.domain_payload.data.receipts[0].acceptance_status, 'pending');
+    assert.equal(learningWorkspace.payload.data.domain_payload.data.blocks.length, 2);
     assert.deepEqual(learningWorkspace.payload.data.workflow_runs.map((run) => run.run_id), ['it_learning_01']);
     const inbox = await request(harness, 'GET', '/api/workspace/inbox');
     assert.equal(inbox.payload.data.intents[0].intent_id, 'intent_intake01');

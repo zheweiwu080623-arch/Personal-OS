@@ -149,15 +149,22 @@ function normalizeArtifact(item, { source, taskIds }) {
   const related = Array.isArray(item?.tasks)
     ? item.tasks.map((task) => task?.task_id || task?.taskId).filter(Boolean)
     : [];
-  const taskId = [explicitTask, ...related].find((value) => taskIds.has(value)) || null;
+  const boundTaskIds = [...new Set([explicitTask, ...related].filter((value) => taskIds.has(value)))];
+  const taskId = boundTaskIds[0] || null;
   return {
     ...ref,
     task_id: taskId,
     task_ref: taskRef(taskId),
+    task_ids: boundTaskIds,
+    task_refs: boundTaskIds.map(taskRef).filter(Boolean),
     project_ref: resolveProjectRef(item?.project_ref || item?.project_id, {
       domain: 'learning',
     }).ref,
-    boundary: 'read_only',
+    changeset_id: item?.changeset_id || null,
+    checksum: item?.checksum || null,
+    stale: item?.stale === true,
+    stale_reason: item?.stale_reason || null,
+    boundary: item?.stale === true ? 'stale' : 'read_only',
     source,
     updated_at: item?.updated_at || item?.generated_at || null,
   };
@@ -167,11 +174,15 @@ function normalizeReceipt(item, { source, domain }) {
   const receiptId = String(item?.receipt_id || item?.id || '').trim();
   if (!/^[A-Za-z0-9_.:-]{3,160}$/.test(receiptId)) return null;
   const linkedTask = taskRef(item?.task_id);
+  const boundTaskRefs = (Array.isArray(item?.task_refs) ? item.task_refs : [])
+    .map((value) => taskRef(value?.id || value?.task_id || value))
+    .filter(Boolean);
   return {
     schema: 'personal-os.execution-receipt.v1',
     receipt_id: receiptId,
     task_id: linkedTask?.id || null,
     task_ref: linkedTask,
+    task_refs: boundTaskRefs,
     run_id: item?.run_id || null,
     changeset_id: item?.changeset_id || null,
     project_ref: resolveProjectRef(item?.project_ref, { domain }).ref,

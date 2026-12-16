@@ -109,6 +109,13 @@ class LearningHandlerTests(unittest.TestCase):
         self.assertEqual(record["risk_level"], "MEDIUM")
         learning = record["diff"]["learning_tasks"]["added"][0]
         self.assertEqual(learning["task_kind"], "learning")
+        self.assertEqual(
+            learning["project_ref"],
+            {"kind": "learning_project", "id": "lp_course"},
+        )
+        self.assertEqual(learning["task_status"], "planned")
+        self.assertEqual(learning["acceptance_status"], "pending")
+        self.assertFalse(result.detail["task_persisted"])
         self.assertEqual(learning["course_ref"], "STAT1000J")
         self.assertEqual(learning["prerequisites"], ["lu_base"])
         self.assertEqual(learning["estimated_minutes"], 90)
@@ -132,6 +139,8 @@ class LearningHandlerTests(unittest.TestCase):
         self.store.apply_changeset(result.changeset_ids[0], decided_by="human")
         applied_task = self.store.get_task(learning["task_id"])
         self.assertEqual(applied_task["task_kind"], "learning")
+        self.assertEqual(applied_task["verification_status"], "unverified")
+        self.assertEqual(applied_task["acceptance_status"], "pending")
         self.assertEqual(len(self.store.list_blocks()), 3)
 
     def test_tight_deadline_is_high_risk_and_replay_never_duplicates(self):

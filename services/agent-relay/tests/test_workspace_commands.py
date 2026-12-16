@@ -105,6 +105,48 @@ class WorkspaceCommandConsumerTests(unittest.TestCase):
         )
         self.assertEqual(receipt["accepted_status"], "Pending")
 
+    def test_learning_preparation_receipt_requires_explicit_acceptance(self):
+        learning_task = self.store.create_task({
+            "task_id": "task_learning99",
+            "title": "Review hypothesis tests",
+            "source_ref": {"source_id": "learning:test"},
+            "project_ref": {"kind": "learning_project", "id": "lp_course"},
+            "task_kind": "learning",
+            "task_status": "waiting_review",
+            "verification_status": "unverified",
+            "acceptance_status": "pending",
+        })
+        receipt_dir = self.root / "learning_loop" / "receipts"
+        receipt_dir.mkdir(parents=True)
+        receipt_id = "rcpt_learning_0123456789abcdef"
+        receipt_path = receipt_dir / f"{receipt_id}.json"
+        receipt_path.write_text(json.dumps({
+            "receipt_id": receipt_id,
+            "task_id": learning_task["task_id"],
+            "task_ref": {"kind": "task", "id": learning_task["task_id"]},
+            "execution_status": "Succeeded",
+            "verification_status": "Verified",
+            "accepted_status": "Pending",
+            "stale": False,
+            "artifact_refs": [{"kind": "learning_prep", "id": "learning_prep_cs_1"}],
+        }), encoding="utf-8")
+        self._write("receipt-learning.json", {
+            "schema": RECEIPT_ACCEPT_SCHEMA,
+            "task_id": learning_task["task_id"],
+            "receipt_id": receipt_id,
+        })
+        self.assertEqual(
+            consume_workspace_commands(self.store, self.inbox, receipt_roots=[self.root]),
+            1,
+        )
+        accepted = json.loads(receipt_path.read_text(encoding="utf-8"))
+        self.assertEqual(accepted["accepted_status"], "Accepted")
+        self.assertEqual(accepted["accepted_by"], "user")
+        self.assertEqual(
+            self.store.get_task(learning_task["task_id"])["acceptance_status"],
+            "pending",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

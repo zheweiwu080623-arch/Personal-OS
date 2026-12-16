@@ -57,6 +57,15 @@ def _artifact_checksum(payload: dict) -> str:
     return _sha256(core)
 
 
+def _task_project_id(task: dict) -> str:
+    value = task.get("project_ref")
+    if isinstance(value, dict):
+        if value.get("kind") not in {None, "", "learning_project"}:
+            return ""
+        return str(value.get("id") or "").strip()
+    return str(value or "").strip()
+
+
 class LearningLoopEffectuator:
     def __init__(self, store, *, writeback_dir) -> None:
         self.store = store
@@ -112,13 +121,15 @@ class LearningLoopEffectuator:
             self.loop_dir() / "impacts" / f"{changeset_id}.json"
         ) or {}
         project_id = next(
-            (
-                str(task.get("project_ref") or "")
-                for task in tasks
-                if task.get("project_ref")
-            ),
+            (project for project in (_task_project_id(task) for task in tasks) if project),
             "",
         )
+        task_ids = [
+            str(task.get("task_id"))
+            for task in tasks
+            if str(task.get("task_id") or "").strip()
+        ]
+        single_task_id = task_ids[0] if len(task_ids) == 1 else None
         issued_at = _now_iso()
         artifact = {
             "schema": "personal-os.learning-prep.v1",
@@ -197,7 +208,13 @@ class LearningLoopEffectuator:
             "receipt_id": receipt_id,
             "changeset_id": changeset_id,
             "run_id": None,
-            "task_id": tasks[0].get("task_id") if tasks else None,
+            "task_id": single_task_id,
+            "task_ref": (
+                {"kind": "task", "id": single_task_id}
+                if single_task_id
+                else None
+            ),
+            "task_refs": [{"kind": "task", "id": task_id} for task_id in task_ids],
             "project_ref": (
                 {"kind": "learning_project", "id": project_id}
                 if project_id
@@ -239,9 +256,22 @@ class LearningLoopEffectuator:
     def _reconcile_stale(self) -> None:
         for path in sorted(self.receipts_dir().glob("*.json")):
             receipt = _read_json(path)
-            if not isinstance(receipt, dict) or not receipt.get("task_id"):
+            if not isinstance(receipt, dict):
                 continue
-            if self.store.get_task(str(receipt.get("task_id"))) is not None:
+            bound_ids = [
+                str(value)
+                for value in (
+                    [receipt.get("task_id")]
+                    + [
+                        (ref or {}).get("id")
+                        for ref in (receipt.get("task_refs") or [])
+                    ]
+                )
+                if value
+            ]
+            if not bound_ids:
+                continue
+            if any(self.store.get_task(task_id) is not None for task_id in bound_ids):
                 continue
             if receipt.get("stale") is True:
                 continue

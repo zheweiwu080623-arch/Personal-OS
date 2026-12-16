@@ -131,6 +131,11 @@ button { color: inherit; }
 .wb-research-fields dt { font-weight: 750; color: var(--wb-muted); }
 .wb-research-fields dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
 .wb-evidence-list { margin: .3rem 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.wb-segment-list, .wb-guide-references { margin: .3rem 0; padding-left: 1.2rem; line-height: 1.55; }
+.wb-segment-list li, .wb-guide-references li { margin-bottom: .4rem; overflow-wrap: anywhere; }
+.wb-learning-artifact { border: 1px solid #c9d4df; border-radius: 9px; padding: .6rem; margin: .45rem 0; background: #f6f8fb; }
+.wb-learning-artifact p { margin: .3rem 0; font-size: .82rem; }
+.wb-learning-receipt { padding: .45rem .55rem; border-left: 3px solid var(--wb-line); background: #f6f4ed; overflow-wrap: anywhere; }
 
 .wb-workflow-empty { padding: 1rem .4rem; color: var(--wb-muted); }
 .wb-workflow-empty h3 { color: var(--wb-ink); }

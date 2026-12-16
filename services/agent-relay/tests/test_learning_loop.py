@@ -79,11 +79,24 @@ class LearningLoopEffectuatorTests(unittest.TestCase):
         self.assertEqual(receipt["execution_status"], "Succeeded")
         self.assertEqual(receipt["verification_status"], "Verified")
         self.assertEqual(receipt["accepted_status"], "Pending")
+        self.assertEqual(receipt["task_id"], index["tasks"][0]["task_id"])
+        self.assertEqual(
+            receipt["task_ref"],
+            {"kind": "task", "id": index["tasks"][0]["task_id"]},
+        )
         artifact = index["artifacts"][0]
         self.assertEqual(artifact["schema"], "personal-os.learning-prep.v1")
         self.assertTrue(artifact["checksum"])
         self.assertEqual(len(artifact["scheduled_blocks"]), 1)
         self.assertEqual(artifact["resource_refs"], ["cairn:course:STAT1000J:notes"])
+        self.assertEqual(
+            artifact["project_ref"],
+            {"kind": "learning_project", "id": "lp_course"},
+        )
+        self.assertEqual(
+            receipt["project_ref"],
+            {"kind": "learning_project", "id": "lp_course"},
+        )
 
         receipt_path = loop / "receipts" / f"{receipt['receipt_id']}.json"
         receipt["accepted_status"] = "Accepted"

@@ -8,6 +8,8 @@ import { WorkflowSidePanel } from '../modules/workspace-hub/workflow-side-panel.
 import { WorkspaceContextStore } from '../public/platform/workspace-store.js';
 import { researchTaskAdapter } from '../modules/research-hub/research-task-adapter.js';
 import { buildResearchTaskContent } from '../modules/research-hub/research-task-content.js';
+import { learningTaskAdapter } from '../modules/learning-hub/learning-task-adapter.js';
+import { buildLearningTaskContent } from '../modules/learning-hub/learning-task-content.js';
 
 class MiniNode {
   constructor(tag = 'div', doc = null) {
@@ -398,4 +400,94 @@ test('Research adapter covers five Task kinds only through explicit record bindi
     }),
     /no explicit experiment_job_id binding/,
   );
+});
+
+test('Learning adapter keeps segmented blocks, preparation Artifact, explicit receipts and read-only guides separate', async () => {
+  const learningTask = {
+    ...task,
+    task_id: 'task_learning99',
+    ref: { kind: 'task', id: 'task_learning99' },
+    project_ref: { kind: 'learning_project', id: 'lp_1' },
+    domain: 'learning',
+    task_kind: 'learning',
+    title: 'Review hypothesis tests',
+    course_ref: 'STAT1000J',
+    prerequisites: ['Normal distribution'],
+    metadata: {
+      static_guide_refs: [{ path: 'C:\\private\\guides\\Statistics Guide.md', label: 'Statistics Guide' }],
+    },
+  };
+  const index = {
+    blocks: [
+      { block_id: 'blk_2', task_id: learningTask.task_id, start_time: '2026-12-17T12:00:00Z', end_time: '2026-12-17T12:25:00Z' },
+      { block_id: 'blk_1', task_id: learningTask.task_id, start_time: '2026-12-17T11:00:00Z', end_time: '2026-12-17T11:25:00Z' },
+      { block_id: 'blk_other', task_id: 'task_other01', start_time: '2026-12-17T10:00:00Z', end_time: '2026-12-17T10:25:00Z' },
+    ],
+    artifacts: [
+      {
+        schema: 'personal-os.learning-prep.v1', artifact_id: 'learning_prep_cs_1', changeset_id: 'cs_1',
+        checksum: 'ABCDEF1234567890ABCDEF', tasks: [{ task_id: learningTask.task_id, title: learningTask.title }],
+        scheduled_blocks: [{ block_id: 'blk_1', task_id: learningTask.task_id }],
+        evidence_scope: 'LEARNING_PREPARATION_ONLY_NOT_ASSESSMENT_EVIDENCE',
+      },
+      {
+        artifact_id: 'learning_prep_other', tasks: [{ task_id: 'task_other01' }],
+        project_ref: { kind: 'learning_project', id: 'lp_1' },
+      },
+    ],
+    receipts: [{
+      receipt_id: 'rcpt_learning_0123456789abcdef', task_id: learningTask.task_id,
+      execution_status: 'Succeeded', verification_status: 'Verified', accepted_status: 'Pending',
+      artifact_refs: [{ id: 'learning_prep_cs_1' }], stale: false,
+    }],
+  };
+  const content = buildLearningTaskContent(learningTask, { learningIndex: index, blocks: [] });
+  assert.equal(content.available, true);
+  assert.equal(content.boundary, 'read_only');
+  assert.deepEqual(content.blocks.map((block) => block.block_id), ['blk_1', 'blk_2']);
+  assert.deepEqual(content.blocks.map((block) => block.segment), [1, 2]);
+  assert.deepEqual(content.artifacts.map((artifact) => artifact.artifact_id), ['learning_prep_cs_1']);
+  assert.equal(content.receipts[0].acceptance_status, 'pending');
+  assert.equal(content.evidence_scope, 'LEARNING_PREPARATION_ONLY_NOT_ASSESSMENT_EVIDENCE');
+  assert.equal(content.references[0].ref, 'Statistics Guide.md');
+  assert.equal(content.references[0].read_only, true);
+  assert.equal(content.references[0].ref.includes('private'), false);
+  assert.equal(learningTaskAdapter.supports(learningTask), true);
+
+  const document = new MiniDocument();
+  const host = document.createElement('div');
+  const handle = learningTaskAdapter.renderContent(host, content, { task: learningTask });
+  assert.match(host.text, /Segmented study blocks/);
+  assert.match(host.text, /Preparation only/);
+  assert.match(host.text, /acceptance pending/);
+  assert.match(host.text, /read-only reference/i);
+  assert.match(host.text, /not Assessment Evidence/i);
+  assert.equal(host.text.includes('private'), false);
+  handle.unmount();
+
+  const stale = buildLearningTaskContent(learningTask, {
+    learningIndex: {
+      ...index,
+      artifacts: [{ ...index.artifacts[0], stale: true, stale_reason: 'ledger_rollback_or_task_removed' }],
+      receipts: [{ ...index.receipts[0], stale: true, stale_reason: 'ledger_rollback_or_task_removed' }],
+    },
+    blocks: [],
+  });
+  assert.equal(stale.boundary, 'stale');
+  assert.equal(stale.stale_audit.old_artifacts_and_receipts_retained, true);
+  assert.equal(stale.artifacts[0].stale, true);
+  assert.equal(stale.receipts[0].acceptance_status, 'pending');
+  const staleHandle = learningTaskAdapter.renderContent(host, stale, { task: learningTask });
+  assert.match(host.text, /Rollback\/Stale/);
+  assert.match(host.text, /STALE/);
+  staleHandle.unmount();
+
+  const loaded = await learningTaskAdapter.loadContent(learningTask, {
+    workspace: {
+      domain_payload: {
+        domain: 'learning', type: 'learning_task_content', data: content,
+      },
+    },
+  });
+  assert.equal(loaded.type, 'learning_task_content');
 });
