@@ -34,7 +34,7 @@
         "design": "Defined",
         "contract": "Defined",
         "implementation": "Partial",
-        "tests": "Verified: public 126/126 baseline and internal 153/153 Project Task Workbench candidate",
+        "tests": "Verified: public 126/126 baseline and internal 154/154 task-first Project Task Workbench candidate",
         "end_to_end": "Not Verified",
         "public_reproducible": "Partial: public 126/126 baseline only"
       },
@@ -82,17 +82,17 @@
             ],
             "cwd": "apps/cairn",
             "expected_exit_code": 0,
-            "expected_count": 153,
+            "expected_count": 154,
             "count_unit": "test-file-invocations",
             "count_regex": "\"passed\":\\s*(\\d+)",
-            "expected_summary": "153/153 test-file invocations",
+            "expected_summary": "154/154 test-file invocations",
             "required": true
           }
         ],
-        "expected_result": "153/153 internal test-file invocations",
+        "expected_result": "154/154 internal test-file invocations",
         "known_gaps": [
           "Public 7a8c82d baseline has 126 test-file invocations",
-          "Internal/candidate overlay has 153 test-file invocations after the Project Task Workbench tests"
+          "Internal/candidate overlay has 154 test-file invocations after the task-first landing tests"
         ]
       },
       "source_lineage": {

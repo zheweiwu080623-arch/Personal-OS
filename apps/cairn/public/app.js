@@ -25,6 +25,52 @@ let state = {
 };
 const taskTogglePending = new Set();
 let modalSavePending = false;
+// Task-first landing pages replace only the six domain entry screens. Home,
+// Today, Calendar and Notifications keep their existing renderers untouched.
+const TASK_FIRST_TABS = Object.freeze({
+  'research-hub': 'research',
+  'learning-hub': 'learning',
+  'video-hub': 'video',
+  'code-hub': 'code',
+  'doc-hub': 'doc',
+  'collab-hub': 'workflows',
+});
+
+function isTaskFirstTab(tab) {
+  return Object.prototype.hasOwnProperty.call(TASK_FIRST_TABS, tab);
+}
+
+async function renderTaskFirstLanding(tab) {
+  const domain = TASK_FIRST_TABS[tab];
+  const host = isTaskFirstTab(tab) && typeof document !== 'undefined'
+    ? document.getElementById('view-' + tab)
+    : null;
+  if (!domain || !host) return null;
+  try {
+    const landing = globalThis.CairnTaskFirstLanding
+      || await import('/task-first-landing.js?v=20261216b');
+    if (state.tab !== tab) return null;
+    return await landing.mount(host, {
+      tab,
+      domain,
+      operationalTasks: Array.isArray(DB.tasks) ? DB.tasks : [],
+      api,
+      openOperationalTask: (task) => openModal('task', task),
+      openWorkspaceTask: (task) => {
+        const taskId = String(task && (task.task_id || task.id) || '');
+        if (taskId) location.assign('/workbench.html#/tasks/' + encodeURIComponent(taskId));
+      },
+      openNewTask: (taskDomain) => openModal('task', { tags: taskDomain }),
+    });
+  } catch (error) {
+    if (typeof console !== 'undefined') console.error('[task-first] landing failed', error);
+    const message = document.createElement('div');
+    message.className = 'empty';
+    message.textContent = '任务入口暂时无法加载：' + String((error && error.message) || error);
+    host.replaceChildren(message);
+    return null;
+  }
+}
 
 // ---------------- Completion authority (read-only) ----------------
 // The task status ("已完成" / "进行中" / "待办") belongs to Cairn.  The
@@ -205,6 +251,7 @@ async function refresh() {
   } catch {
     DB.schedule_loop_blocks = [];
   }
+  if (isTaskFirstTab(state.tab)) renderTaskFirstLanding(state.tab).catch(() => {});
   // 显示名以服务端为准（作者本机是 data/brand.json 里的名字；别人 clone 默认 Cairn）
   if (data.brand && data.brand.app_name) {
     APP_TITLE = data.brand.app_name;
@@ -680,6 +727,7 @@ function switchTab(tab) {
     try { renderConnectors(); } catch { /* 渲染失败不影响切页 */ }   // 数据源那一块要先有内容
   }
   state.tab = tab;
+  const taskFirst = isTaskFirstTab(tab);
   const railDomain = ({
     today: 'home', hub: 'home', 'research-hub': 'research', 'learning-hub': 'learning',
     'video-hub': 'video', 'code-hub': 'code', 'doc-hub': 'doc', 'collab-hub': 'workflows',
@@ -698,14 +746,15 @@ function switchTab(tab) {
   $$('.view').forEach((v) => v.classList.remove('active'));
   const v = document.getElementById('view-' + tab); if (v) v.classList.add('active');
   if (tab === 'codex') { const cv = document.getElementById('view-connectors'); if (cv) cv.classList.add('active'); }
-  const ph = document.getElementById('page-head'); if (ph) ph.style.display = (tab === 'hub') ? 'none' : '';
+  const ph = document.getElementById('page-head'); if (ph) ph.style.display = (tab === 'hub' || taskFirst) ? 'none' : '';
   const t = document.getElementById('page-title'); if (t) t.textContent = (TITLE_L[lang] || TITLE_L.zh)[tab] || '';
   renderPageActions(tab);
   applyWallpaper(document.body.dataset.theme, tab === 'hub' ? 'hub' : 'inner');
   if (tab === 'hub') renderHub();
-  else render();
+  else if (!taskFirst) render();
+  if (taskFirst) renderTaskFirstLanding(tab).catch(() => {});
   // `kind: view` 的模块页：切过去的时候才挂载（懒加载；自己的页面自己画）
-  if (MODULE_REGISTRY.some((x) => x.kind === 'view' && x.id === tab)) mountGadgets(tab).catch(() => {});
+  else if (MODULE_REGISTRY.some((x) => x.kind === 'view' && x.id === tab)) mountGadgets(tab).catch(() => {});
   // 模块注册表还没回来就先切页：等它就绪后再按当前 tab 重走一次（避免模块页停在空壳）。
   else if (!MODULES_LOADED) {
     setTimeout(() => { try { if (state.tab === tab) switchTab(tab); } catch { /* ignore */ } }, 900);
@@ -4006,7 +4055,8 @@ async function loadModules() {
         const sec = document.getElementById('view-' + cur);
         const box = document.getElementById('module-' + cur);
         const empty = !(sec && sec.innerHTML.trim()) && !(box && box.innerHTML.trim());
-        if (empty) mountGadgets(cur).catch(() => {});
+        if (isTaskFirstTab(cur)) renderTaskFirstLanding(cur).catch(() => {});
+        else if (empty) mountGadgets(cur).catch(() => {});
       }
     } catch { /* 补挂失败不影响主流程 */ }
   } catch {

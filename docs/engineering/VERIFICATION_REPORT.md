@@ -101,10 +101,11 @@ migration baseline rather than overwritten.
 
 | Check | Result |
 | --- | ---: |
-| Cairn portable (`node tests/run-portable.mjs --json`, UTC) | `153/153`, zero failures |
+| Cairn portable (`node tests/run-portable.mjs --json`, UTC) | `154/154`, zero failures |
 | University OS (`python -X utf8 tests/run_tests.py`) | `837` tests, 0 failures/errors, 1 environment-optional skip |
 | Agent Relay (`python -X utf8 -m unittest discover -s tests -p "test_*.py"`) | `161/161` |
 | Project Task Workbench real Chrome E2E | `26/26` |
+| Task-first primary-landing Chrome E2E | `15/15` |
 | Documentation validator | PASS |
 | Proposed asset freeze (`--freeze ... --tree .`) | PASS, 114/114 targets |
 | Schemas / P0 object contracts | PASS |

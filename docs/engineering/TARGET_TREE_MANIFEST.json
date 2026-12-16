@@ -1,7 +1,7 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-16T12:07:34.683Z",
-  "entry_count": 1572,
+  "generated_at": "2026-12-16T13:21:53.052Z",
+  "entry_count": 1577,
   "source_target_expected_tree_sha256": "FDE04B0E702CFAB0E958758FFA897EC450A4A49C31275624327E7C987C8FC2C6",
   "entries": [
     {
@@ -2304,9 +2304,9 @@
     },
     {
       "path": "apps/cairn/public/app.js",
-      "blob_oid": "8e3fe578b329f2c7652ea68e34af86ffb1ae609f",
-      "bytes": 304558,
-      "sha256": "08A1D483E6EB1ED9C30BF224388EC97FC8E997B0CE6F519EE3B639194F431383"
+      "blob_oid": "e8965469849829da14c8ff77f4953f98b36036f0",
+      "bytes": 306589,
+      "sha256": "E613B3D3C2F4ACC755C3FAC501E43A198E81CBF7092884A3BD89077007A5D8BA"
     },
     {
       "path": "apps/cairn/public/attention-band.js",
@@ -2436,9 +2436,9 @@
     },
     {
       "path": "apps/cairn/public/index.html",
-      "blob_oid": "a5f0277e1094d8b585d2dfaddbb0416a79eb96f2",
-      "bytes": 8765,
-      "sha256": "EC09914425D240FB2AB6087D6724ECB0510444D74707A3A560DBA27DBA822AE7"
+      "blob_oid": "5aa5ca0f44acbba5af01a9bffef75a0e735fc308",
+      "bytes": 8919,
+      "sha256": "0FDEF1036B2300F7ACEB4291FC2195AEA64A76E2F4A766527E7451712E924308"
     },
     {
       "path": "apps/cairn/public/platform/context.js",
@@ -2511,6 +2511,18 @@
       "blob_oid": "86514e874577c832c81aeabfad34c4e8b9419b97",
       "bytes": 93634,
       "sha256": "FC999FE3B99FD397213C5B5CB321B5E38969FE338B8F7D7A5EF74967468A47D5"
+    },
+    {
+      "path": "apps/cairn/public/task-first-landing.css",
+      "blob_oid": "450310669eb684b8d66a1c4548b18905221aa44a",
+      "bytes": 7909,
+      "sha256": "E5DD85DEDAC1C77C4637EAE7639DFBBDA800F5E77225D54847F6C8792C85D7EA"
+    },
+    {
+      "path": "apps/cairn/public/task-first-landing.js",
+      "blob_oid": "93820414f834df79c003ddbc5f591c5837580e4c",
+      "bytes": 17981,
+      "sha256": "49C48BC479784AC4813E20FD846F16C6E9EC067D47C5AF4EEF5A581B651CC394"
     },
     {
       "path": "apps/cairn/public/uos-assistant.js",
@@ -4038,9 +4050,9 @@
     },
     {
       "path": "apps/cairn/tests/run-portable.mjs",
-      "blob_oid": "94df4a43f62b4296a0521de7283600aa015c8d61",
-      "bytes": 9386,
-      "sha256": "F95E36CACD4C305B2DF140E09F89FA0FDF6884947BC2485D2BDE7258566586C6"
+      "blob_oid": "9be981dfa5a0c1aa1f9be266e2479e8ee6647063",
+      "bytes": 9419,
+      "sha256": "12309D627E303C6C476F7B8C083F8ED8CC34D9B5449178D11B581D8218BA4E08"
     },
     {
       "path": "apps/cairn/tests/schedule-audit.test.mjs",
@@ -4125,6 +4137,18 @@
       "blob_oid": "a1d6fbd36e2a20b4d00e121f78c699ea390c6028",
       "bytes": 14446,
       "sha256": "BD5F37A0FFA9BFB1A5FD2DF5306FB1AF2403555941CA9AC08BE35EEBBCE1B6ED"
+    },
+    {
+      "path": "apps/cairn/tests/task-first-landing-browser.mjs",
+      "blob_oid": "01f1a1684eac478c98b9c25cec8ad5c805d422b6",
+      "bytes": 13778,
+      "sha256": "8DC5D7818078DD6475D4EB08FC10839F9707224D81FA72E4877CDBF80A67898C"
+    },
+    {
+      "path": "apps/cairn/tests/task-first-landing.test.mjs",
+      "blob_oid": "8570ce577abbce513bb9b593e52a2e704147a79c",
+      "bytes": 4795,
+      "sha256": "C53A0214173B0E7789247E4806458AE72AA7FF941E3E193E7857D3AFA0129764"
     },
     {
       "path": "apps/cairn/tests/task-interaction.test.mjs",
@@ -4320,9 +4344,9 @@
     },
     {
       "path": "components.json",
-      "blob_oid": "2530b9fc4b5e972f39c2a761b6089045002cf25a",
-      "bytes": 17552,
-      "sha256": "6A64FFAD732BB56EE7B94BF1B97763962AF2473C4CE93E0EF049E523D0334B69"
+      "blob_oid": "f9c269e9d94549d5237c1ff0a63ac7f64d6b577e",
+      "bytes": 17559,
+      "sha256": "CFA5180444B3AED7D0AC08EE91453ECF42333CB4316D6578B49ABBD386DC92B1"
     },
     {
       "path": "components.v3.example.json",
@@ -4338,9 +4362,9 @@
     },
     {
       "path": "docs/architecture/EXPERIENCE_SHELL_CONVENTIONS.md",
-      "blob_oid": "ec356063954f24c580a444c2894ab4105c0a76d0",
-      "bytes": 5886,
-      "sha256": "B564A7FF55EC479D841D9D1779F71D6F34594A5DDF387DB84045D4AC4CF63300"
+      "blob_oid": "dde626f790da60158fba481890bdc38af991e75e",
+      "bytes": 7137,
+      "sha256": "0497AD4BF89C33BA816127680046C30B8E4E8788D4022D3CFC68B4247AF9FC64"
     },
     {
       "path": "docs/architecture/glossary.md",
@@ -4506,9 +4530,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "0746f36400fe3ef7c741c248cdfa58ddc1325acf",
+      "blob_oid": "362d1f22a7cadb125138a1d9ba1959634981993c",
       "bytes": 28974,
-      "sha256": "327671ACF51D81DB9F6E91360D03FEE8420975C6F32DD80CDAA225622736CF03"
+      "sha256": "9A6330B975168FBAF580111EE866DADE55BE29ABFB8BB4EBAFF1BAC130C246E7"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4548,9 +4572,9 @@
     },
     {
       "path": "docs/engineering/VERIFICATION_REPORT.md",
-      "blob_oid": "911f9f7cc7ea1059d2ce6ad3bf36a22bc2c9615b",
-      "bytes": 5741,
-      "sha256": "D48A58B4E46E92E852A2C612145A6EB2DF6538F16B70A2A005BCCD70C6F6BEB1"
+      "blob_oid": "0d4f1c9df181bffaab10f04c19fb70b795bc476d",
+      "bytes": 5793,
+      "sha256": "A20DD1A0A3241025A05221A2C54C76A183901FA394A904AA7293BF84773BBE50"
     },
     {
       "path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -4599,6 +4623,12 @@
       "blob_oid": "d2b54cf8464229362bfa54d213e4c4cd569a0efb",
       "bytes": 4183,
       "sha256": "E2FDD907FBC7354BB7D38AB375A99CF1E5B547178D1784D12B161189A8394979"
+    },
+    {
+      "path": "docs/milestones/project-task-workbench/phase-6-task-first-landings.md",
+      "blob_oid": "911445539fe5dcad55c81e7052cd88be2b1380da",
+      "bytes": 3017,
+      "sha256": "D08CE53E61137513B75157A49206DD08D494D14E53C205C8E27BEE37A5152D29"
     },
     {
       "path": "docs/README.md",
@@ -5502,9 +5532,9 @@
     },
     {
       "path": "README.md",
-      "blob_oid": "5ad2c30069bf9ddbc492c79b532f6c050d7a109c",
-      "bytes": 9305,
-      "sha256": "59E5D0BEC17B29561B47D8711FE0DD55F2E84F5C0EF95080256AC5F095C0E8DC"
+      "blob_oid": "3e07c9f56577e3daacdca76a5ccd1a739fe60f26",
+      "bytes": 9355,
+      "sha256": "8DCE72CEE74EF45BEE533CD420FBE4C3D77C481788CAC47C55E96B6E10ADF7A1"
     },
     {
       "path": "RELEASE_NOTES_v1.0.0.md",

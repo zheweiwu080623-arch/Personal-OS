@@ -32,6 +32,22 @@ Phase C 历史与兼容层，新页面以本节和
 - Research 内容只认显式 `target_ref` 或 owner `task_id`；Learning 只认同 `task_id` 的
   segmented blocks / preparation Artifact / Receipt。静态指南只读隔离，不是 Evidence。
 
+### 一级入口：先任务，后功能资源
+
+2026-12-16 的确认范围只覆盖 `Research / Learning / Video / Code / Doc / Workflows`
+六个一级入口；`Home / 今日 / Calendar / Notifications` 和任务详情页继续使用原渲染器。
+
+- 左侧领域栏仍是 `Home / Calendar / Research / Learning / Video / Code / Doc / Workflows`。
+  Research、Learning 等表示任务领域，不再先显示统计卡、课程目录、文献库或素材库。
+- 六个入口首屏按任务标题、上下文、截止时间、优先级、状态展示全宽任务行；第一行用当前
+  最需要推进的任务强调，已完成任务默认收起，可显式展开；搜索和新建任务可用。
+- Cairn 本地 operational task 与受控 Workflow Task 可以同时出现，但保留各自来源标签。
+  有明确 `[科研] / [英语] / [视频] / [代码] / [文档] / [系统]` 类别的任务归入相应领域；
+  没有领域证据的任务不猜测归入某个模块。
+- 点击 operational task 暂时打开现有 Cairn 任务编辑器；点击 formal Workflow Task 暂时
+  跳到现有任务工作区。真实软件嵌入、动态阶段和 Workflow 流程图属于后续任务详情工作，
+  不在这轮一级入口里伪造。
+
 ## 1. 统一三栏主从结构
 
 领域工作区优先采用：

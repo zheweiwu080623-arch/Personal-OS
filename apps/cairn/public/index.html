@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/display-layer-4.css?v=20261027a" />
   <link rel="stylesheet" href="/display-layer-4-briefing.css?v=20261027a" />
   <link rel="stylesheet" href="/display-layer-4-activity.css?v=20261027a" />
+  <link rel="stylesheet" href="/task-first-landing.css?v=20261216a" />
   <link rel="stylesheet" href="/vendor/katex/katex.min.css?v=0.16.22" />
 </head>
 <body data-theme="p5">
@@ -149,7 +150,7 @@
   <script src="/vendor/dompurify/purify.min.js?v=3.2.7"></script>
   <script src="/schedule-layout.js?v=20261020a"></script>
   <script src="/schedule-input.js?v=b20260927j"></script>
-  <script src="/app.js?v=20261120a"></script>
+  <script src="/app.js?v=20261216taskfirst"></script>
   <!-- 首页卡片（改造项 3）：内容由后端按 contracts/dashboard.v1 产出，这里只负责画；删掉这一行即可整体摘掉 -->
   <script src="/dashboard-cards.js?v=20261002"></script>
   <!-- Display Layer 3 · attention.v1 字段状态 helper（缺失字段显示“未接入”，不猜） -->
@@ -160,6 +161,7 @@
   <!-- Display Layer 4 首页控制器（只读 /api/attention + 面板；删掉这三行即可整体摘掉） -->
   <script src="/attention-band.js?v=20261027a"></script>
   <!-- ViewModel 层：把 viewmodel.js（ES 模块）挂成 window.PlannerVM 供 app.js 使用 -->
+  <script type="module" src="/task-first-landing.js?v=20261216b"></script>
   <script type="module" src="/workspace-sdk.js?v=c4-0"></script>
   <script type="module" src="/vm-bridge.js?v=b20260927i"></script>
 </body>

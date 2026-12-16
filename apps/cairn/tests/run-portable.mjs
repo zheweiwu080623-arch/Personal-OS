@@ -171,6 +171,7 @@ export const PORTABLE_TESTS = [
   'workspace-platform.test.mjs',
   'workbench-platform.test.mjs',
   'task-workbench-ui.test.mjs',
+  'task-first-landing.test.mjs',
   'feedback-fixes.test.mjs',
   'feedback-ux.test.mjs',
 ];
