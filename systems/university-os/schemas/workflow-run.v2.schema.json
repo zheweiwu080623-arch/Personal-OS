@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/workflow-run.v2.schema.json",
+  "title": "Personal OS WorkflowRun v2",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema", "run_id", "domain", "task_type", "run_status", "steps"],
+  "properties": {
+    "schema": { "const": "personal-os.workflow-run.v2" },
+    "run_id": {
+      "type": "string",
+      "pattern": "^(run_|it_|rrun_)[A-Za-z0-9_-]{3,156}$",
+      "maxLength": 160
+    },
+    "domain": { "type": "string", "minLength": 1 },
+    "task_type": { "type": "string", "minLength": 1 },
+    "project_ref": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/projectRef" }] },
+    "task_ref": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/taskRef" }] },
+    "run_status": {
+      "enum": ["queued", "running", "waiting_approval", "succeeded", "failed", "cancelled", "blocked"]
+    },
+    "verification_status": { "enum": ["unverified", "partial", "verified", "rejected", "stale"] },
+    "acceptance_status": { "enum": ["pending", "accepted", "rejected"] },
+    "link_state": { "enum": ["linked", "unlinked"] },
+    "trigger": { "type": ["object", "null"] },
+    "started_at": { "type": "string" },
+    "finished_at": { "type": "string" },
+    "total_ms": { "type": "number" },
+    "changeset_id": { "type": ["string", "null"] },
+    "risk_level": { "type": ["string", "null"] },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step_id", "name", "executor", "status"],
+        "properties": {
+          "step_id": { "type": "string" },
+          "name": { "type": "string" },
+          "status": {
+            "enum": ["queued", "running", "waiting", "waiting_approval", "blocked", "failed", "succeeded", "skipped", "cancelled"]
+          }
+        }
+      }
+    },
+    "artifact_refs": { "type": "array", "items": { "type": "object" } },
+    "evidence_refs": { "type": "array", "items": { "type": "object" } }
+  },
+  "definitions": {
+    "projectRef": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["research_project", "learning_project", "engineering_project"] },
+        "id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "taskRef": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "const": "task" },
+        "id": { "type": "string", "pattern": "^task_[A-Za-z0-9_]{6,96}$" }
+      }
+    }
+  }
+}

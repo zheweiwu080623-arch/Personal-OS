@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/workspace-context.v2.schema.json",
+  "title": "Personal OS WorkspaceContext v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "view", "filters"],
+  "properties": {
+    "schema": { "const": "personal-os.workspace-context.v2" },
+    "domain": { "type": ["string", "null"], "maxLength": 80 },
+    "project_ref": { "$ref": "#/definitions/nullableProjectRef" },
+    "task_ref": { "$ref": "#/definitions/nullableTaskRef" },
+    "workflow_run_ref": { "$ref": "#/definitions/nullableWorkflowRunRef" },
+    "artifact_ref": { "$ref": "#/definitions/nullableArtifactRef" },
+    "view": { "enum": ["home", "projects", "tasks", "inbox", "task-workbench"] },
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task_status": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "domain": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "priority": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "query": { "type": "string", "maxLength": 500 },
+        "saved_view": { "type": "string", "maxLength": 100 }
+      }
+    },
+    "side_panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["workflow", "activity", "artifact", "none"] },
+        "selected_run_ref": { "$ref": "#/definitions/nullableWorkflowRunRef" }
+      }
+    },
+    "return_to": { "type": "string", "maxLength": 2000 },
+    "updated_at": { "type": "string" }
+  },
+  "definitions": {
+    "projectRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["research_project", "learning_project", "engineering_project"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "label": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "taskRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "const": "task" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "label": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "workflowRunRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "const": "workflow_run" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "label": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "const": "artifact" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "label": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "nullableProjectRef": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/projectRef" }] },
+    "nullableTaskRef": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/taskRef" }] },
+    "nullableWorkflowRunRef": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/workflowRunRef" }] },
+    "nullableArtifactRef": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/artifactRef" }] }
+  }
+}

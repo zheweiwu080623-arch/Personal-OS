@@ -10,11 +10,58 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import time
 
 TRACE_SCHEMA = "personal-os.collab.run-trace.v2"
 LEGACY_TRACE_SCHEMA = "personal-os.collab.run-trace.v1"
 MAX_RUNS = 50
+_PROJECT_KINDS = {"research_project", "learning_project", "engineering_project"}
+_TASK_ID_RE = re.compile(r"^task_[A-Za-z0-9_]{6,96}$")
+_VERIFICATION_STATUSES = {"unverified", "partial", "verified", "rejected", "stale"}
+_ACCEPTANCE_STATUSES = {"pending", "accepted", "rejected"}
+
+
+def _typed_project_ref(value, *, domain: str = "", project_id: str = ""):
+    if isinstance(value, dict):
+        kind = str(value.get("kind") or "")
+        ref_id = str(value.get("id") or "").strip()
+        if kind in _PROJECT_KINDS and ref_id:
+            return {"kind": kind, "id": ref_id}
+    ref_id = str(project_id or "").strip()
+    if not ref_id:
+        return None
+    if domain == "research":
+        return {"kind": "research_project", "id": ref_id}
+    if domain == "learning":
+        return {"kind": "learning_project", "id": ref_id}
+    return None
+
+
+def _linked_task_ref(task_id, *, persisted: bool) -> dict | None:
+    value = str(task_id or "").strip()
+    if persisted and _TASK_ID_RE.fullmatch(value):
+        return {"kind": "task", "id": value}
+    return None
+
+
+def _run_status(value: str) -> str:
+    return {
+        "queued": "queued",
+        "running": "running",
+        "awaiting_approval": "waiting_approval",
+        "waiting": "waiting_approval",
+        "applied": "succeeded",
+        "noop": "succeeded",
+        "succeeded": "succeeded",
+        "verified": "succeeded",
+        "accepted": "succeeded",
+        "failed": "failed",
+        "blocked": "blocked",
+        "rejected": "cancelled",
+        "cancelled": "cancelled",
+        "rolled_back": "cancelled",
+    }.get(str(value or "").lower(), "blocked")
 
 
 def now_iso() -> str:
@@ -282,9 +329,24 @@ def build_run(
     payload = line.get("payload") if isinstance(line.get("payload"), dict) else {}
     payload_context = payload.get("context") if isinstance(payload.get("context"), dict) else {}
     project_id = detail.get("project_id") or payload.get("project_id") or payload_context.get("project_id")
-    project_ref = detail.get("project_ref")
-    if not isinstance(project_ref, dict) and project_id:
-        project_ref = {"kind": "research_project" if domain == "research" else "project", "id": str(project_id)}
+    project_ref = _typed_project_ref(
+        detail.get("project_ref") or line.get("project_ref"),
+        domain=domain,
+        project_id=str(project_id or ""),
+    )
+    persisted_hint = detail.get("task_persisted", result.get("task_persisted"))
+    task_persisted = (
+        bool(persisted_hint)
+        if persisted_hint is not None
+        else bool(result.get("task_id")) and not bool(result.get("held"))
+    )
+    task_ref = _linked_task_ref(result.get("task_id"), persisted=task_persisted)
+    verification_status = str(detail.get("verification_status") or "unverified")
+    if verification_status not in _VERIFICATION_STATUSES:
+        verification_status = "unverified"
+    acceptance_status = str(detail.get("acceptance_status") or "pending")
+    if acceptance_status not in _ACCEPTANCE_STATUSES:
+        acceptance_status = "pending"
     steps = steps_from_nodes(nodes, task_type=task_type, receipt_ref=detail.get("receipt_ref"))
     return {
         "schema": TRACE_SCHEMA,
@@ -294,7 +356,12 @@ def build_run(
         "idempotency_key": line.get("id") or run_id,
         "trigger": trigger,
         "project_ref": project_ref,
+        "task_ref": task_ref,
+        "link_state": "linked" if task_ref else "unlinked",
         "status": status_value,
+        "run_status": _run_status(status_value),
+        "verification_status": verification_status,
+        "acceptance_status": acceptance_status,
         "started_at": started,
         "finished_at": finished,
         "total_ms": int(total_ms or 0),
@@ -359,20 +426,46 @@ def _normalize_legacy_run(raw: dict) -> dict:
             },
         )
     )
+    domain = raw.get("domain") or (
+        "learning" if raw.get("task_type") == "learning"
+        else "research" if raw.get("task_type") in {"research", "research_decision"}
+        else "schedule" if (raw.get("task_type") or "schedule") == "schedule"
+        else "collab"
+    )
+    project_ref = _typed_project_ref(
+        raw.get("project_ref"),
+        domain=domain,
+        project_id=str(raw.get("project_id") or ""),
+    )
+    legacy_task_ref = raw.get("task_ref")
+    task_ref = (
+        {"kind": "task", "id": str(legacy_task_ref.get("id") or "")}
+        if isinstance(legacy_task_ref, dict)
+        and legacy_task_ref.get("kind") == "task"
+        and _TASK_ID_RE.fullmatch(str(legacy_task_ref.get("id") or ""))
+        else None
+    )
+    status_value = "applied" if applied else ("awaiting_approval" if awaiting else raw.get("status") or "unknown")
+    verification_status = str(raw.get("verification_status") or "unverified")
+    acceptance_status = str(raw.get("acceptance_status") or "pending")
     return {
         "schema": TRACE_SCHEMA,
         "run_id": run_id,
         "task_type": raw.get("task_type") or "schedule",
-        "domain": raw.get("domain") or (
-            "learning" if raw.get("task_type") == "learning"
-            else "research" if raw.get("task_type") in {"research", "research_decision"}
-            else "schedule" if (raw.get("task_type") or "schedule") == "schedule"
-            else "collab"
-        ),
+        "domain": domain,
         "idempotency_key": raw.get("idempotency_key") or run_id,
         "trigger": raw.get("trigger") if isinstance(raw.get("trigger"), dict) else None,
-        "project_ref": raw.get("project_ref"),
-        "status": "applied" if applied else ("awaiting_approval" if awaiting else raw.get("status") or "unknown"),
+        "project_ref": project_ref,
+        "task_ref": task_ref,
+        "link_state": "linked" if task_ref else "unlinked",
+        "status": status_value,
+        "run_status": _run_status(status_value),
+        "verification_status": (
+            verification_status if verification_status in _VERIFICATION_STATUSES else "unverified"
+        ),
+        "acceptance_status": (
+            acceptance_status if acceptance_status in _ACCEPTANCE_STATUSES else "pending"
+        ),
         "started_at": raw.get("started_at") or raw.get("finished_at") or now_iso(),
         "finished_at": raw.get("finished_at") or "",
         "total_ms": int(raw.get("total_ms") or 0),
@@ -452,6 +545,22 @@ class TraceRecorder:
                         task_type=str(run.get("task_type") or "schedule"),
                     ),
                 }
+            if isinstance(run, dict):
+                task_ref = run.get("task_ref")
+                if not (
+                    isinstance(task_ref, dict)
+                    and task_ref.get("kind") == "task"
+                    and _TASK_ID_RE.fullmatch(str(task_ref.get("id") or ""))
+                ):
+                    run["task_ref"] = None
+                else:
+                    run["task_ref"] = task_ref
+                run["link_state"] = "linked" if run.get("task_ref") else "unlinked"
+                run.setdefault("run_status", _run_status(str(run.get("status") or "")))
+                if run.get("verification_status") not in _VERIFICATION_STATUSES:
+                    run["verification_status"] = "unverified"
+                if run.get("acceptance_status") not in _ACCEPTANCE_STATUSES:
+                    run["acceptance_status"] = "pending"
             run_id = str(run.get("run_id") or "")
             if not run_id or run_id in seen:
                 continue
@@ -533,6 +642,7 @@ class TraceRecorder:
                 )
                 if status:
                     step["output"]["status"] = status
+            run["run_status"] = _run_status(str(run.get("status") or ""))
             return run
         return None
 

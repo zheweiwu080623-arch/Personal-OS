@@ -321,18 +321,27 @@ class LearningTaskHandler:
             "origin": envelope.source,
         }
         learning_task = {
+            "schema": "personal-os.task.v1",
             "task_id": task_id,
             "title": title[:240],
+            "domain": "learning",
+            "objective": goal[:4000],
             "source_ref": source_ref,
             "deadline": deadline,
             "estimated_minutes": int(estimated),
             "priority": priority,
             "dependencies": [],
             "execution_status": "Pending",
-            "acceptance_status": "NotReviewed",
+            "task_status": "planned",
+            "verification_status": "unverified",
+            "acceptance_status": "pending",
             "proposed_by": HANDLER_NAME,
             "task_kind": "learning",
-            "project_ref": project_ref[:100],
+            "project_ref": (
+                {"kind": "learning_project", "id": project_ref[:100]}
+                if project_ref
+                else None
+            ),
             "course_ref": course_ref[:100],
             "prerequisites": [str(item)[:100] for item in prerequisites[:20]],
             "acceptance_criteria": [str(item)[:300] for item in criteria],
@@ -459,6 +468,7 @@ class LearningTaskHandler:
         status = record.get("status")
         risk_level = record.get("risk_level")
         held = status == "AwaitingApproval"
+        task_persisted = status == "Applied"
         return HandlerResult(
             ok=True,
             task_type=self.name,
@@ -472,6 +482,7 @@ class LearningTaskHandler:
                 "project_id": project_ref,
                 "course_ref": course_ref,
                 "learning_task_id": task_id,
+                "task_persisted": task_persisted,
                 "impact": impact,
                 "diff": record.get("diff") or diff,
                 "reasons": record.get("reasons") or reasons,

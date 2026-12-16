@@ -188,6 +188,13 @@ class ScheduleLoopStore:
 
     # ---- tasks -------------------------------------------------------
     def create_task(self, task: dict) -> dict:
+        if task.get("schema") == "personal-os.task.v1":
+            from . import validator as validator_mod
+
+            validation = validator_mod.validate_new_task(task, self.list_tasks())
+            if not validation["ok"]:
+                kinds = ", ".join(item.get("kind", "invalid") for item in validation["errors"])
+                raise ValueError(f"task validation failed: {kinds}")
         record = models.Task.from_dict(task)
         with self._conn:
             self._conn.execute(
@@ -470,6 +477,29 @@ class ScheduleLoopStore:
             )
         diff = record["diff"]
         with self._conn:
+            task_changes = (
+                diff.get("task_changes")
+                if isinstance(diff.get("task_changes"), dict)
+                else {}
+            )
+            for task_id in task_changes.get("removed", []) or []:
+                self._conn.execute(
+                    "DELETE FROM tasks WHERE task_id=?", (str(task_id),)
+                )
+            for item in list(task_changes.get("updated", []) or []) + list(
+                task_changes.get("added", []) or []
+            ):
+                if not isinstance(item, dict):
+                    raise ValueError("task_changes entries must be objects")
+                task_record = models.Task.from_dict(item).to_dict()
+                self._conn.execute(
+                    "INSERT OR REPLACE INTO tasks(task_id, payload, updated_at) VALUES(?,?,?)",
+                    (
+                        task_record["task_id"],
+                        json.dumps(task_record, ensure_ascii=False),
+                        task_record.get("updated_at") or self._now(),
+                    ),
+                )
             learning_changed = 0
             learning_section = (
                 diff.get("learning_tasks")
@@ -552,6 +582,11 @@ class ScheduleLoopStore:
             payload={
                 "revision": next_revision,
                 "learning_tasks_changed": learning_changed,
+                "task_changes": len(
+                    (diff.get("task_changes") or {}).get("added", [])
+                    if isinstance(diff.get("task_changes"), dict)
+                    else []
+                ),
             },
         )
         return record

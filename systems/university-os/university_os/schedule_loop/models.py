@@ -16,7 +16,36 @@ from typing import Any
 
 
 EXECUTION_STATUSES = ("Pending", "InProgress", "Completed", "Paused", "Blocked")
-ACCEPTANCE_STATUSES = ("NotReviewed", "PendingReview", "Accepted", "Rejected")
+ACCEPTANCE_STATUSES = (
+    "NotReviewed",
+    "PendingReview",
+    "Accepted",
+    "Rejected",
+    "pending",
+    "accepted",
+    "rejected",
+)
+TASK_STATUSES = (
+    "planned",
+    "ready",
+    "in_progress",
+    "blocked",
+    "waiting_review",
+    "done",
+    "cancelled",
+)
+RUN_STATUSES = (
+    "queued",
+    "running",
+    "waiting_approval",
+    "succeeded",
+    "failed",
+    "cancelled",
+    "blocked",
+)
+VERIFICATION_STATUSES = ("unverified", "partial", "verified", "rejected", "stale")
+ACCEPTANCE_STATUSES_V1 = ("pending", "accepted", "rejected")
+PROJECT_REF_KINDS = ("research_project", "learning_project", "engineering_project")
 PRIORITIES = ("LOW", "MEDIUM", "HIGH")
 RISK_LEVELS = ("LOW", "MEDIUM", "HIGH")
 CHANGESET_STATUSES = (
@@ -67,20 +96,43 @@ def sha256_hex(value: Any) -> str:
     return hashlib.sha256(canonical_bytes(value)).hexdigest().upper()
 
 
+def validate_project_ref(value: Any, *, allow_legacy_string: bool = True) -> None:
+    """Validate the v1 typed ProjectRef while keeping legacy records readable."""
+    if value in (None, ""):
+        return
+    if isinstance(value, str):
+        if allow_legacy_string:
+            return
+        raise ValueError("project_ref must be a typed {kind,id} reference")
+    if not isinstance(value, dict):
+        raise ValueError("project_ref must be a typed {kind,id} reference")
+    kind = str(value.get("kind") or "")
+    ref_id = str(value.get("id") or "").strip()
+    if kind not in PROJECT_REF_KINDS or not ref_id:
+        raise ValueError("project_ref requires a supported kind and non-empty id")
+    if len(ref_id) > 160:
+        raise ValueError("project_ref id is too long")
+
+
 @dataclasses.dataclass
 class Task:
     task_id: str
     title: str
     source_ref: dict
+    schema: str = "personal-os.task.v1"
+    domain: str = ""
+    objective: str = ""
     deadline: str | None = None
     estimated_minutes: int = 0
     priority: str = "MEDIUM"
     dependencies: list[str] = dataclasses.field(default_factory=list)
     execution_status: str = "Pending"
     acceptance_status: str = "NotReviewed"
+    task_status: str = ""
+    verification_status: str = "unverified"
     proposed_by: str = "system"
     task_kind: str = "general"
-    project_ref: str = ""
+    project_ref: str | dict = ""
     course_ref: str = ""
     prerequisites: list[str] = dataclasses.field(default_factory=list)
     acceptance_criteria: list[str] = dataclasses.field(default_factory=list)
@@ -91,14 +143,23 @@ class Task:
     updated_at: str = ""
 
     def __post_init__(self) -> None:
+        if self.schema != "personal-os.task.v1":
+            raise ValueError(f"invalid task schema: {self.schema}")
         if self.execution_status not in EXECUTION_STATUSES:
             raise ValueError(f"invalid execution_status: {self.execution_status}")
         if self.acceptance_status not in ACCEPTANCE_STATUSES:
             raise ValueError(f"invalid acceptance_status: {self.acceptance_status}")
         if self.priority not in PRIORITIES:
             raise ValueError(f"invalid priority: {self.priority}")
+        validate_project_ref(self.project_ref)
+        if self.verification_status not in VERIFICATION_STATUSES:
+            raise ValueError(f"invalid verification_status: {self.verification_status}")
         self.created_at = self.created_at or utc_now_iso()
         self.updated_at = self.updated_at or self.created_at
+        if not self.task_status:
+            self.task_status = self._derive_task_status()
+        if self.task_status not in TASK_STATUSES:
+            raise ValueError(f"invalid task_status: {self.task_status}")
 
     def to_dict(self) -> dict:
         return dataclasses.asdict(self)
@@ -106,6 +167,41 @@ class Task:
     @classmethod
     def from_dict(cls, value: dict) -> "Task":
         return cls(**value)
+
+    def canonical_task_status(self) -> str:
+        """Project legacy execution state onto the v1 TaskStatus axis."""
+        if self.task_status in TASK_STATUSES:
+            return self.task_status
+        return self._derive_task_status()
+
+    def _derive_task_status(self) -> str:
+        if self.acceptance_status == "Accepted" or self.execution_status == "Completed":
+            return "done"
+        return {
+            "Pending": "planned",
+            "InProgress": "in_progress",
+            "Paused": "blocked",
+            "Blocked": "blocked",
+        }.get(self.execution_status, "planned")
+
+    def canonical_acceptance_status(self) -> str:
+        if self.acceptance_status in ACCEPTANCE_STATUSES_V1:
+            return self.acceptance_status
+        return {
+            "Accepted": "accepted",
+            "Rejected": "rejected",
+        }.get(self.acceptance_status, "pending")
+
+    def canonical_verification_status(self) -> str:
+        return self.verification_status
+
+    def status_axes(self) -> dict:
+        """Keep task, verification and acceptance state independent."""
+        return {
+            "task_status": self.canonical_task_status(),
+            "verification_status": self.canonical_verification_status(),
+            "acceptance_status": self.canonical_acceptance_status(),
+        }
 
 
 @dataclasses.dataclass

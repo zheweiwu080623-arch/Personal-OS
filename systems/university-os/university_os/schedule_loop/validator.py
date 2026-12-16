@@ -277,6 +277,90 @@ def _learning_tasks_validation(
     return errors, warnings
 
 
+def _task_changes_validation(
+    diff: dict,
+    tasks: list[dict],
+) -> tuple[list[dict], list[dict]]:
+    """Validate domain-neutral task proposals before HITL application."""
+    raw = diff.get("task_changes")
+    if raw is None:
+        return [], []
+    if not isinstance(raw, dict):
+        return [{"kind": "task_changes_invalid_section"}], []
+    errors: list[dict] = []
+    warnings: list[dict] = []
+    existing = {str(task.get("task_id") or "") for task in tasks}
+    changed = 0
+    allowed_project_kinds = {
+        "research_project",
+        "learning_project",
+        "engineering_project",
+    }
+    for bucket in ("added", "updated"):
+        rows = raw.get(bucket, [])
+        if not isinstance(rows, list):
+            errors.append({"kind": f"task_changes_invalid_{bucket}"})
+            continue
+        for record in rows:
+            if not isinstance(record, dict):
+                errors.append({"kind": "task_changes_invalid_record"})
+                continue
+            changed += 1
+            task_id = str(record.get("task_id") or "").strip()
+            if not re.fullmatch(r"task_[A-Za-z0-9_]{6,80}", task_id):
+                errors.append({"kind": "task_changes_invalid_id", "task_id": task_id})
+            if bucket == "added" and task_id in existing:
+                errors.append({"kind": "task_changes_duplicate_task", "task_id": task_id})
+            if bucket == "updated" and task_id not in existing:
+                errors.append({"kind": "task_changes_unknown_task", "task_id": task_id})
+            if not str(record.get("title") or "").strip():
+                errors.append({"kind": "task_changes_missing_title", "task_id": task_id})
+            if not str(record.get("task_kind") or "").strip():
+                errors.append({"kind": "task_changes_missing_kind", "task_id": task_id})
+            project_ref = record.get("project_ref")
+            if (
+                not isinstance(project_ref, dict)
+                or project_ref.get("kind") not in allowed_project_kinds
+                or not str(project_ref.get("id") or "").strip()
+            ):
+                errors.append({"kind": "task_changes_typed_project_ref_required", "task_id": task_id})
+            if not isinstance(record.get("source_ref"), dict):
+                errors.append({"kind": "task_changes_missing_source_ref", "task_id": task_id})
+            task_status = str(record.get("task_status") or "")
+            if task_status not in {
+                "planned", "ready", "in_progress", "blocked",
+                "waiting_review", "done", "cancelled",
+            }:
+                errors.append({"kind": "task_changes_invalid_task_status", "task_id": task_id})
+            criteria = record.get("acceptance_criteria")
+            if not isinstance(criteria, list) or not criteria:
+                errors.append({"kind": "task_changes_missing_acceptance_criteria", "task_id": task_id})
+            for field in ("dependencies", "artifact_refs", "evidence_refs"):
+                if field in record and not isinstance(record.get(field), list):
+                    errors.append({"kind": f"task_changes_invalid_{field}", "task_id": task_id})
+    removed = raw.get("removed", [])
+    if not isinstance(removed, list):
+        errors.append({"kind": "task_changes_invalid_removed"})
+    else:
+        for task_id in removed:
+            if str(task_id) not in existing:
+                errors.append({"kind": "task_changes_unknown_removed_task", "task_id": str(task_id)})
+        changed += len(removed)
+    if changed:
+        # Agent-authored task creation always reaches a human review gate.
+        warnings.append({"kind": "task_change_requires_review", "count": changed})
+    return errors, warnings
+
+
+def validate_new_task(record: dict, tasks: list[dict]) -> dict:
+    """Deterministic validation for an explicitly user-created Task."""
+    errors, warnings = _task_changes_validation(
+        {"task_changes": {"added": [record], "updated": [], "removed": []}},
+        tasks,
+    )
+    return {"ok": not errors, "errors": errors, "warnings": warnings}
+
+
 def validate_changeset(
     changeset: dict,
     tasks: list[dict],
@@ -324,13 +408,29 @@ def validate_changeset(
     learning_errors, learning_warnings = _learning_tasks_validation(diff, tasks)
     errors.extend(learning_errors)
     warnings.extend(learning_warnings)
+    task_errors, task_warnings = _task_changes_validation(diff, tasks)
+    errors.extend(task_errors)
+    warnings.extend(task_warnings)
     learning_section = diff.get("learning_tasks") if isinstance(diff.get("learning_tasks"), dict) else {}
     learning_ids = {
         str(record.get("task_id") or "")
         for record in list(learning_section.get("added") or []) + list(learning_section.get("updated") or [])
         if isinstance(record, dict)
     }
-    known_task_ids = {str(task.get("task_id") or "") for task in tasks} | learning_ids
+    task_change_section = (
+        diff.get("task_changes") if isinstance(diff.get("task_changes"), dict) else {}
+    )
+    proposed_task_ids = {
+        str(record.get("task_id") or "")
+        for record in list(task_change_section.get("added") or [])
+        + list(task_change_section.get("updated") or [])
+        if isinstance(record, dict)
+    }
+    known_task_ids = (
+        {str(task.get("task_id") or "") for task in tasks}
+        | learning_ids
+        | proposed_task_ids
+    )
     for block in diff.get("added", []) or []:
         if not isinstance(block, dict):
             continue

@@ -31,6 +31,9 @@ def make_router(script=None):
 
 
 def research_envelope(objective="调研 RAG 检索增强生成；对比向量库方案", key="it_research_1", payload=None):
+    payload = dict(payload or {})
+    payload.setdefault("project_id", "rproj_test")
+    payload.setdefault("creation_mode", "user_explicit")
     return TaskEnvelope(
         task_type="research",
         source="cairn",
@@ -38,7 +41,7 @@ def research_envelope(objective="调研 RAG 检索增强生成；对比向量库
         idempotency_key=key,
         context_refs=["note:literature-review"],
         constraints=["不编造来源"],
-        payload=payload or {},
+        payload=payload,
     )
 
 
@@ -67,7 +70,7 @@ class ResearchHandlerTests(unittest.TestCase):
         self.store.close()
         self.tmp.cleanup()
 
-    def test_offline_handler_writes_draft_and_auto_applies_linked_blocks(self):
+    def test_user_explicit_task_is_validated_and_auto_applies_linked_blocks(self):
         result = self.handler.handle(research_envelope(payload={"project_id": "rproj_test"}), self.ctx)
         self.assertTrue(result.ok)
         self.assertEqual(result.task_type, "research")
@@ -100,6 +103,31 @@ class ResearchHandlerTests(unittest.TestCase):
         self.assertEqual(self.store.revision(), 1)
         task = self.store.get_task(result.task_id)
         self.assertEqual(task["source_ref"]["source_id"], "research:it_research_1")
+        self.assertEqual(task["project_ref"], {"kind": "research_project", "id": "rproj_test"})
+        self.assertEqual(task["task_status"], "planned")
+        self.assertEqual(task["verification_status"], "unverified")
+        self.assertEqual(task["acceptance_status"], "pending")
+
+    def test_agent_generated_research_task_waits_for_validator_and_hitl(self):
+        envelope = research_envelope(payload={"creation_mode": "agent_proposal"})
+        result = self.handler.handle(envelope, self.ctx)
+        self.assertTrue(result.ok)
+        self.assertTrue(result.held)
+        self.assertFalse(result.detail["task_persisted"])
+        self.assertEqual(self.store.list_tasks(), [])
+        self.assertEqual(self.store.list_blocks(), [])
+        record = self.store.get_changeset(result.changeset_ids[0])
+        self.assertEqual(record["status"], "AwaitingApproval")
+        proposed = record["diff"]["task_changes"]["added"][0]
+        self.assertEqual(
+            proposed["project_ref"],
+            {"kind": "research_project", "id": "rproj_test"},
+        )
+        self.assertEqual(proposed["task_status"], "planned")
+        approved = self.store.apply_changeset(result.changeset_ids[0], decided_by="human")
+        self.assertEqual(approved["status"], "Applied")
+        self.assertEqual(len(self.store.list_tasks()), 1)
+        self.assertEqual(len(self.store.list_blocks()), 2)
 
     def test_replay_is_idempotent_and_keeps_ledger_untouched(self):
         first = self.handler.handle(research_envelope(), self.ctx)
@@ -239,6 +267,10 @@ class ResearchRunLoopTests(unittest.TestCase):
                 "source": "cairn",
                 "task_type": "research",
                 "text": "调研高效记忆系统；整理论文",
+                "payload": {
+                    "project_id": "rproj_run_1",
+                    "creation_mode": "user_explicit",
+                },
             }
             intake.write_text(json.dumps(line, ensure_ascii=False) + "\n", encoding="utf-8")
             argv = [

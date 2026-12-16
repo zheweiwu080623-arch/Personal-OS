@@ -8,11 +8,10 @@ Output:
 1. a structured, sanitized research draft written to the loop-owned file
    ``<writeback>/research_drafts/<idempotency_key>.json`` (never Cairn's
    ``codex-planner.db``);
-2. a deterministic research task record in the loop ledger;
-3. linked schedule block suggestions committed through the single mandatory
-   gate ``commit_draft -> propose_changeset -> validate_changeset ->
-   apply_or_hold``.  LOW-risk suggestions auto-apply; anything risky is held
-   for human approval.
+2. an explicit user task validated before ledger insertion, or an
+   agent-authored task proposal held for Validator + HITL;
+3. linked schedule block suggestions committed through the same single
+   mandatory gate.  Agent task creation always reaches human review.
 """
 
 from __future__ import annotations
@@ -161,14 +160,22 @@ class ResearchTaskHandler:
         draft_path = writeback / "research_drafts" / f"{key}.json"
         existing = _read_json(draft_path) if draft_path.exists() else None
         if isinstance(existing, dict):
+            task_id = existing.get("task_id")
+            live_changeset = (
+                store.get_changeset(existing["changeset_id"])
+                if existing.get("changeset_id")
+                else None
+            )
+            live_status = (live_changeset or {}).get("status")
+            task_persisted = bool(task_id and store.get_task(task_id))
             return HandlerResult(
                 ok=True,
                 task_type=self.name,
-                task_id=existing.get("task_id"),
+                task_id=task_id,
                 changeset_ids=(
                     [existing["changeset_id"]] if existing.get("changeset_id") else []
                 ),
-                held=bool(existing.get("held")),
+                held=(live_status or existing.get("changeset_status") or "") != "Applied",
                 reason="already-processed",
                 detail={
                     "proposed_by": "researcher-agent",
@@ -181,6 +188,7 @@ class ResearchTaskHandler:
                     "risk_level": existing.get("risk_level"),
                     "snapshot_id": existing.get("snapshot_id"),
                     "status": existing.get("changeset_status"),
+                    "task_persisted": task_persisted,
                     "project_id": existing.get("project_id") or project_id,
                     "timings": timings,
                 },
@@ -232,26 +240,61 @@ class ResearchTaskHandler:
         timings["critic_ms"] = int((time.time() - critic_started) * 1000)
 
         task_id = deterministic_task_id(f"research:{key}")
+        payload = envelope.payload if isinstance(envelope.payload, dict) else {}
+        explicit_user_task = payload.get("creation_mode") == "user_explicit"
+        project_ref = (
+            {"kind": "research_project", "id": project_id}
+            if project_id
+            else None
+        )
+        estimated_minutes = max(int(research.get("estimated_minutes") or 45), 15)
+        raw_criteria = payload.get("acceptance_criteria")
+        criteria = (
+            [str(item)[:300] for item in raw_criteria if str(item).strip()][:20]
+            if isinstance(raw_criteria, list)
+            else []
+        ) or ["Research draft and cited evidence are recorded for review."]
+        task_record = {
+            "schema": "personal-os.task.v1",
+            "task_id": task_id,
+            "title": title,
+            "domain": "research",
+            "objective": envelope.objective[:4000],
+            "task_kind": str(payload.get("task_kind") or "research")[:80],
+            "project_ref": project_ref,
+            "source_ref": {
+                "source_id": f"research:{key}",
+                "raw_excerpt": envelope.objective[:300],
+                "captured_at": now_text,
+            },
+            "task_status": "planned",
+            "execution_status": "Pending",
+            "verification_status": "unverified",
+            "acceptance_status": "pending",
+            "deadline": payload.get("deadline"),
+            "estimated_minutes": estimated_minutes,
+            "priority": "MEDIUM",
+            "dependencies": [],
+            "acceptance_criteria": criteria,
+            "artifact_refs": [],
+            "evidence_refs": [],
+            "proposed_by": "research-handler",
+            "metadata": {
+                "creation_mode": "user_explicit" if explicit_user_task else "agent_proposal",
+            },
+        }
         task = store.get_task(task_id)
-        if task is None:
-            payload = envelope.payload if isinstance(envelope.payload, dict) else {}
-            task = store.create_task(
-                {
-                    "task_id": task_id,
-                    "title": title,
-                    "source_ref": {
-                        "source_id": f"research:{key}",
-                        "raw_excerpt": envelope.objective[:300],
-                        "captured_at": now_text,
-                    },
-                    "deadline": payload.get("deadline"),
-                    "estimated_minutes": max(
-                        int(research.get("estimated_minutes") or 45), 15
-                    ),
-                    "priority": "MEDIUM",
-                    "proposed_by": "research-handler",
-                }
-            )
+        task_persisted = task is not None
+        if task is None and explicit_user_task:
+            try:
+                task = store.create_task(task_record)
+            except ValueError as exc:
+                return HandlerResult(
+                    ok=False,
+                    task_type=self.name,
+                    reason=str(exc),
+                )
+            task_persisted = True
 
         blocks = linked_blocks(
             subtasks,
@@ -264,8 +307,14 @@ class ResearchTaskHandler:
         held = False
         commit_started = time.time()
         diff_for_detail = {"added": [], "moved": [], "removed": []}
-        if blocks:
+        if blocks or not task_persisted:
             diff = {"added": blocks, "moved": [], "removed": []}
+            if not task_persisted:
+                diff["task_changes"] = {
+                    "added": [task_record],
+                    "updated": [],
+                    "removed": [],
+                }
             diff_for_detail = diff
             changeset_id = deterministic_changeset_id(store.revision(), diff)
             existing_record = store.get_changeset(changeset_id)
@@ -322,6 +371,7 @@ class ResearchTaskHandler:
                 "critic_review": critic_review,
                 "estimated_minutes": int(research.get("estimated_minutes") or 45),
                 "task_id": task_id,
+                "task_persisted": task_persisted,
                 "changeset_id": changeset_id,
                 "changeset_status": status,
                 "held": held,
@@ -354,6 +404,7 @@ class ResearchTaskHandler:
                 "snapshot_id": snapshot_id,
                 "status": status,
                 "project_id": project_id,
+                "task_persisted": task_persisted,
                 "timings": timings,
             },
         )

@@ -25,6 +25,40 @@ class ModelTests(unittest.TestCase):
                 execution_status="Flying",
             )
 
+    def test_typed_project_ref_and_independent_status_axes(self):
+        task = models.Task(
+            task_id="task_12345678",
+            title="Read paper",
+            source_ref={"source_id": "source:1"},
+            project_ref={"kind": "research_project", "id": "rproj_1"},
+            task_status="waiting_review",
+            verification_status="verified",
+            acceptance_status="pending",
+            execution_status="Completed",
+        )
+        self.assertEqual(
+            task.status_axes(),
+            {
+                "task_status": "waiting_review",
+                "verification_status": "verified",
+                "acceptance_status": "pending",
+            },
+        )
+        legacy = models.Task(
+            task_id="task_legacy",
+            title="Legacy",
+            source_ref={"source_id": "source:2"},
+            project_ref="lp_course",
+        )
+        self.assertEqual(legacy.project_ref, "lp_course")
+        with self.assertRaises(ValueError):
+            models.Task(
+                task_id="task_invalid",
+                title="Invalid",
+                source_ref={"source_id": "source:3"},
+                project_ref={"kind": "project", "id": "ambiguous"},
+            )
+
     def test_checkpoint_sha_is_stable(self):
         first = models.Checkpoint.build(
             full_state={"revision": 0, "tasks": [], "blocks": []},

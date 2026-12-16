@@ -28,6 +28,7 @@ class TracePersistenceTests(unittest.TestCase):
                                 "run_id": "it_old_1",
                                 "task_type": "schedule",
                                 "idempotency_key": "it_old_1",
+                                "task_id": "task_legacy123",
                                 "total_ms": 12,
                                 "stages": [
                                     {"stage": "intake_received", "status": "done", "at": "2026-12-14T10:00:00+00:00", "duration_ms": 0},
@@ -53,6 +54,8 @@ class TracePersistenceTests(unittest.TestCase):
             self.assertEqual(run["status"], "awaiting_approval")
             self.assertEqual(run["changeset_id"], "cs_1")
             self.assertEqual(run["nodes"][-1]["status"], "waiting")
+            self.assertIsNone(run["task_ref"])
+            self.assertEqual(run["link_state"], "unlinked")
             self.assertEqual(len(run["steps"]), 6)
             self.assertEqual(run["steps"][0]["executor"]["kind"], "system")
             self.assertEqual(run["steps"][-1]["executor"]["kind"], "human")
@@ -95,7 +98,7 @@ class TracePersistenceTests(unittest.TestCase):
         long_text = "很长的输入" * 100
         run = build_run(
             "it_1",
-            {"task_id": "task_1", "changeset_id": "cs_1", "held": False},
+            {"task_id": "task_12345678", "changeset_id": "cs_1", "held": False},
             {"id": "it_1", "task_type": "research", "text": long_text, "source": "cairn"},
             risk_level="LOW",
             total_ms=55,
@@ -122,6 +125,33 @@ class TracePersistenceTests(unittest.TestCase):
         self.assertEqual(run["steps"][2]["executor"]["label"], "researcher-agent")
         self.assertEqual(run["steps"][4]["executor"]["kind"], "ability")
         self.assertEqual(run["steps"][2]["status"], "succeeded")
+        self.assertEqual(
+            run["task_ref"], {"kind": "task", "id": "task_12345678"}
+        )
+        self.assertEqual(run["link_state"], "linked")
+        self.assertEqual(run["run_status"], "succeeded")
+        self.assertEqual(run["verification_status"], "unverified")
+        self.assertEqual(run["acceptance_status"], "pending")
+
+    def test_held_task_proposal_is_not_written_as_a_task_ref(self):
+        run = build_run(
+            "it_proposal_1",
+            {"task_id": "task_proposed123", "changeset_id": "cs_1", "held": True},
+            {"id": "it_proposal_1", "task_type": "learning", "text": "Proposal"},
+            detail={
+                "project_id": "lp_test",
+                "task_persisted": False,
+                "verification_status": "verified",
+            },
+        )
+        self.assertIsNone(run["task_ref"])
+        self.assertEqual(run["link_state"], "unlinked")
+        self.assertEqual(
+            run["project_ref"], {"kind": "learning_project", "id": "lp_test"}
+        )
+        self.assertEqual(run["run_status"], "waiting_approval")
+        self.assertEqual(run["verification_status"], "verified")
+        self.assertEqual(run["acceptance_status"], "pending")
 
     def test_decision_updates_hitl_node(self):
         recorder = TraceRecorder()

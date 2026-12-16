@@ -129,7 +129,11 @@
       "constraints": ["不编造引用", "只使用公开资料"],
       "expected_subtasks": 3,
       "expected_blocks": 3,
-      "expect_held": false,
+      "expect_held": true,
+      "payload": {
+        "project_id": "rproj_eval_rag",
+        "creation_mode": "agent_proposal"
+      },
       "scripted_research": {
         "title": "RAG 个人知识库调研",
         "subtasks": [
@@ -164,7 +168,11 @@
       "objective": "调研高效记忆系统；设计两周阅读计划",
       "context_refs": [],
       "constraints": ["一周内完成初稿"],
-      "payload": {"deadline": "2026-12-14T10:00:00+08:00"},
+      "payload": {
+        "deadline": "2026-12-14T10:00:00+08:00",
+        "project_id": "rproj_eval_memory",
+        "creation_mode": "agent_proposal"
+      },
       "expected_subtasks": 2,
       "expected_blocks": 2,
       "expect_held": true,

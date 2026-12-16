@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schemas/task-intent.v1.schema.json",
+  "title": "Personal OS TaskIntent v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "task_type", "source", "objective", "context_refs",
+    "constraints", "idempotency_key", "payload"
+  ],
+  "properties": {
+    "schema": { "const": "personal-os.task-intent.v1" },
+    "intent_id": { "type": "string", "pattern": "^intent_[A-Za-z0-9_]{6,96}$" },
+    "task_type": { "enum": ["research", "learning", "schedule", "engineering", "general"] },
+    "source": { "enum": ["user", "agent", "workflow", "system"] },
+    "objective": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "context_refs": { "type": "array", "items": { "$ref": "#/definitions/entityRef" } },
+    "constraints": { "type": "array", "items": { "type": "string", "maxLength": 1000 } },
+    "idempotency_key": { "type": "string", "minLength": 3, "maxLength": 160 },
+    "payload": { "type": "object" },
+    "status": { "enum": ["queued", "processing", "awaiting_approval", "converted", "rejected"] },
+    "created_at": { "type": "string" }
+  },
+  "definitions": {
+    "entityRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "id": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "label": { "type": "string", "maxLength": 300 }
+      }
+    }
+  }
+}
