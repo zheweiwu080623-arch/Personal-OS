@@ -47,8 +47,21 @@ Final local execution:
 - Project Task Workbench Chrome E2E: `26/26`;
 - Documentation validator: PASS;
 - Proposed asset freeze: PASS, 114/114;
-- Repository structural/integration and registry checks are recorded in the
-  final handoff after staging/commit.
+- Clean committed tree manifest: PASS, 1,572/1,572;
+- Current-tree privacy scan: PASS, 0 unallowlisted hits across 1,573 files;
+- Registry layout and prose/count consistency: PASS.
+
+Governance gates after commit:
+
+- `verify-publication-gate.mjs` reports `FAIL` with `approval_present=true`
+  and `approval_status=APPROVED`, solely because `HEAD` and its tree no
+  longer equal the old record's `approved_commit` / `candidate_tree_oid`.
+  This feature branch did not edit the approval to re-bind itself.
+- `verify-source-target-committed.mjs` reports the five intentionally changed
+  consolidation targets (`app.js`, `index.html`, `run-portable.mjs`,
+  `components.json`, `README.md`) as hashes different from the frozen source
+  target. Re-baselining that lineage is an owner governance decision, not a
+  reason to rewrite approval evidence.
 
 ## Evidence
 
