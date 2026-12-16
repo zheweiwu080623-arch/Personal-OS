@@ -1,6 +1,6 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-16T12:06:53.316Z",
+  "generated_at": "2026-12-16T12:07:34.683Z",
   "entry_count": 1572,
   "source_target_expected_tree_sha256": "FDE04B0E702CFAB0E958758FFA897EC450A4A49C31275624327E7C987C8FC2C6",
   "entries": [
@@ -4596,9 +4596,9 @@
     },
     {
       "path": "docs/milestones/project-task-workbench/phase-5.md",
-      "blob_oid": "95332ed74067ebc892e2b2b5482dafefd21a3512",
-      "bytes": 4069,
-      "sha256": "EB7EE16A18858635C77988DB3A6FF23949A01E94ABBD976553B899445819A6A3"
+      "blob_oid": "d2b54cf8464229362bfa54d213e4c4cd569a0efb",
+      "bytes": 4183,
+      "sha256": "E2FDD907FBC7354BB7D38AB375A99CF1E5B547178D1784D12B161189A8394979"
     },
     {
       "path": "docs/README.md",

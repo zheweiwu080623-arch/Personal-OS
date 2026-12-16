@@ -73,8 +73,10 @@ Commit sequence:
 - `7d91945` P3 shared Task Center;
 - `5ea0123` P4a Research adapter;
 - `12be6ac` P4b Learning adapter;
-- P5 is the final commit containing the browser E2E, navigation retirement,
-  counts, milestone and regenerated tree manifest.
+- `9f1db5f` is the P5 implementation commit containing the browser E2E,
+  navigation retirement, counts, milestone and regenerated tree manifest;
+  a documentation-only follow-up records the final clean-tree governance
+  gate results above.
 
 The real-browser run uses only disposable synthetic data. It has no
 uncaught runtime exception or failed module/API request. No governance
