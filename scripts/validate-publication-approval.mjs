@@ -12,7 +12,7 @@ const approvalPath = resolve(
     || join(root, 'artifacts', 'publication', 'PUBLICATION_APPROVAL.json'),
 );
 const targetBranch = 'feat/monorepo-public-snapshot-2026-12-12';
-const allowedBranchRefs = new Set([
+const publicationBranchRefs = new Set([
   'refs/heads/feat/monorepo-public-snapshot-2026-12-12',
   'refs/heads/main',
   'refs/heads/feat/phase-b-schedule-loop',
@@ -23,6 +23,71 @@ const targetRepository = 'zheweiwu080623-arch/Personal-OS';
 function fail(message) {
   console.error(`BLOCKED: ${message}`);
   process.exit(1);
+}
+
+function git(args) {
+  return execFileSync('git', args, {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim();
+}
+
+function isZeroSha(value) {
+  return /^0+$/.test(String(value || ''));
+}
+
+function isAncestor(ancestor, descendant) {
+  return spawnSync('git', ['merge-base', '--is-ancestor', ancestor, descendant], {
+    cwd: root,
+    encoding: 'utf8',
+  }).status === 0;
+}
+
+function validateDevelopmentAuthorization(approval, pushedRefs) {
+  const policy = approval.development_branch_policy;
+  if (!policy || typeof policy !== 'object') {
+    fail('development branch authorization is missing from publication approval');
+  }
+  if (policy.status !== 'AUTHORIZED') {
+    fail(`development branch authorization is not AUTHORIZED, got ${policy.status || '<empty>'}`);
+  }
+  if (policy.repository !== targetRepository) {
+    fail('development branch authorization repository does not match');
+  }
+  if (policy.mode !== 'FAST_FORWARD_FROM_APPROVED_BASELINE') {
+    fail(`unsupported development branch authorization mode: ${policy.mode || '<empty>'}`);
+  }
+  if (policy.baseline_commit !== approval.approved_commit) {
+    fail('development branch baseline must match the approved publication commit');
+  }
+  if (!policy.authorized_by || !policy.authorized_at || !policy.authorization_ref) {
+    fail('development branch authorization requires authorizer, time and reference');
+  }
+  const allowed = Array.isArray(policy.allowed_refs) ? policy.allowed_refs : [];
+  if (!allowed.length || allowed.some((ref) => (
+    !/^refs\/heads\/frontend\/[A-Za-z0-9._/-]+$/.test(String(ref || ''))
+    || String(ref).includes('..')
+    || publicationBranchRefs.has(ref)
+  ))) {
+    fail('development branch authorization contains an invalid or release ref');
+  }
+  const allowedSet = new Set(allowed);
+  if (pushedRefs.some(([localRef, , remoteRef]) => (
+    localRef !== remoteRef || !allowedSet.has(localRef)
+  ))) {
+    fail('push contains a development ref outside the owner authorization');
+  }
+  for (const [localRef, localSha, , remoteSha] of pushedRefs) {
+    if (isZeroSha(localSha)) fail('branch deletion pushes are not approved');
+    if (!/^[0-9a-f]{40}$/i.test(localSha)) fail(`invalid local commit for ${localRef}`);
+    if (!isAncestor(policy.baseline_commit, localSha)) {
+      fail(`development push ${localRef} is not a descendant of approved baseline ${policy.baseline_commit}`);
+    }
+    if (!isZeroSha(remoteSha) && !isAncestor(remoteSha, localSha)) {
+      fail(`development push ${localRef} is not a fast-forward`);
+    }
+  }
+  return { allowedSet, policy };
 }
 
 if (!existsSync(approvalPath)) fail('PUBLICATION_APPROVAL.json is required');
@@ -57,51 +122,68 @@ const pushedRefs = readFileSync(0, 'utf8')
 if (pushedRefs.length === 0) fail('no pushed refs were supplied');
 for (const fields of pushedRefs) {
   if (fields.length !== 4) fail(`invalid pre-push ref record: ${fields.join(' ')}`);
-  const [localRef, localSha, remoteRef, remoteSha] = fields;
-  if (!allowedBranchRefs.has(localRef) || !allowedBranchRefs.has(remoteRef)) {
-    fail(`only approved publication branches may be pushed; got ${localRef} -> ${remoteRef}`);
+}
+
+const publicationPush = pushedRefs.every(([localRef, , remoteRef]) => (
+  publicationBranchRefs.has(localRef) && publicationBranchRefs.has(remoteRef)
+));
+const developmentPush = !publicationPush && pushedRefs.every(([localRef, , remoteRef]) => (
+  localRef.startsWith('refs/heads/frontend/') && localRef === remoteRef
+));
+if (!publicationPush && !developmentPush) {
+  const [localRef, , remoteRef] = pushedRefs[0];
+  fail(`only approved publication branches may be pushed; got ${localRef} -> ${remoteRef}`);
+}
+
+const currentBranch = git(['branch', '--show-current']);
+const workingTree = git(['status', '--porcelain=v1']);
+if (workingTree) fail('working tree must be clean before public Push');
+
+if (developmentPush) {
+  const authorization = validateDevelopmentAuthorization(approval, pushedRefs);
+  if (!authorization.allowedSet.has(`refs/heads/${currentBranch}`)) {
+    fail(`checked-out branch is not owner-authorized for development push, got ${currentBranch || '<detached>'}`);
   }
-  if (/^0+$/.test(localSha)) fail('branch deletion pushes are not approved');
-  if (localSha !== approval.approved_commit) fail('pushed commit does not match approved_commit');
-  if (!/^0+$/.test(remoteSha)) {
-    const ancestorCheck = spawnSync('git', ['merge-base', '--is-ancestor', remoteSha, localSha], {
-      cwd: root,
-      encoding: 'utf8',
-    });
-    if (ancestorCheck.status !== 0) {
+  const currentHead = git(['rev-parse', 'HEAD']);
+  if (!isAncestor(authorization.policy.baseline_commit, currentHead)) {
+    fail('checked-out development HEAD is not a descendant of the approved baseline');
+  }
+  const privacyScript = join(root, 'scripts', 'scan-private-data.mjs');
+  if (!existsSync(privacyScript)) fail('development branch privacy scanner is unavailable');
+  const privacy = spawnSync(process.execPath, [privacyScript, '--enforce-fixtures'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  if (privacy.status !== 0) {
+    fail(`development branch privacy scan failed: ${(privacy.stderr || privacy.stdout || '').slice(-500)}`);
+  }
+} else {
+  for (const [localRef, localSha, remoteRef, remoteSha] of pushedRefs) {
+    if (!publicationBranchRefs.has(localRef) || !publicationBranchRefs.has(remoteRef)) {
+      fail(`only approved publication branches may be pushed; got ${localRef} -> ${remoteRef}`);
+    }
+    if (isZeroSha(localSha)) fail('branch deletion pushes are not approved');
+    if (localSha !== approval.approved_commit) fail('pushed commit does not match approved_commit');
+    if (!isZeroSha(remoteSha) && !isAncestor(remoteSha, localSha)) {
       fail('remote branch is ahead of the approved commit; non-fast-forward/force pushes are not approved');
     }
   }
+  if (!publicationBranchRefs.has(`refs/heads/${currentBranch}`)) {
+    fail(`checked-out branch must be an approved publication branch, got ${currentBranch || '<detached>'}`);
+  }
+  const currentHead = git(['rev-parse', 'HEAD']);
+  if (currentHead !== approval.approved_commit) fail(`HEAD ${currentHead} does not match approved_commit`);
+  const currentTree = git(['rev-parse', 'HEAD^{tree}']);
+  if (currentTree !== approval.candidate_tree_oid) {
+    fail(`HEAD tree ${currentTree} does not match candidate_tree_oid`);
+  }
+  const sourceTargetManifest = JSON.parse(
+    readFileSync(join(root, 'docs', 'engineering', 'source-target-manifest.json'), 'utf8'),
+  );
+  if (sourceTargetManifest.expected_final_tree_sha256 !== approval.source_target_expected_tree_sha256) {
+    fail('source-target aggregate does not match publication approval');
+  }
 }
-
-const currentBranch = execFileSync('git', ['branch', '--show-current'], {
-  cwd: root,
-  encoding: 'utf8',
-}).trim();
-if (!allowedBranchRefs.has(`refs/heads/${currentBranch}`)) {
-  fail(`checked-out branch must be an approved publication branch, got ${currentBranch || '<detached>'}`);
-}
-const currentHead = execFileSync('git', ['rev-parse', 'HEAD'], {
-  cwd: root,
-  encoding: 'utf8',
-}).trim();
-if (currentHead !== approval.approved_commit) fail(`HEAD ${currentHead} does not match approved_commit`);
-const currentTree = execFileSync('git', ['rev-parse', 'HEAD^{tree}'], {
-  cwd: root,
-  encoding: 'utf8',
-}).trim();
-if (currentTree !== approval.candidate_tree_oid) fail(`HEAD tree ${currentTree} does not match candidate_tree_oid`);
-const sourceTargetManifest = JSON.parse(
-  readFileSync(join(root, 'docs', 'engineering', 'source-target-manifest.json'), 'utf8'),
-);
-if (sourceTargetManifest.expected_final_tree_sha256 !== approval.source_target_expected_tree_sha256) {
-  fail('source-target aggregate does not match publication approval');
-}
-const workingTree = execFileSync('git', ['status', '--porcelain=v1'], {
-  cwd: root,
-  encoding: 'utf8',
-}).trim();
-if (workingTree) fail('working tree must be clean before public Push');
 
 const pushable = registry.components.filter((component) => component.visibility !== 'Not Located');
 const approvedSources = new Set(approval.source_scope || []);
@@ -125,11 +207,13 @@ if (registry.repository.public_push_gate !== 'Allowed') {
 }
 
 console.log(JSON.stringify({
-  status: 'APPROVED',
+  status: developmentPush ? 'AUTHORIZED_DEVELOPMENT_PUSH' : 'APPROVED',
   approval_id: approval.approval_id,
   remote_name: remoteName,
   remote_url: remoteUrl,
   repository: approval.repository,
-  target_branch: approval.target_branch,
   components: [...approvedSources],
+  development_refs: developmentPush
+    ? pushedRefs.map(([localRef]) => localRef)
+    : undefined,
 }, null, 2));

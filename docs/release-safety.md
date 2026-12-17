@@ -106,6 +106,14 @@ reporting `PRIVATE_CI_ALLOWED_PUBLIC_PUSH_BLOCKED`. Configuring that check as
 required in GitHub branch protection remains a repository-owner action and is
 not claimed as completed by this file.
 
+On 2026-12-17 the Owner additionally authorized
+`frontend/task-first` and `frontend/classic` as named frontend development
+branches under a separate fast-forward policy (ADR-0006). This does not change
+the release/publication commit binding above. Development pushes must descend
+from `9ee2512`, stay fast-forward-only, pass the current-tree privacy scan,
+remain clean and cannot delete branches. Force flags, wildcard refs and
+`--no-verify` are not part of the authorization.
+
 ## Remaining safety items
 
 1. DSH `read-only` is not an OS-level read sandbox.
