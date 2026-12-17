@@ -1,7 +1,7 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-16T14:35:01.719Z",
-  "entry_count": 1581,
+  "generated_at": "2026-12-17T15:49:02.346Z",
+  "entry_count": 1582,
   "source_target_expected_tree_sha256": "FDE04B0E702CFAB0E958758FFA897EC450A4A49C31275624327E7C987C8FC2C6",
   "entries": [
     {
@@ -4445,6 +4445,12 @@
       "sha256": "22146DAF30754B28932E8DB7FC61D068D19DA51F1744773C95F23424F7F755A0"
     },
     {
+      "path": "docs/decisions/ADR-0006-authorized-frontend-development-branch-push.md",
+      "blob_oid": "5ac2655bd90c3a9382fa285c495308330ebef063",
+      "bytes": 2304,
+      "sha256": "3636C6783B606AFC6D00A6F85008E1AEEBB47721B292D9A13D4FF5E524B96960"
+    },
+    {
       "path": "docs/decisions/baseline-decisions.md",
       "blob_oid": "6510a9926cff6dc9f17a1d8d6860fe3ef9eeed67",
       "bytes": 2477,
@@ -4452,9 +4458,9 @@
     },
     {
       "path": "docs/decisions/README.md",
-      "blob_oid": "3933691e56dcd7ab0d638c283fc9e5b357d91ca9",
-      "bytes": 1517,
-      "sha256": "6926286E8D96159933956BE27BBB5FB3355C9D81F538E7E82C37DF1A7BC704D4"
+      "blob_oid": "bf17366c5c18ec12ecbb14f5f2731c994b41b1d0",
+      "bytes": 1674,
+      "sha256": "9BE5C8A8DC0E4206770FAB201AAB2A6FBDD7A3B31B5326E3A410044836789782"
     },
     {
       "path": "docs/demo/expected-results.md",
@@ -4662,9 +4668,9 @@
     },
     {
       "path": "docs/release-safety.md",
-      "blob_oid": "4ac656c056502ddcead623be4622ea68aec96684",
-      "bytes": 5176,
-      "sha256": "D0DB6208C333F313D1D6F1BDF3CAC0AA471C173E22F23049F57D6C90C10CE37D"
+      "blob_oid": "a777cb87069d20300d01e37b3a3ba29856a3c854",
+      "bytes": 5654,
+      "sha256": "314FA56F7C866EB10D13239D7056167EF2599E2D0FF5C6874BD29392790A470D"
     },
     {
       "path": "docs/repository-map.md",
@@ -5712,9 +5718,9 @@
     },
     {
       "path": "scripts/validate-publication-approval.mjs",
-      "blob_oid": "ee0d6b7f1990ffcd0fd6a4cb87de4113fe178724",
-      "bytes": 6136,
-      "sha256": "3696B45D021793788867152E7E4ADCCB9FC9EF65B4BCBD555AA88DA18713C056"
+      "blob_oid": "097e8d65c55213cc8ec8584cd2fd4fca39d5870f",
+      "bytes": 9954,
+      "sha256": "8C3AC3B405F852606E34EDC43A837387EE1573AF43A070974E66E4D733ABFC83"
     },
     {
       "path": "scripts/verify-all.ps1",
@@ -9204,9 +9210,9 @@
     },
     {
       "path": "tests/integration/publication-guard.test.mjs",
-      "blob_oid": "4b8919a87da7833c769c885764cf7343ef445374",
-      "bytes": 5385,
-      "sha256": "56438073B36D21ACEFB8C4EB4307C4AC1ED87917A18DBB6BF2C870E32899AE0D"
+      "blob_oid": "6b858db820e160210ab086e34dce13f21eb0b51e",
+      "bytes": 9382,
+      "sha256": "6BE3E796C82AE79BD87D57ADF22EDFDFA3C0D9C33D9B16FA6557EBA7EF0D579D"
     },
     {
       "path": "tests/integration/registry-layout.test.mjs",

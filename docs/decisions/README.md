@@ -10,6 +10,7 @@ source material to accepted status.
 | [ADR-0003](ADR-0003-multi-repository-topology.md) | Superseded by ADR-0005 | Preserve multi-repository structure pending user topology decision |
 | [ADR-0004](ADR-0004-unverified-master-plan-source.md) | Accepted | Do not treat an unavailable source PDF as verified |
 | [ADR-0005](ADR-0005-canonical-monorepo.md) | Accepted | Converge approved source into a canonical monorepo |
+| [ADR-0006](ADR-0006-authorized-frontend-development-branch-push.md) | Accepted | Authorize fast-forward push for two named frontend development branches |
 | [Accepted baseline decisions](baseline-decisions.md) | Accepted | R2/F1 architecture, contract and ownership decisions |
 
 ## Decision labels
