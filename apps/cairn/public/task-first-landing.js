@@ -407,7 +407,8 @@ function renderBoard(ctx, state, version) {
     if (state.opening === true) return;
     state.opening = true;
     try {
-      if (task.kind === 'operational') ctx.openOperationalTask?.(task.raw);
+      if (typeof ctx.openTask === 'function') ctx.openTask(task);
+      else if (task.kind === 'operational') ctx.openOperationalTask?.(task.raw);
       else ctx.openWorkspaceTask?.(task.raw);
     } finally {
       setTimeout(() => { state.opening = false; }, 150);
@@ -430,6 +431,7 @@ export async function mount(host, {
   openOperationalTask,
   openWorkspaceTask,
   openNewTask,
+  openTask,
 } = {}) {
   if (!host || !DOMAIN_COPY[domain]) return null;
   const doc = host.ownerDocument;
@@ -445,7 +447,7 @@ export async function mount(host, {
     tasks: tasksForDomain(domain, { operational: operationalTasks }),
   };
   renderBoard({
-    host, doc, domain, serial, openOperationalTask, openWorkspaceTask, openNewTask,
+    host, doc, domain, serial, openOperationalTask, openWorkspaceTask, openNewTask, openTask,
   }, state, version);
 
   let workspace = [];
@@ -464,7 +466,7 @@ export async function mount(host, {
   state.loading = false;
   state.tasks = tasksForDomain(domain, { operational: operationalTasks, workspace });
   renderBoard({
-    host, doc, domain, serial, openOperationalTask, openWorkspaceTask, openNewTask,
+    host, doc, domain, serial, openOperationalTask, openWorkspaceTask, openNewTask, openTask,
   }, state, version);
   return {
     tab,

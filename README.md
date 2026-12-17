@@ -157,7 +157,7 @@ node tests/run-portable.mjs
 npm start
 ```
 
-Expected internal Cairn verification: `154/154` test-file invocations.
+Expected internal Cairn verification: `155/155` test-file invocations.
 
 For isolated state:
 
@@ -182,10 +182,10 @@ See [Setup and Local Run](docs/setup-and-run.md) and the
 The test-count distinction is explicit:
 
 - **Project Task Workbench candidate (`feat/project-task-workbench`)**:
-  `154/154` Cairn portable test-file invocations, University OS `837` tests
+  `155/155` Cairn portable test-file invocations, University OS `837` tests
   (0 failures/errors, 1 environment-optional skip), Agent Relay `161/161`,
-  real Chrome Workbench E2E `26/26`, and task-first primary-landing browser
-  E2E `15/15`.
+  real Chrome Workbench E2E `26/26`, and task-first landing/work-surface
+  browser E2E `20/20`.
 - **Public Cairn `v1.2.0` / `7a8c82d`**: `126/126` portable test-file
   invocations passed in a clean worktree; the public CI matrix also passed.
 - **Historical local Cairn `92727a6` + dirty worktree**: `149/149` passed and

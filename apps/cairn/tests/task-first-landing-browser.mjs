@@ -45,6 +45,60 @@ const env = {
 };
 for (const key of Object.keys(env)) if (key.startsWith('GIT_CONFIG_')) delete env[key];
 
+const WORKSPACE_SCHEDULE = join(TMP, 'uos', 'schedule_loop');
+mkdirSync(WORKSPACE_SCHEDULE, { recursive: true });
+writeFileSync(join(WORKSPACE_SCHEDULE, 'proposal_view.json'), JSON.stringify({
+  schema: 'personal-os.schedule-loop.view.v1',
+  revision: 7,
+  tasks: [{
+    task_id: 'task_codeformal01',
+    title: 'Fix login integration and verify the worktree',
+    objective: 'Make the recorded workflow task visible in the Code work surface.',
+    domain: 'engineering',
+    task_kind: 'code',
+    project_ref: { kind: 'engineering_project', id: 'eproject_auth' },
+    source_ref: { source_id: 'workflow:formal-code' },
+    task_status: 'in_progress',
+    verification_status: 'unverified',
+    acceptance_status: 'pending',
+    priority: 'HIGH',
+    acceptance_criteria: ['Focused tests pass and the patch is reviewable'],
+    artifact_refs: [],
+    evidence_refs: [],
+    source: 'agent-relay.code-workflow',
+  }],
+  blocks: [],
+  pending_changesets: [],
+  recent_events: [],
+}, null, 2));
+writeFileSync(join(WORKSPACE_SCHEDULE, 'runs_trace.json'), JSON.stringify({
+  schema: 'personal-os.collab.run-trace.v2',
+  generated_at: '2026-12-16T13:00:00Z',
+  runs: [{
+    schema: 'personal-os.collab.run-trace.v2',
+    run_id: 'it_formal_code01',
+    task_type: 'code',
+    domain: 'code',
+    project_ref: { kind: 'engineering_project', id: 'eproject_auth' },
+    task_ref: { kind: 'task', id: 'task_codeformal01' },
+    link_state: 'linked',
+    status: 'running',
+    run_status: 'running',
+    verification_status: 'unverified',
+    acceptance_status: 'pending',
+    started_at: '2026-12-16T13:00:00Z',
+    steps: [{
+      step_id: 'plan', name: 'Plan the patch', status: 'succeeded',
+      executor: { kind: 'agent', id: 'planner', label: 'Planner agent' },
+      duration_ms: 1250, attempts: 1, max_attempts: 1,
+    }, {
+      step_id: 'fix', name: 'Fix login integration', status: 'running',
+      executor: { kind: 'agent', id: 'fix-agent', label: 'Fix agent' },
+      duration_ms: 2300, attempts: 1, max_attempts: 2,
+    }],
+  }],
+}, null, 2));
+
 const server = spawn(process.execPath, ['server.mjs'], {
   cwd: ROOT, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -230,14 +284,81 @@ try {
     return true;
   })()`);
   await evaluate('document.querySelector("#view-video-hub .tfl-task-row").click(); true');
-  await waitFor('!document.querySelector("#modal-backdrop").classList.contains("hidden")');
-  ok('operational task row opens the existing Cairn task detail instead of a fake page',
-    await evaluate('document.querySelector("#f-title")?.value.includes("剪出 Personal OS")'));
-  await evaluate('document.querySelector("#modal-close").click(); true');
+  await waitFor('!!document.querySelector("#view-video-hub .tfd-shell[data-task-kind=operational][data-domain=video]")');
+  const operationalDetail = await evaluate(`(() => {
+    const view = document.querySelector('#view-video-hub');
+    return {
+      modalHidden: document.querySelector('#modal-backdrop').classList.contains('hidden'),
+      title: view.querySelector('.tfd-title-wrap h2')?.textContent || '',
+      hasVideoSurface: !!view.querySelector('.tfd-video-surface'),
+      hasEmptyWorkflow: view.querySelector('.tfd-workflow-panel')?.innerText.includes('尚未建立 Agent Workflow'),
+      emptyCopy: view.querySelector('.tfd-workflow-panel')?.innerText || '',
+    };
+  })()`);
+  ok('operational task row enters its task work surface and never opens the metadata editor',
+    operationalDetail.modalHidden && operationalDetail.title.includes('剪出 Personal OS')
+      && operationalDetail.hasVideoSurface && operationalDetail.hasEmptyWorkflow
+      && operationalDetail.emptyCopy.includes('不推断流程阶段') && operationalDetail.emptyCopy.includes('固定循环'),
+    JSON.stringify(operationalDetail));
+  await screenshot('actual-task-video-operational.png');
+  await evaluate(`(() => {
+    const area = document.querySelector('#view-video-hub .tfd-work-notes');
+    area.value = '开场先给结果\\n\\n- [ ] 补齐 Workspace 图镜头\\n- [x] 确认 90 秒节奏';
+    document.querySelector('#view-video-hub .tfd-primary-action').click();
+    return true;
+  })()`);
+  await waitFor('document.querySelector("#view-video-hub .tfd-action-message")?.textContent.includes("工作笔记已保存")');
+  const savedVideo = await evaluate(`(async () => {
+    const state = await (await fetch('/api/state')).json();
+    const task = state.tasks.find((row) => row.title.includes('剪出 Personal OS'));
+    return {
+      notes: task?.notes || '',
+      paper: document.querySelector('#view-video-hub .tfd-video-surface')?.innerText || '',
+      modalHidden: document.querySelector('#modal-backdrop').classList.contains('hidden'),
+    };
+  })()`);
+  ok('working notes save to the real operational task and remain inside the task surface',
+    savedVideo.modalHidden && savedVideo.notes.includes('补齐 Workspace 图镜头')
+      && savedVideo.paper.includes('补齐 Workspace 图镜头'));
+  await evaluate(`([...document.querySelectorAll('#view-video-hub .tfd-secondary-action')].find((button) => button.textContent === '标记完成')).click(); true`);
+  await waitFor('document.querySelector("#view-video-hub .tfd-status-row")?.innerText.includes("已完成")');
+  ok('Task status can be advanced from inside the work surface without opening edit',
+    await evaluate('document.querySelector("#modal-backdrop").classList.contains("hidden") && document.querySelector("#view-video-hub .tfd-status-row").innerText.includes("已完成")'));
+  await evaluate('document.querySelector("#view-video-hub .tfd-back").click(); true');
+  await waitFor('!!document.querySelector("#view-video-hub .tfl-shell") && !document.querySelector("#view-video-hub .tfl-task-row")?.innerText.includes("剪出 Personal OS")');
+  ok('Back returns to the same domain task list and hides the newly completed task', true);
   await evaluate('document.querySelector("#view-video-hub .tfl-new-task").click(); true');
   await waitFor('!document.querySelector("#modal-backdrop").classList.contains("hidden")');
   ok('New Task reuses the existing task editor', await evaluate('document.querySelector("#f-title")?.value === ""'));
   await evaluate('document.querySelector("#modal-close").click(); true');
+
+  await evaluate('switchTab("code-hub"); true');
+  await waitFor('!document.querySelector("#view-code-hub .tfl-count")?.textContent.includes("正在读取")');
+  await evaluate('document.querySelector("#view-code-hub .tfl-task-row[data-task-kind=workspace]").click(); true');
+  await waitFor('!!document.querySelector("#view-code-hub .tfd-shell[data-task-kind=workspace] .tfd-graph-node")');
+  const formalDetail = await evaluate(`(() => {
+    const view = document.querySelector('#view-code-hub');
+    const panel = view.querySelector('.tfd-workflow-panel');
+    return {
+      modalHidden: document.querySelector('#modal-backdrop').classList.contains('hidden'),
+      graphNodes: view.querySelectorAll('.tfd-graph-node').length,
+      overall: panel.querySelector('h2')?.textContent || '',
+      detail: panel.querySelector('.tfd-stage-detail')?.textContent || '',
+      formal: !!view.querySelector('.tfd-formal-workspace'),
+      status: view.querySelector('.tfd-status-row')?.innerText || '',
+    };
+  })()`);
+  ok('formal Workflow Task opens the real workspace and draws a graph from recorded Run steps',
+    formalDetail.modalHidden && formalDetail.formal && formalDetail.graphNodes === 2
+      && formalDetail.overall === 'Fix login integration' && formalDetail.detail.includes('Fix agent')
+      && formalDetail.detail.includes('running') && formalDetail.status.includes('in_progress'),
+    JSON.stringify(formalDetail));
+  await screenshot('actual-task-code-workflow.png');
+  await evaluate('document.querySelectorAll("#view-code-hub .tfd-graph-node")[0].dispatchEvent(new MouseEvent("click", { bubbles: true })); true');
+  await waitFor('document.querySelector("#view-code-hub .tfd-step-detail strong")?.textContent === "Plan the patch"');
+  ok('selecting a Workflow graph node reveals that recorded executor and step state', true);
+  await evaluate('document.querySelector("#view-code-hub .tfd-back").click(); true');
+  await waitFor('!!document.querySelector("#view-code-hub .tfl-shell")');
 
   ok('no uncaught browser exception occurred in the task-first landings', exceptions.length === 0, exceptions.join(' | '));
 } catch (error) {

@@ -1,7 +1,7 @@
 {
   "schema": "personal-os.final-tree-manifest.v1",
-  "generated_at": "2026-12-16T13:21:53.052Z",
-  "entry_count": 1577,
+  "generated_at": "2026-12-16T14:35:01.719Z",
+  "entry_count": 1581,
   "source_target_expected_tree_sha256": "FDE04B0E702CFAB0E958758FFA897EC450A4A49C31275624327E7C987C8FC2C6",
   "entries": [
     {
@@ -2304,9 +2304,9 @@
     },
     {
       "path": "apps/cairn/public/app.js",
-      "blob_oid": "e8965469849829da14c8ff77f4953f98b36036f0",
-      "bytes": 306589,
-      "sha256": "E613B3D3C2F4ACC755C3FAC501E43A198E81CBF7092884A3BD89077007A5D8BA"
+      "blob_oid": "e3da32f9b1719d3e2cf27fe58ddfbe24e623a005",
+      "bytes": 308174,
+      "sha256": "2871EF9838DC4512933268AD47E9E3FD8F13CCC2B282F5B4DDD2401D8F7A7908"
     },
     {
       "path": "apps/cairn/public/attention-band.js",
@@ -2436,9 +2436,9 @@
     },
     {
       "path": "apps/cairn/public/index.html",
-      "blob_oid": "5aa5ca0f44acbba5af01a9bffef75a0e735fc308",
-      "bytes": 8919,
-      "sha256": "0FDEF1036B2300F7ACEB4291FC2195AEA64A76E2F4A766527E7451712E924308"
+      "blob_oid": "87e5ba91ef6b552af8c0ea8ba4de9d4a02ae84a4",
+      "bytes": 9057,
+      "sha256": "5058464B606A6660D55702057BC376F96E027230CEC365D56A2A54D451559D2D"
     },
     {
       "path": "apps/cairn/public/platform/context.js",
@@ -2513,6 +2513,18 @@
       "sha256": "FC999FE3B99FD397213C5B5CB321B5E38969FE338B8F7D7A5EF74967468A47D5"
     },
     {
+      "path": "apps/cairn/public/task-detail-view.js",
+      "blob_oid": "fbdfe65fa931027edf7a1b77fe848a84ee05c4a6",
+      "bytes": 33935,
+      "sha256": "1399030298964F064B2AF71C9F30682641CE0E4BE9152478BEFF32F1B1AC9298"
+    },
+    {
+      "path": "apps/cairn/public/task-detail.css",
+      "blob_oid": "ae85c8b9f09f437a1bd400dcc902d1f68518dc06",
+      "bytes": 15066,
+      "sha256": "BC0FA20FBEB0FB34CA4891887234B87F5ED29E7DFAC2402FA214A173D177367A"
+    },
+    {
       "path": "apps/cairn/public/task-first-landing.css",
       "blob_oid": "450310669eb684b8d66a1c4548b18905221aa44a",
       "bytes": 7909,
@@ -2520,9 +2532,9 @@
     },
     {
       "path": "apps/cairn/public/task-first-landing.js",
-      "blob_oid": "93820414f834df79c003ddbc5f591c5837580e4c",
-      "bytes": 17981,
-      "sha256": "49C48BC479784AC4813E20FD846F16C6E9EC067D47C5AF4EEF5A581B651CC394"
+      "blob_oid": "0df1445a02f817e488d351676979707313319afa",
+      "bytes": 18084,
+      "sha256": "6ED21E842807605BC106D17571AA60EA7EC4702BF9E161ED383BA3DF9174131F"
     },
     {
       "path": "apps/cairn/public/uos-assistant.js",
@@ -4050,9 +4062,9 @@
     },
     {
       "path": "apps/cairn/tests/run-portable.mjs",
-      "blob_oid": "9be981dfa5a0c1aa1f9be266e2479e8ee6647063",
-      "bytes": 9419,
-      "sha256": "12309D627E303C6C476F7B8C083F8ED8CC34D9B5449178D11B581D8218BA4E08"
+      "blob_oid": "a3b2aa9939f7935bc7bd744ee7feb6370546f7a1",
+      "bytes": 9445,
+      "sha256": "F02486B9830A5B5076E35C90DDFE079DB7839D6ECC2FD3DCF5C54CC1568BCEA7"
     },
     {
       "path": "apps/cairn/tests/schedule-audit.test.mjs",
@@ -4139,10 +4151,16 @@
       "sha256": "BD5F37A0FFA9BFB1A5FD2DF5306FB1AF2403555941CA9AC08BE35EEBBCE1B6ED"
     },
     {
+      "path": "apps/cairn/tests/task-detail.test.mjs",
+      "blob_oid": "37573d35f05b5f61d62a27fb6028a2964c5a1d4c",
+      "bytes": 3386,
+      "sha256": "85670AE70473CF85BE648639583EF18C4AD564EF4E06C7B347D080782C5E0DA6"
+    },
+    {
       "path": "apps/cairn/tests/task-first-landing-browser.mjs",
-      "blob_oid": "01f1a1684eac478c98b9c25cec8ad5c805d422b6",
-      "bytes": 13778,
-      "sha256": "8DC5D7818078DD6475D4EB08FC10839F9707224D81FA72E4877CDBF80A67898C"
+      "blob_oid": "a81403d211ee6bf58e16dd5781ad68f411254d8e",
+      "bytes": 20699,
+      "sha256": "8B5D1E33FAB8BF0C1BFCC51751F6EAF3A66D8CACB796D0A3AC90084D62614526"
     },
     {
       "path": "apps/cairn/tests/task-first-landing.test.mjs",
@@ -4344,9 +4362,9 @@
     },
     {
       "path": "components.json",
-      "blob_oid": "f9c269e9d94549d5237c1ff0a63ac7f64d6b577e",
-      "bytes": 17559,
-      "sha256": "CFA5180444B3AED7D0AC08EE91453ECF42333CB4316D6578B49ABBD386DC92B1"
+      "blob_oid": "93b5ff783038d20d613bc930f616489f624fc40c",
+      "bytes": 17565,
+      "sha256": "43B20A5F5B1BC48AFB58E0519BE3D835ED61E28AAC576879A820FA2435E4178D"
     },
     {
       "path": "components.v3.example.json",
@@ -4362,9 +4380,9 @@
     },
     {
       "path": "docs/architecture/EXPERIENCE_SHELL_CONVENTIONS.md",
-      "blob_oid": "dde626f790da60158fba481890bdc38af991e75e",
-      "bytes": 7137,
-      "sha256": "0497AD4BF89C33BA816127680046C30B8E4E8788D4022D3CFC68B4247AF9FC64"
+      "blob_oid": "1c0ddbc24f09f48ec9ac7aa9070cb104502cad3f",
+      "bytes": 8709,
+      "sha256": "CBAD45897F7556DC78276C3999787B57A3B425A65DF61A28ED7C7CBAB4EF69C2"
     },
     {
       "path": "docs/architecture/glossary.md",
@@ -4530,9 +4548,9 @@
     },
     {
       "path": "docs/engineering/PROPOSED_ASSET_FREEZE.json",
-      "blob_oid": "362d1f22a7cadb125138a1d9ba1959634981993c",
+      "blob_oid": "7520a2e7c002f1414b0a75a8932a2d6d704ee302",
       "bytes": 28974,
-      "sha256": "9A6330B975168FBAF580111EE866DADE55BE29ABFB8BB4EBAFF1BAC130C246E7"
+      "sha256": "3D44EBC7906D8624E3F5E1958C7C3E6B0162E198F497C5AEEC6BC52810B9C3FB"
     },
     {
       "path": "docs/engineering/PUBLICATION_APPROVAL.example.json",
@@ -4572,9 +4590,9 @@
     },
     {
       "path": "docs/engineering/VERIFICATION_REPORT.md",
-      "blob_oid": "0d4f1c9df181bffaab10f04c19fb70b795bc476d",
-      "bytes": 5793,
-      "sha256": "A20DD1A0A3241025A05221A2C54C76A183901FA394A904AA7293BF84773BBE50"
+      "blob_oid": "19918c56b1168e8c6c46f21dec98fa9eb24f6eea",
+      "bytes": 5807,
+      "sha256": "0DA4CE358FB9489317016B47D8471FB1DA9C644DF285101CE40FF638F8ACCBEC"
     },
     {
       "path": "docs/IMPLEMENTATION_MATRIX.md",
@@ -4629,6 +4647,12 @@
       "blob_oid": "911445539fe5dcad55c81e7052cd88be2b1380da",
       "bytes": 3017,
       "sha256": "D08CE53E61137513B75157A49206DD08D494D14E53C205C8E27BEE37A5152D29"
+    },
+    {
+      "path": "docs/milestones/project-task-workbench/phase-7-task-work-surfaces.md",
+      "blob_oid": "a0185bd067a455df5be6fc22e7a98facda7b0d17",
+      "bytes": 2902,
+      "sha256": "E473C49A89BF7AE898691FCC3FCC8FD664998F1F1A70FE3B40D4EC31E2B0C2AB"
     },
     {
       "path": "docs/README.md",
@@ -5532,9 +5556,9 @@
     },
     {
       "path": "README.md",
-      "blob_oid": "3e07c9f56577e3daacdca76a5ccd1a739fe60f26",
-      "bytes": 9355,
-      "sha256": "8DCE72CEE74EF45BEE533CD420FBE4C3D77C481788CAC47C55E96B6E10ADF7A1"
+      "blob_oid": "b7090ad2171499ba2ca9f29852ea13cc2487af7f",
+      "bytes": 9360,
+      "sha256": "5914B8EB12206EDCB49647321AC0477CB1E63D3C2109804D91B3BB65272839AE"
     },
     {
       "path": "RELEASE_NOTES_v1.0.0.md",

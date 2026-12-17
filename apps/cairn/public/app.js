@@ -46,9 +46,10 @@ async function renderTaskFirstLanding(tab) {
     ? document.getElementById('view-' + tab)
     : null;
   if (!domain || !host) return null;
+  state.taskWorkspace = null;
   try {
     const landing = globalThis.CairnTaskFirstLanding
-      || await import('/task-first-landing.js?v=20261216b');
+      || await import('/task-first-landing.js?v=20261216c');
     if (state.tab !== tab) return null;
     return await landing.mount(host, {
       tab,
@@ -61,12 +62,51 @@ async function renderTaskFirstLanding(tab) {
         if (taskId) location.assign('/workbench.html#/tasks/' + encodeURIComponent(taskId));
       },
       openNewTask: (taskDomain) => openModal('task', { tags: taskDomain }),
+      openTask: (task) => openTaskWorkspace(tab, task),
     });
   } catch (error) {
     if (typeof console !== 'undefined') console.error('[task-first] landing failed', error);
     const message = document.createElement('div');
     message.className = 'empty';
     message.textContent = '任务入口暂时无法加载：' + String((error && error.message) || error);
+    host.replaceChildren(message);
+    return null;
+  }
+}
+
+async function openTaskWorkspace(tab, task) {
+  const domain = TASK_FIRST_TABS[tab];
+  const host = isTaskFirstTab(tab) && typeof document !== 'undefined'
+    ? document.getElementById('view-' + tab)
+    : null;
+  if (!domain || !host || !task) return null;
+  try {
+    const detail = globalThis.CairnTaskDetailView
+      || await import('/task-detail-view.js?v=20261216b');
+    if (state.tab !== tab) return null;
+    state.taskWorkspace = { tab, domain, kind: task.kind, id: task.id };
+    return await detail.mount(host, {
+      tab,
+      domain,
+      task,
+      api,
+      onBack: () => {
+        state.taskWorkspace = null;
+        return renderTaskFirstLanding(tab);
+      },
+      onTaskChanged: (updated) => {
+        const list = Array.isArray(DB.tasks) ? DB.tasks : [];
+        const index = list.findIndex((item) => String(item.id) === String(updated.id));
+        if (index >= 0) list[index] = { ...list[index], ...updated };
+        else list.push(updated);
+      },
+      onLegacyEdit: (rawTask) => openModal('task', rawTask),
+    });
+  } catch (error) {
+    if (typeof console !== 'undefined') console.error('[task-detail] mount failed', error);
+    const message = document.createElement('div');
+    message.className = 'empty';
+    message.textContent = '任务工作面暂时无法加载：' + String((error && error.message) || error);
     host.replaceChildren(message);
     return null;
   }
@@ -251,7 +291,9 @@ async function refresh() {
   } catch {
     DB.schedule_loop_blocks = [];
   }
-  if (isTaskFirstTab(state.tab)) renderTaskFirstLanding(state.tab).catch(() => {});
+  if (isTaskFirstTab(state.tab) && state.taskWorkspace?.tab !== state.tab) {
+    renderTaskFirstLanding(state.tab).catch(() => {});
+  }
   // 显示名以服务端为准（作者本机是 data/brand.json 里的名字；别人 clone 默认 Cairn）
   if (data.brand && data.brand.app_name) {
     APP_TITLE = data.brand.app_name;
@@ -727,6 +769,7 @@ function switchTab(tab) {
     try { renderConnectors(); } catch { /* 渲染失败不影响切页 */ }   // 数据源那一块要先有内容
   }
   state.tab = tab;
+  state.taskWorkspace = null;
   const taskFirst = isTaskFirstTab(tab);
   const railDomain = ({
     today: 'home', hub: 'home', 'research-hub': 'research', 'learning-hub': 'learning',

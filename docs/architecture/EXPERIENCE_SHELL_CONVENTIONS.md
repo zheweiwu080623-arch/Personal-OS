@@ -48,6 +48,26 @@ Phase C 历史与兼容层，新页面以本节和
   跳到现有任务工作区。真实软件嵌入、动态阶段和 Workflow 流程图属于后续任务详情工作，
   不在这轮一级入口里伪造。
 
+### 第二层：点击任务进入工作面，而不是编辑元数据
+
+任务行现在进入 `/task-detail-view.js` 挂载的 Task Workspace。顶部显示任务身份、当前真实
+状态以及返回领域任务列表的出口；中央是领域工作面，右侧是 Agent Workflow。
+
+- Cairn operational task 可以直接在当前工作面保存工作笔记、开始工作、完成或重新打开，
+  走既有 `/api/tasks/:id` owner 写入；不再把“点击任务”默认解释为打开元数据编辑弹窗。
+- Research / Learning / Video / Code / Doc / Workflows 各自有不同中央工作面。尚未接入
+  Premiere Pro、VS Code 或 Word bridge 时，界面明确标注“外部编辑器未连接”，只给出
+  真实任务上下文与工作笔记，不伪造外部应用状态、剪辑片段或代码仓库。
+- formal Workflow Task 从 `/api/workspace/tasks/:id/workspace` 读取 owner 聚合。
+  Research/Learning adapter 的内容继续由精确绑定填入；Task、Verification、Acceptance
+  三轴分开显示，命令仍交给既有 owner inbox。
+- 右侧流程图只使用 exact `task_ref` 关联 Run 的真实 `steps` / `executor` / `status` /
+  `attempts` 数据。Human 节点、Agent 节点、Ability 节点用不同角色色；点击节点显示该
+  记录的角色和执行状态。
+- 总体阶段与细节阶段由当前 Run 的活跃/失败/最后有效节点派生，不在前端写死循环阶段。
+  没有 exact Run 的 operational task 显示“尚未建立 Agent Workflow”，不用 TaskStatus
+  填一张假流程图。
+
 ## 1. 统一三栏主从结构
 
 领域工作区优先采用：
