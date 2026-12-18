@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:personal-os:contract:task2-entity-mapping:v1",
+  "title": "Personal OS Task 2 Explicit Entity Mapping v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mapping_id",
+    "source",
+    "connector_instance",
+    "entity_type",
+    "external_id",
+    "status",
+    "basis",
+    "revision",
+    "updated_at"
+  ],
+  "properties": {
+    "schema": { "const": "personal-os.entity-mapping.v1" },
+    "mapping_id": { "type": "string", "pattern": "^map_[a-f0-9]{24}$" },
+    "source": { "type": "string", "minLength": 1 },
+    "connector_instance": { "type": "string", "minLength": 1 },
+    "entity_type": { "type": "string", "minLength": 1 },
+    "external_id": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["resolved", "unresolved", "ambiguous"] },
+    "basis": { "type": "string", "minLength": 1 },
+    "revision": { "type": "integer", "minimum": 1 },
+    "updated_at": { "type": "string", "minLength": 1 },
+    "target_ref": {
+      "type": ["object", "null"],
+      "required": ["owner", "kind", "id"],
+      "properties": {
+        "owner": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["owner", "kind", "id"],
+        "properties": {
+          "owner": { "type": "string" },
+          "kind": { "type": "string" },
+          "id": { "type": "string" }
+        }
+      }
+    },
+    "reason": { "type": "string" }
+  }
+}

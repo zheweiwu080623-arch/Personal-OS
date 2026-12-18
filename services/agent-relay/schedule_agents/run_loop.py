@@ -21,9 +21,8 @@ UOS_PATH = REPO_ROOT / "systems" / "university-os"
 if str(UOS_PATH) not in sys.path:
     sys.path.insert(0, str(UOS_PATH))
 
-from university_os.schedule_loop import projection as projection_mod
+from university_os.schedule_loop.owner_api import ScheduleLoopOwnerAPI
 from university_os.schedule_loop import store as store_mod
-from university_os.schedule_loop import writeback as writeback_mod
 
 from .completion import (
     complete_task,
@@ -237,6 +236,7 @@ def main(argv=None) -> int:
     inbox = pathlib.Path(args.decision_inbox) if args.decision_inbox else data_dir / "decision-inbox"
     projection = pathlib.Path(args.projection) if args.projection else data_dir / "proposal_view.json"
     store = store_mod.ScheduleLoopStore(data_dir)
+    owner_api = ScheduleLoopOwnerAPI(store)
     config_path = os.environ.get("COLLAB_CONFIG_PATH") or (
         REPO_ROOT / "apps" / "cairn" / "data" / "collab-config.json"
     )
@@ -437,9 +437,9 @@ def main(argv=None) -> int:
                     complete_task(store, router, intent, offline=args.mode == "offline")
                 elif intent["action"] == "postpone":
                     postpone_task(store, intent)
-        projection_mod.write_view(store, projection)
+        owner_api.write_projection(projection)
         if args.writeback_dir:
-            writeback_mod.sync(store, args.writeback_dir)
+            owner_api.sync_projection(args.writeback_dir)
             if trace_file is not None:
                 trace.write(trace_file)
             write_relay_heartbeat(

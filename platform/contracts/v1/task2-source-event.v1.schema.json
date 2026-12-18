@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:personal-os:contract:task2-source-event:v1",
+  "title": "Personal OS Task 2 SourceEvent v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source_event_id",
+    "source",
+    "connector_instance",
+    "entity_type",
+    "external_id",
+    "source_version",
+    "payload_hash",
+    "observed_at",
+    "event_kind",
+    "payload"
+  ],
+  "properties": {
+    "schema": { "const": "personal-os.source-event.v1" },
+    "source_event_id": { "type": "string", "pattern": "^sev_[a-f0-9]{24}$" },
+    "source": { "type": "string", "minLength": 1 },
+    "connector_instance": { "type": "string", "minLength": 1 },
+    "entity_type": {
+      "enum": ["course", "assignment", "examination", "calendar_event", "artifact", "unknown"]
+    },
+    "external_id": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "source_version": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "payload_hash": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "observed_at": { "type": "string", "minLength": 1 },
+    "recorded_at": { "type": "string", "minLength": 1 },
+    "event_kind": {
+      "enum": ["created", "updated", "cancelled", "superseded", "needs_context"]
+    },
+    "raw_status": { "enum": ["active", "cancelled", "unknown"] },
+    "payload": { "type": "object" },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "target_ref"],
+        "properties": {
+          "type": {
+            "enum": [
+              "belongs_to",
+              "deadline_for",
+              "attachment_of",
+              "scheduled_as",
+              "derived_from",
+              "supersedes"
+            ]
+          },
+          "target_ref": {
+            "type": "object",
+            "required": ["kind", "id"],
+            "properties": {
+              "kind": { "type": "string" },
+              "id": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "artifact_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["artifact_id", "version_id", "content_sha256"],
+        "properties": {
+          "artifact_id": { "type": "string" },
+          "version_id": { "type": "string" },
+          "content_sha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" }
+        }
+      }
+    }
+  }
+}

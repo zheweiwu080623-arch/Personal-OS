@@ -64,7 +64,7 @@ public push gate: Blocked
 | CWP | `NOT_RUN_EXPECTED`; source not located |
 | Current-tree privacy | `PASS`, 1,387/1,387 tracked files, zero unallowlisted hits |
 | Single-commit preview history privacy | `PASS`, 1,388 diff segments, zero unallowlisted hits |
-| Integration and negative controls | `54/54` |
+| Integration and negative controls | `57/57` |
 | Changed-file syntax/behavior matrix | 168 distinct changed paths; 167 PASS checks and 2 declared NOT_RUN checks (169 check events); `PASS_WITH_DECLARED_NOT_RUN` and machine-readable C# evidence |
 | Source-target hashes (public branch) | `1,301/1,301` |
 | Final tracked-tree manifest | `1,429/1,429` |

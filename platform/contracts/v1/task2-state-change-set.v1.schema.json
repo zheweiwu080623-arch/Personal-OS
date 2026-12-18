@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:personal-os:contract:task2-state-change-set:v1",
+  "title": "Personal OS Task 2 StateChangeSet v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "change_set_id",
+    "correlation_id",
+    "source_event_id",
+    "status",
+    "revision",
+    "operations",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "schema": { "const": "personal-os.state-change-set.v1" },
+    "change_set_id": { "type": "string", "pattern": "^scs_[a-f0-9]{24}$" },
+    "correlation_id": { "type": "string", "minLength": 3, "maxLength": 200 },
+    "source_event_id": { "type": "string", "minLength": 1 },
+    "status": {
+      "enum": [
+        "NEEDS_CONTEXT",
+        "DRAFT",
+        "AWAITING_APPROVAL",
+        "APPROVED",
+        "REJECTED",
+        "EXECUTING",
+        "APPLIED",
+        "PARTIAL",
+        "FAILED",
+        "CANCELLED"
+      ]
+    },
+    "revision": { "type": "integer", "minimum": 1 },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation_id",
+          "owner",
+          "target_ref",
+          "operation",
+          "expected_revision",
+          "idempotency_key",
+          "before",
+          "after",
+          "risk",
+          "requires_approval",
+          "classification"
+        ],
+        "properties": {
+          "operation_id": { "type": "string", "minLength": 1 },
+          "owner": { "enum": ["uos.learning", "uos.calendar", "cairn"] },
+          "target_ref": {
+            "type": "object",
+            "required": ["kind", "id"],
+            "properties": {
+              "kind": { "type": "string", "minLength": 1 },
+              "id": { "type": ["string", "null"] }
+            }
+          },
+          "operation": { "type": "string", "minLength": 1 },
+          "expected_revision": { "type": "integer", "minimum": 0 },
+          "idempotency_key": { "type": "string", "minLength": 3, "maxLength": 240 },
+          "before": { "type": ["object", "null"] },
+          "after": { "type": ["object", "null"] },
+          "risk": { "enum": ["LOW", "MEDIUM", "HIGH"] },
+          "requires_approval": { "type": "boolean" },
+          "classification": {
+            "enum": ["create", "update", "no-op", "supersede", "conflict", "unresolved", "cancel", "attach"]
+          }
+        }
+      }
+    },
+    "approval": { "type": ["object", "null"] },
+    "context": { "type": "object" },
+    "created_at": { "type": "string", "minLength": 1 },
+    "updated_at": { "type": "string", "minLength": 1 }
+  }
+}

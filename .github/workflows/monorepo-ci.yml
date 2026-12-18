@@ -140,7 +140,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --test tests/integration/registry-layout.test.mjs tests/integration/privacy-scanner-negative-control.test.mjs tests/integration/publication-guard.test.mjs tests/integration/publication-gate.test.mjs tests/integration/license-scope-negative-control.test.mjs tests/integration/docs-artifact-idempotence.test.mjs tests/integration/docs-stale-claim-negative-control.test.mjs tests/integration/docs-path-allowlist-negative-control.test.mjs tests/integration/docs-count-consistency.test.mjs tests/integration/source-lineage-binding-negative-control.test.mjs tests/integration/sanitized-stage-negative-control.test.mjs tests/integration/asset-freeze-negative-control.test.mjs tests/integration/bom-hash-negative-control.test.mjs tests/integration/tree-manifest-negative-control.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python -m pip install jsonschema
+      - run: node --test tests/integration/registry-layout.test.mjs tests/integration/privacy-scanner-negative-control.test.mjs tests/integration/publication-guard.test.mjs tests/integration/publication-gate.test.mjs tests/integration/license-scope-negative-control.test.mjs tests/integration/docs-artifact-idempotence.test.mjs tests/integration/docs-stale-claim-negative-control.test.mjs tests/integration/docs-path-allowlist-negative-control.test.mjs tests/integration/docs-count-consistency.test.mjs tests/integration/source-lineage-binding-negative-control.test.mjs tests/integration/sanitized-stage-negative-control.test.mjs tests/integration/asset-freeze-negative-control.test.mjs tests/integration/bom-hash-negative-control.test.mjs tests/integration/tree-manifest-negative-control.test.mjs tests/integration/task2-phase1.test.mjs
 
   monorepo-gate:
     name: docs-schema-components-integration

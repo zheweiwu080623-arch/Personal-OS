@@ -25,6 +25,8 @@ SESSION_STATUSES = {"OPEN", "COMPLETED", "CANCELLED"}
 ACTIVITY_STATUSES = {"OPEN", "COMPLETED", "CANCELLED"}
 ACTIVITY_CLASSIFICATION_STATES = {"CLASSIFIED", "INBOX"}
 FEEDBACK_STATUSES = {"PENDING", "COMPLETED", "FAILED"}
+ASSIGNMENT_STATUSES = {"OPEN", "IN_PROGRESS", "COMPLETED", "CANCELLED"}
+EXAMINATION_STATUSES = {"SCHEDULED", "COMPLETED", "CANCELLED"}
 SELF_ASSESSMENTS = {"READ", "FAMILIAR", "UNDERSTOOD"}
 MASTERY_ORDER = {"UNKNOWN": 0, "EMERGING": 1, "UNDERSTOOD": 2, "VERIFIED": 3, "RETAINED": 4}
 
@@ -142,6 +144,9 @@ class LearningStorage:
             "external_materials": [],
             "handbook_publications": [],
             "learning_adaptations": [],
+            "assignments": [],
+            "examinations": [],
+            "owner_commands": [],
             "created_at": timestamp,
             "updated_at": timestamp,
         }
@@ -166,6 +171,9 @@ class LearningStorage:
         state.setdefault("external_materials", [])
         state.setdefault("handbook_publications", [])
         state.setdefault("learning_adaptations", [])
+        state.setdefault("assignments", [])
+        state.setdefault("examinations", [])
+        state.setdefault("owner_commands", [])
         for unit in state.get("units", []):
             unit.setdefault(
                 "workflow_state",
@@ -264,6 +272,9 @@ def validate_state(state: dict) -> None:
     external_materials = state.get("external_materials", [])
     handbook_publications = state.get("handbook_publications", [])
     learning_adaptations = state.get("learning_adaptations", [])
+    assignments = state.get("assignments", [])
+    examinations = state.get("examinations", [])
+    owner_commands = state.get("owner_commands", [])
     if not all(isinstance(value, list) for value in (projects, units, sessions, evidence)):
         raise LearningValidationError("Learning collections must be arrays")
     if not all(isinstance(value, list) for value in (interactions, proposals, handbooks)):
@@ -273,7 +284,7 @@ def validate_state(state: dict) -> None:
         for value in (
             course_profiles, course_offerings, learning_domains, activities,
             preparation_packs, external_materials, handbook_publications,
-            learning_adaptations
+            learning_adaptations, assignments, examinations, owner_commands
         )
     ):
         raise LearningValidationError("Learning portfolio collections must be arrays")
@@ -293,6 +304,9 @@ def validate_state(state: dict) -> None:
         ("external material", external_materials),
         ("handbook publication", handbook_publications),
         ("learning adaptation", learning_adaptations),
+        ("learning assignment", assignments),
+        ("learning examination", examinations),
+        ("owner command", owner_commands),
     ):
         ids = [row.get("id") for row in rows]
         if not all(isinstance(item, str) and item for item in ids) or len(ids) != len(set(ids)):
@@ -368,6 +382,33 @@ def validate_state(state: dict) -> None:
             raise LearningValidationError("learning domain references an unknown offering")
         if any(ref not in project_ids for ref in domain.get("related_project_ids") or []):
             raise LearningValidationError("learning domain references an unknown related project")
+    for assignment in assignments:
+        if assignment.get("schema") != "uos.learning.assignment.v1":
+            raise LearningValidationError("invalid Learning Assignment schema")
+        if assignment.get("course_offering_id") not in offering_ids:
+            raise LearningValidationError("Learning Assignment references an unknown course offering")
+        if assignment.get("status") not in ASSIGNMENT_STATUSES:
+            raise LearningValidationError("invalid Learning Assignment status")
+        if not isinstance(assignment.get("revision"), int) or assignment["revision"] < 1:
+            raise LearningValidationError("Learning Assignment revision must be positive")
+        if not isinstance(assignment.get("artifact_refs", []), list):
+            raise LearningValidationError("Learning Assignment artifact_refs must be a list")
+    for examination in examinations:
+        if examination.get("schema") != "uos.learning.examination.v1":
+            raise LearningValidationError("invalid Learning Examination schema")
+        if examination.get("course_offering_id") not in offering_ids:
+            raise LearningValidationError("Learning Examination references an unknown course offering")
+        if examination.get("status") not in EXAMINATION_STATUSES:
+            raise LearningValidationError("invalid Learning Examination status")
+        if not isinstance(examination.get("revision"), int) or examination["revision"] < 1:
+            raise LearningValidationError("Learning Examination revision must be positive")
+        if examination.get("academic_classification") != "EXAMINATION":
+            raise LearningValidationError("Learning Examination requires explicit academic classification")
+        for time_field in ("start_at", "end_at", "due_at"):
+            if time_field in examination:
+                raise LearningValidationError(
+                    "examination time is owned by UOS Calendar, not Learning"
+                )
     for activity in activities:
         classification_state = activity.get("classification_state", "CLASSIFIED")
         if classification_state not in ACTIVITY_CLASSIFICATION_STATES:

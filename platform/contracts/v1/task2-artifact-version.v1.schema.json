@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:personal-os:contract:task2-artifact-version:v1",
+  "title": "Personal OS Task 2 External Artifact Version v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "artifact_id",
+    "version_id",
+    "version",
+    "content_sha256",
+    "filename",
+    "media_type",
+    "size_bytes",
+    "source_event_id",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "schema": { "const": "personal-os.artifact-version.v1" },
+    "artifact_id": { "type": "string", "pattern": "^art_[a-f0-9]{24}$" },
+    "version_id": { "type": "string", "pattern": "^av_[a-f0-9]{24}$" },
+    "version": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "content_sha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "filename": { "type": "string", "minLength": 1, "maxLength": 260 },
+    "media_type": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "size_bytes": { "type": "integer", "minimum": 0 },
+    "source_event_id": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["available", "superseded", "cancelled"] },
+    "created_at": { "type": "string", "minLength": 1 },
+    "supersedes_version_id": { "type": ["string", "null"] },
+    "course_external_id": { "type": ["string", "null"] },
+    "assignment_external_id": { "type": ["string", "null"] },
+    "storage_ref": { "type": ["string", "null"] }
+  }
+}

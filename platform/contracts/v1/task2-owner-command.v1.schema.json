@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:personal-os:contract:task2-owner-command:v1",
+  "title": "Personal OS Task 2 Typed Owner Command v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "command_id",
+    "correlation_id",
+    "state_change_set_id",
+    "operation_id",
+    "owner",
+    "action",
+    "target_ref",
+    "expected_revision",
+    "idempotency_key",
+    "payload",
+    "submitted_at"
+  ],
+  "properties": {
+    "schema": { "const": "personal-os.owner-command.v1" },
+    "command_id": { "type": "string", "minLength": 1 },
+    "correlation_id": { "type": "string", "minLength": 3 },
+    "state_change_set_id": { "type": "string", "minLength": 1 },
+    "operation_id": { "type": "string", "minLength": 1 },
+    "owner": { "enum": ["uos.learning", "uos.calendar", "cairn"] },
+    "action": { "type": "string", "minLength": 1 },
+    "target_ref": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1 },
+        "id": { "type": ["string", "null"] }
+      }
+    },
+    "expected_revision": { "type": "integer", "minimum": 0 },
+    "idempotency_key": { "type": "string", "minLength": 3, "maxLength": 240 },
+    "payload": { "type": "object" },
+    "submitted_at": { "type": "string", "minLength": 1 }
+  }
+}
