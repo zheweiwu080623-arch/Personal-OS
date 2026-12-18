@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { sortTasksInGroup } from '../lib/workspace/read-models.mjs';
+import { readScheduleTasks } from '../lib/workspace/source-adapters/schedule-loop-tasks.mjs';
 import { createWorkspaceRoutes } from '../lib/routes/workspace.mjs';
 
 const NOW = Date.parse('2026-12-16T12:00:00+08:00');
@@ -29,7 +31,10 @@ function fixture() {
   writeJson(join(uosDir, 'store', 'research_workspace.json'), [{
     id: 'current',
     updated_at: '2026-12-16T03:50:00Z',
-    projects: [{ id: 'rproj_alpha', title: 'Memory research', motivation: 'Test memory' }],
+    projects: [{
+      id: 'rproj_alpha', title: 'Memory research', motivation: 'Test memory',
+      stage: 'LITERATURE_REVIEW', maturity: 'EARLY',
+    }],
     literature: [{
       id: 'rlit_alpha01', project_id: 'rproj_alpha', task_id: 'task_research01',
       title: 'Working Memory Paper', abstract: 'A bounded abstract', source_state: 'INSPECTED',
@@ -40,6 +45,21 @@ function fixture() {
     id: 'current',
     updated_at: '2026-12-16T03:51:00Z',
     projects: [{ id: 'lp_alpha', title: 'Statistics', objective: 'Learn inference', status: 'ACTIVE' }],
+    course_profiles: [{
+      id: 'profile_stats', code: 'STAT1000J', canonical_name: 'Statistics',
+      offering_ids: ['course_stats01'],
+    }],
+    course_offerings: [{
+      id: 'course_stats01', profile_id: 'profile_stats', project_id: 'lp_alpha',
+      course_code: 'STAT1000J', semester: '2026-FALL', semester_label: 'FA26',
+      status: 'ACTIVE', resource_state: 'INSPECTED', updated_at: '2026-12-16T03:49:00Z',
+    }],
+    units: [{
+      id: 'lu_alpha', project_id: 'lp_alpha', title: 'Inference basics',
+      objective: 'Explain confidence intervals', prerequisite_unit_refs: [],
+      status: 'STUDYING', workflow_state: 'IN_PROGRESS', mastery: 'UNDERSTOOD',
+      position: 1, updated_at: '2026-12-16T03:48:00Z',
+    }],
   }]);
   writeJson(join(scheduleDir, 'proposal_view.json'), {
     revision: 17,
@@ -49,12 +69,16 @@ function fixture() {
         domain: 'research', task_kind: 'literature',
         project_ref: { kind: 'research_project', id: 'rproj_alpha' },
         task_status: 'ready', verification_status: 'unverified', acceptance_status: 'pending',
-        priority: 'HIGH', deadline: '2026-12-18T10:00:00Z', artifact_refs: [],
+        priority: 'HIGH', deadline: '2026-12-18T10:00:00Z',
+        requires_user_action: true, required_action: 'Confirm extracted evidence',
+        artifact_refs: [{ id: 'artifact_research01', label: 'Evidence table' }],
         evidence_refs: [], acceptance_criteria: ['Page-cited notes'], updated_at: '2026-12-16T03:00:00Z',
       },
       {
         task_id: 'task_learning01', title: 'Review tests', domain: 'learning', task_kind: 'learning',
         project_ref: { kind: 'learning_project', id: 'lp_alpha' },
+        parent_ref: { kind: 'learning_unit', id: 'lu_alpha' },
+        prerequisites: ['lu_alpha'],
         task_status: 'in_progress', acceptance_status: 'pending', priority: 'MEDIUM',
         artifact_refs: [{ id: 'artifact_learning01' }], evidence_refs: [],
         acceptance_criteria: ['Complete proof'], updated_at: '2026-12-16T03:10:00Z',
@@ -97,7 +121,12 @@ function fixture() {
         run_id: 'it_linked_01', task_type: 'research', domain: 'research',
         project_ref: { kind: 'research_project', id: 'rproj_alpha' },
         task_ref: { kind: 'task', id: 'task_research01' }, status: 'applied',
-        verification_status: 'unverified', acceptance_status: 'pending', steps: [],
+        verification_status: 'unverified', acceptance_status: 'pending',
+        steps: [{
+          step_id: 'intake', name: 'Intake', executor: { kind: 'system', id: 'intake', label: 'Cairn Intake' },
+          status: 'succeeded', attempts: 1, max_attempts: 2, duration_ms: 5,
+          input_summary: { items: 1 }, output: { accepted: true }, diff: { added: 0 },
+        }],
       },
       {
         run_id: 'it_unlinked_01', task_type: 'research', domain: 'research',
@@ -218,6 +247,17 @@ function fileDigest(root) {
   return rows;
 }
 
+function walkNodes(roots) {
+  const out = [];
+  const visit = (node) => {
+    if (!node) return;
+    out.push(node);
+    for (const child of node.children || []) visit(child);
+  };
+  for (const root of roots || []) visit(root);
+  return out;
+}
+
 test('workspace read models aggregate typed Projects, Tasks, Runs, Artifacts and Inbox without writes', async () => {
   const f = fixture();
   try {
@@ -292,6 +332,211 @@ test('missing primary and optional sources are reported as unavailable, not empt
     assert.equal(inbox.status, 200);
     assert.ok(inbox.payload.data.warnings.some((warning) => warning.source === 'schedule-loop.tasks'));
     assert.match(inbox.payload.data.status, /partial|stale|unavailable/);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test('research and learning hierarchies use only explicit authoritative objects', async () => {
+  const f = fixture();
+  try {
+    const harness = makeRoutes(f);
+    const response = await request(harness, 'GET', '/api/workspace/hierarchies');
+    assert.equal(response.status, 200);
+    const view = response.payload.data;
+    assert.equal(view.schema, 'personal-os.domain-hierarchy-view.v1');
+    const domains = view.domains;
+    assert.deepEqual(Object.keys(domains), ['research', 'learning', 'code', 'video', 'documents', 'workflows']);
+
+    const research = domains.research;
+    assert.deepEqual(research.roots.map((node) => node.node_ref.id), ['rproj_alpha']);
+    assert.equal(research.roots[0].current_stage, 'LITERATURE_REVIEW');
+    const researchNodes = walkNodes(research.roots);
+    assert.equal(researchNodes.some((node) => node.node_kind === 'research_stage'), false);
+    const researchTask = research.unassigned_stage.find((node) => node.node_ref.id === 'task_research01');
+    assert.equal(researchTask.needs_context, true);
+    assert.equal(researchTask.parent_ref, null);
+    assert.ok(researchTask.children.some((node) => node.node_ref.id === 'artifact_research01'));
+    assert.ok(research.warnings.some((warning) => warning.code === 'research_stage_unbound'));
+
+    const learning = domains.learning;
+    assert.equal(learning.mastery_progress, null);
+    assert.equal(learning.roots.some((node) => node.node_kind === 'course'), true);
+    const learningNodes = walkNodes(learning.roots).concat(learning.unassigned);
+    assert.ok(learningNodes.some((node) => node.node_kind === 'course'));
+    assert.ok(learningNodes.some((node) => node.node_kind === 'learning_unit' && node.node_ref.id === 'lu_alpha'));
+    assert.ok(learningNodes.some((node) => node.node_kind === 'task' && node.node_ref.id === 'task_learning01'));
+    assert.ok(learning.unassigned.some((node) => node.node_ref.id === 'task_index_only01'));
+    assert.equal(
+      learningNodes.some((node) => [
+        'learning_topic', 'learning_objective', 'assignment', 'review', 'exercise',
+      ].includes(node.node_kind)),
+      false,
+    );
+    assert.ok(learning.warnings.some((warning) => warning.code === 'learning_mastery_progress_unavailable'));
+
+    for (const domain of ['code', 'video', 'documents']) {
+      assert.equal(domains[domain].status, 'unavailable');
+      assert.equal(domains[domain].freshness, 'unavailable');
+      assert.deepEqual(domains[domain].roots, []);
+    }
+
+    const workflows = domains.workflows;
+    assert.deepEqual(workflows.definitions, []);
+    assert.deepEqual(workflows.roots, []);
+    assert.equal(workflows.workflow_runs.length, 3);
+    const linked = workflows.workflow_runs.find((node) => node.node_ref.id === 'it_linked_01');
+    assert.equal(linked.link_state, 'linked');
+    assert.deepEqual(linked.task_ref, { kind: 'task', id: 'task_research01' });
+    assert.equal(linked.steps[0].output.accepted, true);
+    const unlinked = workflows.workflow_runs.find((node) => node.node_ref.id === 'it_unlinked_01');
+    assert.equal(unlinked.link_state, 'unlinked');
+    assert.equal(unlinked.task_ref, null);
+    assert.ok(workflows.warnings.some((warning) => warning.code === 'workflow_definitions_source_unavailable'));
+
+    assert.equal(view.source_revisions.sources.researchState.revision, '2026-12-16T03:50:00Z');
+    assert.equal(view.source_revisions.sources.learningState.revision, '2026-12-16T03:51:00Z');
+    assert.equal(view.source_revisions.sources.tasks.revision, 17);
+    assert.notEqual(
+      view.source_revisions.sources.researchState.revision,
+      view.source_revisions.sources.learningState.revision,
+    );
+    const projects = await request(harness, 'GET', '/api/workspace/projects');
+    assert.equal(projects.payload.data.items.find((item) => item.ref.id === 'lp_alpha').mastery_progress, null);
+    const oneDomain = await request(harness, 'GET', '/api/workspace/hierarchies?domain=research');
+    assert.equal(oneDomain.payload.data.domain, 'research');
+    assert.equal(oneDomain.payload.data.hierarchy.domain, 'research');
+    assert.equal((await request(harness, 'GET', '/api/workspace/hierarchies?domain=nope')).status, 400);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test('task dependencies require exact task ids and stay distinct from learning prerequisites', () => {
+  const source = {
+    source: 'schedule-loop.tasks',
+    status: 'available',
+    updated_at: '2026-12-16T03:00:00Z',
+    data: {
+      revision: 9,
+      tasks: [
+        { task_id: 'task_done01', title: 'Done dependency', task_status: 'done', acceptance_status: 'pending' },
+        { task_id: 'task_plan01', title: 'Planned dependency', task_status: 'planned', acceptance_status: 'pending' },
+        {
+          task_id: 'task_next01', title: 'Legacy exact dependency', task_status: 'ready',
+          acceptance_status: 'pending', dependencies: ['task_done01'],
+        },
+        {
+          task_id: 'task_obj001', title: 'Typed dependency', task_status: 'ready',
+          acceptance_status: 'pending', dependencies: [{ kind: 'task', id: 'task_done01' }],
+        },
+        {
+          task_id: 'task_wait01', title: 'Unmet dependency', task_status: 'ready',
+          acceptance_status: 'pending', dependencies: ['task_plan01'],
+        },
+        {
+          task_id: 'task_miss01', title: 'Unknown dependency', task_status: 'ready',
+          acceptance_status: 'pending', dependencies: ['task_missing01', 'not-a-task-id'],
+        },
+        {
+          task_id: 'task_learn01', title: 'Learning prerequisite only', domain: 'learning',
+          task_kind: 'learning', task_status: 'ready', acceptance_status: 'pending',
+          prerequisites: ['lu_known01'],
+        },
+      ],
+    },
+  };
+  const result = readScheduleTasks(source, { knownLearningUnitIds: ['lu_known01'] });
+  const byId = Object.fromEntries(result.tasks.map((task) => [task.task_id, task]));
+  assert.deepEqual(byId.task_next01.dependencies, [{ kind: 'task', id: 'task_done01' }]);
+  assert.equal(byId.task_next01.is_blocked_by_dependencies, false);
+  assert.equal(
+    byId.task_next01.relations.find((edge) => edge.relation_type === 'depends_on').confidence,
+    'explicit_mapping',
+  );
+  assert.equal(
+    byId.task_obj001.relations.find((edge) => edge.relation_type === 'depends_on').confidence,
+    'authoritative',
+  );
+  assert.equal(byId.task_wait01.is_blocked_by_dependencies, true);
+  assert.equal(byId.task_wait01.dependency_details[0].target_task_status, 'planned');
+  assert.equal(byId.task_wait01.dependency_details[0].state, 'blocked');
+  assert.equal(byId.task_miss01.is_blocked_by_dependencies, true);
+  assert.equal(byId.task_miss01.unresolved_dependencies.length, 2);
+  assert.ok(result.warnings.some((warning) => warning.code === 'task_dependency_unresolved'
+    && warning.task_id === 'task_miss01'));
+  assert.equal(byId.task_learn01.is_blocked_by_dependencies, false);
+  assert.deepEqual(byId.task_learn01.dependencies, []);
+  assert.deepEqual(byId.task_learn01.prerequisite_details[0].ref, {
+    kind: 'learning_unit', id: 'lu_known01',
+  });
+  assert.equal(byId.task_learn01.prerequisite_details[0].resolved, true);
+});
+
+test('sortTasksInGroup keeps explicit actions and dependency blockers ahead of due dates', () => {
+  const tasks = [
+    {
+      task_id: 'task_block01', task_status: 'ready', priority: 'HIGH',
+      due_at: '2026-12-16T01:00:00Z', is_blocked_by_dependencies: true,
+    },
+    {
+      task_id: 'task_unkn01', task_status: 'ready', priority: 'HIGH',
+      due_at: '2026-12-16T00:30:00Z', dependencies: ['task_unresolved'],
+    },
+    { task_id: 'task_done01', task_status: 'done', priority: 'HIGH' },
+    { task_id: 'task_ready01', task_status: 'ready', priority: 'LOW', due_at: '2026-12-20T01:00:00Z' },
+    { task_id: 'task_wait01', task_status: 'waiting_review', priority: 'LOW' },
+    { task_id: 'task_plan01', task_status: 'planned', priority: 'MEDIUM' },
+    { task_id: 'task_actv01', task_status: 'in_progress', priority: 'LOW' },
+    {
+      task_id: 'task_user01', task_status: 'planned', priority: 'LOW',
+      requires_user_action: true, due_at: null,
+    },
+  ];
+  assert.deepEqual(sortTasksInGroup(tasks).map((task) => task.task_id), [
+    'task_user01', 'task_actv01', 'task_ready01', 'task_wait01',
+    'task_unkn01', 'task_block01', 'task_plan01', 'task_done01',
+  ]);
+  const sameBucket = sortTasksInGroup([
+    { task_id: 'task_low001', task_status: 'ready', priority: 'LOW', due_at: '2026-12-16T01:00:00Z' },
+    { task_id: 'task_high01', task_status: 'ready', priority: 'HIGH', due_at: '2026-12-20T01:00:00Z' },
+    { task_id: 'task_high02', task_status: 'ready', priority: 'HIGH', due_at: '2026-12-18T01:00:00Z' },
+  ]);
+  assert.deepEqual(sameBucket.map((task) => task.task_id), [
+    'task_high02', 'task_high01', 'task_low001',
+  ]);
+});
+
+test('snapshot exposes explicit action inbox items and degrades one source without hiding others', async () => {
+  const f = fixture();
+  try {
+    const harness = makeRoutes(f);
+    const actions = await request(harness, 'GET', '/api/workspace/action-inbox');
+    assert.equal(actions.status, 200);
+    assert.equal(actions.payload.data.schema, 'personal-os.action-inbox.v1');
+    const taskAction = actions.payload.data.items.find((item) => item.kind === 'task_user_action');
+    assert.equal(taskAction.source_ref.id, 'task_research01');
+    assert.equal(taskAction.requires_user_action, true);
+    const approval = actions.payload.data.items.find((item) => item.kind === 'approval');
+    assert.deepEqual(approval.source_ref, { kind: 'changeset', id: 'cs_pending01' });
+    assert.equal(actions.payload.data.items.some((item) => item.task_ref?.id === 'task_learning01'), false);
+    const listed = await request(harness, 'GET', '/api/workspace/tasks');
+    const learningTask = listed.payload.data.items.find((task) => task.task_id === 'task_learning01');
+    assert.equal(learningTask.requires_user_action, null);
+    assert.equal(learningTask.requires_user_action_known, false);
+
+    rmSync(join(f.uosDir, 'store', 'research_workspace.json'));
+    const degraded = await request(harness, 'GET', '/api/workspace/hierarchies');
+    assert.equal(degraded.status, 200);
+    const data = degraded.payload.data;
+    assert.equal(data.domains.research.roots.length, 0);
+    assert.equal(data.domains.research.freshness, 'partial');
+    assert.equal(data.domains.learning.roots.length, 1);
+    assert.equal(data.domains.learning.roots[0].node_kind, 'course');
+    assert.equal(data.source_revisions.sources.researchState.status, 'unavailable');
+    assert.equal(data.source_revisions.sources.learningState.status, 'available');
+    assert.ok(data.warnings.some((warning) => warning.source === 'university-os.research'
+      && warning.status === 'unavailable'));
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }

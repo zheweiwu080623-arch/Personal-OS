@@ -24,6 +24,56 @@ test('browser and backend reference validators expose the same typed contract', 
   assert.deepEqual(publicRefs.taskRef('task_abc12345'), { kind: 'task', id: 'task_abc12345' });
 });
 
+test('reference parsers keep Phase 1 entity kinds and canonical helpers in parity', () => {
+  const required = [
+    'course', 'learning_unit', 'learning_topic', 'learning_objective', 'assignment',
+    'research_project', 'research_stage', 'code_repository', 'code_milestone', 'code_feature',
+    'video_project', 'video_stage', 'document_collection', 'document_item',
+    'workflow_definition', 'workflow_run', 'task', 'artifact', 'calendar_event',
+  ];
+  for (const kind of required) {
+    assert.ok(backendRefs.ENTITY_KINDS.includes(kind), `${kind} missing on backend`);
+    assert.ok(publicRefs.ENTITY_KINDS.includes(kind), `${kind} missing in browser mirror`);
+  }
+  for (const name of [
+    'ENTITY_KINDS', 'READ_ONLY_REF_KINDS', 'RELATION_TYPES', 'RELATION_CONFIDENCES',
+    'PROJECT_KIND_BY_DOMAIN',
+  ]) {
+    assert.deepEqual(publicRefs[name], backendRefs[name]);
+  }
+  const course = { kind: 'course', id: 'course_001', label: 'Statistics' };
+  assert.deepEqual(backendRefs.parseEntityRef('course:course_001'), { kind: 'course', id: 'course_001' });
+  assert.equal(backendRefs.formatEntityRef(course), 'course:course_001');
+  assert.equal(backendRefs.isSameEntityRef(course, 'course:course_001'), true);
+  assert.equal(backendRefs.isSameEntityRef(course, { kind: 'learning_project', id: 'course_001' }), false);
+  assert.equal(backendRefs.parseEntityRef('lu_without_kind'), null);
+  assert.deepEqual(
+    backendRefs.parseEntityRef('lu_without_kind', { kind: 'learning_unit', label: 'Unit' }),
+    { kind: 'learning_unit', id: 'lu_without_kind', label: 'Unit' },
+  );
+  assert.deepEqual(
+    backendRefs.parseEntityRef('rproj_legacy', { domain: 'research' }),
+    { kind: 'research_project', id: 'rproj_legacy' },
+  );
+  assert.equal(publicRefs.formatEntityRef(course), 'course:course_001');
+  assert.equal(publicRefs.isSameEntityRef('calendar_event:cal_01', {
+    kind: 'calendar_event', id: 'cal_01',
+  }), true);
+  assert.equal(publicRefs.isReadOnlyEntityRef({ kind: 'calendar_event', id: 'cal_01' }), true);
+  assert.equal(publicRefs.isReadOnlyEntityRef({ kind: 'task', id: 'task_abc123' }), false);
+  const parityCases = [
+    ['parseEntityRef', 'course:course_001', {}],
+    ['parseEntityRef', 'lu_without_kind', { kind: 'learning_unit', label: 'Unit' }],
+    ['parseEntityRef', 'rproj_legacy', { domain: 'research' }],
+    ['formatEntityRef', { kind: 'document_item', id: 'doc_item_01' }],
+    ['isSameEntityRef', { kind: 'task', id: 'task_abc123' }, 'task:task_abc123'],
+    ['resolveProjectRef', 'rproj_legacy', { domain: 'research' }],
+  ];
+  for (const [name, ...args] of parityCases) {
+    assert.deepEqual(publicRefs[name](...args), backendRefs[name](...args), `${name} parity failed`);
+  }
+});
+
 test('WorkspaceContextStore keeps refs across domain changes and keeps Run separate from Task', () => {
   const store = new WorkspaceContextStore({
     view: 'task-workbench',

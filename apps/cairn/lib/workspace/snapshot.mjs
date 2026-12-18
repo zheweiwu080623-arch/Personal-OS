@@ -4,9 +4,11 @@ import { dirname, join } from 'node:path';
 import {
   DEFAULT_STALE_AFTER_MS,
   combineStatus,
+  freshnessFromStatus,
   readJsonSource,
   sourceWarning,
 } from './cache.mjs';
+import { buildActionInbox, buildDomainHierarchies } from './hierarchy.mjs';
 import {
   artifactRef,
   resolveProjectRef,
@@ -19,6 +21,7 @@ import { readResearchProjects } from './source-adapters/research-projects.mjs';
 import {
   normalizeTask,
   readScheduleTasks,
+  resolveTaskDependencies,
 } from './source-adapters/schedule-loop-tasks.mjs';
 import { readWorkflowTrace } from './source-adapters/workflow-traces.mjs';
 
@@ -77,15 +80,23 @@ function readIntake(path, { now, maxAgeMs }) {
   try {
     const stat = statSync(path);
     const parsed = parseLines(readFileSync(path, 'utf8'));
+    const baseStatus = now() - stat.mtimeMs > maxAgeMs ? 'stale' : 'available';
+    const status = baseStatus === 'available' && parsed.warnings.length ? 'partial' : baseStatus;
+    const updatedAt = new Date(stat.mtimeMs).toISOString();
     return {
-      status: now() - stat.mtimeMs > maxAgeMs ? 'stale' : 'available',
+      source: 'cairn.schedule-loop.intake',
+      status,
+      freshness: freshnessFromStatus(status),
       rows: parsed.rows,
       warnings: parsed.warnings,
-      updated_at: new Date(stat.mtimeMs).toISOString(),
+      updated_at: updatedAt,
+      revision: updatedAt,
     };
   } catch {
     return {
+      source: 'cairn.schedule-loop.intake',
       status: 'unavailable',
+      freshness: 'unavailable',
       rows: [],
       warnings: [{
         code: 'intake_unavailable',
@@ -94,6 +105,7 @@ function readIntake(path, { now, maxAgeMs }) {
         message: 'The Cairn intake file is not available.',
       }],
       updated_at: null,
+      revision: null,
     };
   }
 }
@@ -101,7 +113,9 @@ function readIntake(path, { now, maxAgeMs }) {
 function readJsonDirectory(path, { source, now, maxAgeMs }) {
   if (!existsSync(path)) {
     return {
+      source,
       status: 'unavailable',
+      freshness: 'unavailable',
       items: [],
       warnings: [{
         code: `source_unavailable`,
@@ -109,6 +123,8 @@ function readJsonDirectory(path, { source, now, maxAgeMs }) {
         status: 'unavailable',
         message: `${source} is not available.`,
       }],
+      updated_at: null,
+      revision: null,
     };
   }
   let names = [];
@@ -116,7 +132,9 @@ function readJsonDirectory(path, { source, now, maxAgeMs }) {
     names = readdirSync(path).filter((name) => name.endsWith('.json')).sort().slice(0, 500);
   } catch {
     return {
+      source,
       status: 'unavailable',
+      freshness: 'unavailable',
       items: [],
       warnings: [{
         code: 'source_unavailable',
@@ -124,24 +142,41 @@ function readJsonDirectory(path, { source, now, maxAgeMs }) {
         status: 'unavailable',
         message: `${source} is not readable.`,
       }],
+      updated_at: null,
+      revision: null,
     };
   }
   const items = [];
   const warnings = [];
   let stale = false;
+  let latestMtime = 0;
   for (const name of names) {
     const read = readJsonSource(join(path, name), { source, now, maxAgeMs });
     if (['available', 'stale'].includes(read.status) && read.data && typeof read.data === 'object') {
       items.push(read.data);
       if (read.status === 'stale') stale = true;
+      const stamp = Date.parse(read.updated_at || '');
+      if (Number.isFinite(stamp)) latestMtime = Math.max(latestMtime, stamp);
     } else if (read.status !== 'unavailable' || read.reason !== 'missing') {
       warnings.push(sourceWarning(read));
     }
   }
-  return { status: stale ? 'stale' : 'available', items, warnings };
+  const status = stale ? 'stale' : (warnings.length ? 'partial' : 'available');
+  const updatedAt = latestMtime ? new Date(latestMtime).toISOString() : null;
+  return {
+    source,
+    status,
+    freshness: freshnessFromStatus(status),
+    items,
+    warnings,
+    updated_at: updatedAt,
+    revision: updatedAt,
+  };
 }
 
-function normalizeArtifact(item, { source, taskIds }) {
+function normalizeArtifact(item, {
+  source, taskIds, domain = 'learning', freshness = 'unknown', revision = null,
+}) {
   const rawId = item?.artifact_id || item?.artifactRef?.id || item?.id;
   const ref = artifactRef(rawId, item?.title || item?.label);
   if (!ref) return null;
@@ -158,19 +193,24 @@ function normalizeArtifact(item, { source, taskIds }) {
     task_ids: boundTaskIds,
     task_refs: boundTaskIds.map(taskRef).filter(Boolean),
     project_ref: resolveProjectRef(item?.project_ref || item?.project_id, {
-      domain: 'learning',
+      domain,
     }).ref,
+    domain,
     changeset_id: item?.changeset_id || null,
     checksum: item?.checksum || null,
     stale: item?.stale === true,
     stale_reason: item?.stale_reason || null,
     boundary: item?.stale === true ? 'stale' : 'read_only',
     source,
+    source_revision: revision,
+    freshness: item?.stale === true ? 'stale' : freshness,
     updated_at: item?.updated_at || item?.generated_at || null,
   };
 }
 
-function normalizeReceipt(item, { source, domain }) {
+function normalizeReceipt(item, {
+  source, domain, freshness = 'unknown', revision = null,
+}) {
   const receiptId = String(item?.receipt_id || item?.id || '').trim();
   if (!/^[A-Za-z0-9_.:-]{3,160}$/.test(receiptId)) return null;
   const linkedTask = taskRef(item?.task_id);
@@ -196,11 +236,15 @@ function normalizeReceipt(item, { source, domain }) {
       ? item.artifact_refs.map((row) => artifactRef(row?.id || row?.artifact_id || row?.artifactId || row, row?.label)).filter(Boolean)
       : [],
     source,
+    source_revision: revision,
+    freshness: item?.stale === true ? 'stale' : freshness,
     boundary: item?.stale === true ? 'stale' : 'read_only',
   };
 }
 
-function normalizeProposal(item) {
+function normalizeProposal(item, {
+  freshness = 'unknown', revision = null,
+} = {}) {
   const id = String(item?.changeset_id || '').trim();
   if (!/^[A-Za-z0-9_.:-]{3,160}$/.test(id)) return null;
   const diff = item?.diff && typeof item.diff === 'object' ? item.diff : {};
@@ -229,6 +273,8 @@ function normalizeProposal(item) {
     },
     created_at: item?.created_at || null,
     source: 'schedule-loop.projection',
+    source_revision: revision,
+    freshness,
     boundary: 'read_only',
   };
 }
@@ -293,25 +339,59 @@ export function loadWorkspaceSnapshot({
   };
   const research = readResearchProjects(sources.researchState);
   const learning = readLearningProjects(sources.learningState);
-  const taskRead = readScheduleTasks(sources.tasks);
   const runs = readWorkflowTrace(sources.runs);
-  const warnings = [...research.warnings, ...learning.warnings, ...taskRead.warnings, ...runs.warnings];
+  const learningIndexData = sources.learningIndex.data || {};
+  const knownTaskIds = new Set();
+  const taskRows = Array.isArray(sources.tasks.data)
+    ? sources.tasks.data
+    : (Array.isArray(sources.tasks.data?.tasks) ? sources.tasks.data.tasks : []);
+  for (const row of taskRows) {
+    const ref = taskRef(row?.task_id);
+    if (ref) knownTaskIds.add(ref.id);
+  }
+  for (const row of Array.isArray(learningIndexData.tasks) ? learningIndexData.tasks : []) {
+    const ref = taskRef(row?.task_id);
+    if (ref) knownTaskIds.add(ref.id);
+  }
+  const knownLearningUnitIds = new Set(
+    (learning.units || []).map((unit) => unit.ref?.id).filter(Boolean),
+  );
+  const taskRead = readScheduleTasks(sources.tasks, {
+    knownTaskIds,
+    knownLearningUnitIds,
+  });
+  const warnings = [
+    ...research.warnings,
+    ...learning.warnings,
+    ...taskRead.warnings,
+    ...runs.warnings,
+  ];
   const projects = [...research.projects, ...learning.projects];
 
   const tasksById = new Map();
   for (const task of taskRead.tasks) tasksById.set(task.task_id, task);
-  const learningIndexData = sources.learningIndex.data || {};
+  const learningIndexRevision = String(
+    learningIndexData.updated_at || learningIndexData.generated_at || sources.learningIndex.updated_at || '',
+  ) || null;
+  const learningIndexFreshness = sources.learningIndex.freshness
+    || freshnessFromStatus(sources.learningIndex.status);
   for (const row of Array.isArray(learningIndexData.tasks) ? learningIndexData.tasks : []) {
-    const normalized = normalizeTask(row, { domainHint: 'learning' });
+    const normalized = normalizeTask(row, {
+      domainHint: 'learning',
+      knownTaskIds,
+      knownLearningUnitIds,
+    });
     if (normalized.warnings.length) warnings.push(...normalized.warnings);
     if (normalized.task && !tasksById.has(normalized.task.task_id)) {
       tasksById.set(normalized.task.task_id, {
         ...normalized.task,
         source: 'agent-relay.learning-loop',
+        source_revision: learningIndexRevision,
+        freshness: learningIndexFreshness,
       });
     }
   }
-  const tasks = [...tasksById.values()];
+  const tasks = resolveTaskDependencies([...tasksById.values()], { warnings });
   const taskIds = new Set(tasks.map((task) => task.task_id));
 
   const researchReceipts = readJsonDirectory(paths.researchReceipts, {
@@ -320,36 +400,84 @@ export function loadWorkspaceSnapshot({
   const learningReceipts = readJsonDirectory(paths.learningReceipts, {
     source: 'agent-relay.learning-loop.receipts', now, maxAgeMs,
   });
+  const intake = readIntake(paths.intake, { now, maxAgeMs });
+  sources.researchReceipts = researchReceipts;
+  sources.learningReceipts = learningReceipts;
+  sources.intake = intake;
+
   const receiptById = new Map();
   for (const row of Array.isArray(learningIndexData.receipts) ? learningIndexData.receipts : []) {
-    const normalized = normalizeReceipt(row, { source: 'agent-relay.learning-loop', domain: 'learning' });
+    const normalized = normalizeReceipt(row, {
+      source: 'agent-relay.learning-loop',
+      domain: 'learning',
+      freshness: learningIndexFreshness,
+      revision: learningIndexRevision,
+    });
     if (normalized) receiptById.set(normalized.receipt_id, normalized);
   }
   for (const row of researchReceipts.items) {
-    const normalized = normalizeReceipt(row, { source: 'university-os.research.receipts', domain: 'research' });
+    const normalized = normalizeReceipt(row, {
+      source: 'university-os.research.receipts',
+      domain: 'research',
+      freshness: researchReceipts.freshness || freshnessFromStatus(researchReceipts.status),
+      revision: researchReceipts.revision,
+    });
     if (normalized) receiptById.set(normalized.receipt_id, normalized);
   }
   for (const row of learningReceipts.items) {
-    const normalized = normalizeReceipt(row, { source: 'agent-relay.learning-loop.receipts', domain: 'learning' });
+    const normalized = normalizeReceipt(row, {
+      source: 'agent-relay.learning-loop.receipts',
+      domain: 'learning',
+      freshness: learningReceipts.freshness || freshnessFromStatus(learningReceipts.status),
+      revision: learningReceipts.revision,
+    });
     if (normalized) receiptById.set(normalized.receipt_id, normalized);
   }
 
   const artifactById = new Map();
   for (const row of Array.isArray(learningIndexData.artifacts) ? learningIndexData.artifacts : []) {
     const normalized = normalizeArtifact(row, {
-      source: 'agent-relay.learning-loop', taskIds,
+      source: 'agent-relay.learning-loop',
+      taskIds,
+      domain: 'learning',
+      freshness: learningIndexFreshness,
+      revision: learningIndexRevision,
     });
     if (normalized) artifactById.set(normalized.id, normalized);
   }
   for (const task of tasks) {
     for (const ref of task.artifact_refs) {
-      if (ref?.id && !artifactById.has(ref.id)) artifactById.set(ref.id, { ...ref, task_id: task.task_id });
+      if (ref?.id && !artifactById.has(ref.id)) {
+        artifactById.set(ref.id, {
+          ...ref,
+          task_id: task.task_id,
+          task_ref: task.ref,
+          task_ids: [task.task_id],
+          task_refs: [task.ref],
+          project_ref: task.project_ref || null,
+          domain: task.hierarchy_domain || task.domain || null,
+          changeset_id: null,
+          checksum: null,
+          stale: false,
+          stale_reason: null,
+          boundary: 'read_only',
+          source: task.source,
+          source_revision: task.source_revision,
+          freshness: task.freshness,
+          updated_at: task.updated_at || null,
+        });
+      }
     }
   }
 
   const projection = sources.tasks.data || {};
+  const taskProjectionFreshness = taskRead.freshness || freshnessFromStatus(sources.tasks.status);
   const proposals = (Array.isArray(projection.pending_changesets) ? projection.pending_changesets : [])
-    .map(normalizeProposal).filter(Boolean);
+    .map((item) => normalizeProposal(item, {
+      freshness: taskProjectionFreshness,
+      revision: taskRead.revision,
+    }))
+    .filter(Boolean);
   const decisions = (Array.isArray(projection.recent_events) ? projection.recent_events : [])
     .map(decisionFromEvent).filter(Boolean);
   const blocks = (Array.isArray(projection.blocks) ? projection.blocks : [])
@@ -380,50 +508,151 @@ export function loadWorkspaceSnapshot({
       source: 'schedule-loop.projection',
     }))
     .filter((event) => event.event_id);
-  const intake = readIntake(paths.intake, { now, maxAgeMs });
   const intents = intake.rows.map(normalizeIntent).filter(Boolean);
   warnings.push(...researchReceipts.warnings, ...learningReceipts.warnings, ...intake.warnings);
   const indexWarning = sourceWarning(sources.learningIndex, 'Learning Loop index is unavailable or stale.');
   if (indexWarning) warnings.push(indexWarning);
-  for (const [key, source] of Object.entries(sources)) {
-    if (['researchState', 'learningState', 'tasks', 'runs', 'learningIndex'].includes(key)) {
-      const warning = sourceWarning(source);
-      if (warning && !warnings.some((row) => row.source === warning.source && row.status === warning.status)) {
-        warnings.push(warning);
-      }
+  for (const source of Object.values(sources)) {
+    const warning = sourceWarning(source);
+    if (warning && !warnings.some((row) => row.source === warning.source && row.status === warning.status)) {
+      warnings.push(warning);
     }
   }
+
+  const actionInbox = buildActionInbox({ tasks, proposals });
+  const perSource = {
+    researchState: {
+      source: sources.researchState.source,
+      status: sources.researchState.status,
+      freshness: sources.researchState.freshness || freshnessFromStatus(sources.researchState.status),
+      revision: research.revision || sources.researchState.updated_at || null,
+      updated_at: sources.researchState.updated_at || research.updated_at || null,
+    },
+    learningState: {
+      source: sources.learningState.source,
+      status: sources.learningState.status,
+      freshness: sources.learningState.freshness || freshnessFromStatus(sources.learningState.status),
+      revision: learning.revision || sources.learningState.updated_at || null,
+      updated_at: sources.learningState.updated_at || learning.updated_at || null,
+    },
+    tasks: {
+      source: sources.tasks.source,
+      status: sources.tasks.status,
+      freshness: sources.tasks.freshness || freshnessFromStatus(sources.tasks.status),
+      revision: taskRead.revision ?? sources.tasks.updated_at ?? null,
+      updated_at: sources.tasks.updated_at || null,
+    },
+    runs: {
+      source: sources.runs.source,
+      status: sources.runs.status,
+      freshness: sources.runs.freshness || freshnessFromStatus(sources.runs.status),
+      revision: runs.revision || sources.runs.updated_at || null,
+      updated_at: sources.runs.updated_at || runs.generated_at || null,
+    },
+    learningIndex: {
+      source: sources.learningIndex.source,
+      status: sources.learningIndex.status,
+      freshness: learningIndexFreshness,
+      revision: learningIndexRevision,
+      updated_at: sources.learningIndex.updated_at || learningIndexData.updated_at || null,
+    },
+    researchReceipts: {
+      source: researchReceipts.source,
+      status: researchReceipts.status,
+      freshness: researchReceipts.freshness || freshnessFromStatus(researchReceipts.status),
+      revision: researchReceipts.revision || null,
+      updated_at: researchReceipts.updated_at || null,
+    },
+    learningReceipts: {
+      source: learningReceipts.source,
+      status: learningReceipts.status,
+      freshness: learningReceipts.freshness || freshnessFromStatus(learningReceipts.status),
+      revision: learningReceipts.revision || null,
+      updated_at: learningReceipts.updated_at || null,
+    },
+    intake: {
+      source: 'cairn.schedule-loop.intake',
+      status: intake.status,
+      freshness: intake.freshness || freshnessFromStatus(intake.status),
+      revision: intake.revision || null,
+      updated_at: intake.updated_at || null,
+    },
+  };
+  const revisions = {
+    task_ledger_revision: taskRead.revision,
+    project_revision: research.revision || learning.revision,
+    research_revision: research.revision,
+    learning_revision: learning.revision,
+    workflow_generated_at: runs.generated_at,
+    artifact_generated_at: learningIndexData.generated_at || null,
+  };
+  const sourceRevisions = { ...revisions, sources: perSource };
+  const domainHierarchies = buildDomainHierarchies({
+    generatedAt,
+    research,
+    learning,
+    tasks,
+    runs: runs.runs,
+    artifacts: [...artifactById.values()],
+    warnings,
+    sources,
+    revisions: perSource,
+  });
+  warnings.push(...domainHierarchies.warnings);
 
   const uniqueWarnings = [];
   const seen = new Set();
   for (const warning of warnings.filter(Boolean)) {
-    const key = `${warning.code}|${warning.source}|${warning.status}|${warning.task_id || ''}`;
+    const key = [
+      warning.code,
+      warning.source,
+      warning.status,
+      warning.task_id || '',
+      warning.dependency_id || '',
+      warning.message || '',
+    ].join('|');
     if (seen.has(key)) continue;
     seen.add(key);
     uniqueWarnings.push(warning);
   }
+  for (const [key, value] of Object.entries(sources)) {
+    const meta = perSource[key];
+    if (!meta) continue;
+    const sourceWarnings = uniqueWarnings.filter((warning) => warning.source === value.source);
+    const effective = value.status === 'unavailable'
+      ? 'unavailable'
+      : value.status === 'stale'
+        ? 'stale'
+        : (sourceWarnings.length ? 'partial' : value.status);
+    meta.freshness = freshnessFromStatus(effective);
+  }
   const status = combineStatus(uniqueWarnings, Object.values(sources));
+  const sourceStates = Object.fromEntries(Object.entries(sources).map(([key, value]) => {
+    const meta = perSource[key] || {};
+    return [key, {
+      source: value.source,
+      status: value.status,
+      freshness: meta.freshness || value.freshness || freshnessFromStatus(value.status),
+      updated_at: value.updated_at,
+      revision: meta.revision ?? null,
+      reason: value.reason || null,
+      warnings: uniqueWarnings.filter((warning) => warning.source === value.source),
+    }];
+  }));
   return {
     schema: 'personal-os.workspace-source-snapshot.v1',
     generated_at: generatedAt,
     status,
-    sources: Object.fromEntries(Object.entries(sources).map(([key, value]) => [key, {
-      source: value.source,
-      status: value.status,
-      updated_at: value.updated_at,
-      reason: value.reason || null,
-    }])),
-    revisions: {
-      task_ledger_revision: taskRead.revision,
-      project_revision: research.revision || learning.revision,
-      workflow_generated_at: runs.generated_at,
-      artifact_generated_at: learningIndexData.generated_at || null,
-    },
+    sources: sourceStates,
+    revisions,
+    source_revisions: sourceRevisions,
     domainSources: {
       researchState: sources.researchState.data,
       learningState: sources.learningState.data,
       learningIndex: learningIndexData,
     },
+    domain_hierarchies: domainHierarchies,
+    action_inbox: actionInbox,
     projects,
     tasks,
     runs: runs.runs,

@@ -2,6 +2,9 @@ import { sameRef } from './refs.mjs';
 import { buildResearchTaskContent } from '../../modules/research-hub/research-task-content.js';
 import { buildLearningTaskContent } from '../../modules/learning-hub/learning-task-content.js';
 
+export const DOMAIN_HIERARCHY_VIEW_SCHEMA = 'personal-os.domain-hierarchy-view.v1';
+export const ACTION_INBOX_VIEW_SCHEMA = 'personal-os.action-inbox.v1';
+
 export class WorkspaceQueryError extends Error {
   constructor(message, status = 400) {
     super(message);
@@ -48,6 +51,57 @@ function sortTasks(items, sort) {
   }
   if (sort !== 'updated_desc') throw new WorkspaceQueryError('unsupported sort');
   return copy.sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+}
+
+function taskPriorityRank(value) {
+  if (typeof value === 'number' || /^[0-3]$/.test(String(value))) {
+    return ({ 0: 4, 1: 3, 2: 2, 3: 1 })[Number(value)] || 0;
+  }
+  const normalized = String(value || '').toUpperCase();
+  if (normalized === 'URGENT') return 4;
+  if (normalized === 'HIGH') return 3;
+  if (normalized === 'MEDIUM') return 2;
+  if (normalized === 'LOW') return 1;
+  return 0;
+}
+
+function taskGroupBucket(task = {}) {
+  const status = String(task.task_status || '').toLowerCase();
+  const hasDependencyEvidence = (
+    (Array.isArray(task.dependencies) && task.dependencies.length > 0)
+    || (Array.isArray(task.dependency_details) && task.dependency_details.length > 0)
+  );
+  const dependencyBlocked = task.is_blocked_by_dependencies === true
+    || (hasDependencyEvidence && typeof task.is_blocked_by_dependencies !== 'boolean');
+  if (status === 'done' || status === 'cancelled') return 6;
+  if (task.requires_user_action === true) return 0;
+  if (status === 'in_progress') return 1;
+  if (status === 'ready' && !dependencyBlocked) return 2;
+  if (status === 'waiting_review') return 3;
+  if (status === 'blocked' || dependencyBlocked) return 4;
+  return 5;
+}
+
+/**
+ * Pure in-group ordering. Group ownership is decided before calling this
+ * function; this never sorts across Projects, Courses or other primary objects.
+ */
+export function sortTasksInGroup(tasks) {
+  return (Array.isArray(tasks) ? tasks : [])
+    .map((task, index) => ({ task, index }))
+    .sort((left, right) => {
+      const bucket = taskGroupBucket(left.task) - taskGroupBucket(right.task);
+      if (bucket) return bucket;
+      const priority = taskPriorityRank(right.task?.priority) - taskPriorityRank(left.task?.priority);
+      if (priority) return priority;
+      const leftDue = Date.parse(String(left.task?.due_at || ''));
+      const rightDue = Date.parse(String(right.task?.due_at || ''));
+      const leftTime = Number.isFinite(leftDue) ? leftDue : Number.POSITIVE_INFINITY;
+      const rightTime = Number.isFinite(rightDue) ? rightDue : Number.POSITIVE_INFINITY;
+      if (leftTime !== rightTime) return leftTime - rightTime;
+      return left.index - right.index;
+    })
+    .map(({ task }) => task);
 }
 
 function decodeCursor(cursor) {
@@ -102,7 +156,7 @@ export function listProjects(snapshot, params = {}) {
     counts.total += 1;
     if (['done', 'cancelled'].includes(task.task_status)) counts.done += task.task_status === 'done' ? 1 : 0;
     else counts.open += 1;
-    if (task.task_status === 'blocked') counts.blocked += 1;
+    if (task.task_status === 'blocked' || task.is_blocked_by_dependencies === true) counts.blocked += 1;
     taskCounts.set(key, counts);
   }
   const items = snapshot.projects
@@ -187,6 +241,7 @@ export function listTasks(snapshot, params = {}, { projectRef = null } = {}) {
     generated_at: snapshot.generated_at,
     status: snapshot.status,
     source_revision: { task_ledger_revision: snapshot.revisions.task_ledger_revision },
+    source_revisions: snapshot.source_revisions || snapshot.revisions,
     items: page.items.map(publicTask),
     ...page,
     warnings: snapshot.warnings,
@@ -258,7 +313,7 @@ export function taskWorkspace(snapshot, taskId) {
     schema: 'personal-os.task-workspace.v1',
     generated_at: snapshot.generated_at,
     status: snapshot.status,
-    source_revisions: snapshot.revisions,
+    source_revisions: snapshot.source_revisions || snapshot.revisions,
     task,
     domain_payload: {
       domain: task.domain,
@@ -292,6 +347,34 @@ export function inboxView(snapshot) {
     intents: snapshot.intents,
     proposals: snapshot.proposals,
     decisions: snapshot.decisions,
+    action_inbox: snapshot.action_inbox || [],
+    warnings: snapshot.warnings,
+  };
+}
+
+export function domainHierarchyView(snapshot, domain = '') {
+  const requested = String(domain || '').trim();
+  const domains = snapshot.domain_hierarchies?.domains || {};
+  if (requested && !Object.prototype.hasOwnProperty.call(domains, requested)) {
+    throw new WorkspaceQueryError('unsupported hierarchy domain');
+  }
+  return {
+    schema: DOMAIN_HIERARCHY_VIEW_SCHEMA,
+    generated_at: snapshot.generated_at,
+    status: snapshot.status,
+    source_revisions: snapshot.source_revisions || snapshot.revisions,
+    ...(requested ? { domain: requested, hierarchy: domains[requested] } : { domains }),
+    relations: snapshot.domain_hierarchies?.relations || [],
+    warnings: snapshot.warnings,
+  };
+}
+
+export function actionInboxView(snapshot) {
+  return {
+    schema: ACTION_INBOX_VIEW_SCHEMA,
+    generated_at: snapshot.generated_at,
+    status: snapshot.status,
+    items: snapshot.action_inbox || [],
     warnings: snapshot.warnings,
   };
 }

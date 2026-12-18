@@ -4,6 +4,53 @@ export const PROJECT_KINDS = Object.freeze([
   'engineering_project',
 ]);
 
+/**
+ * Typed refs supported by the workspace read contract. The two legacy project
+ * kinds stay listed because existing bridge payloads and workspace-context v2
+ * records still use them.
+ */
+export const ENTITY_KINDS = Object.freeze([
+  'course',
+  'learning_unit',
+  'learning_topic',
+  'learning_objective',
+  'assignment',
+  'research_project',
+  'research_stage',
+  'code_repository',
+  'code_milestone',
+  'code_feature',
+  'video_project',
+  'video_stage',
+  'document_collection',
+  'document_item',
+  'workflow_definition',
+  'workflow_run',
+  'task',
+  'artifact',
+  'calendar_event',
+  'learning_project',
+  'engineering_project',
+]);
+
+export const READ_ONLY_REF_KINDS = Object.freeze([
+  'calendar_event',
+]);
+
+export const RELATION_TYPES = Object.freeze([
+  'belongs_to',
+  'derived_from',
+  'blocks',
+  'depends_on',
+  'references',
+]);
+
+export const RELATION_CONFIDENCES = Object.freeze([
+  'authoritative',
+  'explicit_mapping',
+  'unresolved',
+]);
+
 export const PROJECT_KIND_BY_DOMAIN = Object.freeze({
   research: 'research_project',
   learning: 'learning_project',
@@ -32,6 +79,11 @@ function makeRef(kind, id, label) {
   return ref;
 }
 
+function makeKnownRef(kind, id, label) {
+  if (kind === 'task') return taskRef(id, label);
+  return ENTITY_KINDS.includes(kind) ? makeRef(kind, id, label) : null;
+}
+
 export function entityRef(kind, id, label) {
   const cleanKind = String(kind ?? '').trim().slice(0, 80);
   return cleanKind ? makeRef(cleanKind, id, label) : null;
@@ -54,6 +106,48 @@ export function artifactRef(id, label) {
   return makeRef('artifact', id, label);
 }
 
+/**
+ * Parse a typed object or the canonical `kind:id` string. A bare legacy ID is
+ * accepted only when the caller supplies an explicit kind/domain hint.
+ */
+export function parseEntityRef(value, { kind = '', domain = '', label = '' } = {}) {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    return makeKnownRef(String(value.kind || '').trim(), value.id, value.label || label);
+  }
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  if (!text) return null;
+  const separator = text.indexOf(':');
+  if (separator > 0) {
+    const embeddedKind = text.slice(0, separator).trim();
+    const id = text.slice(separator + 1).trim();
+    if (ENTITY_KINDS.includes(embeddedKind) && id) {
+      return makeKnownRef(embeddedKind, id, label);
+    }
+  }
+  let hintedKind = String(kind || '').trim();
+  if (!hintedKind && domain) {
+    hintedKind = PROJECT_KIND_BY_DOMAIN[String(domain).toLowerCase()] || '';
+  }
+  return hintedKind ? makeKnownRef(hintedKind, text, label) : null;
+}
+
+export function formatEntityRef(value) {
+  const ref = parseEntityRef(value);
+  return ref ? `${ref.kind}:${ref.id}` : null;
+}
+
+export function isSameEntityRef(left, right) {
+  const a = parseEntityRef(left);
+  const b = parseEntityRef(right);
+  return Boolean(a && b && a.kind === b.kind && a.id === b.id);
+}
+
+export function isReadOnlyEntityRef(value) {
+  const ref = parseEntityRef(value);
+  return Boolean(ref && READ_ONLY_REF_KINDS.includes(ref.kind));
+}
+
 export function sameRef(left, right) {
   return Boolean(
     left && right
@@ -74,6 +168,10 @@ export function typedProjectRef(value, label) {
 export function resolveProjectRef(value, { domain = '', label = '' } = {}) {
   const typed = typedProjectRef(value, label);
   if (typed) return { ref: typed, warning: null };
+  const canonical = typeof value === 'string' ? parseEntityRef(value, { label }) : null;
+  if (canonical && PROJECT_KINDS.includes(canonical.kind)) {
+    return { ref: canonical, warning: null };
+  }
   if (typeof value === 'string' && value.trim()) {
     const kind = PROJECT_KIND_BY_DOMAIN[String(domain || '').toLowerCase()];
     const ref = kind ? projectRef(kind, value.trim(), label) : null;

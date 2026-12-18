@@ -1,5 +1,5 @@
 import { projectRef } from '../refs.mjs';
-import { combineStatus, sourceWarning } from '../cache.mjs';
+import { combineStatus, freshnessFromStatus, sourceWarning } from '../cache.mjs';
 
 function projectState(payload) {
   if (Array.isArray(payload)) {
@@ -30,6 +30,8 @@ export function readResearchProjects(source) {
     });
   }
   const projects = [];
+  const revision = String(state?.updated_at || '') || null;
+  const freshness = freshnessFromStatus(source?.status);
   for (const row of Array.isArray(state?.projects) ? state.projects : []) {
     const ref = projectRef('research_project', row?.id, row?.title);
     if (!ref) {
@@ -49,17 +51,22 @@ export function readResearchProjects(source) {
       objective: String(row.motivation || row.long_term_goal || row.next_action || '').slice(0, 4000),
       status: projectStatus(row.status || row.stage),
       source: 'university-os.research',
-      source_revision: String(state.updated_at || row.updated_at || '') || null,
+      source_revision: String(row.updated_at || state.updated_at || '') || null,
       updated_at: row.updated_at || state.updated_at || null,
+      freshness,
       boundary: source?.status === 'stale' ? 'stale' : 'real_untested',
       stage: row.stage || null,
+      current_stage: row.stage || null,
       maturity: row.maturity || null,
     });
   }
+  const status = combineStatus(warnings, [source]);
   return {
     projects,
     warnings,
-    status: combineStatus(warnings, [source]),
-    revision: String(state?.updated_at || '') || null,
+    status,
+    freshness: freshnessFromStatus(status),
+    revision,
+    updated_at: source?.updated_at || state?.updated_at || null,
   };
 }

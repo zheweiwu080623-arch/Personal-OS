@@ -1,8 +1,24 @@
 import { resolveProjectRef, taskRef, workflowRunRef } from '../refs.mjs';
+import { combineStatus, freshnessFromStatus } from '../cache.mjs';
 import { acceptanceStatus, runStatus, verificationStatus } from '../status.mjs';
 
 function safeExcerpt(value, limit = 240) {
   return String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, limit);
+}
+
+function safeBounded(value, depth = 0) {
+  if (depth > 4) return '[bounded]';
+  if (typeof value === 'string') return value.slice(0, 1000);
+  if (Array.isArray(value)) return value.slice(0, 20).map((item) => safeBounded(item, depth + 1));
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [key, item] of Object.entries(value).slice(0, 40)) {
+      if (/token|secret|password|credential|authorization/i.test(key)) continue;
+      out[key] = safeBounded(item, depth + 1);
+    }
+    return out;
+  }
+  return value;
 }
 
 function safeSteps(run) {
@@ -16,6 +32,10 @@ function safeSteps(run) {
       label: safeExcerpt(step.executor.label, 120),
     } : null,
     status: safeExcerpt(step.status, 40),
+    at: step.at || null,
+    input_summary: step.input_summary === undefined ? null : safeBounded(step.input_summary),
+    output: step.output && typeof step.output === 'object' ? safeBounded(step.output) : {},
+    diff: step.diff === undefined || step.diff === null ? null : safeBounded(step.diff),
     duration_ms: Math.max(0, Number(step.duration_ms || 0)),
     attempts: Math.max(0, Number(step.attempts || 0)),
     max_attempts: Math.max(1, Number(step.max_attempts || 1)),
@@ -24,7 +44,12 @@ function safeSteps(run) {
   }));
 }
 
-export function normalizeRun(raw) {
+export function normalizeRun(raw, {
+  freshness = 'unknown',
+  revision = null,
+  updatedAt = null,
+  source = 'agent-relay.trace',
+} = {}) {
   const ref = workflowRunRef(raw?.run_id, raw?.task_type);
   if (!ref) {
     return {
@@ -64,7 +89,10 @@ export function normalizeRun(raw) {
       finished_at: raw.finished_at || null,
       total_ms: Math.max(0, Number(raw.total_ms || 0)),
       steps: safeSteps(raw),
-      source: 'agent-relay.trace',
+      source,
+      source_revision: revision,
+      updated_at: updatedAt || raw.last_updated_at || raw.finished_at || raw.started_at || null,
+      freshness,
       boundary: 'real_untested',
     },
     warning: resolvedProject.warning,
@@ -74,6 +102,8 @@ export function normalizeRun(raw) {
 export function readWorkflowTrace(source) {
   const warnings = [];
   const payload = source?.data;
+  const freshness = freshnessFromStatus(source?.status);
+  const revision = String(payload?.generated_at || source?.updated_at || '') || null;
   if (source?.status !== 'available' && source?.status !== 'stale') {
     warnings.push({
       code: 'workflow_trace_unavailable',
@@ -92,13 +122,23 @@ export function readWorkflowTrace(source) {
   }
   const runs = [];
   for (const row of Array.isArray(payload?.runs) ? payload.runs : []) {
-    const normalized = normalizeRun(row);
+    const normalized = normalizeRun(row, {
+      freshness,
+      revision,
+      updatedAt: payload?.generated_at || source?.updated_at || null,
+      source: source?.source || 'agent-relay.trace',
+    });
     if (normalized.run) runs.push(normalized.run);
     if (normalized.warning) warnings.push(normalized.warning);
   }
+  const status = combineStatus(warnings, [source]);
   return {
     runs,
     warnings,
     generated_at: payload?.generated_at || null,
+    revision,
+    updated_at: source?.updated_at || payload?.generated_at || null,
+    status,
+    freshness: freshnessFromStatus(status),
   };
 }

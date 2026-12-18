@@ -1,6 +1,8 @@
 import { PROJECT_KINDS, taskRef } from '../workspace/refs.mjs';
 import {
   WorkspaceQueryError,
+  actionInboxView,
+  domainHierarchyView,
   getTask,
   inboxView,
   listProjectTasks,
@@ -117,6 +119,15 @@ export function createWorkspacePlatformRoutes({
           return fail(res, 503, 'project sources are unavailable', 'project_sources_unavailable');
         }
         return ok(res, 200, listProjects(snapshot, url.searchParams));
+      }
+      if (rawPath === '/api/workspace/hierarchies') {
+        return ok(res, 200, domainHierarchyView(
+          readSnapshot(),
+          url.searchParams.get('domain') || '',
+        ));
+      }
+      if (rawPath === '/api/workspace/action-inbox') {
+        return ok(res, 200, actionInboxView(readSnapshot()));
       }
       const projectTasks = rawPath.match(/^\/api\/workspace\/projects\/([^/]+)\/([^/]+)\/tasks$/);
       const projectOne = rawPath.match(/^\/api\/workspace\/projects\/([^/]+)\/([^/]+)$/);
