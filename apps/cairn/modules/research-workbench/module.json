@@ -1,0 +1,21 @@
+{
+  "schema": "module.v1",
+  "id": "research-workbench",
+  "name": "Research Workbench",
+  "sub": "Agent Systems Research · Control Room",
+  "version": "0.1.0",
+  "kind": "view",
+  "icon": "◉",
+  "order": 18,
+  "author": { "name": "Personal OS" },
+  "license": "MIT",
+  "entry": { "view": "view.js", "readme": "README.md" },
+  "data": {
+    "reads": [],
+    "writes": [],
+    "tables": []
+  },
+  "permissions": [],
+  "config": [],
+  "requires": { "app": ">=1.0", "agent": false }
+}

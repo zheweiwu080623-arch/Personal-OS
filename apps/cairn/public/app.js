@@ -750,7 +750,7 @@ function switchTab(tab) {
   }
   const workspaceDomain = ({
     hub: 'home', today: 'home', calendar: 'schedule', 'schedule-loop': 'schedule',
-    'research-hub': 'research', research: 'research', 'learning-hub': 'learning', learning: 'learning',
+    'research-hub': 'research', 'research-workbench': 'research', research: 'research', 'learning-hub': 'learning', learning: 'learning',
     'collab-hub': 'workflows', 'collab-config': 'workflows',
     'video-hub': 'video', 'code-hub': 'code', 'doc-hub': 'doc',
     video: 'video', code: 'code', doc: 'doc',
@@ -772,7 +772,7 @@ function switchTab(tab) {
   state.taskWorkspace = null;
   const taskFirst = isTaskFirstTab(tab);
   const railDomain = ({
-    today: 'home', hub: 'home', 'research-hub': 'research', 'learning-hub': 'learning',
+    today: 'home', hub: 'home', 'research-hub': 'research', 'research-workbench': 'research', 'learning-hub': 'learning',
     'video-hub': 'video', 'code-hub': 'code', 'doc-hub': 'doc', 'collab-hub': 'workflows',
   })[tab];
   $$('#domain-rail [data-domain-tab]').forEach((button) => {
@@ -789,7 +789,7 @@ function switchTab(tab) {
   $$('.view').forEach((v) => v.classList.remove('active'));
   const v = document.getElementById('view-' + tab); if (v) v.classList.add('active');
   if (tab === 'codex') { const cv = document.getElementById('view-connectors'); if (cv) cv.classList.add('active'); }
-  const ph = document.getElementById('page-head'); if (ph) ph.style.display = (tab === 'hub' || taskFirst) ? 'none' : '';
+  const ph = document.getElementById('page-head'); if (ph) ph.style.display = (tab === 'hub' || tab === 'research-workbench' || taskFirst) ? 'none' : '';
   const t = document.getElementById('page-title'); if (t) t.textContent = (TITLE_L[lang] || TITLE_L.zh)[tab] || '';
   renderPageActions(tab);
   applyWallpaper(document.body.dataset.theme, tab === 'hub' ? 'hub' : 'inner');
@@ -5803,7 +5803,7 @@ function startCourseActivityPoll() {
 window.addEventListener('DOMContentLoaded', async () => {
   bind();
   $$('#domain-rail [data-domain-tab]').forEach((button) => {
-    button.onclick = () => switchTab(button.dataset.domainTab || 'today');
+    button.onclick = () => switchTab(button.dataset.openTab || button.dataset.domainTab || 'today');
   });
   await loadModules();          // 先发现模块（导航里要显示 view 类模块）
   document.title = APP_TITLE;
@@ -5846,9 +5846,12 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (new URLSearchParams(location.search).get('vmcheck') === '1') vmSelfCheck();
   } catch { /* ignore */ }
   loadWallpapers();
-  switchTab('hub');
+  const requestedTab = new URLSearchParams(location.search).get('tab') || '';
+  const researchHash = /^#research-workbench(?:\/|$)/.test(location.hash || '');
+  const initialTab = researchHash ? 'research-workbench' : (requestedTab && document.getElementById('view-' + requestedTab) ? requestedTab : 'hub');
+  switchTab(initialTab);
   globalThis.__cairnRestoreWorkspace = (ctx = {}) => {
-    const target = ({ home: 'hub', schedule: 'calendar', research: 'research-hub', learning: 'learning-hub', workflows: 'collab-hub', video: 'video-hub', code: 'code-hub', doc: 'doc-hub' })[ctx.domain];
+    const target = ({ home: 'hub', schedule: 'calendar', research: 'research-workbench', learning: 'learning-hub', workflows: 'collab-hub', video: 'video-hub', code: 'code-hub', doc: 'doc-hub' })[ctx.domain];
     if (target) switchTab(target);
   };
   document.body.dataset.appReady = '1';

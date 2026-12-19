@@ -170,6 +170,7 @@ export const PORTABLE_TESTS = [
   'schedule-loop.test.mjs',
   'workspace-platform.test.mjs',
   'workbench-platform.test.mjs',
+  'research-workbench.test.mjs',
   'task-workbench-ui.test.mjs',
   'task-first-landing.test.mjs',
   'task-detail.test.mjs',

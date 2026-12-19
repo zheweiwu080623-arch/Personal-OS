@@ -419,23 +419,44 @@ body[data-theme="p3r"] .bg-emblem, body[data-theme="dark"] .bg-emblem { display:
 .wk-event.sl-learning { border-top: 1px solid rgba(110,231,168,.55); border-right: 1px solid rgba(110,231,168,.55); box-shadow: inset 0 0 0 1px rgba(110,231,168,.18); }
 
 /* C4.7 · Persistent domain rail and reserved domain shells */
-#app { padding-left: 78px; }
+#app { padding-left: 148px; }
 .domain-rail {
-  position: fixed; z-index: 24; left: 8px; top: 48px;
-  display: grid; gap: 5px; width: 66px; padding: 7px 5px;
-  border: 1px solid var(--line); border-radius: 13px;
-  background: color-mix(in srgb, var(--panel) 94%, #000);
-  box-shadow: 0 10px 28px rgba(0,0,0,.3);
+  position: fixed; z-index: 24; left: 0; top: 0; bottom: 0;
+  display: flex; flex-direction: column; gap: 7px;
+  width: 148px; height: 100vh; height: 100dvh;
+  padding: 18px 10px 20px; overflow-y: auto;
+  border: 0; border-right: 1px solid var(--line); border-radius: 0 18px 18px 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--panel) 96%, #000), color-mix(in srgb, var(--panel) 88%, #000));
+  box-shadow: 12px 0 34px rgba(0,0,0,.28);
+}
+.domain-rail::before {
+  content: "PERSONAL OS";
+  display: block; flex: 0 0 auto; padding: 4px 10px 16px;
+  color: var(--muted); font-size: 8px; font-weight: 800;
+  letter-spacing: .16em; opacity: .82;
 }
 .domain-rail button {
-  display: grid; place-items: center; gap: 2px; min-height: 48px;
-  padding: 5px 2px; border: 1px solid transparent; border-radius: 9px;
-  background: transparent; color: var(--muted); cursor: pointer;
+  position: relative; display: flex; align-items: center; justify-content: flex-start;
+  gap: 10px; width: 100%; min-height: 50px; flex: 0 0 auto;
+  padding: 9px 12px; border: 1px solid transparent; border-radius: 11px;
+  background: transparent; color: var(--muted); text-align: left; cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease, transform .16s ease;
 }
-.domain-rail button span { font-size: 16px; line-height: 1; }
-.domain-rail button b { max-width: 60px; overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.domain-rail button:hover { color: var(--text); background: var(--accent-soft); }
-.domain-rail button.active { border-color: var(--accent2); color: var(--text); background: var(--accent-soft); }
+.domain-rail button span {
+  display: grid; place-items: center; width: 23px; height: 23px; flex: 0 0 23px;
+  font-size: 17px; line-height: 1;
+}
+.domain-rail button b {
+  flex: 1 1 auto; min-width: 0; max-width: none; overflow: hidden;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .015em; text-overflow: ellipsis; white-space: nowrap;
+}
+.domain-rail button:hover { color: var(--text); border-color: var(--line); background: var(--accent-soft); transform: translateX(2px); }
+.domain-rail button.active {
+  border-color: var(--accent2); color: var(--text);
+  background: linear-gradient(90deg, var(--accent-soft), transparent);
+  box-shadow: inset 3px 0 0 var(--accent2);
+}
 .domain-stub {
   display: grid; grid-template-columns: 230px minmax(0, 1fr) 260px; gap: 14px;
   color: #e6ecf7;
@@ -455,9 +476,13 @@ body[data-theme="p3r"] .bg-emblem, body[data-theme="dark"] .bg-emblem { display:
   #app { padding-left: 0; }
   .domain-rail {
     position: sticky; top: 0; left: auto; z-index: 31;
-    display: flex; width: 100%; overflow-x: auto; border-radius: 0;
+    display: flex; flex-direction: row; width: 100%; height: auto; min-height: 0;
+    overflow-x: auto; overflow-y: hidden; padding: 6px;
+    border-right: 0; border-bottom: 1px solid var(--line); border-radius: 0;
   }
-  .domain-rail button { flex: 0 0 68px; }
+  .domain-rail::before { display: none; }
+  .domain-rail button { flex: 0 0 auto; width: auto; min-height: 42px; padding: 7px 11px; }
+  .domain-rail button:hover { transform: none; }
   .domain-stub { grid-template-columns: 1fr; }
 }
 .wk-time, .tl-when { font-variant-numeric: tabular-nums; font-weight: 800; opacity: .85; margin-right: 4px; }
