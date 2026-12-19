@@ -4,6 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Cairn</title>
+  <script>
+    (() => {
+      try {
+        const params = new URLSearchParams(location.search);
+        if (params.get('classic') === '1') return;
+        if (location.pathname !== '/' && location.pathname !== '/index.html') return;
+        const tab = String(params.get('tab') || '').trim().toLowerCase();
+        if (tab === 'calendar' || tab === 'today') return;
+        const tabDomains = {
+          research: 'research',
+          learning: 'learning',
+          video: 'video',
+          code: 'code',
+          doc: 'documents',
+          documents: 'documents',
+        };
+        const domain = String(params.get('domain') || tabDomains[tab] || '').trim();
+        const target = '/redesign.html#/projects' + (domain ? `?domain=${encodeURIComponent(domain)}` : '');
+        location.replace(target);
+      } catch {}
+    })();
+  </script>
   <link rel="stylesheet" href="/styles.css?v=20261118a" />
   <!-- Display Layer 2.0 设计基元（注意力档位 / 语义状态 / 时间轴块 / 空状态）；与既有 styles.css 互不覆盖 -->
   <link rel="stylesheet" href="/display-layer-2.css?v=20261020a" />
@@ -47,7 +69,7 @@
   <div id="app">
     <nav id="domain-rail" class="domain-rail" aria-label="Personal OS domains">
       <button data-domain-tab="today" title="Home / 今日"><span>⌂</span><b>Home</b></button>
-      <button data-domain-tab="research-hub" title="Research"><span>🔬</span><b>Research</b></button>
+      <button data-domain-tab="research-hub" data-open-tab="research-workbench" title="Research Workbench"><span>🔬</span><b>Research</b></button>
       <button data-domain-tab="learning-hub" title="Learning"><span>◈</span><b>Learning</b></button>
       <button data-domain-tab="video-hub" title="Video"><span>🎬</span><b>Video</b></button>
       <button data-domain-tab="code-hub" title="Code"><span>⌘</span><b>Code</b></button>
@@ -65,7 +87,7 @@
       <button class="ghost home-btn" id="btn-home" title="返回 / 唤出主菜单"><span class="nav-ico">⌂</span> 主菜单</button>
       <div style="flex:1"></div>
       <div class="top-actions">
-        <a class="ghost task-center-link" href="/workbench.html" title="Open the shared Project / Task Workbench" style="text-decoration:none;display:inline-flex;align-items:center">Task Center</a>
+        <a class="ghost task-center-link" href="/workbench.html#/projects" title="Open the Project Catalog" style="text-decoration:none;display:inline-flex;align-items:center">Projects</a>
         <div class="conn-small" id="conn-small">未连接</div>
         <button class="ghost" id="open-browser" title="系统通知权限">🔔</button>
         <button class="ghost" id="settings-btn" title="设置">⚙️ 设置</button>
