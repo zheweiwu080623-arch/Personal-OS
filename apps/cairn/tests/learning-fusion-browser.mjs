@@ -223,7 +223,7 @@ async function main() {
     writeFileSync(join(OUTPUT, 'screenshots', filename), Buffer.from(shot.data, 'base64'));
   };
 
-  await client.call('Page.navigate', { url: server.base + '/' });
+  await client.call('Page.navigate', { url: server.base + '/?classic=1' });
   await waitFor('typeof switchTab === "function"', 'Cairn app loaded');
   await sleep(900);
   if (await evaluate('!!document.querySelector("#ob-skipall")')) {
@@ -410,7 +410,7 @@ async function main() {
 
   await stopServer(server);
   server = await startServer(PORT_TWO);
-  await client.call('Page.navigate', { url: server.base + '/' });
+  await client.call('Page.navigate', { url: server.base + '/?classic=1' });
   await waitFor('typeof switchTab === "function"', 'restarted Cairn app');
   await sleep(800);
   await evaluate('switchTab("learning-hub"); true');

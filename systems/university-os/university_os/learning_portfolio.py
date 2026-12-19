@@ -828,6 +828,10 @@ class LearningPortfolio:
                     row.get("classification_state") == "PENDING"
                     for row in state.get("external_materials", [])
                 ),
+                "accepted_external_materials": sum(
+                    row.get("classification_state") == "ACCEPTED"
+                    for row in state.get("external_materials", [])
+                ),
             },
             "courses": courses,
             "domains": domains,
@@ -846,6 +850,15 @@ class LearningPortfolio:
                 )
                 if row.get("classification_state") == "PENDING"
             ][:30],
+            "accepted_external_materials": [
+                copy.deepcopy(row)
+                for row in sorted(
+                    state.get("external_materials", []),
+                    key=lambda item: item.get("updated_at") or item.get("received_at", ""),
+                    reverse=True,
+                )
+                if row.get("classification_state") == "ACCEPTED"
+            ][:50],
         }
 
     def add_course(self, payload: dict) -> dict:

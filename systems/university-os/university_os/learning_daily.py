@@ -7,6 +7,8 @@ VERIFIED or RETAINED mastery.
 from __future__ import annotations
 
 import copy
+import hashlib
+import json
 import re
 from datetime import datetime
 
@@ -14,6 +16,7 @@ from .learning import (
     ACTIVITY_TYPES,
     MASTERY_ORDER,
     UNIT_WORKFLOW_STATES,
+    LearningConflict,
     LearningNotFound,
     LearningValidationError,
     _refs,
@@ -392,8 +395,55 @@ class LearningDailyService:
             "proposed_next_action",
             max_length=500,
         )
+        explicit_capture_id = str(
+            payload.get("capture_id") or payload.get("idempotency_key") or ""
+        ).strip()
+        if explicit_capture_id and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{7,159}", explicit_capture_id):
+            raise LearningValidationError("capture_id must be 8-160 stable characters")
+        request_fingerprint = hashlib.sha256(
+            json.dumps(
+                {
+                    "original_text": draft["original_text"],
+                    "project_id": project_id,
+                    "unit_id": unit_id,
+                    "activity_type": activity_type,
+                    "workflow_state": workflow_state,
+                    "duration_minutes": duration,
+                    "topics_covered": topics,
+                    "understood_topics": understood,
+                    "unresolved_topics": unresolved,
+                    "practice_output": practice_output,
+                    "proposed_next_action": next_action,
+                    "started_at": payload.get("started_at"),
+                    "ended_at": payload.get("ended_at"),
+                    "surface": payload.get("surface")
+                    or (payload.get("source_context") or {}).get("surface")
+                    or "",
+                },
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest()
+        capture_id = explicit_capture_id or f"cap_{request_fingerprint[:32]}"
 
         def mutate(state):
+            existing = next(
+                (
+                    row
+                    for row in state.get("activities", [])
+                    if row.get("capture_id") == capture_id
+                ),
+                None,
+            )
+            if existing:
+                if existing.get("capture_request_sha256") != request_fingerprint:
+                    raise LearningConflict(
+                        "capture_id was already confirmed with a different payload"
+                    )
+                replay = copy.deepcopy(existing)
+                replay["idempotent_replay"] = True
+                return replay
             timestamp = now_iso()
             selected_project_id = project_id
             selected_unit_id = unit_id
@@ -413,6 +463,8 @@ class LearningDailyService:
                 activity = {
                     "id": uid("lact"),
                     "schema": "uos.learning.activity.v1",
+                    "capture_id": capture_id,
+                    "capture_request_sha256": request_fingerprint,
                     "original_text": draft["original_text"],
                     "summary": draft["summary"],
                     "project_id": "",
@@ -519,6 +571,8 @@ class LearningDailyService:
             activity = {
                 "id": uid("lact"),
                 "schema": "uos.learning.activity.v1",
+                "capture_id": capture_id,
+                "capture_request_sha256": request_fingerprint,
                 "original_text": draft["original_text"],
                 "summary": draft["summary"],
                 "project_id": selected_project_id,
@@ -566,12 +620,22 @@ class LearningDailyService:
         result, _ = self.storage.mutate(
             mutate,
             lambda activity, _state: {
-                "event_type": "learning.activity.captured",
+                "event_type": (
+                    "learning.activity.idempotent_replay"
+                    if activity.get("idempotent_replay")
+                    else "learning.activity.captured"
+                ),
                 "project_id": activity["project_id"],
                 "unit_id": activity["unit_id"],
                 "activity_id": activity["id"],
                 "evidence_id": activity["evidence_id"],
                 "payload": {
+                    "capture_id": activity["capture_id"],
+                    "operation": (
+                        "idempotent_replay"
+                        if activity.get("idempotent_replay")
+                        else "first_confirmation"
+                    ),
                     "activity_type": activity["activity_type"],
                     "workflow_state": activity["workflow_state"],
                     "duration_minutes": activity["duration_minutes"],

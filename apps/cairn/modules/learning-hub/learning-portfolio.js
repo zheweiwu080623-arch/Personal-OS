@@ -336,6 +336,19 @@ function pendingMaterials(data, state) {
     </article>`).join('')}</div>`;
 }
 
+function acceptedMaterials(data) {
+  const rows = data.accepted_external_materials || [];
+  const targets = data.classification_targets || [];
+  const projectTitle = (id) => targets.find((row) => row.project_id === id)?.project_title || id || '未指定项目';
+  if (!rows.length) return '<div class="lp-empty compact">尚无已归类的 Project 资料。</div>';
+  return `<div class="lp-pending-list">${rows.map((row) => `
+    <article class="lp-accepted-material" data-material="${esc(row.id)}" data-project="${esc(row.project_id || '')}">
+      <div class="lp-card-title"><div><span class="lp-eyebrow">${esc(row.source || 'EXTERNAL')}</span><h3>${esc(row.original_filename)}</h3></div><span class="lp-status active">已归类</span></div>
+      <div class="lp-preview-meta"><span>${esc(projectTitle(row.project_id))}</span><span>${esc(materialSize(row.size_bytes))}</span><span>${esc(row.media_type)}</span><span>${esc(row.inspection_state)}</span></div>
+      <div class="lw-muted">Cairn 来源：<code>${esc(row.cairn_ref)}</code>${row.toefl_skill ? ` · TOEFL ${esc(row.toefl_skill)}` : ''}</div>
+    </article>`).join('')}</div>`;
+}
+
 function qqIntakePanel(state) {
   const status = state.qqStatus || {};
   const configured = Boolean(status.configured);
@@ -378,6 +391,10 @@ function renderMaterials(catalog, data, state) {
     <section class="lp-panel lp-pending-panel">
       <div class="lp-section-head"><div><h2>外部资料收件箱</h2><span>来自 QQ / 外部传输 · 确认前不进入任何学习项目</span></div><span class="pill ${data.pending_materials?.length ? 'at-risk' : ''}">${esc(data.pending_materials?.length || 0)} 条待确认</span></div>
       ${pendingMaterials(data, state)}
+    </section>
+    <section class="lp-panel lp-accepted-panel">
+      <div class="lp-section-head"><div><h2>已归类外部资料</h2><span>Owner 确认后的 Project 资料；重新归类会从旧 Project 移出</span></div><span class="pill">${esc(data.accepted_external_materials?.length || 0)} 条</span></div>
+      ${acceptedMaterials(data)}
     </section>
     <div class="lp-material-grid">${groups.slice(0, 12).map(([key, rows]) => `
       <details class="lp-material-group">

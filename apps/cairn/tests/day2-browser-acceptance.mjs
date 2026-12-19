@@ -182,7 +182,7 @@ try {
   // Recommended failure must be visible and retryable without erasing priority.
   await call('Network.setBlockedURLs', { urls: ['*api/recommended*'] });
   const failureStart = Date.now();
-  await navigate('/');
+  await navigate('/?classic=1');
   await waitFor('typeof switchTab === "function"', 15000);
   await sleep(1800);
   await waitFor('!!document.querySelector("#ob-skipall") || !document.querySelector("#onboarding-gate")', 15000);

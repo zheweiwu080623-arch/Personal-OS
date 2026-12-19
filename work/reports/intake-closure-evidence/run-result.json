@@ -1,0 +1,779 @@
+{
+  "observed": {
+    "environment": {
+      "clean_process": true,
+      "retained_keys": [
+        "PATH",
+        "SYSTEMROOT",
+        "TEMP/TMP",
+        "PROGRAMFILES*"
+      ],
+      "removed_model_and_user_keys": true,
+      "temp_root": "D:\\Personal OS establishment\\work\\audit-runs\\intake-closure-20261219-r9",
+      "port": 35410
+    },
+    "initial_health": {
+      "ok": true,
+      "checks": {
+        "core": "ok",
+        "database": "ok",
+        "canvas_watch": "ok",
+        "autostart": "warn"
+      },
+      "app": "codex-planner",
+      "pid": 52328,
+      "port": 35410,
+      "node": "v24.20.0",
+      "platform": "win32",
+      "started_at": "2026-12-19T09:02:05.287Z",
+      "uptime_sec": 0,
+      "log_path": "data/server.log",
+      "canvas_watch": {
+        "enabled": true,
+        "interval_hours": 3,
+        "last_run": null,
+        "next_run": "2026-12-19T09:03:35.287Z",
+        "last_error": null,
+        "last_result": null
+      },
+      "autostart": {
+        "supported": true,
+        "enabled": false,
+        "path": "[LOCAL_PATH_REDACTED]",
+        "how": "shortcut"
+      },
+      "counts": {
+        "tasks": 0,
+        "notifications": 0,
+        "pending": 0
+      },
+      "database_error": null,
+      "ui": {
+        "version": "1797669343252-1797669766841-1797669340791-1797669340874"
+      },
+      "server_time": 1797670925429
+    },
+    "generalIncoming": {
+      "trace_id": "AUDIT-T01",
+      "input": {
+        "title": "AUDIT Incoming General Note",
+        "text_sha256": "D98D9A2AA8EB6E059ADC9B158F7BE9385DF8557DBF234843ADD495B9D4ECA1AA",
+        "ref": "audit-local-001"
+      },
+      "write": {
+        "status": 200,
+        "id": "c23d92e6-41ad-48eb-a7c3-a98b65671352",
+        "external_id": "mail-bridge-audit-local-001"
+      },
+      "duplicate": {
+        "status": 200,
+        "skipped": "duplicate",
+        "duplicate": true
+      },
+      "readback": {
+        "source": "mail-bridge",
+        "message_contains_input": true
+      },
+      "owner_count": 1,
+      "boundedInput": {
+        "input_chars": 21048,
+        "stored_contains_sentinel": false,
+        "truncation_disclosed": true
+      }
+    },
+    "learningProject": {
+      "trace_id": "AUDIT-T02-L",
+      "project_id": "lp_8956400a6e6b",
+      "other_project_id": "lp_031a0f5f85d9",
+      "unit_id": "lu_86429328b092",
+      "create_statuses": [
+        200,
+        200,
+        200
+      ]
+    },
+    "learningCapture": {
+      "trace_id": "AUDIT-T03",
+      "input_sha256": "AF8B297286646896F995C3A36A3EDCB14BADC8AD8BEA621A244467178D99A4E6",
+      "preview": {
+        "status": 200,
+        "classification_state": "CLASSIFIED",
+        "project_id": "lp_8956400a6e6b",
+        "unit_id": "lu_86429328b092",
+        "activity_type": "REVIEW",
+        "duration_minutes": 25,
+        "understood_topics": [
+          "向量范数"
+        ],
+        "unresolved_topics": [
+          "正交性"
+        ],
+        "candidates": [
+          {
+            "project_id": "lp_8956400a6e6b",
+            "project_title": "AUDX101 Synthetic Acceptance Course",
+            "unit_id": "lu_86429328b092",
+            "unit_title": "AUDX101 Vector Unit",
+            "score": 1
+          }
+        ]
+      },
+      "persisted_by_preview": false,
+      "save": {
+        "first": {
+          "status": 200,
+          "activity_id": "lact_97269b6e1442",
+          "session_id": "ls_f5c51fafb17d",
+          "evidence_id": "lev_5acdeca9fb1a",
+          "classification_state": "CLASSIFIED"
+        },
+        "repeat": {
+          "status": 200,
+          "activity_id": "lact_97269b6e1442"
+        },
+        "owner_rows_for_same_payload": 1
+      }
+    },
+    "ambiguousLearning": {
+      "trace_id": "AUDIT-T04",
+      "activity_id": "lact_dc37d20e5d0d",
+      "classification_state": "INBOX",
+      "project_id": "",
+      "inbox_contains_id": true
+    },
+    "learningMaterial": {
+      "trace_id": "AUDIT-T05",
+      "cairn_ref": "cairn:learning-material:lm_b4e2768455409b1e",
+      "uos_id": "lmat_4c889912ba85",
+      "input_sha256": "BA4381BF3595103A34DE974A642DC461CD0976B343F6C86F2B61A142A9C64817",
+      "first_status": 201,
+      "first_dedup": false,
+      "repeat_status": 200,
+      "repeat_dedup": true,
+      "raw": {
+        "exists": true,
+        "sha_matches": true,
+        "manifest_sha": "BA4381BF3595103A34DE974A642DC461CD0976B343F6C86F2B61A142A9C64817",
+        "source": "qq_official",
+        "sender_ref": "audit-sender-001",
+        "message_id": "audit-message-001",
+        "attachment_id": "audit-attachment-001",
+        "accompanying_text_preserved": true
+      },
+      "uos": {
+        "pending_count": 1,
+        "classification_state": "PENDING",
+        "sha": "BA4381BF3595103A34DE974A642DC461CD0976B343F6C86F2B61A142A9C64817",
+        "accompanying_text": "AUDIT-SYNTHETIC accompanying message for the lecture",
+        "suggested_project_id": "lp_8956400a6e6b"
+      },
+      "classification": {
+        "first": {
+          "status": 200,
+          "state": "ACCEPTED",
+          "project_id": "lp_8956400a6e6b"
+        },
+        "first_project_has_ref_after_classify": true,
+        "move_to_other": {
+          "status": 200,
+          "project_id": "lp_031a0f5f85d9"
+        },
+        "stale_ref_in_prior_project": false,
+        "ref_in_new_project": true,
+        "prior_project_external_materials": []
+      }
+    },
+    "research": {
+      "trace_id": "AUDIT-T06",
+      "project_id": "rproj_96386367800a",
+      "other_project_id": "rproj_a22ed2b4948a",
+      "literature_id": "rlit_8c1d114f85a3",
+      "claim_id": "rclaim_7f1d0ede2b69",
+      "project_statuses": [
+        200,
+        200
+      ],
+      "add_statuses": [
+        200,
+        200
+      ],
+      "repeated_metadata_result_same_id": true,
+      "detail_literature_count": 1,
+      "detail_claim_count": 1,
+      "other_scope_has_paper": false
+    },
+    "tasks": {
+      "trace_id": "AUDIT-T07",
+      "native_task_id": "3fcace0b-e2d3-41c0-ac65-3ca1eab1b82e",
+      "native_readback": "AUDIT Native Cairn Task",
+      "intent": {
+        "id": "intent_237436a824af831a1874ed2c",
+        "first": {
+          "status": 202,
+          "state": "queued"
+        },
+        "repeat": {
+          "status": 200,
+          "state": "queued"
+        },
+        "intake_line_count": 1,
+        "inbox_contains": true,
+        "formal_task_contains_objective": false
+      }
+    },
+    "schedule": {
+      "trace_id": "AUDIT-T08",
+      "input_uid": "audit-ics-001@example.invalid",
+      "first": {
+        "import_status": 200,
+        "inserted": 1,
+        "connector_external_id": "audit-ics-001@example.invalid",
+        "push_status": 200,
+        "pushed": 1,
+        "event_ids": [
+          "0750356c-742f-4518-bf14-020cf4b12907"
+        ]
+      },
+      "update": {
+        "connector_still_one": 1,
+        "same_external_id": true,
+        "updated_title": "AUDIT: AUDIT Synthetic Calendar Lecture Rescheduled",
+        "pushes": [
+          1,
+          0
+        ],
+        "old_event_rows": 0,
+        "new_event_rows": 1
+      }
+    },
+    "ui": {
+      "notifications": {
+        "url": "http://127.0.0.1:35410/?classic=1&tab=notifications",
+        "contains_title": true,
+        "text_excerpt": "到点后应用内会弹出提醒横幅。系统通知默认关闭，需要时再打开。\n🔔 系统通知：开\n+ 新增提醒\n🔔\n重点 AUDIT Bounded Note\n2026年12月19日 17:02\nAUDIT-BOUNDED-AUDIT-BOUNDED-AUDIT-BOUNDED-AUDIT-BOUNDED-AUDIT-BOUNDED-AUDIT-BOUN\n已触发 12-19 17:02 待处理\n提醒：开\n确认看到\n停止提醒\n编辑\n测试提醒\n删除\n🔔\n重点 AUDIT Incoming General Note\n2026年12月19日 17:02\nAUDIT-SYNTHETIC general incoming note; do not route to another owner. ---------\n已触发 12-19 17:02 待处理 重复 2 次\n提醒：开\n确认看到\n停止提醒\n编辑\n测试提醒\n删除"
+      },
+      "projectCatalog": {
+        "hash": "#/projects",
+        "rows": [
+          {
+            "kind": "research_project",
+            "id": "rproj_96386367800a",
+            "text": "RESEARCH\nactive\nRAUDX Synthetic Memory Research\nAUDIT-SYNTHETIC only\nUniversity OS · Research\nresearch_project\nstage EXPLORATION\nfreshness available\nTask counts unavailable"
+          },
+          {
+            "kind": "research_project",
+            "id": "rproj_a22ed2b4948a",
+            "text": "RESEARCH\nactive\nRSEP Other Research Scope\nAUDIT-SYNTHETIC isolation control\nUniversity OS · Research\nresearch_project\nstage EXPLORATION\nfreshness available\nTask counts unavailable"
+          },
+          {
+            "kind": "learning_project",
+            "id": "lp_8956400a6e6b",
+            "text": "LEARNING\nactive\nAUDX101 Synthetic Acceptance Course\nVerify vector norms and a deterministic trace from note to owner state.\nUniversity OS · Learning\nlearning_project\nfreshness available\nTask counts unavailable"
+          },
+          {
+            "kind": "learning_project",
+            "id": "lp_031a0f5f85d9",
+            "text": "LEARNING\nactive\nBPROJ Separate Synthetic Practice\nA separate scope used for leakage checks.\nUniversity OS · Learning\nlearning_project\nfreshness available\nTask counts unavailable"
+          }
+        ],
+        "learning_visible": true,
+        "research_visible": true
+      },
+      "inbox": {
+        "hash": "#/inbox",
+        "intent_visible": true,
+        "excerpt": "INBOX\n\nIntents, proposals and decisions\n\nIntent IDs, ChangeSet IDs and Task IDs are separate. Nothing enters the formal Task list by appearing here.\n\npartial: university-os.learning, schedule-loop.tasks, agent-relay.trace\n\nIntents · 3\nsystemqueued\n新课程资料待规划：AUDX101_lecture_audit.md\n\nlearning · intent_7472675f6576745f6c656172\n\nsystemqueued\n导入新文献《AUDIT Synthetic Memory Paper》，请在所属课题中整理阅读要点并给出下一步建议。\n\nresearch · intent_7472675f6576745f6c697465\n\nuserqueued\nAUDIT Intent: review the synthetic vector note\n\nlearning · intent_237436a824af831a1874ed2c\n\nProposals · 0\n\nNo pending proposal.\n\nRecent decisions · 0\n\nNo recorded decision."
+      },
+      "nativeTask": {
+        "contains_title": true,
+        "excerpt": "完成判据：未接入下面的“已完成”只是 Cairn 的任务状态，不代表已通过证据核验。\n原因：没有这个能力：uos.read\n重试\n全部\n待办\n进行中\n已完成\n智能排序\n轻重缓急\n时间优先\n+ 新增任务\n0 个任务没有日期：暂无 —— 这里不无限堆着，去收件箱定生命周期。 去收件箱\n来源：GET /api/attention · undated.counts（后端算的，只读，不在前端重算）\n任务\n截止时间\n优先级\n状态\n✓\nAUDIT Native Cairn Task\n2026-12-23 17:02\n中\n待办\n✕"
+      },
+      "calendar": {
+        "projected_event_title_occurrences": 1,
+        "updated_title_visible": true,
+        "excerpt": "今天\n◀\n2026年12月 · —\n▶\n月\n周\n日\n🔀 整理冲突\n课表/校历\n+ 日程\n周一\n周二\n周三\n周四\n周五\n周六\n周日\n1周\">\n第1周\n11/30–12/6\n30\n1\n2\n3\n4\n5\n6\n2周\">\n第2周\n12/7–12/13\n7\n8\n9\n10\n11\n12\n13\n3周\">\n第3周\n12/14–12/20\n14\n15\n16\n17\n18\n19\n20\n4周\">\n第4周\n12/21–12/27\n21\n22\nAUDIT: AUDIT Synthetic Calendar Lecture Rescheduled\n23\n• AUDIT Native Cairn Task\n24\n25\n26\n27\n5周\">\n第5周\n12/28–1/3\n28\n29\n30\n31\n1\n2\n3"
+      },
+      "learningLanding": {
+        "learning_mode": "winter-preparation",
+        "full_workspace_button": true,
+        "excerpt": "WINTER PREPARATION · FOUNDATIONS ONLY\nWinter Preparation — Mathematics & Computer Science Foundations\n\n建立一个任务优先的六周冬备学习环境：四 tracks、中心资源库、独立概念层和 Evidence-based mastery。初始化不会创建任何 Evidence 或完成任何任务。\n\n43\nlearning tasks\n9\nresources\n45\nconcepts\n6\nflexible weeks\n初始化 Winter Preparation\n打开完整 Learning 工作区"
+      },
+      "learningWorkspace": {
+        "default_landing_kept_task_first": true,
+        "url": "http://127.0.0.1:35410/?classic=1&tab=learning-hub#/workspace?domain=learning&view=assessment",
+        "material_filename_visible": true,
+        "activity_summary_visible": true,
+        "ambiguous_inbox_summary_visible": true,
+        "inbox_label_visible": true,
+        "evidence_label_visible": true,
+        "materials_excerpt": "LEARNING MATERIALS\n学习资料\n\n这里只展示 Cairn 已索引的课程资料名称；原始文件仍由 Cairn 与文件系统管理。\n\n打开课程辅助工具\nQQ 外部资料接入\n官方 QQ Bot · 默认拒绝未配对发送者 · 文件先由 Cairn 入库\n待配置\nOwner pairing：未绑定\nLive WebSocket：未启动\n支持入站文件：pdf / doc / txt\n个人开发者默认只开放 QQ 频道；QQ 群与消息列表单聊通常需要企业主体或额外资格。当前状态以 QQ 开放平台实际账号为准，不能假设普通单聊可用。\n生成配对码\n配置官方 Bot\n外部资料收件箱\n来自 QQ / 外部传输 · 确认前不进入任何学习项目\n0 条待确认\n外部资料收件箱为空。\n已归类外部资料\nOwner 确认后的 Project 资料；重新归类会从旧 Project 移出\n1 条\nQQ_OFFICIAL\nAUDX101_lecture_audit.md\n已归类\nBPROJ Separate Synthetic Practice61 Btext/markdownRETRIEVED\nCairn 来源：cairn:learning-material:lm_b4e2768455409b1e\nCairn 尚未返回课程资料。",
+        "assessment_excerpt": "ASSESSMENT & EVIDENCE\n学习评估\n\n这里只显示真实保存的回答、笔记和自评。时间与自评都不能代替独立掌握评估。\n\n掌握度状态：待评估\n当前系统不会把 READ / FAMILIAR / UNDERSTOOD 自动升级为 VERIFIED 或 RETAINED。\n待归类学习记录\n1 条 · 原文已保存，可稍后关联\n紫藤盆景周二浇水备忘\n时长未记录 · 12/19\n归类 / 修正\n最近学习活动\n2 条\n紫藤盆景周二浇水备忘\n待归类学习记录 · · 未开始\n查看 / 修正\n学习了 AUDX101 vectors 25 分钟，理解了向量范数，但是还需要复习正交性\nAUDX101 Synthetic Acceptance Course · AUDX101 Vector Unit · 待复习\n查看 / 修正\n最近 Evidence\n1 条记录\nAUDX101 Vector Unit\nUNDERSTOOD\nAUDX101 Synthetic Acceptance Course · 12/19\n\nmastery_effect: UNDERSTOOD\n\n如何判断是否需要复习\n能否用自己的话解释因果，而不只是复述定义。\n能否在新问题上迁移方法。\n能否指出假设、边界和失败条件。\n没有独立考核时，状态保持为待评估。"
+      },
+      "researchWorkspace": {
+        "task_first_landing_kept": true,
+        "url": "http://127.0.0.1:35410/?classic=1&tab=research-hub#/workspace?domain=research&project_ref=rproj_96386367800a&project_ref_kind=research_project&project_ref_label=RAUDX+Synthetic+Memory+Research&view=literature&filters=%7B%22experiment_status%22%3A%22all%22%7D",
+        "paper_title_visible": true,
+        "finding_visible": true,
+        "claims_visible": true,
+        "literature_desk_visible": true,
+        "literature_excerpt": "RESEARCH PROJECT · Synthetic cognitive systems\nRAUDX Synthetic Memory Research\n\nAUDIT-SYNTHETIC only\n\naudit\n探索\n仅想法\n探索\n文献综述\n问题形成\n方法设计\n小规模试点\n实验\n分析\n写作\n搜索现有 arXiv 来源\n检索只调用 Cairn 已安装的 arXiv 连接器；搜索命中不等于论文已读。\n文献记录\n1 条\n笔记已建\nAUDIT Synthetic Memory Paper\nPREPRINT · arXiv:audit.2026.001 v1\n选择一篇论文\n\n查看来源身份、结构化笔记和 Claim–Evidence Matrix。\n\nClaim–Evidence Matrix\n模型综合不是 primary evidence\nAUDIT claim: cue specificity changes retrieval.\nLOW\nLOW\n\n支持：rlit_8c1d114f85a3\n\n反证：NONE\n\n页/节：p. 7, Results Synthetic fixture only\n新增证据主张\nClaim\n支持文献\nAUDIT Synthetic Memory Paper\n反证 / 限制文献\nNONE\nAUDIT Synthetic Memory Paper\n证据质量\nUNKNOWN\nLOW\nMEDIUM\nHIGH\n置信度\nUNKNOWN\nLOW\nMEDIUM\nHIGH\n不确定性\n保存 Claim",
+        "claims_excerpt": "RESEARCH PROJECT · Synthetic cognitive systems\nRAUDX Synthetic Memory Research\n\nAUDIT-SYNTHETIC only\n\naudit\n探索\n仅想法\n探索\n文献综述\n问题形成\n方法设计\n小规模试点\n实验\n分析\n写作\n搜索现有 arXiv 来源\n检索只调用 Cairn 已安装的 arXiv 连接器；搜索命中不等于论文已读。\n文献记录\n1 条\n笔记已建\nAUDIT Synthetic Memory Paper\nPREPRINT · arXiv:audit.2026.001 v1\n选择一篇论文\n\n查看来源身份、结构化笔记和 Claim–Evidence Matrix。\n\nClaim–Evidence Matrix\n模型综合不是 primary evidence\nAUDIT claim: cue specificity changes retrieval.\nLOW\nLOW\n\n支持：rlit_8c1d114f85a3\n\n反证：NONE\n\n页/节：p. 7, Results Synthetic fixture only\n新增证据主张\nClaim\n支持文献\nAUDIT Synthetic Memory Paper\n反证 / 限制文献\nNONE\nAUDIT Synthetic Memory Paper\n证据质量\nUNKNOWN\nLOW\nMEDIUM\nHIGH\n置信度\nUNKNOWN\nLOW\nMEDIUM\nHIGH\n不确定性\n保存 Claim"
+      },
+      "projectDetail": {
+        "learning_material_filename_visible": true,
+        "learning_activity_text_visible": true,
+        "learning_evidence_surface_visible": true,
+        "research_paper_title_visible": true,
+        "research_claim_visible": true,
+        "ui_locations": [
+          "full Learning workspace: materials + assessment",
+          "full Research workspace: literature desk + Claim–Evidence Matrix"
+        ]
+      }
+    },
+    "restart": {
+      "health": {
+        "ok": true,
+        "checks": {
+          "core": "ok",
+          "database": "ok",
+          "canvas_watch": "ok",
+          "autostart": "warn"
+        },
+        "app": "codex-planner",
+        "pid": 27404,
+        "port": 35410,
+        "node": "v24.20.0",
+        "platform": "win32",
+        "started_at": "2026-12-19T09:02:54.552Z",
+        "uptime_sec": 0,
+        "log_path": "data/server.log",
+        "canvas_watch": {
+          "enabled": true,
+          "interval_hours": 3,
+          "last_run": null,
+          "next_run": "2026-12-19T09:04:24.552Z",
+          "last_error": null,
+          "last_result": null
+        },
+        "autostart": {
+          "supported": true,
+          "enabled": false,
+          "path": "[LOCAL_PATH_REDACTED]",
+          "how": "shortcut"
+        },
+        "counts": {
+          "tasks": 1,
+          "notifications": 2,
+          "pending": 0
+        },
+        "database_error": null,
+        "ui": {
+          "version": "1797669343252-1797669766841-1797669340791-1797669340874"
+        },
+        "server_time": 1797670974686
+      },
+      "persisted": {
+        "notification": true,
+        "learning_project": true,
+        "saved_activity": true,
+        "inbox_activity": true,
+        "material": true,
+        "literature": true,
+        "claim": true,
+        "native_task": true,
+        "queued_intent": true,
+        "calendar_events": true,
+        "owner_file_hashes_stable": true
+      }
+    },
+    "failurePath": {
+      "health": {
+        "ok": true,
+        "checks": {
+          "core": "ok",
+          "database": "ok",
+          "canvas_watch": "ok",
+          "autostart": "warn"
+        },
+        "app": "codex-planner",
+        "pid": 12324,
+        "port": 35420,
+        "node": "v24.20.0",
+        "platform": "win32",
+        "started_at": "2026-12-19T09:03:00.117Z",
+        "uptime_sec": 0,
+        "log_path": "data/server.log",
+        "canvas_watch": {
+          "enabled": true,
+          "interval_hours": 3,
+          "last_run": null,
+          "next_run": "2026-12-19T09:04:30.117Z",
+          "last_error": null,
+          "last_result": null
+        },
+        "autostart": {
+          "supported": true,
+          "enabled": false,
+          "path": "[LOCAL_PATH_REDACTED]",
+          "how": "shortcut"
+        },
+        "counts": {
+          "tasks": 0,
+          "notifications": 0,
+          "pending": 0
+        },
+        "database_error": null,
+        "ui": {
+          "version": "1797669343252-1797669766841-1797669340791-1797669340874"
+        },
+        "server_time": 1797670980293
+      },
+      "material": {
+        "http_status": 502,
+        "body": {
+          "ok": false,
+          "code": "UOS_LINK_FAILED",
+          "error": "资料已由 Cairn durable 保存，但 University OS 收件箱记录失败；可安全重试。",
+          "retryable": true,
+          "cairn_ref": "cairn:learning-material:lm_30d40daaaec10c5e"
+        },
+        "cairn_raw_preserved": true
+      }
+    },
+    "summary": {
+      "checks": 46,
+      "passed": 46,
+      "failed": 0,
+      "finished_at": "2026-12-19T09:03:05.992Z",
+      "source_snapshot_head": "2c7a22152057a9e650c73af56da20c810dfc5fb1",
+      "branch": "fix/intake-integrity-ui-reachability",
+      "synthetic_only": true,
+      "real_model_calls": 0
+    }
+  },
+  "results": [
+    {
+      "id": "ENV-01",
+      "label": "isolated Cairn and both UOS bridges start without production env",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"learning\":{\"ok\":true,\"configured\":true,\"missing\":[]},\"research\":{\"ok\":true,\"configured\":true,\"missing\":[]}}"
+    },
+    {
+      "id": "T01-01",
+      "label": "general incoming note is accepted and independently readable",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T01-02",
+      "label": "same ref is idempotent",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "owner_count=1"
+    },
+    {
+      "id": "T01-03",
+      "label": "source and external reference survive read-back",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"source\":\"mail-bridge\",\"external_id\":\"mail-bridge-audit-local-001\"}"
+    },
+    {
+      "id": "T01-04",
+      "label": "failed local intake is explicit and does not report success",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"ok\":false,\"error\":\"正文是空的（body 不能为空）\"}"
+    },
+    {
+      "id": "T01-05",
+      "label": "bounded local intake discloses truncation",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "stored_contains_sentinel=false"
+    },
+    {
+      "id": "T02-01",
+      "label": "Learning project and unit are written through the owner bridge",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"p1\":\"lp_8956400a6e6b\",\"unit\":\"lu_86429328b092\"}"
+    },
+    {
+      "id": "T03-01",
+      "label": "deterministic preview matches the explicit project/unit without writing",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"status\":200,\"classification_state\":\"CLASSIFIED\",\"project_id\":\"lp_8956400a6e6b\",\"unit_id\":\"lu_86429328b092\",\"activity_type\":\"REVIEW\",\"duration_minutes\":25,\"understood_topics\":[\"向量范数\"],\"unresolved_topics\":[\"正交性\"],\"candidates\":[{\"project_id\":\"lp_8956400a6e6b\",\"project_title\":\"AUDX101 Synthetic Acceptance Course\",\"unit_id\":\"lu_86429328b092\",\"unit_title\":\"AUDX101 Vector Unit\",\"score\":1}]}"
+    },
+    {
+      "id": "T03-02",
+      "label": "preview preserves the original text and extracts only stated fields",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T03-03",
+      "label": "confirmed Learning activity persists in UOS and is independently readable",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"id\":\"lact_97269b6e1442\",\"read_count\":1}"
+    },
+    {
+      "id": "T03-04",
+      "label": "repeated identical confirmed capture is idempotent",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "ids=lact_97269b6e1442,lact_97269b6e1442; rows=1"
+    },
+    {
+      "id": "T04-01",
+      "label": "ambiguous capture is retained as INBOX for later review",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"trace_id\":\"AUDIT-T04\",\"activity_id\":\"lact_dc37d20e5d0d\",\"classification_state\":\"INBOX\",\"project_id\":\"\",\"inbox_contains_id\":true}"
+    },
+    {
+      "id": "T05-01",
+      "label": "material intake durably stores original bytes plus source identity",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"exists\":true,\"sha_matches\":true,\"manifest_sha\":\"BA4381BF3595103A34DE974A642DC461CD0976B343F6C86F2B61A142A9C64817\",\"source\":\"qq_official\",\"sender_ref\":\"audit-sender-001\",\"message_id\":\"audit-message-001\",\"attachment_id\":\"audit-attachment-001\",\"accompanying_text_preserved\":true}"
+    },
+    {
+      "id": "T05-02",
+      "label": "material stays PENDING in the UOS inbox until explicit classification",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"pending_count\":1,\"classification_state\":\"PENDING\",\"sha\":\"BA4381BF3595103A34DE974A642DC461CD0976B343F6C86F2B61A142A9C64817\",\"accompanying_text\":\"AUDIT-SYNTHETIC accompanying message for the lecture\",\"suggested_project_id\":\"lp_8956400a6e6b\"}"
+    },
+    {
+      "id": "T05-03",
+      "label": "repeated material delivery deduplicates by stable Cairn reference",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "ref=cairn:learning-material:lm_b4e2768455409b1e"
+    },
+    {
+      "id": "T05-04",
+      "label": "UOS pending record carries filename, media type, size, hash and source",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-05",
+      "label": "accompanying provenance is not falsely claimed as present in UOS when only Cairn retained it",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "cairn=52; uos=52"
+    },
+    {
+      "id": "T05-06",
+      "label": "explicit classification writes the chosen project/unit",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-07",
+      "label": "reclassification removes the material reference from the prior project",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"prior_has_ref\":false,\"new_has_ref\":true}"
+    },
+    {
+      "id": "T06-01",
+      "label": "Research project and literature are written through the UOS-owned API",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"project\":\"rproj_96386367800a\",\"paper\":\"rlit_8c1d114f85a3\"}"
+    },
+    {
+      "id": "T06-02",
+      "label": "repeated DOI metadata updates one literature identity",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "ids=rlit_8c1d114f85a3,rlit_8c1d114f85a3"
+    },
+    {
+      "id": "T06-03",
+      "label": "literature provenance and abstract survive owner read-back",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T06-04",
+      "label": "page-referenced notes and a linked Research Claim are retained",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "notes=200, claim=200"
+    },
+    {
+      "id": "T06-05",
+      "label": "Research literature does not leak into another project",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T07-01",
+      "label": "native task API persists and reads the current simple Cairn task",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T07-02",
+      "label": "typed task intent is idempotent, queued on disk, and visible as an inbox intent",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"id\":\"intent_237436a824af831a1874ed2c\",\"first\":{\"status\":202,\"state\":\"queued\"},\"repeat\":{\"status\":200,\"state\":\"queued\"},\"intake_line_count\":1,\"inbox_contains\":true,\"formal_task_contains_objective\":false}"
+    },
+    {
+      "id": "T07-03",
+      "label": "queued intent is not falsely presented as a formal Owner Task",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T08-01",
+      "label": "synthetic ICS is normalized with stable external_id and source",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"import_status\":200,\"inserted\":1,\"connector_external_id\":\"audit-ics-001@example.invalid\",\"push_status\":200,\"pushed\":1,\"event_ids\":[\"0750356c-742f-4518-bf14-020cf4b12907\"]}"
+    },
+    {
+      "id": "T08-02",
+      "label": "first calendar push creates the visible native event projection",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "event_rows=1"
+    },
+    {
+      "id": "T08-03",
+      "label": "same external_id updates the connector shadow record rather than adding one",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T08-04",
+      "label": "same external_id updates the original calendar event instead of creating a duplicate",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"connector_still_one\":1,\"same_external_id\":true,\"updated_title\":\"AUDIT: AUDIT Synthetic Calendar Lecture Rescheduled\",\"pushes\":[1,0],\"old_event_rows\":0,\"new_event_rows\":1}"
+    },
+    {
+      "id": "T08-05",
+      "label": "repeated unchanged connector push does not create a third event",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"pushed\":0,\"rows\":1}"
+    },
+    {
+      "id": "UI-01",
+      "label": "general incoming note is visible in the real notifications UI",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "到点后应用内会弹出提醒横幅。系统通知默认关闭，需要时再打开。\n🔔 系统通知：开\n+ 新增提醒\n🔔\n重点 AUDIT Bounded Note\n2026年12月19日 17:02\nAUDIT-BOUNDED-AUDIT-BOUNDED-AUDIT-BOUNDED-AUDIT-BOUNDED-AUDIT-BOUNDED-AUDIT-BOUN\n已触发 12-19 17:02 待处理\n提醒：开\n确认看到\n停止提醒\n编辑\n测试提醒\n删除\n🔔\n重点 AUDIT Incoming General Note\n2026年12月19日 17:02\nAUDIT-SYNTHETIC general incoming note; do not route to another owner. ---------\n已触发 12-19 17:02 待处理 重复 2 次\n提醒：开\n确认看到\n停止提醒\n编辑\n测试提醒\n删除"
+    },
+    {
+      "id": "UI-02",
+      "label": "Project Catalog visibly projects the UOS Learning and Research project identities",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "[{\"kind\":\"research_project\",\"id\":\"rproj_96386367800a\"},{\"kind\":\"research_project\",\"id\":\"rproj_a22ed2b4948a\"},{\"kind\":\"learning_project\",\"id\":\"lp_8956400a6e6b\"},{\"kind\":\"learning_project\",\"id\":\"lp_031a0f5f85d9\"}]"
+    },
+    {
+      "id": "UI-03",
+      "label": "queued task intent is visibly projected in Inbox as an intent",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "INBOX\n\nIntents, proposals and decisions\n\nIntent IDs, ChangeSet IDs and Task IDs are separate. Nothing enters the formal Task list by appearing here.\n\npartial: university-os.learning, schedule-loop.tasks, agent-relay.trace\n\nIntents · 3\nsystemqueued\n新课程资料待规划：AUDX101_lecture_audit.md\n\nlearning · intent_7472675f6576745f6c656172\n\nsystemqueued\n导入新文献《AUDIT Synthetic Memory Paper》，请在所属课题中整理阅读要点并给出下一步建议。\n\nresearch · intent_7472675f6576745f6c697465\n\nuserqueued\nAUDIT Intent: review the synthetic vector note\n\nlearning · intent_237436a824af831a1874ed2c\n\nProposals · 0\n\nNo pending proposal.\n\nRecent decisions · 0\n\nNo recorded decision."
+    },
+    {
+      "id": "UI-04",
+      "label": "native Cairn task is visible in the current classic task UI",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "完成判据：未接入下面的“已完成”只是 Cairn 的任务状态，不代表已通过证据核验。\n原因：没有这个能力：uos.read\n重试\n全部\n待办\n进行中\n已完成\n智能排序\n轻重缓急\n时间优先\n+ 新增任务\n0 个任务没有日期：暂无 —— 这里不无限堆着，去收件箱定生命周期。 去收件箱\n来源：GET /api/attention · undated.counts（后端算的，只读，不在前端重算）\n任务\n截止时间\n优先级\n状态\n✓\nAUDIT Native Cairn Task\n2026-12-23 17:02\n中\n待办\n✕"
+    },
+    {
+      "id": "UI-05",
+      "label": "calendar UI visibly projects exactly one updated connector event",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "今天\n◀\n2026年12月 · —\n▶\n月\n周\n日\n🔀 整理冲突\n课表/校历\n+ 日程\n周一\n周二\n周三\n周四\n周五\n周六\n周日\n1周\">\n第1周\n11/30–12/6\n30\n1\n2\n3\n4\n5\n6\n2周\">\n第2周\n12/7–12/13\n7\n8\n9\n10\n11\n12\n13\n3周\">\n第3周\n12/14–12/20\n14\n15\n16\n17\n18\n19\n20\n4周\">\n第4周\n12/21–12/27\n21\n22\nAUDIT: AUDIT Synthetic Calendar Lecture Rescheduled\n23\n• AUDIT Native Cairn Task\n24\n25\n26\n27\n5周\">\n第5周\n12/28–1/3\n28\n29\n30\n31\n1\n2\n3"
+    },
+    {
+      "id": "UI-06",
+      "label": "normal Learning entry button reaches full Learning workspace with material, activity and ambiguous Inbox",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"default_landing_kept_task_first\":true,\"url\":\"http://127.0.0.1:35410/?classic=1&tab=learning-hub#/workspace?domain=learning&view=assessment\",\"material_filename_visible\":true,\"activity_summary_visible\":true,\"ambiguous_inbox_summary_visible\":true,\"inbox_label_visible\":true,\"evidence_label_visible\":true,\"materials_excerpt\":\"LEARNING MATERIALS\\n学习资料\\n\\n这里只展示 Cairn 已索引的课程资料名称；原始文件仍由 Cairn 与文件系统管理。\\n\\n打开课程辅助工具\\nQQ 外部资料接入\\n官方 QQ Bot · 默认拒绝未配对发送者 · 文件先由 Cairn 入库\\n待配置\\nOwner pairing：未绑定\\nLive WebSocket：未启动\\n支持入站文件：pdf / doc / txt\\n个人开发者默认只开放 QQ 频道；QQ 群与消息列表单聊通常需要企业主体或额外资格。当前状态以 QQ 开放平台实际账号为准，不能假设普通单聊可用。\\n生成配对码\\n配置官方 Bot\\n外部资料收件箱\\n来自 QQ / 外部传输 · 确认前不进入任何学习项目\\n0 条待确认\\n外部资料收件箱为空。\\n已归类外部资料\\nOwner 确认后的 Project 资料；重新归类会从旧 Project 移出\\n1 条\\nQQ_OFFICIAL\\nAUDX101_lecture_audit.md\\n已归类\\nBPROJ Separate Synthetic Practice61 Btext/markdownRETRIEVED\\nCairn 来源：cairn:learning-material:lm_b4e2768455409b1e\\nCairn 尚未返回课程资料。\",\"assessment_excerpt\":\"ASSESSMENT & EVIDENCE\\n学习评估\\n\\n这里只显示真实保存的回答、笔记和自评。时间与自评都不能代替独立掌握评估。\\n\\n掌握度状态：待评估\\n当前系统不会把 READ / FAMILIAR / UNDERSTOOD 自动升级为 VERIFIED 或 RETAINED。\\n待归类学习记录\\n1 条 · 原文已保存，可稍后关联\\n紫藤盆景周二浇水备忘\\n时长未记录 · 12/19\\n归类 / 修正\\n最近学习活动\\n2 条\\n紫藤盆景周二浇水备忘\\n待归类学习记录 · · 未开始\\n查看 / 修正\\n学习了 AUDX101 vectors 25 分钟，理解了向量范数，但是还需要复习正交性\\nAUDX101 Synthetic Acceptance Course · AUDX101 Vector Unit · 待复习\\n查看 / 修正\\n最近 Evidence\\n1 条记录\\nAUDX101 Vector Unit\\nUNDERSTOOD\\nAUDX101 Synthetic Acceptance Course · 12/19\\n\\nmastery_effect: UNDERSTOOD\\n\\n如何判断是否需要复习\\n能否用自己的话解释因果，而不只是复述定义。\\n能否在新问题上迁移方法。\\n能否指出假设、边界和失败条件。\\n没有独立考核时，状态保持为待评估。\"}"
+    },
+    {
+      "id": "UI-07",
+      "label": "normal Research entry button reaches literature and Claim projections",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"task_first_landing_kept\":true,\"url\":\"http://127.0.0.1:35410/?classic=1&tab=research-hub#/workspace?domain=research&project_ref=rproj_96386367800a&project_ref_kind=research_project&project_ref_label=RAUDX+Synthetic+Memory+Research&view=literature&filters=%7B%22experiment_status%22%3A%22all%22%7D\",\"paper_title_visible\":true,\"finding_visible\":true,\"claims_visible\":true,\"literature_desk_visible\":true,\"literature_excerpt\":\"RESEARCH PROJECT · Synthetic cognitive systems\\nRAUDX Synthetic Memory Research\\n\\nAUDIT-SYNTHETIC only\\n\\naudit\\n探索\\n仅想法\\n探索\\n文献综述\\n问题形成\\n方法设计\\n小规模试点\\n实验\\n分析\\n写作\\n搜索现有 arXiv 来源\\n检索只调用 Cairn 已安装的 arXiv 连接器；搜索命中不等于论文已读。\\n文献记录\\n1 条\\n笔记已建\\nAUDIT Synthetic Memory Paper\\nPREPRINT · arXiv:audit.2026.001 v1\\n选择一篇论文\\n\\n查看来源身份、结构化笔记和 Claim–Evidence Matrix。\\n\\nClaim–Evidence Matrix\\n模型综合不是 primary evidence\\nAUDIT claim: cue specificity changes retrieval.\\nLOW\\nLOW\\n\\n支持：rlit_8c1d114f85a3\\n\\n反证：NONE\\n\\n页/节：p. 7, Results Synthetic fixture only\\n新增证据主张\\nClaim\\n支持文献\\nAUDIT Synthetic Memory Paper\\n反证 / 限制文献\\nNONE\\nAUDIT Synthetic Memory Paper\\n证据质量\\nUNKNOWN\\nLOW\\nMEDIUM\\nHIGH\\n置信度\\nUNKNOWN\\nLOW\\nMEDIUM\\nHIGH\\n不确定性\\n保存 Claim\",\"claims_excerpt\":\"RESEARCH PROJECT · Synthetic cognitive systems\\nRAUDX Synthetic Memory Research\\n\\nAUDIT-SYNTHETIC only\\n\\naudit\\n探索\\n仅想法\\n探索\\n文献综述\\n问题形成\\n方法设计\\n小规模试点\\n实验\\n分析\\n写作\\n搜索现有 arXiv 来源\\n检索只调用 Cairn 已安装的 arXiv 连接器；搜索命中不等于论文已读。\\n文献记录\\n1 条\\n笔记已建\\nAUDIT Synthetic Memory Paper\\nPREPRINT · arXiv:audit.2026.001 v1\\n选择一篇论文\\n\\n查看来源身份、结构化笔记和 Claim–Evidence Matrix。\\n\\nClaim–Evidence Matrix\\n模型综合不是 primary evidence\\nAUDIT claim: cue specificity changes retrieval.\\nLOW\\nLOW\\n\\n支持：rlit_8c1d114f85a3\\n\\n反证：NONE\\n\\n页/节：p. 7, Results Synthetic fixture only\\n新增证据主张\\nClaim\\n支持文献\\nAUDIT Synthetic Memory Paper\\n反证 / 限制文献\\nNONE\\nAUDIT Synthetic Memory Paper\\n证据质量\\nUNKNOWN\\nLOW\\nMEDIUM\\nHIGH\\n置信度\\nUNKNOWN\\nLOW\\nMEDIUM\\nHIGH\\n不确定性\\n保存 Claim\"}"
+    },
+    {
+      "id": "UI-08",
+      "label": "full owner workspaces show material, Activity/Evidence and literature/Claim records",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"learning_material_filename_visible\":true,\"learning_activity_text_visible\":true,\"learning_evidence_surface_visible\":true,\"research_paper_title_visible\":true,\"research_claim_visible\":true,\"ui_locations\":[\"full Learning workspace: materials + assessment\",\"full Research workspace: literature desk + Claim–Evidence Matrix\"]}"
+    },
+    {
+      "id": "UI-09",
+      "label": "browser run produced no uncaught exceptions or failed resource requests",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"exceptions\":[],\"failedRequests\":[]}"
+    },
+    {
+      "id": "R-01",
+      "label": "all tested Owner records survive an abrupt server stop and restart",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"notification\":true,\"learning_project\":true,\"saved_activity\":true,\"inbox_activity\":true,\"material\":true,\"literature\":true,\"claim\":true,\"native_task\":true,\"queued_intent\":true,\"calendar_events\":true,\"owner_file_hashes_stable\":true}"
+    },
+    {
+      "id": "R-02",
+      "label": "no tested owner file was duplicated or rewritten by restart",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"before\":{\"uos\\\\store\\\\learning_workspace.json\":\"E97E8908014B59BC096A49579840432E4E0F36AEADCECCE758313C1C37D1A1C1\",\"uos\\\\store\\\\research_workspace.json\":\"6136483A8C9A02652E9C57CFC628D006034E48985ACB3E6BAE4BFAFDFED5D3D0\"},\"after\":{\"uos\\\\store\\\\learning_workspace.json\":\"E97E8908014B59BC096A49579840432E4E0F36AEADCECCE758313C1C37D1A1C1\",\"uos\\\\store\\\\research_workspace.json\":\"6136483A8C9A02652E9C57CFC628D006034E48985ACB3E6BAE4BFAFDFED5D3D0\"}}"
+    },
+    {
+      "id": "R-03",
+      "label": "post-restart API remains available",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T09-01",
+      "label": "failed UOS link reports failure instead of success",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "{\"ok\":false,\"code\":\"UOS_LINK_FAILED\",\"error\":\"资料已由 Cairn durable 保存，但 University OS 收件箱记录失败；可安全重试。\",\"retryable\":true,\"cairn_ref\":\"cairn:learning-material:lm_30d40daaaec10c5e\"}"
+    },
+    {
+      "id": "T09-02",
+      "label": "partial cross-owner material remains retryable and its raw Cairn copy is retained",
+      "kind": "acceptance",
+      "pass": true,
+      "detail": "ref=cairn:learning-material:lm_30d40daaaec10c5e"
+    }
+  ]
+}

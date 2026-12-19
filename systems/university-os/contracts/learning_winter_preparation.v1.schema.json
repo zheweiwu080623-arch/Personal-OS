@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uos://contracts/learning_winter_preparation.v1.schema.json",
+  "title": "University OS Winter Preparation additive Learning contracts",
+  "description": "Task-first winter foundation layer stored inside the existing Learning Workspace aggregate. Tasks remain Learning Units and evidence remains Learning Evidence; resources and concepts are reusable first-class records.",
+  "$defs": {
+    "timestamp": {"type": "string", "format": "date-time"},
+    "string_array": {
+      "type": "array",
+      "items": {"type": "string", "maxLength": 1000},
+      "uniqueItems": true
+    },
+    "location": {
+      "type": "object",
+      "required": ["kind", "label"],
+      "properties": {
+        "kind": {"enum": ["SLIDE_RANGE", "SECTION", "COURSE_DESCRIPTION", "UNAVAILABLE"]},
+        "start": {"type": ["integer", "null"], "minimum": 1},
+        "end": {"type": ["integer", "null"], "minimum": 1},
+        "label": {"type": "string", "minLength": 1, "maxLength": 500}
+      },
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "required": ["task_keys", "topics", "location", "reading_objective"],
+      "properties": {
+        "task_keys": {"$ref": "#/$defs/string_array"},
+        "topics": {"$ref": "#/$defs/string_array"},
+        "location": {"$ref": "#/$defs/location"},
+        "reading_objective": {"type": "string", "maxLength": 4000}
+      },
+      "additionalProperties": false
+    },
+    "resource": {
+      "type": "object",
+      "required": [
+        "id", "schema", "resource_key", "title", "source_kind", "resource_type",
+        "origin", "status", "notes_origin", "bindings"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 3, "maxLength": 80},
+        "schema": {"const": "uos.learning.resource.v1"},
+        "resource_key": {"type": "string", "minLength": 1, "maxLength": 160},
+        "title": {"type": "string", "minLength": 1, "maxLength": 500},
+        "source_kind": {"enum": ["COURSE_LIBRARY", "OFFICIAL_PUBLIC_WEB", "NOT_SUPPLIED"]},
+        "source_name": {"type": "string", "maxLength": 500},
+        "source_ref": {"type": "string", "maxLength": 500},
+        "source_url": {"type": "string", "maxLength": 1000},
+        "file_name": {"type": "string", "maxLength": 500},
+        "resource_type": {"enum": ["LECTURE_SLIDES", "OFFICIAL_COURSE_DESCRIPTION", "LECTURE_MATERIALS_PENDING"]},
+        "course_code": {"type": "string", "maxLength": 80},
+        "course_title": {"type": "string", "maxLength": 300},
+        "topics": {"$ref": "#/$defs/string_array"},
+        "origin": {"enum": ["ORIGINAL_MATERIAL", "OFFICIAL_SOURCE", "PENDING_OFFICIAL_MATERIAL"]},
+        "status": {"enum": ["AVAILABLE", "PENDING"]},
+        "availability_note": {"type": "string", "maxLength": 4000},
+        "size_bytes": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[A-F0-9]{64}$"},
+        "notes": {"type": "string", "maxLength": 8000},
+        "notes_origin": {"const": "GENERATED_ANNOTATION"},
+        "bindings": {"type": "array", "items": {"$ref": "#/$defs/binding"}},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "updated_at": {"$ref": "#/$defs/timestamp"}
+      },
+      "additionalProperties": false
+    },
+    "concept": {
+      "type": "object",
+      "required": [
+        "id", "schema", "concept_key", "title", "summary", "target_level",
+        "mastery_level", "supporting_evidence_ids", "mastery_history",
+        "needs_review", "last_review_note", "created_at", "updated_at"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 3, "maxLength": 80},
+        "schema": {"const": "uos.learning.concept.v1"},
+        "concept_key": {"type": "string", "minLength": 1, "maxLength": 160},
+        "title": {"type": "string", "minLength": 1, "maxLength": 300},
+        "summary": {"type": "string", "maxLength": 4000},
+        "target_level": {"type": "integer", "minimum": 1, "maximum": 3},
+        "mastery_level": {"type": "integer", "minimum": 0, "maximum": 3},
+        "supporting_evidence_ids": {"$ref": "#/$defs/string_array"},
+        "mastery_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["evidence_id", "from", "to", "recorded_at", "basis"],
+            "properties": {
+              "evidence_id": {"type": "string"},
+              "from": {"type": "integer", "minimum": 0, "maximum": 3},
+              "to": {"type": "integer", "minimum": 1, "maximum": 3},
+              "recorded_at": {"$ref": "#/$defs/timestamp"},
+              "basis": {"const": "USER_REPORTED_EVIDENCE"},
+              "verification": {"enum": ["SELF_CHECK", "PEER_OR_TUTOR_REVIEWED"]}
+            }
+          }
+        },
+        "needs_review": {"type": "boolean"},
+        "last_review_note": {"type": "string", "maxLength": 500},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "updated_at": {"$ref": "#/$defs/timestamp"}
+      },
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "schema", "task_key", "track_id", "why_matters", "steps",
+        "required_exercises", "expected_output", "estimated_minutes", "optional",
+        "suggested_week", "priority", "order", "concept_ids",
+        "prerequisite_concept_ids", "prerequisite_task_keys",
+        "related_task_keys", "definition_of_done"
+      ],
+      "properties": {
+        "schema": {"const": "uos.learning.winter-task.v1"},
+        "task_key": {"type": "string", "pattern": "^[A-Z][0-9]+$"},
+        "track_id": {"enum": ["mathematical_foundations", "linear_algebra_foundations", "cpp_programming_foundations", "elementary_data_structures", "integration_project"]},
+        "why_matters": {"type": "string", "maxLength": 4000},
+        "steps": {"$ref": "#/$defs/string_array"},
+        "required_exercises": {"$ref": "#/$defs/string_array"},
+        "expected_output": {"type": "string", "maxLength": 8000},
+        "estimated_minutes": {"type": "integer", "minimum": 60, "maximum": 180},
+        "optional": {"type": "boolean"},
+        "suggested_week": {"type": ["integer", "null"], "minimum": 1, "maximum": 6},
+        "priority": {"type": "integer", "minimum": 0},
+        "order": {"type": "integer", "minimum": 0},
+        "concept_ids": {"$ref": "#/$defs/string_array"},
+        "prerequisite_concept_ids": {"$ref": "#/$defs/string_array"},
+        "prerequisite_task_keys": {"$ref": "#/$defs/string_array"},
+        "related_task_keys": {"$ref": "#/$defs/string_array"},
+        "definition_of_done": {"$ref": "#/$defs/string_array"}
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "schema", "task_key", "title", "evidence_type", "outcome", "scope",
+        "target_level", "concept_ids", "verification", "recorded_at"
+      ],
+      "properties": {
+        "schema": {"const": "uos.learning.winter-evidence.v1"},
+        "task_key": {"type": "string"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 240},
+        "evidence_type": {"enum": ["WRITTEN_SOLUTION", "EXERCISE", "IMPLEMENTATION", "EXPLANATION", "REVIEW"]},
+        "outcome": {"enum": ["SUCCESSFUL", "NEEDS_REWORK"]},
+        "scope": {"enum": ["STANDARD", "UNFAMILIAR"]},
+        "target_level": {"type": "integer", "minimum": 1, "maximum": 3},
+        "concept_ids": {"$ref": "#/$defs/string_array"},
+        "verification": {"enum": ["SELF_CHECK", "PEER_OR_TUTOR_REVIEWED"]},
+        "recorded_at": {"$ref": "#/$defs/timestamp"}
+      },
+      "additionalProperties": false
+    },
+    "track": {
+      "type": "object",
+      "required": ["id", "title", "short_title", "purpose", "icon"],
+      "properties": {
+        "id": {"type": "string"},
+        "title": {"type": "string"},
+        "short_title": {"type": "string"},
+        "purpose": {"type": "string"},
+        "icon": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "schema", "bootstrap_key", "title", "objective", "motivation", "weeks",
+        "weekly_target_minutes", "schedule_policy", "scope",
+        "spring_timetable_created", "integration_project", "tracks", "track_order"
+      ],
+      "properties": {
+        "schema": {"const": "uos.learning.winter-plan.v1"},
+        "bootstrap_key": {"type": "string"},
+        "title": {"type": "string"},
+        "objective": {"type": "string"},
+        "motivation": {"type": "string"},
+        "weeks": {"const": 6},
+        "weekly_target_minutes": {
+          "type": "array", "prefixItems": [{"const": 480}, {"const": 600}], "minItems": 2, "maxItems": 2
+        },
+        "schedule_policy": {"const": "FLEXIBLE_WEEK_BANDS_NO_DAILY_SCHEDULE"},
+        "scope": {"const": "WINTER_PREPARATION_ONLY"},
+        "spring_timetable_created": {"const": false},
+        "integration_project": {"type": "object"},
+        "tracks": {"type": "array", "items": {"$ref": "#/$defs/track"}, "minItems": 4, "maxItems": 4},
+        "track_order": {"$ref": "#/$defs/string_array"},
+        "last_reordered_track": {"type": "string"},
+        "last_reordered_at": {"$ref": "#/$defs/timestamp"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { badge, button, element } from './dom.js';
+import { buildProjectCatalog } from '/platform/project-catalog.js';
 
 function metricCard(doc, title, value, detail, request, onOpen) {
   const card = element(doc, 'article', { className: 'wb-metric-card' });
@@ -35,14 +36,17 @@ export function mountHomeView(context) {
 
   async function load() {
     const [projects, tasks, inbox] = await Promise.allSettled([
-      repositories.projects.list({ limit: 200 }, { signal }),
+      repositories.hierarchies.get({ signal }),
       repositories.tasks.list({ limit: 200, task_status: ['planned', 'ready', 'in_progress', 'blocked', 'waiting_review'] }, { signal }),
       repositories.inbox.get({ signal }),
     ]);
     if (signal?.aborted) return;
+    const catalog = projects.status === 'fulfilled'
+      ? buildProjectCatalog(projects.value, tasks.status === 'fulfilled' ? tasks.value : null)
+      : null;
     grid.replaceChildren(
-      metricCard(doc, 'Projects', projects.value?.total_count ?? projects.value?.items?.length ?? 0,
-        projects.value ? 'Research and Learning owners' : 'Project source failed',
+      metricCard(doc, 'Projects', catalog?.counts.projects ?? 0,
+        catalog ? 'Real project roots from the owner hierarchy catalog' : 'Project hierarchy source failed',
         projects, () => router.navigate({ view: 'projects' })),
       metricCard(doc, 'Open Tasks', tasks.value?.total_count ?? 0,
         tasks.value ? 'Formal Tasks only; Intents stay in Inbox' : 'Task source failed',

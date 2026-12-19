@@ -508,7 +508,26 @@ export function loadWorkspaceSnapshot({
       source: 'schedule-loop.projection',
     }))
     .filter((event) => event.event_id);
-  const intents = intake.rows.map(normalizeIntent).filter(Boolean);
+  const rawIntents = intake.rows.map(normalizeIntent).filter(Boolean);
+  const intentsById = new Map();
+  const duplicateCounts = new Map();
+  for (const intent of rawIntents) {
+    if (intentsById.has(intent.intent_id)) {
+      duplicateCounts.set(intent.intent_id, (duplicateCounts.get(intent.intent_id) || 1) + 1);
+    } else {
+      intentsById.set(intent.intent_id, intent);
+    }
+  }
+  const intents = [...intentsById.values()];
+  if (duplicateCounts.size) {
+    warnings.push({
+      code: 'intake_duplicate_intents_grouped',
+      source: 'cairn.intake',
+      status: 'partial',
+      message: `Grouped ${duplicateCounts.size} duplicate Intent identity group(s) for projection; raw intake history was not modified.`,
+      groups: [...duplicateCounts.entries()].map(([intent_id, count]) => ({ intent_id, count })),
+    });
+  }
   warnings.push(...researchReceipts.warnings, ...learningReceipts.warnings, ...intake.warnings);
   const indexWarning = sourceWarning(sources.learningIndex, 'Learning Loop index is unavailable or stale.');
   if (indexWarning) warnings.push(indexWarning);

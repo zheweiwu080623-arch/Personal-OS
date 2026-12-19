@@ -1,6 +1,6 @@
 import {
   artifactRef,
-  projectRef,
+  projectRootRef,
   taskRef,
   workflowRunRef,
 } from './refs.js';
@@ -39,11 +39,11 @@ export function normalizeWorkspaceContext(input = {}, { now = () => new Date() }
   return {
     schema: CONTEXT_SCHEMA,
     domain,
-    project_ref: projectRef(source.project_ref?.kind, source.project_ref?.id, source.project_ref?.label),
+    project_ref: projectRootRef(source.project_ref?.kind, source.project_ref?.id, source.project_ref?.label),
     task_ref: taskRef(source.task_ref?.id, source.task_ref?.label),
     workflow_run_ref: workflowRunRef(source.workflow_run_ref?.id, source.workflow_run_ref?.label),
     artifact_ref: artifactRef(source.artifact_ref?.id, source.artifact_ref?.label),
-    view: CONTEXT_VIEWS.includes(source.view) ? source.view : 'home',
+    view: CONTEXT_VIEWS.includes(source.view) ? source.view : 'projects',
     filters: cleanFilters(source.filters),
     side_panel: {
       type: panelType,

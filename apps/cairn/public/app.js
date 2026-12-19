@@ -18,6 +18,7 @@ const COLORS = ['#4f7cff', '#3ecf8e', '#ffd166', '#ff6b6b', '#b58cff', '#ff9f43'
 // 跟着浏览器记住选择（与 planner-lang / planner-os-notify 同一套做法）。
 let state = {
   tab: 'hub', taskFilter: 'all',
+  fullWorkspaceTab: '',
   taskSort: (() => { try { return localStorage.getItem('planner-task-sort') === 'due' ? 'due' : 'smart'; } catch { return 'smart'; } })(),
   // follow = 是否"跟着今天走"：默认跟着（跨天/跨月会自动翻页）；用户手动翻页后停下来，
   // 点「今天」重新跟随（2026-09-27 加 —— 之前根本没有翻页按钮，也没有自动翻页）。
@@ -37,7 +38,15 @@ const TASK_FIRST_TABS = Object.freeze({
 });
 
 function isTaskFirstTab(tab) {
-  return Object.prototype.hasOwnProperty.call(TASK_FIRST_TABS, tab);
+  return Object.prototype.hasOwnProperty.call(TASK_FIRST_TABS, tab)
+    && state.fullWorkspaceTab !== tab;
+}
+
+function openFullDomainWorkspace(tab) {
+  if (!Object.prototype.hasOwnProperty.call(TASK_FIRST_TABS, tab)) return;
+  state.fullWorkspaceTab = tab;
+  state.taskWorkspace = null;
+  switchTab(tab);
 }
 
 async function renderTaskFirstLanding(tab) {
@@ -49,7 +58,7 @@ async function renderTaskFirstLanding(tab) {
   state.taskWorkspace = null;
   try {
     const landing = globalThis.CairnTaskFirstLanding
-      || await import('/task-first-landing.js?v=20261216c');
+      || await import('/task-first-landing.js?v=20261219c');
     if (state.tab !== tab) return null;
     return await landing.mount(host, {
       tab,
@@ -63,6 +72,7 @@ async function renderTaskFirstLanding(tab) {
       },
       openNewTask: (taskDomain) => openModal('task', { tags: taskDomain }),
       openTask: (task) => openTaskWorkspace(tab, task),
+      openFullWorkspace: () => openFullDomainWorkspace(tab),
     });
   } catch (error) {
     if (typeof console !== 'undefined') console.error('[task-first] landing failed', error);
@@ -5846,7 +5856,9 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (new URLSearchParams(location.search).get('vmcheck') === '1') vmSelfCheck();
   } catch { /* ignore */ }
   loadWallpapers();
-  switchTab('hub');
+  const requestedTab = new URLSearchParams(location.search).get('tab') || '';
+  const initialTab = requestedTab && document.getElementById('view-' + requestedTab) ? requestedTab : 'hub';
+  switchTab(initialTab);
   globalThis.__cairnRestoreWorkspace = (ctx = {}) => {
     const target = ({ home: 'hub', schedule: 'calendar', research: 'research-hub', learning: 'learning-hub', workflows: 'collab-hub', video: 'video-hub', code: 'code-hub', doc: 'doc-hub' })[ctx.domain];
     if (target) switchTab(target);

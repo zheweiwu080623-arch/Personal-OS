@@ -91,6 +91,14 @@
           "type": "array",
           "items": {"$ref": "uos://contracts/learning_adaptation.v1.schema.json"}
         },
+        "learning_resources": {
+          "type": "array",
+          "items": {"$ref": "uos://contracts/learning_winter_preparation.v1.schema.json#/$defs/resource"}
+        },
+        "knowledge_concepts": {
+          "type": "array",
+          "items": {"$ref": "uos://contracts/learning_winter_preparation.v1.schema.json#/$defs/concept"}
+        },
         "created_at": {"$ref": "#/$defs/timestamp"},
         "updated_at": {"$ref": "#/$defs/timestamp"}
       }
@@ -115,6 +123,7 @@
         },
         "portfolio_visible": {"type": "boolean"},
         "bootstrap_key": {"type": "string", "maxLength": 300},
+        "winter_plan": {"$ref": "uos://contracts/learning_winter_preparation.v1.schema.json#/$defs/plan"},
         "created_at": {"$ref": "#/$defs/timestamp"},
         "updated_at": {"$ref": "#/$defs/timestamp"}
       }
@@ -157,6 +166,8 @@
           "enum": ["UNKNOWN", "EMERGING", "UNDERSTOOD"],
           "description": "G1-A deliberately has no path to VERIFIED or RETAINED."
         },
+        "bootstrap_key": {"type": "string", "maxLength": 300},
+        "winter_task": {"$ref": "uos://contracts/learning_winter_preparation.v1.schema.json#/$defs/task"},
         "created_at": {"$ref": "#/$defs/timestamp"},
         "updated_at": {"$ref": "#/$defs/timestamp"}
       }
@@ -231,6 +242,7 @@
         "status": {"const": "RESPONSE_RECORDED"},
         "source": {"type": "string", "maxLength": 80},
         "assessment_operation_id": {"type": "string", "maxLength": 120},
+        "winter_evidence": {"$ref": "uos://contracts/learning_winter_preparation.v1.schema.json#/$defs/evidence"},
         "created_at": {"$ref": "#/$defs/timestamp"}
       },
       "anyOf": [

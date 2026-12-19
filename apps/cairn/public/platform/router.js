@@ -45,7 +45,7 @@ export class WorkspaceRouter {
 
   #restoreFromLocation({ replaceInitial = false } = {}) {
     const hash = String(this.#win?.location?.hash || '');
-    const decoded = decodeRoute(hash || '#/home');
+    const decoded = decodeRoute(hash || '#/projects');
     const next = this.#store.replace(decoded.context);
     const canonical = encodeRoute(next);
     if (decoded.migrated || replaceInitial) {

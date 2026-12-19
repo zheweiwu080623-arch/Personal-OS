@@ -196,6 +196,7 @@ class LearningMaterialsService:
                 "classification_state": row.get("classification_state"),
                 "project_id": row.get("project_id"),
                 "unit_id": row.get("unit_id"),
+                "toefl_skill": row.get("toefl_skill", ""),
             }
             row["classification_state"] = "ACCEPTED"
             row["project_id"] = project_id
@@ -213,9 +214,25 @@ class LearningMaterialsService:
                 ),
             })
             row["updated_at"] = now_iso()
+            # Reclassification is a move: a material has one canonical project
+            # association. Remove the old back-reference in the same atomic
+            # state mutation before adding the new one.
+            for other in state.get("projects", []):
+                if other.get("id") == project_id:
+                    continue
+                other["resource_refs"] = [
+                    ref for ref in other.get("resource_refs", [])
+                    if ref != row["cairn_ref"]
+                ]
             if row["cairn_ref"] not in project.setdefault("resource_refs", []):
                 project["resource_refs"].append(row["cairn_ref"])
             project["updated_at"] = row["updated_at"]
+            for candidate_pack in state.get("preparation_packs", []):
+                candidate_pack["resources"] = [
+                    resource
+                    for resource in candidate_pack.get("resources", [])
+                    if resource.get("material_id") != row["id"]
+                ]
             if toefl_skill:
                 pack = next(
                     (
@@ -239,13 +256,20 @@ class LearningMaterialsService:
         result, _ = self.storage.mutate(
             mutate,
             lambda row, _state: {
-                "event_type": "learning.external_material.classified",
+                "event_type": (
+                    "learning.external_material.reclassified"
+                    if row.get("decision_history")
+                    and row["decision_history"][-1].get("before", {}).get("project_id")
+                    and row["decision_history"][-1]["before"].get("project_id") != row.get("project_id")
+                    else "learning.external_material.classified"
+                ),
                 "project_id": row["project_id"],
                 "unit_id": row["unit_id"],
                 "payload": {
                     "material_id": row["id"],
                     "cairn_ref": row["cairn_ref"],
                     "toefl_skill": row["toefl_skill"],
+                    "previous_project_id": row.get("decision_history", [{}])[-1].get("before", {}).get("project_id", ""),
                 },
             },
         )

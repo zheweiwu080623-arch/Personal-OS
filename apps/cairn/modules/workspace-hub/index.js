@@ -13,7 +13,7 @@ const VIEWS = Object.freeze({
 });
 
 function viewFor(snapshot) {
-  return VIEWS[snapshot.view] || VIEWS.home;
+  return VIEWS[snapshot.view] || VIEWS.projects;
 }
 
 export async function mount(context) {

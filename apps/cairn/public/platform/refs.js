@@ -5,6 +5,30 @@ export const PROJECT_KINDS = Object.freeze([
 ]);
 
 /**
+ * Front-end navigation roots. These are a lightweight union over owner-native
+ * entities; they do not replace each owner's canonical kind or storage model.
+ */
+export const PROJECT_ROOT_KINDS = Object.freeze([
+  'research_project',
+  'course',
+  'learning_project',
+  'code_repository',
+  'video_project',
+  'document_collection',
+  'engineering_project',
+]);
+
+export const PROJECT_ROOT_DOMAIN = Object.freeze({
+  research_project: 'research',
+  course: 'learning',
+  learning_project: 'learning',
+  code_repository: 'code',
+  engineering_project: 'code',
+  video_project: 'video',
+  document_collection: 'documents',
+});
+
+/**
  * Typed refs supported by the workspace read contract. The two legacy project
  * kinds stay listed because existing bridge payloads and workspace-context v2
  * records still use them.
@@ -93,6 +117,10 @@ export function projectRef(kind, id, label) {
   return PROJECT_KINDS.includes(kind) ? makeRef(kind, id, label) : null;
 }
 
+export function projectRootRef(kind, id, label) {
+  return PROJECT_ROOT_KINDS.includes(kind) ? makeRef(kind, id, label) : null;
+}
+
 export function taskRef(id, label) {
   const clean = String(id ?? '').trim();
   return TASK_ID_RE.test(clean) ? makeRef('task', clean, label) : null;
@@ -130,6 +158,17 @@ export function parseEntityRef(value, { kind = '', domain = '', label = '' } = {
     hintedKind = PROJECT_KIND_BY_DOMAIN[String(domain).toLowerCase()] || '';
   }
   return hintedKind ? makeKnownRef(hintedKind, text, label) : null;
+}
+
+export function parseProjectRootRef(value, label = '') {
+  const parsed = typeof value === 'object' && value && !Array.isArray(value)
+    ? projectRootRef(String(value.kind || '').trim(), value.id, value.label || label)
+    : parseEntityRef(value, { label });
+  return parsed && PROJECT_ROOT_KINDS.includes(parsed.kind) ? parsed : null;
+}
+
+export function isProjectRootRef(value) {
+  return Boolean(parseProjectRootRef(value));
 }
 
 export function formatEntityRef(value) {

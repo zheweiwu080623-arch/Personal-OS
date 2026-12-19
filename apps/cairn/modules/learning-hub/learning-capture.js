@@ -22,6 +22,11 @@ function label(value) {
 }
 
 export function mountLearningCapture(host, ctx = {}) {
+  const newCaptureId = () => {
+    const random = globalThis.crypto?.randomUUID?.()
+      || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    return `cap_ui_${random}`;
+  };
   const request = async (method, path, body) => {
     const response = await ctx.api(method, path, body);
     if (!response || response.ok === false) throw new Error(response?.error || '请求失败');
@@ -39,6 +44,7 @@ export function mountLearningCapture(host, ctx = {}) {
     error: '',
     timer: null,
     showAssociation: false,
+    captureId: '',
   };
 
   host.innerHTML = '<section class="lq-modal" data-lq-modal hidden></section>';
@@ -148,6 +154,7 @@ export function mountLearningCapture(host, ctx = {}) {
     state.unitId = context.unitId || window.__cairnLearningCurrentContext?.unitId || '';
     if (typeof context.initialText === 'string') state.text = context.initialText.slice(0, 12000);
     state.preview = null;
+    state.captureId = newCaptureId();
     state.error = '';
     state.showAssociation = false;
     draw();
@@ -166,6 +173,7 @@ export function mountLearningCapture(host, ctx = {}) {
     if (!textarea) return;
     state.text = textarea.value;
     state.preview = null;
+    state.captureId = newCaptureId();
     schedulePreview();
   });
   modal.addEventListener('change', (event) => {
@@ -173,11 +181,13 @@ export function mountLearningCapture(host, ctx = {}) {
       state.projectId = event.target.value;
       state.unitId = '';
       state.preview = null;
+      state.captureId = newCaptureId();
       schedulePreview();
     }
     if (event.target.matches('select[name="unit_id"]')) {
       state.unitId = event.target.value;
       state.preview = null;
+      state.captureId = newCaptureId();
       schedulePreview();
     }
   });
@@ -209,6 +219,7 @@ export function mountLearningCapture(host, ctx = {}) {
       state.projectId = button.dataset.project;
       state.unitId = button.dataset.unit;
       state.preview = null;
+      state.captureId = newCaptureId();
       await preview();
       return;
     }
@@ -222,6 +233,7 @@ export function mountLearningCapture(host, ctx = {}) {
           ...state.preview,
           project_id: state.projectId,
           unit_id: state.unitId,
+          capture_id: state.captureId,
           surface: state.surface,
         });
         state.open = false;

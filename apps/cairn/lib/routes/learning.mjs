@@ -23,6 +23,11 @@ export const LEARNING_MAX_OUTPUT_BYTES = 2 * 1024 * 1024;
 
 const ACTIONS = new Set([
   'home',
+  'winter_snapshot',
+  'winter_bootstrap',
+  'winter_update_task',
+  'winter_reorder_tasks',
+  'winter_record_evidence',
   'get_project',
   'get_session',
   'create_project',
@@ -306,6 +311,35 @@ export function createLearningRoutes({
     }
     if (pathname === '/api/learning/home' && method === 'GET') {
       return execute(res, 'home');
+    }
+    if (pathname === '/api/learning/winter' && method === 'GET') {
+      return execute(res, 'winter_snapshot');
+    }
+    if (pathname === '/api/learning/winter/bootstrap' && method === 'POST') {
+      return execute(res, 'winter_bootstrap');
+    }
+    if (pathname === '/api/learning/winter/evidence' && method === 'POST') {
+      return execute(res, 'winter_record_evidence', await readBody(req));
+    }
+    const winterTaskId = idBefore(
+      pathname, '/api/learning/winter/tasks/', '/workflow',
+    );
+    if (winterTaskId && method === 'POST') {
+      const body = await readBody(req);
+      return execute(res, 'winter_update_task', {
+        task_id: winterTaskId,
+        workflow_state: body.workflow_state,
+      });
+    }
+    const winterTrackId = idBefore(
+      pathname, '/api/learning/winter/tracks/', '/reorder',
+    );
+    if (winterTrackId && method === 'POST') {
+      const body = await readBody(req);
+      return execute(res, 'winter_reorder_tasks', {
+        track_id: winterTrackId,
+        ordered_task_ids: body.ordered_task_ids || body.task_ids || [],
+      });
     }
     if (pathname === '/api/learning/compiler/compile' && method === 'POST') {
       return execute(res, 'compile_learning_request', await readBody(req));

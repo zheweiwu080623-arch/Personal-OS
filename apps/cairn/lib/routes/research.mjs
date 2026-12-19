@@ -13,7 +13,7 @@ import { resolveLearningExportDir } from '../learning-exports.mjs';
 import {
   createExperimentJobs, listExperimentJobs, requestCancelExperimentJob, resolveResearchWritebackDir, retryExperimentJob,
 } from '../research-experiments.mjs';
-import { emitTriggerEvent } from '../collab-triggers.mjs';
+import { emitTriggerEvent, triggerFingerprint } from '../collab-triggers.mjs';
 
 export const RESEARCH_BRIDGE_SCHEMA = 'uos.research.bridge.v1';
 export const RESEARCH_TIMEOUT_MS = 30000;
@@ -368,8 +368,34 @@ export function createResearchRoutes({ dataDir = '', sendJson, readBody = async 
             task_type: 'research',
             source: 'trigger:literature',
             objective: `导入新文献《${row.title || ''}》，请在所属课题中整理阅读要点并给出下一步建议。`,
-            payload: { project_id: row.project_id, literature_id: row.id, title: row.title || '' },
+            payload: {
+              project_id: row.project_id, literature_id: row.id, title: row.title || '',
+              trigger_fingerprint: triggerFingerprint({
+                title: row.title || '', authors: row.authors || [],
+                publication_date: row.publication_date || '', year: row.year || 0,
+                venue: row.venue || '', publication_status: row.publication_status || '',
+                status_evidence_url: row.status_evidence_url || '',
+                doi: row.doi || '', arxiv_id: row.arxiv_id || '',
+                arxiv_version: row.arxiv_version || '', url: row.url || '',
+                cairn_ref: row.cairn_ref || '', pdf_ref: row.pdf_ref || '',
+                source_state: row.source_state || '', abstract: row.abstract || '',
+                license_or_access: row.license_or_access || '',
+                extraction_limitations: row.extraction_limitations || [],
+              }),
+            },
             anchor: `${row.project_id || ''}:${row.id || ''}`,
+            fingerprint: triggerFingerprint({
+              title: row.title || '', authors: row.authors || [],
+              publication_date: row.publication_date || '', year: row.year || 0,
+              venue: row.venue || '', publication_status: row.publication_status || '',
+              status_evidence_url: row.status_evidence_url || '',
+              doi: row.doi || '', arxiv_id: row.arxiv_id || '',
+              arxiv_version: row.arxiv_version || '', url: row.url || '',
+              cairn_ref: row.cairn_ref || '', pdf_ref: row.pdf_ref || '',
+              source_state: row.source_state || '', abstract: row.abstract || '',
+              license_or_access: row.license_or_access || '',
+              extraction_limitations: row.extraction_limitations || [],
+            }),
           },
         });
       } catch { /* trigger emission must never fail the research write */ }

@@ -3,6 +3,7 @@ import { mountLearningDialogue } from './learning-dialogue.js';
 import { mountLearningPortfolio } from './learning-portfolio.js';
 import { mountLearningCapture } from './learning-capture.js';
 import { mountLearningLoop } from './learning-loop.js';
+import { mountLearningWinter } from './learning-winter.js?v=20261219c';
 
 // 模块：统一学习区（learning-hub）—— **自己的一页**（kind: view）。
 //
@@ -356,6 +357,13 @@ function ensureProjectStyles() {
     loop.href = new URL('./learning-loop.css?v=20261216a', import.meta.url).href;
     document.head.appendChild(loop);
   }
+  if (!document.getElementById('learning-winter-styles')) {
+    const winter = document.createElement('link');
+    winter.id = 'learning-winter-styles';
+    winter.rel = 'stylesheet';
+    winter.href = new URL('./learning-winter.css?v=20261219b', import.meta.url).href;
+    document.head.appendChild(winter);
+  }
 }
 
 function renderLearningGuide() {
@@ -392,6 +400,7 @@ function renderLearningGuide() {
 
 export function renderUnifiedShell(active) {
   const surfaces = [
+    { id: 'winter', icon: '❄', name: '冬备任务' },
     { id: 'overview', icon: '⌂', name: '学习总览' },
     { id: 'courses', icon: '▦', name: '我的课程' },
     { id: 'domains', icon: '◎', name: '长期学习' },
@@ -401,7 +410,7 @@ export function renderUnifiedShell(active) {
     { id: 'guide', icon: '?', name: '使用说明' },
   ];
   return `
-    <div class="lw-learning-shell">
+    <div class="lw-learning-shell ${active === 'winter' ? 'lw-winter-mode' : ''}">
       <header class="lw-learning-top">
         <div>
           <span class="lp-eyebrow">CAIRN × UNIVERSITY OS</span>
@@ -427,6 +436,7 @@ export function renderUnifiedShell(active) {
         </nav>
         <main class="lw-learning-stage">
           <section id="lh-learning-loop-panel" aria-label="Learning multi-agent loop"></section>
+          <section class="lh-surface" id="lh-surface-winter"></section>
           <section class="lh-surface" id="lh-surface-overview"></section>
           <section class="lh-surface" id="lh-surface-courses"></section>
           <section class="lh-surface" id="lh-surface-domains"></section>
@@ -464,10 +474,10 @@ export async function mount(el, ctx = {}) {
   };
   const saved = workspace?.getContext?.();
   const savedSurface = saved?.domain === 'learning' ? surfacesId(saved.view) : '';
-  let surface = surfacesId(wanted in aliases ? aliases[wanted] : wanted) || savedSurface || 'overview';
+  let surface = surfacesId(wanted in aliases ? aliases[wanted] : wanted) || savedSurface || 'winter';
   let tab = 'tree';
   const mounted = {
-    overview: false, courses: false, domains: false, materials: false,
+    winter: false, overview: false, courses: false, domains: false, materials: false,
     handbooks: false, assessment: false, guide: false, dialogue: false, projects: false,
     map: false, course: false,
   };
@@ -477,11 +487,13 @@ export async function mount(el, ctx = {}) {
     progress: el.querySelector('#lh-learning-progress'),
     taskList: el.querySelector('#lh-learning-task-list'),
   }, { ...ctx, workspace });
+  mounted.winter = true;
+  const winter = await mountLearningWinter(el.querySelector('#lh-surface-winter'), { ...ctx, workspace });
   const capture = mountLearningCapture(el.querySelector('#lh-learning-capture'), ctx);
   const stageHosts = () => el.querySelectorAll('.lh-surface');
 
   function surfacesId(value) {
-    return ['overview', 'courses', 'domains', 'materials', 'handbooks', 'assessment', 'guide'].includes(value)
+    return ['winter', 'overview', 'courses', 'domains', 'materials', 'handbooks', 'assessment', 'guide'].includes(value)
       ? value
       : '';
   }
@@ -496,6 +508,7 @@ export async function mount(el, ctx = {}) {
     });
     stageHosts().forEach((node) => node.classList.remove('active'));
     el.querySelector(`#lh-surface-${next}`)?.classList.add('active');
+    el.querySelector('.lw-learning-shell')?.classList.toggle('lw-winter-mode', next === 'winter');
     if (workspace?.setContext) {
       const current = workspace.getContext?.() || {};
       workspace.setContext({

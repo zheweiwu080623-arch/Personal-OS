@@ -144,6 +144,8 @@ class LearningStorage:
             "external_materials": [],
             "handbook_publications": [],
             "learning_adaptations": [],
+            "learning_resources": [],
+            "knowledge_concepts": [],
             "assignments": [],
             "examinations": [],
             "owner_commands": [],
@@ -171,6 +173,8 @@ class LearningStorage:
         state.setdefault("external_materials", [])
         state.setdefault("handbook_publications", [])
         state.setdefault("learning_adaptations", [])
+        state.setdefault("learning_resources", [])
+        state.setdefault("knowledge_concepts", [])
         state.setdefault("assignments", [])
         state.setdefault("examinations", [])
         state.setdefault("owner_commands", [])
@@ -272,6 +276,8 @@ def validate_state(state: dict) -> None:
     external_materials = state.get("external_materials", [])
     handbook_publications = state.get("handbook_publications", [])
     learning_adaptations = state.get("learning_adaptations", [])
+    learning_resources = state.get("learning_resources", [])
+    knowledge_concepts = state.get("knowledge_concepts", [])
     assignments = state.get("assignments", [])
     examinations = state.get("examinations", [])
     owner_commands = state.get("owner_commands", [])
@@ -284,7 +290,8 @@ def validate_state(state: dict) -> None:
         for value in (
             course_profiles, course_offerings, learning_domains, activities,
             preparation_packs, external_materials, handbook_publications,
-            learning_adaptations, assignments, examinations, owner_commands
+            learning_adaptations, learning_resources, knowledge_concepts,
+            assignments, examinations, owner_commands
         )
     ):
         raise LearningValidationError("Learning portfolio collections must be arrays")
@@ -304,6 +311,8 @@ def validate_state(state: dict) -> None:
         ("external material", external_materials),
         ("handbook publication", handbook_publications),
         ("learning adaptation", learning_adaptations),
+        ("learning resource", learning_resources),
+        ("knowledge concept", knowledge_concepts),
         ("learning assignment", assignments),
         ("learning examination", examinations),
         ("owner command", owner_commands),
@@ -440,6 +449,12 @@ def validate_state(state: dict) -> None:
             not isinstance(duration, (int, float)) or duration < 0 or duration > 1440
         ):
             raise LearningValidationError("invalid learning activity duration")
+    if learning_resources or knowledge_concepts or any(
+        isinstance(project.get("winter_plan"), dict) for project in projects
+    ):
+        from .winter_preparation import validate_winter_state
+
+        validate_winter_state(state)
 
 
 def _validate_prerequisite_graph(units: list[dict]) -> None:

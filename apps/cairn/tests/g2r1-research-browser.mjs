@@ -199,7 +199,7 @@ async function main() {
     writeFileSync(join(OUTPUT, 'screenshots', filename), Buffer.from(shot.data, 'base64'));
   };
 
-  await client.call('Page.navigate', { url: `${server.base}/` });
+  await client.call('Page.navigate', { url: `${server.base}/?classic=1` });
   await waitFor('typeof switchTab === "function"', 'Cairn loaded', 30000);
   await sleep(700);
   if (await evaluate('!!document.querySelector("#ob-skipall")')) {

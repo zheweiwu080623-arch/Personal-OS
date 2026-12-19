@@ -306,7 +306,7 @@ function renderRow(doc, task, index) {
 
 function renderBoard(ctx, state, version) {
   const {
-    host, doc = host.ownerDocument, domain, serial,
+    host, doc = host.ownerDocument, domain, serial, openFullWorkspace,
   } = ctx;
   if (serial !== version || !host.isConnected) return;
   const copy = DOMAIN_COPY[domain];
@@ -334,6 +334,13 @@ function renderBoard(ctx, state, version) {
   const create = node(doc, 'button', 'tfl-new-task', '+ 新建任务');
   create.type = 'button';
   tools.append(search, create);
+  if (domain === 'research' && typeof openFullWorkspace === 'function') {
+    const full = node(doc, 'button', 'tfl-full-workspace', '打开完整 Research 工作区');
+    full.type = 'button';
+    full.dataset.openFullWorkspace = domain;
+    full.addEventListener('click', () => openFullWorkspace());
+    tools.append(full);
+  }
   head.append(tools);
   shell.append(head);
 
@@ -432,9 +439,38 @@ export async function mount(host, {
   openWorkspaceTask,
   openNewTask,
   openTask,
+  openFullWorkspace,
 } = {}) {
   if (!host || !DOMAIN_COPY[domain]) return null;
   const doc = host.ownerDocument;
+  if (domain === 'learning') {
+    const serial = ++mountSerial;
+    host.dataset.taskFirst = '1';
+    host.dataset.domain = domain;
+    host.dataset.learningMode = 'winter-preparation';
+    host.setAttribute('aria-label', 'Winter Preparation learning tasks');
+    if (!doc.getElementById('learning-winter-styles')) {
+      const link = doc.createElement('link');
+      link.id = 'learning-winter-styles';
+      link.rel = 'stylesheet';
+      link.href = '/modules/learning-hub/learning-winter.css?v=20261219b';
+      doc.head.appendChild(link);
+    }
+    try {
+      const winter = await import('/modules/learning-hub/learning-winter.js?v=20261219c');
+      if (serial !== mountSerial || !host.isConnected) return null;
+      await winter.mountLearningWinter(host, { api, openFullWorkspace });
+      if (serial !== mountSerial || !host.isConnected) return null;
+      return { tab, domain, mode: 'winter-preparation' };
+    } catch (error) {
+      if (typeof console !== 'undefined') console.error('[winter-preparation] mount failed', error);
+      const message = doc.createElement('div');
+      message.className = 'empty';
+      message.textContent = 'Winter Preparation 暂时无法加载：' + String((error && error.message) || error);
+      host.replaceChildren(message);
+      return null;
+    }
+  }
   const serial = ++mountSerial;
   const version = serial;
   host.dataset.taskFirst = '1';
@@ -448,6 +484,7 @@ export async function mount(host, {
   };
   renderBoard({
     host, doc, domain, serial, openOperationalTask, openWorkspaceTask, openNewTask, openTask,
+    openFullWorkspace,
   }, state, version);
 
   let workspace = [];
@@ -467,6 +504,7 @@ export async function mount(host, {
   state.tasks = tasksForDomain(domain, { operational: operationalTasks, workspace });
   renderBoard({
     host, doc, domain, serial, openOperationalTask, openWorkspaceTask, openNewTask, openTask,
+    openFullWorkspace,
   }, state, version);
   return {
     tab,

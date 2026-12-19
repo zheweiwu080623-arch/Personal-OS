@@ -1032,6 +1032,10 @@ function pushItemToPlanner(r) {
   if (kind === 'information' || r.payload?.acquisition === 'information_only') return 0;
   if (kind === 'event') {
     if (!r.start_at) return 0;
+    if (r.external_id && r.source && typeof store.upsertConnectorEvent === 'function') {
+      const result = store.upsertConnectorEvent(r.source, r);
+      return result.changed ? 1 : 0;
+    }
     const exists = store.listEvents().some((e) => e.title === r.title && e.start_at === r.start_at);
     if (exists) return 0;
     store.createEvent({ title: r.title, notes: r.notes, start_at: r.start_at, end_at: r.end_at, tags: r.source, source: src });

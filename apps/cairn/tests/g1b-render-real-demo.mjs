@@ -91,7 +91,7 @@ try {
   };
   await call('Page.enable');
   await call('Runtime.enable');
-  await call('Page.navigate', { url: `http://127.0.0.1:${PORT}/` });
+  await call('Page.navigate', { url: `http://127.0.0.1:${PORT}/?classic=1` });
   await waitFor('typeof switchTab === "function"');
   await sleep(700);
   if (await evaluate('!!document.querySelector("#ob-skipall")')) {

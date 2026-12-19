@@ -555,6 +555,28 @@ def _learning_bridge(workspace, args) -> int:
                 )
             _print({**base, "ok": True, "action": action, "data": data})
             return 0
+        if action in {
+            "winter_snapshot",
+            "winter_bootstrap",
+            "winter_update_task",
+            "winter_reorder_tasks",
+            "winter_record_evidence",
+        }:
+            from .winter_preparation import WinterPreparationService
+
+            winter = WinterPreparationService(workspace)
+            if action == "winter_snapshot":
+                data = winter.snapshot()
+            elif action == "winter_bootstrap":
+                data = winter.bootstrap()
+            elif action == "winter_update_task":
+                data = winter.update_task(payload)
+            elif action == "winter_reorder_tasks":
+                data = winter.reorder_tasks(payload)
+            else:
+                data = winter.record_evidence(payload)
+            _print({**base, "ok": True, "action": action, "data": data})
+            return 0
         data = _learning_api(workspace, action, payload)
         _print({**base, "ok": True, "action": action, "data": data})
         return 0

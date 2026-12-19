@@ -1,6 +1,6 @@
 import {
   artifactRef,
-  projectRef,
+  projectRootRef,
   taskRef,
   workflowRunRef,
 } from './refs.js';
@@ -27,7 +27,7 @@ function decodeRef(value, factory) {
 }
 
 function splitRoute(hash) {
-  const raw = String(hash || '').replace(/^#/, '') || '/home';
+  const raw = String(hash || '').replace(/^#/, '') || '/projects';
   const [path, query = ''] = raw.split('?', 2);
   return { path: path.startsWith('/') ? path : `/${path}`, params: new URLSearchParams(query) };
 }
@@ -42,15 +42,19 @@ function appendFilters(params, context) {
   if (filters.saved_view) params.set('saved_view', filters.saved_view);
   if (context.workflow_run_ref) params.set('run', encodeRef(context.workflow_run_ref));
   if (context.artifact_ref) params.set('artifact', encodeRef(context.artifact_ref));
-  if (context.side_panel?.type) params.set('panel', context.side_panel.type);
+  if (context.side_panel?.type && context.side_panel.type !== 'workflow') {
+    params.set('panel', context.side_panel.type);
+  }
   if (context.side_panel?.selected_run_ref) params.set('selected_run', encodeRef(context.side_panel.selected_run_ref));
   if (context.return_to) params.set('return_to', context.return_to);
 }
 
 export function encodeRoute(input = {}) {
   const context = normalizeWorkspaceContext(input);
-  let path = '/home';
-  if (context.view === 'inbox') {
+  let path = '/projects';
+  if (context.view === 'home') {
+    path = '/home';
+  } else if (context.view === 'inbox') {
     path = '/inbox';
   } else if (context.view === 'projects') {
     if (context.project_ref) {
@@ -108,10 +112,12 @@ export function decodeRoute(hash = '') {
   const segments = path.split('/').filter(Boolean).map((part) => {
     try { return decodeURIComponent(part); } catch { return ''; }
   });
-  let context = normalizeWorkspaceContext({ view: 'home' });
-  if (segments[0] === 'projects') {
+  let context = normalizeWorkspaceContext({ view: 'projects' });
+  if (segments[0] === 'home') {
+    context = normalizeWorkspaceContext({ view: 'home' });
+  } else if (segments[0] === 'projects') {
     context = normalizeWorkspaceContext({ view: 'projects' });
-    if (segments[1]) context = { ...context, project_ref: decodeRef(segments[1], (kind, id) => projectRef(kind, id)) };
+    if (segments[1]) context = { ...context, project_ref: decodeRef(segments[1], (kind, id) => projectRootRef(kind, id)) };
     if (segments[2] === 'tasks' && segments[3]) {
       context = { ...context, task_ref: taskRef(segments[3]), view: segments[3] ? 'task-workbench' : 'projects' };
     }

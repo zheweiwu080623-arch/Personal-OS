@@ -16,6 +16,8 @@
         "uos.learning.activity-draft.v1"
       ]
     },
+    "capture_id": {"type": "string", "minLength": 8, "maxLength": 160},
+    "capture_request_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "original_text": {"type": "string", "minLength": 1, "maxLength": 12000},
     "project_id": {"type": "string"},
     "unit_id": {"type": "string"},

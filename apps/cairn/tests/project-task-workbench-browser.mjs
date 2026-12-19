@@ -24,6 +24,7 @@ const INBOX = join(TMP, 'inbox');
 const INTAKE = join(TMP, 'intake.jsonl');
 const CURSOR = join(TMP, 'intake.cursor');
 const PROFILE = join(TMP, 'chrome-profile');
+const SCREENSHOT_DIR = String(process.env.TASK1_SCREENSHOT_DIR || '').trim();
 const SCHEDULE = join(UOS, 'schedule_loop');
 const PROJECTION = join(SCHEDULE, 'proposal_view.json');
 const TRACE = join(SCHEDULE, 'runs_trace.json');
@@ -88,6 +89,15 @@ writeJson(join(UOS, 'store', 'learning_workspace.json'), [{
   updated_at: nowIso,
   projects: [{
     id: 'lp_alpha', title: 'Statistics', objective: 'Reason about evidence', status: 'ACTIVE',
+  }],
+  course_profiles: [{
+    id: 'profile_stats', code: 'STAT1000J', canonical_name: 'Statistics',
+    offering_ids: ['course_stats01'],
+  }],
+  course_offerings: [{
+    id: 'course_stats01', profile_id: 'profile_stats', project_id: 'lp_alpha',
+    course_code: 'STAT1000J', semester: '2026-FALL', semester_label: 'FA26',
+    status: 'ACTIVE', resource_state: 'INSPECTED', updated_at: nowIso,
   }],
   units: [],
 }]);
@@ -347,6 +357,12 @@ try {
     }
     return output.result?.value;
   };
+  const screenshot = async (name) => {
+    if (!SCREENSHOT_DIR) return;
+    mkdirSync(SCREENSHOT_DIR, { recursive: true });
+    const shot = await call('Page.captureScreenshot', { format: 'png', fromSurface: true });
+    writeFileSync(join(SCREENSHOT_DIR, name), Buffer.from(shot.data, 'base64'));
+  };
   diagnostic = async () => {
     try {
       return await evaluate(`({
@@ -379,13 +395,53 @@ try {
   await call('Page.enable');
   await call('Runtime.enable');
   await call('Network.enable');
+  await call('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false,
+  });
+
+  await call('Page.navigate', { url: `${BASE}/` });
+  await waitFor('location.pathname === "/workbench.html" && location.hash === "#/projects" && typeof window.__personalOSWorkbench === "object" && window.__personalOSWorkbench.store.getSnapshot().view === "projects" && !!document.querySelector(".wb-projects-view .wb-project-row")', 20000);
+  ok('Default workbench entry is the real Project Catalog, not a global Task list',
+    await evaluate(`location.hash === "#/projects"
+      && document.querySelector(".wb-projects-view h1")?.textContent === "Project Catalog"
+      && document.querySelector(".workbench-shell__nav [data-view=projects]")?.dataset.priority === "primary"
+      && document.querySelector(".workbench-shell__nav [data-view=tasks]")?.dataset.priority === "auxiliary"
+      && !document.querySelector(".wb-task-list")`));
+  ok('Project Catalog shows the real Research and Course Offering roots with owner-native IDs',
+    await evaluate(`!!document.querySelector('.wb-project-row[data-kind="research_project"][data-id="rproj_alpha"]')
+      && !!document.querySelector('.wb-project-row[data-kind="course"][data-id="course_stats01"]')`));
+  await screenshot('01-default-project-catalog.png');
+
+  await evaluate('document.querySelector(\'.wb-domain-filter[data-domain="research"]\').click(); true');
+  await waitFor('window.__personalOSWorkbench.store.getSnapshot().domain === "research" && document.querySelectorAll(".wb-project-row").length === 1');
+  ok('Research lens filters the same Project Catalog without becoming a task feed',
+    await evaluate(`document.querySelector(".wb-project-row[data-id=rproj_alpha]")?.dataset.domain === "research"
+      && !document.querySelector(".wb-task-list")`));
+  await screenshot('02-research-project-filter.png');
+
+  await evaluate('document.querySelector(\'.wb-domain-filter[data-domain="learning"]\').click(); true');
+  await waitFor('window.__personalOSWorkbench.store.getSnapshot().domain === "learning" && !!document.querySelector(".wb-project-row[data-kind=course]")');
+  ok('Learning lens exposes the real Course Offering root',
+    await evaluate(`document.querySelector(".wb-project-row[data-kind=course]")?.dataset.id === "course_stats01"
+      && document.querySelector(".wb-projects-view")?.innerText.includes("STAT1000J")`));
+  await screenshot('03-learning-course-filter.png');
+
+  await evaluate('document.querySelector(".wb-project-row[data-kind=course]").click(); true');
+  await waitFor('window.__personalOSWorkbench.store.getSnapshot().project_ref?.kind === "course" && document.querySelector(".wb-project-detail h2")?.textContent === "STAT1000J"');
+  ok('Selecting a Project navigates to that Project context with its real Root Ref',
+    await evaluate(`location.hash.startsWith("#/projects/course:course_stats01")
+      && window.__personalOSWorkbench.store.getSnapshot().project_ref?.kind === "course"
+      && document.querySelector(".wb-project-detail")?.dataset.rootKind === "course"
+      && document.querySelector(".wb-stage-placeholder")?.dataset.stage === "B2"
+      && document.querySelectorAll(".wb-project-task-row").length === 1`));
+  await screenshot('04-selected-project-context.png');
 
   await navigate('#/home');
   await waitFor('document.querySelectorAll(".wb-metric-card").length >= 3');
   ok('Home renders Projects, Tasks and Inbox from owner-backed repositories',
     await evaluate('document.body.innerText.includes("Projects") && document.body.innerText.includes("Open Tasks") && document.body.innerText.includes("Inbox")'));
 
-  await evaluate('document.querySelector("[data-view=projects]").click(); true');
+  await evaluate('document.querySelector(".workbench-shell__nav [data-view=projects]").click(); true');
   await waitFor('!!document.querySelector(".wb-projects-view .wb-project-row")');
   await evaluate('document.querySelector(".wb-project-row[data-id=rproj_alpha]").click(); true');
   await waitFor('document.querySelector(".wb-project-detail h2")?.textContent === "Memory Research" && document.querySelectorAll(".wb-project-task-row").length === 2');
@@ -569,9 +625,9 @@ print(json.loads(row[0]).get("snapshot_id") or "")
     return true;
   })()`);
   for (let index = 0; index < 10; index += 1) {
-    await evaluate('document.querySelector("[data-view=home]").click(); true');
+    await evaluate('document.querySelector(".workbench-shell__nav [data-view=home]").click(); true');
     await waitFor('!!document.querySelector(".wb-home-view")');
-    await evaluate('document.querySelector("[data-view=tasks]").click(); true');
+    await evaluate('document.querySelector(".workbench-shell__nav [data-view=tasks]").click(); true');
     await waitFor('!!document.querySelector(".wb-task-workbench")');
   }
   const afterCycle = await evaluate('({aborts:window.__aborts, hostSize:window.__personalOSWorkbench.host.size, viewportChildren:document.querySelector(".wb-workspace-viewport").children.length, workbenches:document.querySelectorAll(".wb-task-workbench").length, homes:document.querySelectorAll(".wb-home-view").length})');
@@ -590,7 +646,19 @@ print(json.loads(row[0]).get("snapshot_id") or "")
   ok('Workbench responds from three columns to tablet two columns to phone single column without horizontal overflow',
     desktopColumns === 3 && tablet.columns === 2 && !tablet.overflow && phone.columns === 1 && !phone.overflow,
     JSON.stringify({ desktopColumns, tablet, phone }));
-  await call('Emulation.clearDeviceMetricsOverride');
+  await call('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false,
+  });
+
+  await call('Page.navigate', { url: `${BASE}/?tab=calendar` });
+  await waitFor('document.body.dataset.appReady === "1" && document.querySelector("#view-calendar.active .sched-top")', 20000);
+  ok('Existing Calendar entry remains on the classic renderer instead of redirecting',
+    await evaluate('location.pathname === "/" && new URLSearchParams(location.search).get("tab") === "calendar" && !!document.querySelector("#view-calendar .sched-seg")'));
+
+  await call('Page.navigate', { url: `${BASE}/?tab=learning` });
+  await waitFor('location.pathname === "/workbench.html" && location.hash === "#/projects?domain=learning" && !!document.querySelector(".wb-project-row[data-kind=course]")', 20000);
+  ok('Legacy learning entry redirects to the Learning Project Catalog lens',
+    await evaluate('location.hash === "#/projects?domain=learning" && document.querySelector(".wb-project-row[data-kind=course]")?.dataset.id === "course_stats01"'));
 
   ok('No uncaught browser runtime exceptions or failed module/API requests occurred',
     exceptions.length === 0 && failedRequests.length === 0,

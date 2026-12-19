@@ -203,7 +203,7 @@ try {
   };
   await call('Page.enable');
   await call('Runtime.enable');
-  await call('Page.navigate', { url: BASE + '/' });
+  await call('Page.navigate', { url: BASE + '/?classic=1' });
   await waitFor('document.body?.dataset?.appReady === "1" && typeof switchTab === "function"', 25000);
   if (await evaluate('!!document.querySelector("#ob-skipall")')) {
     await evaluate('document.querySelector("#ob-skipall").click(); true');

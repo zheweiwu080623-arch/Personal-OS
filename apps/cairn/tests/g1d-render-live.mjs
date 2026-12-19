@@ -88,7 +88,7 @@ try {
 
   await call('Page.enable');
   await call('Runtime.enable');
-  await call('Page.navigate', { url: `${BASE}/` });
+  await call('Page.navigate', { url: `${BASE}/?classic=1` });
   await waitFor('typeof switchTab === "function"', 'Cairn');
   await sleep(700);
   if (await evaluate('!!document.querySelector("#ob-skipall")')) {

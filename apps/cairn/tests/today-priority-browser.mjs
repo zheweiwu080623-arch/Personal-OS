@@ -183,7 +183,7 @@ try {
   await call('Network.enable');
   await call('Page.addScriptToEvaluateOnNewDocument', { source: injectedModuleFilter });
   await viewport(1600, 1000);
-  await navigate('/');
+  await navigate('/?classic=1');
 
   await waitFor('typeof switchTab === "function"', 15000);
   await waitFor('document.querySelector("#conn-small")?.textContent.trim() !== "未连接"', 20000);

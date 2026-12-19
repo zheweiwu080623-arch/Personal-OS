@@ -180,7 +180,7 @@ try {
   };
   await call('Page.enable');
   await call('Runtime.enable');
-  await call('Page.navigate', { url: BASE + '/' });
+  await call('Page.navigate', { url: BASE + '/?classic=1' });
   await waitFor('typeof switchTab === "function"', 20000);
   await sleep(1800);
   await waitFor('!!document.querySelector("#ob-skipall") || !document.querySelector("#onboarding-gate")', 15000);

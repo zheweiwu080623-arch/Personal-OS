@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS events (
   color       TEXT DEFAULT '#4f7cff',
   tags        TEXT DEFAULT '',
   source      TEXT DEFAULT 'app',
+  external_id TEXT,
   created_at  INTEGER,
   updated_at  INTEGER
 );
@@ -258,6 +259,12 @@ ensureColumn(db, 'connector_data', 'approved', 'INTEGER DEFAULT 0');
 ensureColumn(db, 'connector_data', 'score', 'REAL');
 ensureColumn(db, 'connector_data', 'verdict', 'TEXT');
 ensureColumn(db, 'connector_data', 'reasons', 'TEXT');
+// Connector event projection identity. `source` carries the connector instance
+// (for example connector:ical#2), so the pair is scoped to one source/calendar.
+ensureColumn(db, 'events', 'external_id', 'TEXT');
+db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_events_external_identity
+         ON events(source, external_id)
+         WHERE external_id IS NOT NULL AND external_id <> ''`);
 // 课程文件：Canvas 上的文件夹（RC Material / Lab Material …）。2026-10-17：
 // 之前只把文件夹写进通知备注，落盘时丢了，导致同周材料分不清来源。
 ensureColumn(db, 'course_files', 'canvas_folder', 'TEXT');
@@ -493,6 +500,56 @@ export const store = {
   },
   deleteEvent(id) {
     db.prepare('DELETE FROM events WHERE id = ?').run(id);
+  },
+  /**
+   * Transactional connector-event upsert keyed by connector instance + source
+   * external id. The unique index is the database-level final guard across
+   * processes; BEGIN IMMEDIATE makes the read/update-or-insert one atomic step.
+   */
+  upsertConnectorEvent(instanceId, item) {
+    const source = `connector:${String(instanceId || '').trim()}`;
+    const externalId = String(item?.external_id || '').trim();
+    if (!item?.title || !item?.start_at || !externalId) throw new Error('connector event requires title, start_at and external_id');
+    const values = {
+      title: String(item.title),
+      notes: String(item.notes ?? ''),
+      start_at: String(item.start_at),
+      end_at: item.end_at == null ? null : String(item.end_at),
+      all_day: item.all_day || item.payload?.all_day ? 1 : 0,
+      color: item.color ?? '#4f7cff',
+      tags: item.tags ?? String(instanceId || ''),
+      source,
+      external_id: externalId,
+    };
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const existing = db.prepare('SELECT * FROM events WHERE source = ? AND external_id = ?').get(source, externalId);
+      if (existing) {
+        const changed = ['title', 'notes', 'start_at', 'end_at', 'all_day', 'color', 'tags']
+          .some((key) => String(existing[key] ?? '') !== String(values[key] ?? ''));
+        if (changed) {
+          db.prepare(`UPDATE events
+                         SET title=?, notes=?, start_at=?, end_at=?, all_day=?, color=?, tags=?, updated_at=?
+                       WHERE id=?`)
+            .run(values.title, values.notes, values.start_at, values.end_at, values.all_day,
+              values.color, values.tags, now(), existing.id);
+        }
+        db.exec('COMMIT');
+        return { event: this.getEvent(existing.id), created: false, changed };
+      }
+      const id = randomUUID();
+      const ts = now();
+      db.prepare(`INSERT INTO events
+        (id,title,notes,start_at,end_at,all_day,color,tags,source,external_id,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(id, values.title, values.notes, values.start_at, values.end_at, values.all_day,
+          values.color, values.tags, values.source, values.external_id, ts, ts);
+      db.exec('COMMIT');
+      return { event: this.getEvent(id), created: true, changed: true };
+    } catch (error) {
+      try { db.exec('ROLLBACK'); } catch { /* transaction was not open */ }
+      throw error;
+    }
   },
 
   // ---------- Notifications ----------
