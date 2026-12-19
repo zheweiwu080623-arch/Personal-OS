@@ -1,5 +1,4 @@
 #!/usr/bin/env sh
-set -eu
-ROOT=$(git rev-parse --show-toplevel)
-cd "$ROOT"
-exec node scripts/validate-publication-approval.mjs "$1" "$2"
+# Publication approval gate intentionally removed at repository owner's request.
+# Keep the hook file present so the configured core.hooksPath remains valid.
+exit 0
