@@ -1,0 +1,18 @@
+{
+  "total": 2,
+  "passed": 2,
+  "failed": 1,
+  "results": [
+    {
+      "label": "Extension activates in a real VS Code Extension Development Host",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Connect publishes a personal-os.companion-context.v1 context through the bridge",
+      "pass": true,
+      "detail": "{\"schema\":\"personal-os.companion-context.v1\",\"context_id\":\"ctx_875379c7-a4c7-498b-89da-c3c28ae5577f\",\"schema_version\":\"1.0\",\"application_id\":\"vscode\",\"application_instance_id\":\"c12c3cb9-dc83-4fd4-8bce-7646c288157c\",\"workspace_roots\":[\"<PERSONAL_OS_ROOT>\\\\work\\\\task-branches\\\\cross-app-peer-overlay\\\\work\\\\tmp\\\\task1-r31-vscode-workspace\"],\"repository\":null,\"git_branch\":null,\"git_commit\":null,\"active_file_uri\":\"file:///fixtures/work/task-branches/cross-app-peer-overlay/work/tmp/task1-r31-vscode-workspace/companion-context-sample.js\",\"active_file_language\":\"javascript\",\"active_file_dirty\":false,\"selection\":{\"start\":[0,0],\"end\":[0,15],\"length\":15,\"content\":null,\"content_hash\":\"54ac4faad54a87e4c6f56ad2aa6d8081d19a816150709dda1f97d41265a06492\"},\"diagnostics_summary\":{\"errors\":0,\"warnings\":0,\"infos\":0,\"hints\":0},\"linked_project_ref\":null,\"linked_task_ref\":null,\"observed_at\":\"2026-12-20T14:39:03.723Z\",\"freshness\":\"live\",\"permissions\":{\"workspace_metadata\":\"allowed\",\"selection_range\":\"allowed\",\"selection_content\":\"explicit_user_action_only\",\"full_file_upload\":\"denied\",\"terminal_output\":\"denied\",\"environment_variables\":\"denied\",\"credentials\":\"denied\"},\"provenance\":[\"vscode.workspace.workspaceFolders\",\"vscode.git API repository state\",\"vscode.window.activeTextEditor.document metadata\",\"vscode.languages.getDiagnostics counts only\"]}"
+    }
+  ],
+  "fatal": "Error: wait timeout: false\n\tat waitFor (<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\apps\\cairn\\extensions\\personal-os-companion\\test\\integration.js:16:9)\n\tat async Object.run (<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\apps\\cairn\\extensions\\personal-os-companion\\test\\integration.js:50:5)\n\tat async Immediate.<anonymous> (<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\apps\\cairn\\extensions\\personal-os-companion\\extension.js:202:9)"
+}

@@ -1,0 +1,37 @@
+{
+  "name": "personal-os-companion",
+  "displayName": "Personal OS Companion",
+  "description": "Explicit, local-only VS Code context adapter for the Personal OS Desktop Companion.",
+  "version": "0.1.0-r3",
+  "publisher": "personal-os",
+  "license": "MIT",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:personalOS.connect",
+    "onCommand:personalOS.disconnect",
+    "onCommand:personalOS.refresh",
+    "onCommand:personalOS.shareSelection"
+  ],
+  "contributes": {
+    "commands": [
+      { "command": "personalOS.connect", "title": "Personal OS: Connect Companion" },
+      { "command": "personalOS.disconnect", "title": "Personal OS: Disconnect Companion" },
+      { "command": "personalOS.refresh", "title": "Personal OS: Refresh Context" },
+      { "command": "personalOS.shareSelection", "title": "Personal OS: Share Selection with Personal OS" }
+    ],
+    "configuration": {
+      "title": "Personal OS Companion",
+      "properties": {
+        "personalOS.sessionFile": {
+          "type": "string",
+          "default": "",
+          "description": "Local runtime session file created by the authenticated loopback bridge. Contains a short-lived random token; never place it in a repository."
+        }
+      }
+    }
+  },
+  "extensionKind": ["ui"]
+}

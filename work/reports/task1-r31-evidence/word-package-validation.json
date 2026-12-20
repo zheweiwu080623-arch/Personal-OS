@@ -1,0 +1,41 @@
+{
+  "schema": "personal-os.task1.r31.word-package-validation.v1",
+  "validated_at": "2026-12-20T22:45:37.6916513+08:00",
+  "xml_well_formed": true,
+  "id": "7e3686d2-aa6b-4d9d-b0fa-9ef88ed4d7b1",
+  "permission": "ReadDocument",
+  "source_location": "http://127.0.0.1:38974/word-companion/taskpane.html",
+  "uses_https": false,
+  "uses_isolated_loopback_http": true,
+  "files": [
+    {
+      "exists": true,
+      "path": "manifest.xml"
+    },
+    {
+      "exists": true,
+      "path": "taskpane.html"
+    },
+    {
+      "exists": true,
+      "path": "taskpane.css"
+    },
+    {
+      "exists": true,
+      "path": "taskpane.js"
+    },
+    {
+      "exists": true,
+      "path": "src\\context-provider.js"
+    },
+    {
+      "exists": true,
+      "path": "src\\bridge-client.js"
+    },
+    {
+      "exists": true,
+      "path": "README.md"
+    }
+  ],
+  "writes_document": false
+}

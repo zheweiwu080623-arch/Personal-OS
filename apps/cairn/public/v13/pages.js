@@ -15,7 +15,19 @@ function miniStat(value, label, tone = 'red') {
   return `<div class="v13-mini-stat v13-tone-${tone}"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`;
 }
 
+function renderLiveControlRoom(state) {
+  const live = state.runtime?.live || { status: 'loading' };
+  const tasks = state.tasks || [];
+  const inbox = state.inbox || [];
+  return `<div class="v13-page" data-page="home" data-source="owner-live">
+    ${pageHeader({ eyebrow: 'PERSONAL OS · CONTROL ROOM', title: live.status === 'loading' ? 'Reading owner state…' : 'Projects and Tasks from their real owners.', subtitle: 'This Home surface is a read projection. It does not fill missing owner data with design samples.', badgeHtml: badge(live.status === 'ready' ? 'Owner-backed read model' : `Owner data ${live.status}`, live.status === 'ready' ? 'green' : 'yellow'), actions: `<button type="button" class="v13-btn v13-btn--soft" data-action="refresh-live">Refresh</button><a class="v13-btn v13-btn--primary" href="#/projects">Open Projects</a>` })}
+    <section class="v13-stat-grid">${miniStat(state.projects.length, 'Real Project roots', 'red')}${miniStat(tasks.length, 'Formal owner Tasks', 'blue')}${miniStat(inbox.length, 'Explicit user actions', 'yellow')}${miniStat((live.warnings || []).length, 'Source warnings', 'green')}</section>
+    <div class="v13-grid-3"><section class="v13-panel"><div class="v13-panel-head"><div><p class="v13-eyebrow">ACTIVE PROJECTS</p><h2>Owner roots</h2></div><a href="#/projects">View all</a></div><div class="v13-compact-list">${state.projects.slice(0, 5).map((project) => `<a href="#/projects/${escapeAttr(project.kind)}:${escapeAttr(project.id)}" class="v13-compact-row"><span class="v13-domain-icon">${project.domain === 'Research' ? 'R' : 'L'}</span><div><b>${escapeHtml(project.title)}</b><small>${escapeHtml(project.owner)} · ${escapeHtml(project.freshness)}</small></div>${badge(project.status, 'green')}</a>`).join('') || '<div class="v13-empty-inline">No Project roots returned.</div>'}</div></section><section class="v13-panel"><div class="v13-panel-head"><div><p class="v13-eyebrow">TASKS</p><h2>Next owner records</h2></div><a href="#/tasks">All Tasks</a></div><div class="v13-compact-list">${tasks.slice(0, 5).map((task) => `<a href="${task.projectId ? `#/projects/${escapeAttr(task.projectKind || 'project')}:${escapeAttr(task.projectId)}/tasks/${escapeAttr(task.id)}` : `#/projects/unassigned/tasks/${escapeAttr(task.id)}`}" class="v13-compact-row"><span class="v13-inbox-kind">${task.domain === 'Research' ? 'R' : 'L'}</span><div><b>${escapeHtml(task.title)}</b><small>${escapeHtml(task.status)} · verification ${escapeHtml(task.verification)} · acceptance ${escapeHtml(task.acceptance)}</small></div></a>`).join('') || '<div class="v13-empty-inline">No formal Task records returned.</div>'}</div></section><section class="v13-panel"><div class="v13-panel-head"><div><p class="v13-eyebrow">ACTION INBOX</p><h2>Needs you</h2></div><a href="#/inbox">Open Inbox</a></div><div class="v13-compact-list">${inbox.slice(0, 5).map((item) => `<a href="#/inbox" class="v13-compact-row"><span class="v13-inbox-kind">${escapeHtml(String(item.kind || 'A')[0])}</span><div><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.context)}</small></div></a>`).join('') || '<div class="v13-empty-inline">No explicit user action pending.</div>'}</div></section></div>
+  </div>`;
+}
+
 export function renderControlRoom(state) {
+  if (state.runtime?.live && state.runtime.live.status !== 'demo') return renderLiveControlRoom(state);
   const course = state.learning.courses.course_calc;
   const last = state.learning.lastPosition;
   const requirements = state.learning.requirements || [];
@@ -62,11 +74,66 @@ export function renderControlRoom(state) {
 }
 
 function projectLink(project) {
+  if (project.sample === false) return `#/projects/${project.kind}:${project.id}`;
   if (project.domain === 'Learning') return `#/learning/courses/${project.id === 'course_stats01' || project.id === 'course_ai_agents' ? 'course_calc' : project.id}`;
   return `#/projects/${project.kind}:${project.id}`;
 }
 
+function renderOwnerCatalog(state, route) {
+  const live = state.runtime?.live || { status: 'loading' };
+  const domainFilter = String(route.query.domain || '').toLowerCase();
+  const projects = domainFilter
+    ? state.projects.filter((project) => project.domain.toLowerCase() === domainFilter)
+    : state.projects;
+  const unassigned = state.tasks.filter((task) => !task.projectId || task.needsContext);
+  const loading = live.status === 'loading';
+  const unavailable = live.status === 'unavailable';
+  const badgeTone = live.status === 'ready' ? 'green' : live.status === 'partial' ? 'yellow' : unavailable ? 'red' : 'blue';
+  const badgeText = loading ? 'Loading owner sources…' : live.status === 'ready' ? 'Live owner read model' : live.status === 'partial' ? 'Partial owner data' : 'Owner sources unavailable';
+  const sourceRows = [
+    ['Workspace hierarchy', live.hierarchy ? 'loaded' : loading ? 'loading' : 'unavailable'],
+    ['Action inbox', live.inbox ? 'loaded' : loading ? 'loading' : 'unavailable'],
+    ['Code owner', 'Not connected'],
+    ['Video owner', 'Not connected'],
+    ['Documents owner', 'Not connected'],
+  ];
+  return `<div class="v13-page v13-catalog-page" data-page="projects" data-source="owner-live">
+    ${pageHeader({
+      eyebrow: 'PERSONAL OS · PROJECT-FIRST',
+      title: 'Projects',
+      subtitle: 'Start with the project that owns the goal, context and next meaningful work. This Catalog is projected from the existing workspace owner APIs.',
+      badgeHtml: badge(badgeText, badgeTone),
+      actions: `<button type="button" class="v13-btn v13-btn--soft" data-action="refresh-live">Refresh owner data</button><a class="v13-btn v13-btn--soft" href="#/activity">Action Inbox</a>`,
+    })}
+    ${live.errors?.length || live.warnings?.length ? `<div class="v13-warning-banner"><b>SOURCE WARNINGS</b><span>${escapeHtml([...(live.errors || []), ...(live.warnings || []).map((row) => row.message || row.code)].join(' · ') || 'Partial sources')}</span></div>` : ''}
+    <div class="v13-catalog-layout">
+      <aside class="v13-panel v13-domain-rail">
+        <p class="v13-eyebrow">DOMAIN LENS</p><h2>Projects by domain</h2>
+        <p class="v13-help">A domain lens filters the same owner-backed Catalog.</p>
+        <div class="v13-domain-list">${[['all', 'All projects', state.projects.length, true], ['research', 'Research', state.projects.filter((project) => project.domain === 'Research').length, true], ['learning', 'Learning', state.projects.filter((project) => project.domain === 'Learning').length, true], ['code', 'Code', 0, false], ['video', 'Video', 0, false], ['documents', 'Documents', 0, false]].map(([id, label, count, available]) => `<button type="button" class="${(id === 'all' ? !domainFilter : domainFilter === id) ? 'is-active' : ''}${available ? '' : ' is-unavailable'}" data-action="domain-filter" data-domain="${id}"><span>${label}</span><small>${available ? count : 'Unavailable'}</small></button>`).join('')}</div>
+        <div class="v13-unassigned-card"><p class="v13-eyebrow">UNASSIGNED / NEEDS CONTEXT</p><b>${unassigned.length}</b><span>Owner records without an explicit Project Root stay here.</span></div>
+      </aside>
+      <section class="v13-catalog-center">
+        <div class="v13-catalog-summary"><div><b>${domainFilter ? domainFilter[0].toUpperCase() + domainFilter.slice(1) : 'All Projects'}</b><span>${projects.length} real root${projects.length === 1 ? '' : 's'} · generated ${escapeHtml(live.loadedAt || '—')}</span></div><a href="#/domains/unconnected">View source status →</a></div>
+        ${loading ? `<div class="v13-empty-state"><span>◌</span><h2>Reading Project owners…</h2><p>No sample Project is shown while the live hierarchy request is pending.</p></div>` : unavailable ? `<div class="v13-empty-state"><span>!</span><h2>Owner sources are unavailable</h2><p>${escapeHtml(live.errors?.join(' · ') || 'The workspace hierarchy endpoint did not return data.')} No placeholder Project was created.</p><button type="button" class="v13-btn v13-btn--primary" data-action="refresh-live">Retry owner read</button></div>` : projects.length ? `<div class="v13-project-grid">${projects.map((project) => `<a class="v13-project-card" href="${projectLink(project)}" data-project-card="${escapeAttr(project.id)}" data-project-kind="${escapeAttr(project.kind)}">
+          <div class="v13-project-card-top">${badge(project.domain.toUpperCase(), project.domain === 'Research' ? 'blue' : 'purple')}${badge(String(project.status || 'unknown').toUpperCase(), ['active', 'ok', 'available'].includes(String(project.status).toLowerCase()) ? 'green' : 'yellow')}</div>
+          <h3>${escapeHtml(project.title)}</h3><p class="v13-project-owner">${escapeHtml(project.owner)} · ${escapeHtml(project.kind)}:${escapeHtml(project.id)}</p><p>${escapeHtml(project.summary)}</p>
+          <div class="v13-project-card-foot"><span class="v13-tag">${escapeHtml(project.stage || 'Project')}</span><span>${escapeHtml(project.counts || '')}</span><small>${escapeHtml(project.freshness || 'unknown')}</small></div>
+        </a>`).join('')}</div>` : `<div class="v13-empty-state"><span>⌕</span><h2>No Projects in this lens</h2><p>The owner returned zero matching Project roots. Code, Documents and Video remain Unavailable until an owner connects.</p></div>`}
+        <section class="v13-unassigned-panel"><div class="v13-panel-head"><div><p class="v13-eyebrow">PROJECT MAPPING REQUIRED</p><h2>Unassigned / Needs Context</h2></div>${badge(`${unassigned.length} records`, unassigned.length ? 'yellow' : 'green')}</div><p>Tasks without an explicit Project Root mapping remain visible. They are never assigned by title or tag.</p>${unassigned.length ? `<div class="v13-unassigned-rows">${unassigned.slice(0, 6).map((task) => `<a href="#/projects/unassigned/tasks/${escapeAttr(task.id)}" class="v13-unassigned-row"><i></i><b>${escapeHtml(task.title)}</b><small>${task.needsContext ? 'needs_context' : 'missing_project_ref'}</small></a>`).join('')}</div>` : '<div class="v13-empty-inline">No unassigned Task records in the current owner projection.</div>'}</section>
+      </section>
+      <aside class="v13-catalog-rail">
+        <section class="v13-panel"><div class="v13-panel-head"><div><p class="v13-eyebrow">ACTION INBOX</p><h2>Explicitly waiting for you</h2></div>${badge(String(state.inbox.length), state.inbox.length ? 'yellow' : 'green')}</div>${state.inbox.length ? `<div class="v13-attention-list">${state.inbox.slice(0, 5).map((item, index) => `<a href="#/inbox" class="v13-attention-row"><i class="${index === 0 ? 'yellow' : 'blue'}"></i><div><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.context)}</small></div><span>›</span></a>`).join('')}</div>` : '<div class="v13-empty-inline">No explicit user action is pending.</div>'}<a href="#/inbox" class="v13-btn v13-btn--soft v13-btn--block">Open Inbox · ${state.inbox.length}</a></section>
+        <section class="v13-panel"><p class="v13-eyebrow">CREATE THROUGH OWNER</p><h2>New Research Project</h2><form data-form="live-research-create" class="v13-stack-form"><label><span>Title</span><input name="title" required maxlength="240"></label><label><span>Research area</span><input name="researchArea" required maxlength="300"></label><label><span>Motivation</span><textarea name="motivation" rows="2"></textarea></label><button type="submit" class="v13-btn v13-btn--primary v13-btn--block">Create in University OS</button></form></section>
+        <section class="v13-panel"><p class="v13-eyebrow">CREATE THROUGH OWNER</p><h2>New Learning Project</h2><form data-form="live-learning-create" class="v13-stack-form"><label><span>Title</span><input name="title" required maxlength="240"></label><label><span>Objective</span><textarea name="objective" rows="2" required></textarea></label><label><span>Motivation</span><textarea name="motivation" rows="2"></textarea></label><button type="submit" class="v13-btn v13-btn--primary v13-btn--block">Create in University OS</button></form></section>
+        <section class="v13-panel v13-source-health"><p class="v13-eyebrow">SOURCE HEALTH</p>${sourceRows.map(([name, value]) => `<div>${dot(value === 'loaded' ? 'green' : value === 'loading' ? 'blue' : 'muted')}<span>${name}</span><small>${value}</small></div>`).join('')}</section>
+      </aside>
+    </div>
+  </div>`;
+}
+
 export function renderProjectCatalog(state, route) {
+  if (state.runtime?.live && state.runtime.live.status !== 'demo') return renderOwnerCatalog(state, route);
   const domainFilter = String(route.query.domain || '').toLowerCase();
   const projects = domainFilter ? state.projects.filter((p) => p.domain.toLowerCase() === domainFilter) : state.projects;
   return `<div class="v13-page v13-catalog-page" data-page="projects">
@@ -107,6 +174,18 @@ export function renderProjectCatalog(state, route) {
 }
 
 export function renderActivityInbox(state) {
+  if (state.runtime?.live && state.runtime.live.status !== 'demo') {
+    const live = state.runtime.live;
+    const inbox = state.inbox || [];
+    return `<div class="v13-page" data-page="activity" data-source="owner-live">
+      ${pageHeader({ eyebrow: 'GLOBAL CONTROL SURFACE', title: 'Activity + Inbox', subtitle: 'Explicit user actions come only from /api/workspace/action-inbox. Absence of an item means the owner did not assert that user action is required.', badgeHtml: badge(live.status === 'ready' ? 'Owner-backed read model' : `Owner data ${live.status}`, live.status === 'ready' ? 'green' : 'yellow'), actions: `<button type="button" class="v13-btn v13-btn--soft" data-action="refresh-live">Refresh</button>` })}
+      <div class="v13-activity-layout">
+        <aside class="v13-panel v13-inbox-column"><div class="v13-panel-head"><div><p class="v13-eyebrow">ACTION INBOX</p><h2>Needs you</h2></div>${badge(`${inbox.length} NEED YOU`, inbox.length ? 'red' : 'green')}</div><p class="v13-help">Only explicit requires_user_action=true records, pending approvals and decisions enter this lane.</p>${inbox.length ? inbox.map((item) => `<article class="v13-inbox-card" data-inbox-item="${escapeAttr(item.id)}"><div class="v13-project-card-top">${badge(String(item.kind || 'action').toUpperCase(), 'yellow')}<small>${escapeHtml(item.freshness)}</small></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.context)}</p><div class="v13-context-card"><small>REQUIRED ACTION</small><b>${escapeHtml(item.action)}</b><small>${escapeHtml(item.why)}</small></div><a class="v13-btn v13-btn--soft" href="/workbench.html#/inbox">Open owner action surface</a></article>`).join('') : '<div class="v13-empty-state v13-empty-state--small"><span>✓</span><h3>No explicit user action</h3><p>Observed risks and source warnings remain separate; they are not inferred as Inbox items.</p></div>'}</aside>
+        <section class="v13-panel v13-activity-timeline"><div class="v13-panel-head"><div><p class="v13-eyebrow">SOURCE HEALTH</p><h2>Workspace projection warnings</h2></div>${badge(`${live.warnings?.length || 0} warnings`, live.warnings?.length ? 'yellow' : 'green')}</div>${live.warnings?.length ? `<div class="v13-unassigned-rows">${live.warnings.slice(0, 12).map((warning) => `<span><i></i><b>${escapeHtml(warning.code || 'warning')}</b><small>${escapeHtml(warning.message || warning.source || '')}</small></span>`).join('')}</div>` : '<div class="v13-empty-inline">No workspace warnings returned.</div>'}<div class="v13-divider"></div><p class="v13-eyebrow">READ RECEIPT</p><p class="v13-help">Generated ${escapeHtml(live.loadedAt || 'just now')} · hierarchy ${live.hierarchy ? 'available' : 'unavailable'} · inbox ${live.inbox ? 'available' : 'unavailable'}</p></section>
+        <aside class="v13-panel v13-activity-detail"><p class="v13-eyebrow">SAFETY BOUNDARY</p><h2>No synthetic activity detail</h2><p class="v13-help">This v1.3 surface does not fabricate an Agent trace, runtime control or receipt acceptance when the owner source is absent. Use a real Task workspace and the existing Activity/Workbench views for trace inspection.</p><div class="v13-inline-actions"><a class="v13-btn v13-btn--primary" href="#/tasks">Open live Tasks</a><a class="v13-btn v13-btn--soft" href="/workbench.html#/activity">Open Workbench Activity</a></div></aside>
+      </div>
+    </div>`;
+  }
   return `<div class="v13-page" data-page="activity">
     ${pageHeader({ eyebrow: 'GLOBAL CONTROL SURFACE', title: 'Activity + Inbox', subtitle: 'Activity explains what is happening. Inbox contains only what explicitly needs you.', badgeHtml: badge('All sources · sample + local', 'yellow') })}
     <div class="v13-activity-layout">
@@ -222,6 +301,13 @@ export function renderCompanionWorkspace(domain, state) {
 }
 
 export function renderTasksAux(state) {
+  if (state.runtime?.live && state.runtime.live.status !== 'demo') {
+    const tasks = state.tasks || [];
+    return `<div class="v13-page" data-page="tasks" data-source="owner-live">
+      ${pageHeader({ eyebrow: 'ALL TASKS · AUXILIARY', title: 'Cross-project task index', subtitle: 'Read directly from the owner-backed workspace projection. Status, execution, verification and acceptance remain separate.', badgeHtml: badge(`${tasks.length} real tasks`, 'green'), actions: `<button type="button" class="v13-btn v13-btn--soft" data-action="refresh-live">Refresh</button><a class="v13-btn v13-btn--primary" href="#/projects">Back to Projects</a>` })}
+      <section class="v13-panel v13-task-index"><div class="v13-panel-head"><div><p class="v13-eyebrow">OWNER PROJECTION</p><h2>All visible Tasks</h2></div>${badge(`${tasks.length} shown`, 'blue')}</div>${tasks.length ? tasks.map((task) => `<a class="v13-task-row" href="${task.projectId ? `#/projects/${task.projectKind || 'project'}:${escapeAttr(task.projectId)}/tasks/${escapeAttr(task.id)}` : `#/projects/unassigned/tasks/${escapeAttr(task.id)}`}"><span>${dot(task.blocked ? 'yellow' : ['done', 'cancelled'].includes(String(task.status).toLowerCase()) ? 'green' : 'blue')}</span><div><b>${escapeHtml(task.title)}</b><small>${escapeHtml(task.domain)} · ${escapeHtml(task.kind)} · ${escapeHtml(task.projectId || 'Needs context')} · V ${escapeHtml(task.verification)} / A ${escapeHtml(task.acceptance)}</small></div><span>${escapeHtml(task.due || '—')}</span>${badge(String(task.status || 'unknown').replaceAll('_', ' '), task.blocked ? 'yellow' : 'blue')}</a>`).join('') : '<div class="v13-empty-state v13-empty-state--small"><span>⌕</span><h3>No formal Tasks returned</h3><p>Start a TaskIntent from a real Project. The owner decides when it becomes formal.</p></div>'}</section>
+    </div>`;
+  }
   return `<div class="v13-page" data-page="tasks">
     ${pageHeader({ eyebrow: 'ALL TASKS · AUXILIARY', title: 'Cross-project task index', subtitle: 'Auxiliary retrieval only. Projects remain the default organizing root.', badgeHtml: badge('Sample tasks', 'yellow'), actions: `<a class="v13-btn v13-btn--primary" href="#/projects">Back to Projects</a>` })}
     <section class="v13-panel v13-task-index"><div class="v13-panel-head"><div><p class="v13-eyebrow">FORMAL TASKS</p><h2>All visible tasks</h2></div>${badge(`${state.tasks.length} shown`, 'blue')}</div>${state.tasks.map((task) => `<a class="v13-task-row" href="${task.domain === 'Learning' ? '#/learning/canvas?course=course_calc&lesson=lesson_div_curl&step=0' : `#/projects/research_project:${task.projectId}/tasks/${task.id}`}"><span>${dot(task.status === 'ready' ? 'green' : 'blue')}</span><div><b>${escapeHtml(task.title)}</b><small>${escapeHtml(task.domain)} · ${escapeHtml(task.kind)} · ${escapeHtml(task.projectId)}</small></div><span>${escapeHtml(task.due || '—')}</span>${badge(task.status.replace('_', ' '), 'green')}</a>`).join('')}</section>

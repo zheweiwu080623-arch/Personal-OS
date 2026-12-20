@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <main>
+    <header><span>◇</span><div><b>Personal OS</b><small>PREMIERE UXP BRIDGE</small></div></header>
+    <p id="host-state" class="pill">CHECKING PREMIERE HOST…</p>
+    <form id="connect-form">
+      <label>Loopback bridge URL<input id="bridge-url" value="http://127.0.0.1:38974" autocomplete="off"></label>
+      <label>One-time session token<input id="bridge-token" type="password" autocomplete="new-password" required></label>
+      <button type="submit">Connect Timeline Bridge</button>
+    </form>
+    <section>
+      <button id="refresh" type="button" disabled>Refresh context</button>
+      <button id="share" type="button" disabled>Share Timeline Context…</button>
+      <button id="disconnect" type="button" disabled>Disconnect</button>
+    </section>
+    <section id="confirm-panel" hidden>
+      <b>Share the current timeline context?</b>
+      <p>Metadata, selected clip timing and at most 64 user-selected references are sent. Media bytes, the asset library and file paths are not uploaded.</p>
+      <div><button id="confirm-share" type="button">Confirm share</button><button id="cancel-share" type="button">Cancel</button></div>
+    </section>
+    <dl>
+      <dt>Project</dt><dd id="project">—</dd>
+      <dt>Sequence</dt><dd id="sequence">—</dd>
+      <dt>Selection</dt><dd id="selection">—</dd>
+      <dt>Freshness</dt><dd id="freshness">disconnected</dd>
+    </dl>
+    <p class="note">This panel is only a connection host. The main Personal OS interface is the independent native Companion overlay. This adapter is read-only: it never edits clips, playhead, effects, media, project or export.</p>
+    <p id="status" role="status">Connect to the authenticated loopback bridge.</p>
+  </main>
+  <script src="plugin.js"></script>
+</body>
+</html>

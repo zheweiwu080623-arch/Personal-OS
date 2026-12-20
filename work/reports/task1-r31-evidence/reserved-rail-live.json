@@ -1,0 +1,44 @@
+{
+  "schema": "personal-os.task1.r31.reserved-rail-live.v2",
+  "captured_at": "2026-12-20T23:47:36.7795309+08:00",
+  "page": "right-22-percent",
+  "dpi_awareness": "per-monitor-v2 caller",
+  "host_pid": 25784,
+  "target_process": "WINWORD.EXE",
+  "target_pid": 47880,
+  "screen_pixels": {
+    "width": 1920,
+    "height": 1200
+  },
+  "host_bounds_pixels": {
+    "height": 1200,
+    "x": 1498,
+    "y": 0,
+    "width": 422
+  },
+  "target_bounds_pixels": {
+    "height": 1200,
+    "x": 0,
+    "y": 0,
+    "width": 1498
+  },
+  "rail_percent_pixels": 21.98,
+  "target_rail_overlap_pixels": 0,
+  "host_win32_topmost": false,
+  "word_document_edited_by_companion": false,
+  "word_zoom_changed_by_companion": false,
+  "captures": [
+    {
+      "height": 1200,
+      "width": 422,
+      "bytes": 46217,
+      "file": "native-companion-reserved-rail.png"
+    },
+    {
+      "height": 1200,
+      "width": 1498,
+      "bytes": 247170,
+      "file": "native-word-reserved-window.png"
+    }
+  ]
+}

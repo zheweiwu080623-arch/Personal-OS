@@ -250,8 +250,9 @@ function renderCodeCell(block, state, lessonId) {
 
 function renderPdfCell(block, state, lessonId) {
   const { key, value } = cellState(state, lessonId, block.id, { name: '', page: 1, zoom: 100, note: '', search: '' });
+  const durable = value.storageState === 'durable-owner-stored';
   return `<section class="lc-notebook-cell lc-pdf-cell" data-pdf-cell="${escapeAttr(key)}" data-lesson="${escapeAttr(lessonId)}">
-    <header class="lc-cell-head"><span class="lc-cell-tag">PDF SOURCE CELL</span><strong>${escapeHtml(block.label || 'Local PDF handout')}</strong><span class="v13-badge badge-blue">Local only · not uploaded</span></header>
+    <header class="lc-cell-head"><span class="lc-cell-tag">PDF SOURCE CELL</span><strong>${escapeHtml(block.label || 'PDF handout')}</strong><span class="v13-badge ${durable ? 'badge-green' : 'badge-blue'}">${durable ? 'Owner-stored · UOS inbox linked' : value.storageState === 'uploading-to-owner' ? 'Uploading to owner…' : value.storageState === 'owner-upload-failed' ? 'Upload failed · local preview only' : 'Session local · not uploaded'}</span></header>
     <div class="lc-pdf-toolbar">
       <label class="v13-btn v13-btn--soft v13-file-btn">Choose PDF<input type="file" accept="application/pdf" data-pdf-input data-cell="${escapeAttr(key)}" data-lesson="${escapeAttr(lessonId)}"></label>
       <span class="lc-pdf-name" data-pdf-name>${value.name ? escapeHtml(value.name) : 'No local PDF selected'}</span>
@@ -428,8 +429,9 @@ export function hydrateLearningCanvas(state, route) {
   // Restore runtime-only PDF object URLs and iframe page/zoom fragments.
   shell.querySelectorAll('[data-pdf-cell]').forEach((cell) => {
     const key = cell.dataset.pdfCell;
-    const runtime = state.runtime?.pdfUrls?.[key];
     const stored = state.learning.cellState[key] || {};
+    const runtime = state.runtime?.pdfUrls?.[key]
+      || (stored.materialId ? `/api/learning/materials/${encodeURIComponent(stored.materialId)}/file` : '');
     const frame = cell.querySelector('[data-pdf-frame]');
     const empty = cell.querySelector('[data-pdf-empty]');
     if (runtime && frame) {

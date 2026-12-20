@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="p5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Personal OS Companion</title>
+  <link rel="stylesheet" href="/companion.css">
+</head>
+<body data-window-mode="reserved">
+  <section id="compact-shell" class="cp-compact-shell" aria-label="Compact Companion">
+    <div class="cp-compact-brand"><span>◇</span><b>PERSONAL OS</b></div>
+    <div><small>APPLICATION</small><b id="compact-app">NO ADAPTER</b></div>
+    <div><small>PROJECT / TASK</small><b id="compact-task">UNLINKED</b></div>
+    <div><small>NEEDS YOU</small><b id="compact-needs">NONE REPORTED</b></div>
+    <button type="button" data-mode="expanded">Expand</button>
+  </section>
+
+  <header class="cp-header">
+    <div class="cp-brand"><span>◇</span><div><b>Personal OS</b><small>PEER OVERLAY · ONE COMPANION · THREE APPLICATION ADAPTERS</small></div></div>
+    <div class="cp-header-actions">
+      <span id="bridge-state" class="cp-pill">BRIDGE CONNECTING</span>
+      <button type="button" data-mode="reserved">Reserve 22%</button>
+      <button type="button" data-mode="overlay">Overlay</button>
+      <button type="button" data-mode="compact">Compact</button>
+      <button type="button" data-mode="expanded">Expanded</button>
+      <button type="button" data-mode="standalone">Standalone</button>
+      <button type="button" data-action="hide">Hide</button>
+    </div>
+  </header>
+
+  <nav class="cp-target-bar" aria-label="Application target">
+    <span>FOLLOW</span>
+    <button type="button" data-target="vscode">VS Code</button>
+    <button type="button" data-target="microsoft-word">Word</button>
+    <button type="button" data-target="adobe-premiere-pro">Premiere</button>
+    <button type="button" data-target="">Standalone</button>
+    <span class="cp-target-spacer"></span>
+    <button type="button" data-theme-set="p5">P5R</button>
+    <button type="button" data-theme-set="p3">P3R</button>
+    <label class="cp-opacity">Overlay opacity <input id="opacity" type="range" min="55" max="100" value="88"></label>
+  </nav>
+
+  <main class="cp-main">
+    <section class="cp-context-strip" id="context-strip" aria-live="polite"></section>
+    <div id="stale-banner" class="cp-stale-banner" hidden></div>
+    <div class="cp-grid" id="workspace-grid">
+      <aside class="cp-column cp-context-column">
+        <section class="cp-card">
+          <p class="cp-eyebrow">SHARED R2 WORK CONTEXT</p>
+          <h2>Project &amp; Task</h2>
+          <label>Project<select id="project-select"><option value="">Loading projects…</option></select></label>
+          <label>Task<select id="task-select"><option value="">Loading tasks…</option></select></label>
+          <div class="cp-pin-row"><button id="pin-context" type="button">Pin Current Context</button><button id="copy-context" type="button">Copy Context Summary</button></div>
+          <p class="cp-note">Pins are UI selections only and survive application switches. No Project or Task is inferred from a file, document, branch or sequence name.</p>
+        </section>
+
+        <section class="cp-card" id="external-context">
+          <p class="cp-eyebrow">APPLICATION CONTEXT · <span id="profile-schema">NO ADAPTER</span></p>
+          <h2 id="profile-title">No adapter selected</h2>
+          <div id="external-context-body" class="cp-empty">Choose Follow or connect a real application adapter. Unknown fields are never guessed.</div>
+        </section>
+
+        <section class="cp-card" id="shared-context">
+          <p class="cp-eyebrow">EXPLICITLY SHARED CONTEXT</p>
+          <h2 id="shared-title">Nothing shared</h2>
+          <div id="shared-body" class="cp-empty">Selection text and timeline details appear only after an explicit confirmed action inside the source application.</div>
+        </section>
+      </aside>
+
+      <section class="cp-column cp-work-column">
+        <section class="cp-card cp-current-work">
+          <div class="cp-card-head"><div><p class="cp-eyebrow">R2 OWNER-BACKED TASK WORKSPACE</p><h1 id="task-title">Select a Project and Task</h1></div><span id="task-source" class="cp-pill">UNLINKED</span></div>
+          <p id="task-subtitle" class="cp-subtitle">One typed ProjectRef / TaskRef is shared by VS Code, Word, Premiere and the Personal OS desktop shell.</p>
+          <div class="cp-axis-grid" id="task-axes"></div>
+          <div class="cp-story-grid" id="task-story"></div>
+        </section>
+
+        <section class="cp-card">
+          <div class="cp-card-head"><div><p class="cp-eyebrow">COLLABORATION &amp; RECEIPTS</p><h2>Owner-reported control-plane state</h2></div><span class="cp-pill cp-warn">NATIVE AGENT CORE · NOT_CONNECTED</span></div>
+          <div id="collaboration-grid" class="cp-four-grid"></div>
+        </section>
+
+        <section class="cp-card cp-expanded-only">
+          <p class="cp-eyebrow">USER-EXPLICIT R2 QUICK ACTION</p>
+          <h2>Queue TaskIntent</h2>
+          <form id="intent-form">
+            <label>Objective<textarea id="intent-objective" rows="3" maxlength="4000" required></textarea></label>
+            <button type="submit">Queue TaskIntent</button>
+          </form>
+          <p id="intent-result" class="cp-note">Queued TaskIntent is not a formal Task. No owner write or automatic apply exists in R3.1.</p>
+        </section>
+      </section>
+
+      <aside class="cp-column cp-actions-column">
+        <section class="cp-card">
+          <p class="cp-eyebrow">QUICK ACTIONS</p>
+          <h2>Continue in Personal OS</h2>
+          <div class="cp-stack-actions">
+            <a id="open-project" href="#" target="_blank" rel="noopener">Open Project Workspace</a>
+            <a id="open-task" href="#" target="_blank" rel="noopener">Open Task Workspace</a>
+            <a id="open-activity" href="#" target="_blank" rel="noopener">View Activity / Inbox</a>
+            <button id="refresh-context" type="button">Refresh application context</button>
+            <button id="hide-companion" type="button" data-action="hide">Hide Companion</button>
+          </div>
+        </section>
+
+        <section class="cp-card">
+          <p class="cp-eyebrow">APPLICATION CAPABILITIES</p>
+          <h2>Truthful read-only boundary</h2>
+          <div id="capability-body"><div class="cp-empty">No application adapter selected.</div></div>
+        </section>
+
+        <section class="cp-card">
+          <p class="cp-eyebrow">LIFECYCLE &amp; PROVENANCE</p>
+          <h2>Independent peer window</h2>
+          <p id="lifecycle-text">Starting bridge connection…</p>
+          <dl id="native-state" class="cp-kv"><dt>Native target</dt><dd>Browser preview / no native tracker</dd><dt>Z-order</dt><dd>Host-reported state appears here</dd></dl>
+          <div id="warning-body" class="cp-note">No bridge warnings.</div>
+        </section>
+
+        <section class="cp-card cp-expanded-only">
+          <p class="cp-eyebrow">EXTERNAL EDITING BOUNDARY</p>
+          <h2>The professional app stays authoritative</h2>
+          <p>Companion has no code editor, Word editor, video timeline, media copy, Apply, Commit, Save or Run control for external applications.</p>
+          <p id="privacy-boundary" class="cp-note">Automatic context excludes selection text, full documents, media bytes, credentials and arbitrary file access.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <div id="toast" class="cp-toast" hidden role="status"></div>
+  <script type="module" src="/companion.js"></script>
+</body>
+</html>

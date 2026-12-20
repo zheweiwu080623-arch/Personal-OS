@@ -1,0 +1,45 @@
+{
+  "manifestVersion": 5,
+  "id": "com.personalos.premiere.companion",
+  "name": "Personal OS Premiere Bridge",
+  "version": "0.1.0",
+  "main": "index.html",
+  "host": [
+    {
+      "app": "PPRO",
+      "minVersion": "25.0.0"
+    }
+  ],
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "personalOsPremiereBridge",
+      "label": {
+        "default": "Personal OS Bridge"
+      },
+      "minimumSize": {
+        "width": 260,
+        "height": 220
+      },
+      "maximumSize": {
+        "width": 460,
+        "height": 900
+      },
+      "preferredDockedSize": {
+        "width": 310,
+        "height": 560
+      },
+      "preferredFloatingSize": {
+        "width": 380,
+        "height": 680
+      }
+    }
+  ],
+  "requiredPermissions": {
+    "network": {
+      "domains": [
+        "http://127.0.0.1:38974"
+      ]
+    }
+  }
+}

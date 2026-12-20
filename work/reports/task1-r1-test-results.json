@@ -1,0 +1,279 @@
+{
+  "schema": "personal-os.task1.r1.test-results.v1",
+  "generated_at_utc": "2026-12-20T09:55:21.046041Z",
+  "target_worktree": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell",
+  "branch": "task1/unified-desktop-shell",
+  "base_commit": "24157818c4c60b91085c5bbbb5d528bad8480def",
+  "status": "PASS_WITH_FULL_MONOREPO_CI_NOT_RUN",
+  "source_integrity": {
+    "status": "PASS",
+    "r0_files": 710,
+    "source_archive_hash_matches": 710,
+    "r0_aggregate_sha256": "47a373eea50b2dc35dd5f1dacf5f455186dc4b11a335d15049ff27011dbb8d93",
+    "excluded_data_scan": "PASS"
+  },
+  "executions": [
+    {
+      "id": "r1-unit",
+      "command": "node tests/unified-desktop-r1.test.mjs",
+      "status": "PASS",
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "covers": [
+        "Today semantics",
+        "Calendar truth states",
+        "Onboarding preference gate",
+        "Wallpaper independence",
+        "Persistent local music",
+        "Canonical default route"
+      ]
+    },
+    {
+      "id": "v13-unit",
+      "command": "node tests/ui-redesign-v13.test.mjs",
+      "status": "PASS",
+      "total": 17,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "covers": [
+        "v1.3 models",
+        "live owner adapters",
+        "Project Catalog",
+        "Learning Canvas model",
+        "theme",
+        "routing"
+      ]
+    },
+    {
+      "id": "targeted-classic-regression",
+      "command": "node --test tests/today-priority.test.mjs tests/briefing-panel.test.mjs tests/activity-panel.test.mjs tests/display-layer-4-home.test.mjs tests/calendar-html.test.mjs tests/calendar-wiring.test.mjs tests/calendar-nav.test.mjs tests/calendar-dayweek.test.mjs tests/wallpapers.test.mjs tests/wallpaper-style.test.mjs tests/media.test.mjs tests/onboarding.test.mjs tests/onboarding-wizard.test.mjs tests/study-routes.test.mjs tests/fn-settings.test.mjs tests/settings-dev.test.mjs",
+      "initial_run": {
+        "status": "FAIL_ENVIRONMENT_PRECONDITION",
+        "total": 72,
+        "passed": 70,
+        "failed": 2,
+        "failed_files": [
+          "tests/fn-settings.test.mjs",
+          "tests/wallpapers.test.mjs"
+        ],
+        "reason": "PLANNER_TEST_TMP was not set"
+      },
+      "rerun": {
+        "status": "PASS",
+        "command": "PLANNER_TEST_TMP=<isolated worktree temp> node --test tests/fn-settings.test.mjs tests/wallpapers.test.mjs",
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "final_status": "PASS",
+      "final_passed": 72,
+      "final_total": 72,
+      "skipped": 0,
+      "covers": [
+        "Today Priority",
+        "Briefing Panel",
+        "Activity Panel",
+        "Calendar",
+        "Wallpaper",
+        "Media/Music",
+        "Onboarding",
+        "Study/Habits",
+        "Settings"
+      ]
+    },
+    {
+      "id": "research-route",
+      "command": "UNIVERSITY_OS_PYTHON=<python> node tests/research-route.test.mjs",
+      "status": "PASS",
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "covers": [
+        "Research fixed bridge",
+        "Project create/detail",
+        "Research decision records",
+        "truthful not-found"
+      ]
+    },
+    {
+      "id": "unified-r1-browser",
+      "command": "UNIFIED_R1_EVIDENCE_DIR=work/reports/task1-r1-evidence node tests/unified-desktop-r1-browser.mjs",
+      "status": "PASS",
+      "total": 35,
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "runtime_exceptions": 0,
+      "unexpected_failed_requests": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\browser-results.json",
+      "covers": [
+        "Today default",
+        "Primary nav",
+        "Settings corner",
+        "Onboarding skip/reopen",
+        "Briefing",
+        "Needs You",
+        "Habits write",
+        "Music empty/local-only",
+        "Wallpaper service",
+        "P5R/P3R",
+        "Calendar Month/Week/Day",
+        "Calendar truth/timezone/failure",
+        "Owner Catalog",
+        "Activity/Inbox",
+        "Settings/Wallpaper picker",
+        "1024/768 responsive"
+      ]
+    },
+    {
+      "id": "v13-browser-regression",
+      "command": "UI_REDESIGN_RESULTS_JSON=<evidence> node tests/ui-redesign-v13-browser.mjs",
+      "status": "PASS",
+      "total": 47,
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\legacy-v13-browser-results.json",
+      "covers": [
+        "Project Catalog",
+        "Research/Learning live create+edit",
+        "TaskIntent",
+        "Task command queue",
+        "PDF durable intake",
+        "Learning Canvas regression",
+        "theme",
+        "responsive"
+      ]
+    },
+    {
+      "id": "workbench-browser-regression",
+      "command": "CHROME_PATH=<chrome> WORKBENCH_RESULTS_JSON=<evidence> node tests/project-task-workbench-browser.mjs",
+      "status": "PASS",
+      "total": 26,
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\workbench-browser-results.json",
+      "covers": [
+        "typed ProjectRef/TaskRef",
+        "formal Tasks",
+        "Run/Receipt/Approval/Rollback",
+        "TaskIntent queued",
+        "module unmount/remount",
+        "Workbench responsive"
+      ]
+    },
+    {
+      "id": "javascript-syntax",
+      "command": "node --check on R1 and modified JS/MJS files",
+      "status": "PASS",
+      "files_checked": 17,
+      "failed": 0
+    }
+  ],
+  "not_run": [
+    {
+      "suite": "entire monorepo CI",
+      "reason": "R1 preview requirement is focused regression + browser acceptance; no CI runner was invoked."
+    },
+    {
+      "suite": "full University OS Python suite",
+      "reason": "Only existing Research route and R1 browser paths were exercised in an isolated Owner."
+    },
+    {
+      "suite": "full Cairn run-portable suite",
+      "reason": "Focused R1/classic/v1.3/Workbench suites were run; full all-tests aggregation was not."
+    },
+    {
+      "suite": "real Calendar connector credentials / iCloud / CalDAV network sync",
+      "reason": "Production credentials and localdirs are forbidden; Calendar was exercised with isolated Owner records and failure injection."
+    },
+    {
+      "suite": "real local music playback with private files",
+      "reason": "Private music directories are forbidden; empty isolated library and streaming boundary were verified."
+    },
+    {
+      "suite": "Windows Wallpaper Engine external process integration",
+      "reason": "R1 delivers the existing Cairn browser wallpaper layer only; no external Windows process claim."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\screenshots\\01-onboarding-first-run-p5-1440.png",
+      "bytes": 72659,
+      "sha256": "4b18569f6e7cc455563e96d3a82801b7e983e9d6dbb8a5d9d3672e3f9ba040d2"
+    },
+    {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\screenshots\\02-today-live-p5-1440.png",
+      "bytes": 346655,
+      "sha256": "5c7e1dbbc3782fc43f51987ee1945680c441da3e35560d06d102ac384147b01b"
+    },
+    {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\screenshots\\03-today-live-p3r-1440.png",
+      "bytes": 611038,
+      "sha256": "05ec8b105d7b0c7cb677ab0a31e0fba1ffbbce985aadd9c717430dd067c34168"
+    },
+    {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\screenshots\\04-calendar-month-p3r-1440.png",
+      "bytes": 491995,
+      "sha256": "5d348daa563553c6cb63221bd8f34127f3281bf65f9c1a63039126eaa00d992e"
+    },
+    {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\screenshots\\05-projects-live-p3r-1440.png",
+      "bytes": 659155,
+      "sha256": "1e0581c8b8c3d15db999654f9d67da94059f05748e42d1a70868912dcffd94ec"
+    },
+    {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\screenshots\\06-activity-inbox-p3r-1440.png",
+      "bytes": 717707,
+      "sha256": "10d4d8819652045c261ed433f54dcc575697c08d935fb8e28bbfab1a92d94e8c"
+    },
+    {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\screenshots\\07-settings-wallpaper-p3r-1440.png",
+      "bytes": 313112,
+      "sha256": "89f01b87b01d7c42d2833e116d32b0aa7853bcc7b1d01f73b4e148624f0a5477"
+    },
+    {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\screenshots\\08-onboarding-reopen-p5-1440.png",
+      "bytes": 127458,
+      "sha256": "d3d89e8d5904cdf713cf1452cfcfafa2e0cd878d618ec202be84b372bb150e8b"
+    },
+    {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\screenshots\\09-today-1024.png",
+      "bytes": 212984,
+      "sha256": "be562d97cef054677dac3ac71259af7cf7bca9a6acc1cd85d7d5567112c91ccd"
+    },
+    {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\screenshots\\10-today-768.png",
+      "bytes": 187510,
+      "sha256": "519f2570a706c528472ca632bd8e43f88e60c504c245dbddb98e55851072bb50"
+    }
+  ],
+  "evidence_files": {
+    "browser-results.json": {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\browser-results.json",
+      "bytes": 4758,
+      "sha256": "efa124270789fad3f3ead0bcf7d9c6ededd0e62445c0f417412c63acc36d2189"
+    },
+    "browser-trace.json": {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\browser-trace.json",
+      "bytes": 5808,
+      "sha256": "ffae91143d69472739157404491143d5528d477c9a9c8eb0ff70d08571cc6722"
+    },
+    "legacy-v13-browser-results.json": {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\legacy-v13-browser-results.json",
+      "bytes": 7331,
+      "sha256": "c98532bf518435916aff09e8ff69d043b01f769970bf69d69e83ae3e02dcec09"
+    },
+    "workbench-browser-results.json": {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\unified-desktop-shell\\work\\reports\\task1-r1-evidence\\workbench-browser-results.json",
+      "bytes": 4655,
+      "sha256": "c6626ed10375c8735d00ec29f4b03a6558b7a11efd3d4e5b98ea69eb1b0a50b4"
+    }
+  }
+}

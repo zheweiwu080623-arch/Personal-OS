@@ -16,6 +16,7 @@ import {
 } from '../workspace/read-models.mjs';
 import { loadWorkspaceSnapshot } from '../workspace/snapshot.mjs';
 import {
+  listTaskCommands,
   submitReceiptAcceptance,
   submitTaskCommand,
   submitTaskIntent,
@@ -188,7 +189,7 @@ export function createWorkspacePlatformRoutes({
         const taskId = decode(taskIdMatch[1]);
         const child = taskIdMatch[2] || '';
         const third = taskIdMatch[3] || '';
-        if (!taskRef(taskId) || third || !['', 'workspace', 'runs', 'artifacts'].includes(child)) return false;
+        if (!taskRef(taskId) || third || !['', 'workspace', 'runs', 'artifacts', 'commands'].includes(child)) return false;
         const snapshot = readSnapshot();
         if (!getTask(snapshot, taskId)) {
           return snapshot.sources.tasks.status === 'unavailable'
@@ -216,6 +217,16 @@ export function createWorkspacePlatformRoutes({
             items: taskArtifacts(snapshot, taskId),
             receipts: taskReceipts(snapshot, taskId),
             warnings: snapshot.warnings,
+          });
+        }
+        if (child === 'commands') {
+          const commandView = listTaskCommands(taskId, { dataDir, env });
+          return ok(res, 200, {
+            schema: 'personal-os.task-command-inbox.v1',
+            task_id: taskId,
+            items: commandView.items || [],
+            count: (commandView.items || []).length,
+            boundary: 'queued_requests_are_not_applied_state',
           });
         }
       }

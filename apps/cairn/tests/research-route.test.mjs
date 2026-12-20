@@ -1,6 +1,7 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createResearchRoutes, runResearchAction } from '../lib/routes/research.mjs';
 
 let failures = 0;
@@ -10,13 +11,14 @@ const ok = (label, condition, detail = '') => {
 };
 
 const root = mkdtempSync(join(tmpdir(), 'g2r0-research-route-'));
+const UOS_RUN_PY = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'systems', 'university-os', 'run.py');
 const uosData = join(root, 'uos-data');
 const cairnData = join(root, 'cairn-data');
 mkdirSync(join(cairnData, 'capabilities'), { recursive: true });
 mkdirSync(uosData, { recursive: true });
 writeFileSync(join(cairnData, 'capabilities', '_uos.json'), JSON.stringify({
   python: process.env.UNIVERSITY_OS_PYTHON || 'python',
-  run_py: resolve('..', 'university-os', 'run.py'),
+  run_py: UOS_RUN_PY,
   data_dir: uosData,
   flags: ['-X', 'utf8'],
 }, null, 2));
@@ -42,7 +44,7 @@ try {
   const unknown = await runResearchAction('run_anything', {}, {
     runtime: {
       python: process.env.UNIVERSITY_OS_PYTHON || 'python',
-      runPy: resolve('..', 'university-os', 'run.py'),
+      runPy: UOS_RUN_PY,
       dataDir: uosData,
       flags: ['-X', 'utf8'],
       missing: [],
@@ -87,7 +89,7 @@ try {
   }, {
     runtime: {
       python: process.env.UNIVERSITY_OS_PYTHON || 'python',
-      runPy: resolve('..', 'university-os', 'run.py'),
+      runPy: UOS_RUN_PY,
       dataDir: uosData,
       flags: ['-X', 'utf8'],
       missing: [],

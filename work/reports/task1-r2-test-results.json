@@ -1,0 +1,213 @@
+{
+  "schema": "personal-os.task1.r2.test-results.v1",
+  "generated_at_utc": "2026-12-20T10:44:54.108316Z",
+  "worktree": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion",
+  "branch": "task1/project-task-completion",
+  "base_commit": "24157818c4c60b91085c5bbbb5d528bad8480def",
+  "status": "PASS_FOR_OWNER_SUPPORTED_R2_WITH_DECLARED_OWNER_BLOCKS",
+  "r1_overlay_replay": {
+    "status": "PASS",
+    "tracked_files": 15,
+    "untracked_files": 47,
+    "files_compared": 62,
+    "mismatches": 0,
+    "r1_preview_pid": 42668,
+    "r1_preview_health": true
+  },
+  "executions": [
+    {
+      "id": "r2-unit",
+      "command": "node tests/r2-project-task-closure.test.mjs",
+      "status": "PASS",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "covers": [
+        "command inbox reader queued semantics",
+        "Project enrichment",
+        "Task workspace evidence/receipt semantics"
+      ]
+    },
+    {
+      "id": "r2-unified-browser",
+      "command": "UNIFIED_R1_EVIDENCE_DIR=work/reports/task1-r2-evidence node tests/unified-desktop-r1-browser.mjs",
+      "status": "PASS",
+      "total": 39,
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "runtime_exceptions": 0,
+      "failed_requests": 0,
+      "covers": [
+        "R1 regression",
+        "modern Research Project create/edit/readback",
+        "R2 Project context",
+        "formal create gap",
+        "P3R screenshot"
+      ],
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\browser-results.json"
+    },
+    {
+      "id": "r2-workbench-browser",
+      "command": "CHROME_PATH=<chrome> UOS_PYTHON=<python> R2_EVIDENCE_DIR=<shots> node tests/project-task-workbench-browser.mjs",
+      "status": "PASS",
+      "total": 33,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "covers": [
+        "formal Task workspace",
+        "four axes",
+        "Evidence/Artifacts/Runs/receipts",
+        "queued command receipt",
+        "receipt acceptance queue",
+        "TaskIntent queued",
+        "Workbench 26-check regression",
+        "R2 responsive"
+      ],
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\workbench-r2-browser-results.json"
+    },
+    {
+      "id": "v13-regression-browser",
+      "command": "UI_REDESIGN_RESULTS_JSON=<evidence> node tests/ui-redesign-v13-browser.mjs",
+      "status": "PASS",
+      "total": 47,
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "covers": [
+        "legacy Project edit compatibility",
+        "Research/Learning create",
+        "TaskIntent",
+        "PDF durable",
+        "Learning Canvas",
+        "theme",
+        "responsive"
+      ],
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\v13-regression-results.json"
+    },
+    {
+      "id": "javascript-syntax",
+      "command": "node --check on R2 JS/MJS and modified tests",
+      "status": "PASS",
+      "files_checked": 8,
+      "failed": 0
+    }
+  ],
+  "known_failures_during_development": [
+    "Legacy v1.3 project edit initially sent an empty optional research_area to Owner; fixed by owner-hydrated gating and optional-field submission.",
+    "R2 nested Task route was initially masked by parent Project renderer; route precedence fixed before final pass.",
+    "Minimal old Research fixture does not expose project_detail collections; R2 displays one owner-detail warning and modern Owner create/edit is verified separately."
+  ],
+  "owner_blocked": [
+    "TaskIntent to formal Task create/apply",
+    "formal Task edit / assign / priority / due / reorder",
+    "Task dependency add/remove",
+    "Task pause/resume state mapping beyond existing bounded commands",
+    "Task/Project archive/delete/reopen",
+    "Agent assignment / live AgentRun / provider adapter"
+  ],
+  "not_run": [
+    "full monorepo CI",
+    "full University OS Python suite",
+    "production connector credentials or production databases",
+    "Task2 Native Agent Core execution"
+  ],
+  "screenshots": [
+    {
+      "name": "01-onboarding-first-run-p5-1440.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\01-onboarding-first-run-p5-1440.png",
+      "bytes": 72659,
+      "sha256": "4b18569f6e7cc455563e96d3a82801b7e983e9d6dbb8a5d9d3672e3f9ba040d2"
+    },
+    {
+      "name": "02-today-live-p5-1440.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\02-today-live-p5-1440.png",
+      "bytes": 347306,
+      "sha256": "e112a377dac2232fcadcae096019323288cd7f2c97c8e1806f4ec185a440501c"
+    },
+    {
+      "name": "03-today-live-p3r-1440.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\03-today-live-p3r-1440.png",
+      "bytes": 611877,
+      "sha256": "f6e144af22cd4382e4e91b5d32cc49707324e719bc6c996e600770f298390cdc"
+    },
+    {
+      "name": "04-calendar-month-p3r-1440.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\04-calendar-month-p3r-1440.png",
+      "bytes": 491995,
+      "sha256": "5d348daa563553c6cb63221bd8f34127f3281bf65f9c1a63039126eaa00d992e"
+    },
+    {
+      "name": "05-projects-live-p3r-1440.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\05-projects-live-p3r-1440.png",
+      "bytes": 659550,
+      "sha256": "1cf6d8ab8edbf57cc643d69c8c30b612fcecd2f15dfa3adbe85d75f7c62a13b6"
+    },
+    {
+      "name": "06-activity-inbox-p3r-1440.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\06-activity-inbox-p3r-1440.png",
+      "bytes": 717648,
+      "sha256": "32f292633c4ff3e2dc6b5b716e8d3ac83898bfdc515e7c809a1fbf63c25e2d7b"
+    },
+    {
+      "name": "07-settings-wallpaper-p3r-1440.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\07-settings-wallpaper-p3r-1440.png",
+      "bytes": 313112,
+      "sha256": "89f01b87b01d7c42d2833e116d32b0aa7853bcc7b1d01f73b4e148624f0a5477"
+    },
+    {
+      "name": "08-onboarding-reopen-p5-1440.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\08-onboarding-reopen-p5-1440.png",
+      "bytes": 122996,
+      "sha256": "76883bd2136c2f25b5a31e7b49b6230adbd95a80482cfe9bff64d69b1edd6ec9"
+    },
+    {
+      "name": "09-today-1024.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\09-today-1024.png",
+      "bytes": 194482,
+      "sha256": "ae22257e0f8f5ef5d3d8961fca83b54c57cff9e778b9f0188dbc6de3e1dd5056"
+    },
+    {
+      "name": "10-today-768.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\10-today-768.png",
+      "bytes": 168930,
+      "sha256": "7cd367aa1a68998185f08e32a3e7de7d5de77ecd4e63b1ef0162b02875f5e70f"
+    },
+    {
+      "name": "11-r2-project-workspace-p3r-1440.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\11-r2-project-workspace-p3r-1440.png",
+      "bytes": 538049,
+      "sha256": "0e7e09ae720bd604b4e75fab642c3e01dff1b6e9c0173522f86ba5403d42e148"
+    },
+    {
+      "name": "12-r2-task-workspace-owner-readback.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\screenshots\\12-r2-task-workspace-owner-readback.png",
+      "bytes": 333373,
+      "sha256": "1e0d82b824a7199c3207ae8ad6ce2531b47f0887b04b2c19e1e03bf5aa24cd5d"
+    }
+  ],
+  "evidence_files": {
+    "browser-results.json": {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\browser-results.json",
+      "bytes": 5848,
+      "sha256": "dc2e06b32266ac21d70c1cd6eecefc9ef7e411f275d38aca191f5aac56b06714"
+    },
+    "workbench-r2-browser-results.json": {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\workbench-r2-browser-results.json",
+      "bytes": 5636,
+      "sha256": "cf91f97579532579512267ad5d182d4556b991184c5d6bd59036019c8b614e0c"
+    },
+    "v13-regression-results.json": {
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\project-task-completion\\work\\reports\\task1-r2-evidence\\v13-regression-results.json",
+      "bytes": 7331,
+      "sha256": "c98532bf518435916aff09e8ff69d043b01f769970bf69d69e83ae3e02dcec09"
+    }
+  },
+  "preview": {
+    "r1_url": "http://127.0.0.1:35971/",
+    "r2_url": "http://127.0.0.1:36971/",
+    "isolated": true
+  }
+}

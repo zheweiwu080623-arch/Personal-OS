@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { entityRef, projectRef, taskRef } from './refs.mjs';
@@ -220,4 +220,57 @@ export function submitReceiptAcceptance(taskId, receiptId, snapshot, {
     status: 202,
     data: { accept_id: acceptId, receipt_id: receiptId, task_id: taskId, status: 'queued' },
   };
+}
+
+/**
+ * Read-only view of the existing owner command inbox. Presence of a file is a
+ * durable queued request; it is never interpreted as an applied Task change.
+ */
+export function listTaskCommands(taskId, {
+  dataDir = '',
+  env = process.env,
+} = {}) {
+  if (!taskRef(taskId)) return { ok: false, error: 'invalid task id' };
+  const directory = inboxDirectory({ dataDir, env });
+  const items = [];
+  if (existsSync(directory)) {
+    for (const name of readdirSync(directory)) {
+      if (!/^(command|receipt)-[A-Za-z0-9_.:-]+\.json$/.test(name)) continue;
+      try {
+        const row = JSON.parse(readFileSync(join(directory, name), 'utf8'));
+        if (row?.task_id !== taskId) continue;
+        if (row.schema === 'personal-os.workspace-command.v1') {
+          items.push({
+            receipt_kind: 'command',
+            receipt_id: row.command_id,
+            command: row.command,
+            status: 'queued',
+            task_id: taskId,
+            expected_revision: row.expected_revision,
+            idempotency_key: row.idempotency_key,
+            note: row.note || '',
+            commanded_at: row.commanded_at || null,
+            commanded_by: row.commanded_by || 'user',
+            source: 'schedule-loop.command-inbox',
+          });
+        } else if (row.schema === 'personal-os.workspace-receipt-accept.v1') {
+          items.push({
+            receipt_kind: 'receipt_acceptance_request',
+            receipt_id: row.accept_id,
+            target_receipt_id: row.receipt_id,
+            command: 'accept_receipt',
+            status: 'queued',
+            task_id: taskId,
+            requested_at: row.requested_at || null,
+            requested_by: row.requested_by || 'user',
+            source: 'schedule-loop.command-inbox',
+          });
+        }
+      } catch {
+        // A malformed or concurrently replaced inbox file is not proof of success.
+      }
+    }
+  }
+  items.sort((left, right) => String(right.commanded_at || right.requested_at || '').localeCompare(String(left.commanded_at || left.requested_at || '')));
+  return { ok: true, items };
 }

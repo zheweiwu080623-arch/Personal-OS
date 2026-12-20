@@ -6,7 +6,7 @@
 // set to one fixed `learning api --stdin` invocation.
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { publishHandbookPdf } from '../learning-pdf.mjs';
 import { ingestLearningMaterial } from '../learning-material-intake.mjs';
@@ -323,6 +323,29 @@ export function createLearningRoutes({
       const state = String(url.searchParams.get('state') || '');
       const limit = Math.max(1, Math.min(200, Number(url.searchParams.get('limit') || 50)));
       return execute(res, 'list_external_materials', { state, limit });
+    }
+    const materialFileId = idBefore(pathname, '/api/learning/materials/', '/file');
+    if (materialFileId && method === 'GET') {
+      if (!/^lm_[a-f0-9]{16}$/.test(materialFileId)) {
+        return sendJson(res, 400, { ok: false, code: 'VALIDATION_ERROR', error: 'invalid material id' });
+      }
+      const folder = join(dataDir, 'learning-materials', materialFileId);
+      try {
+        const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'));
+        const filename = basename(String(manifest.original_filename || 'material.bin'));
+        const bytes = readFileSync(join(folder, filename));
+        res.writeHead(200, {
+          'Content-Type': String(manifest.media_type || 'application/octet-stream'),
+          'Content-Length': String(bytes.length),
+          'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(filename)}`,
+          'Cache-Control': 'private, no-store',
+          'X-Content-Type-Options': 'nosniff',
+        });
+        res.end(bytes);
+        return true;
+      } catch {
+        return sendJson(res, 404, { ok: false, code: 'NOT_FOUND', error: 'stored material file not found' });
+      }
     }
     if (pathname === '/api/learning/materials/intake' && method === 'POST') {
       const body = await readBody(req);

@@ -1,0 +1,137 @@
+{
+  "schema": "personal-os.application-context-contract.v1",
+  "version": "1.0",
+  "status": "IMPLEMENTED_FOR_VSCODE_ONLY",
+  "context_schema": "personal-os.companion-context.v1",
+  "bridge_schema": "personal-os.companion-bridge.v1",
+  "application_adapter_interface": {
+    "required_methods": [
+      "connect",
+      "disconnect",
+      "health",
+      "getContext",
+      "subscribeContextChanges",
+      "shareSelection",
+      "openResource",
+      "revealLocation"
+    ],
+    "future_methods": {
+      "proposeEdit": "unsupported in R3",
+      "applyApprovedEdit": "unavailable in R3"
+    },
+    "capability_declaration_fields": [
+      "resources",
+      "read",
+      "explicit_user_action",
+      "unsupported",
+      "revision_model",
+      "conflict_handling",
+      "source_freshness",
+      "permission_scopes"
+    ]
+  },
+  "context_fields": {
+    "context_id": {"type": "string", "pattern": "^ctx_[A-Za-z0-9_:-]{8,100}$"},
+    "schema_version": {"type": "string", "const": "1.0"},
+    "application_id": {"type": "string", "const": "vscode"},
+    "application_instance_id": {"type": "string", "maxLength": 160},
+    "workspace_roots": {"type": "array", "items": "string", "maxItems": 32},
+    "repository": {"type": ["string", "null"]},
+    "git_branch": {"type": ["string", "null"]},
+    "git_commit": {"type": ["string", "null"]},
+    "active_file_uri": {"type": ["string", "null"]},
+    "active_file_language": {"type": ["string", "null"]},
+    "active_file_dirty": {"type": ["boolean", "null"]},
+    "selection": {
+      "type": ["object", "null"],
+      "fields": {
+        "start": {"type": "line-column-tuple"},
+        "end": {"type": "line-column-tuple"},
+        "length": {"type": "integer"},
+        "content": {"type": "null", "constraint": "must be null in normal context"},
+        "content_hash": {"type": ["sha256", "null"]}
+      }
+    },
+    "diagnostics_summary": {"type": "object", "counts_only": true},
+    "linked_project_ref": {"type": ["ProjectRootRef", "null"]},
+    "linked_task_ref": {"type": ["TaskRef", "null"]},
+    "observed_at": {"type": "ISO-8601 timestamp"},
+    "freshness": {"type": "string"},
+    "permissions": {"type": "object"},
+    "provenance": {"type": "array", "items": "string"}
+  },
+  "privacy_policy": {
+    "default_allowed": [
+      "workspace folder path",
+      "repository root",
+      "git branch and commit",
+      "active file URI and language",
+      "dirty boolean",
+      "diagnostic counts",
+      "selection range length and content hash"
+    ],
+    "explicit_user_action_only": [
+      "selection text via personalOS.shareSelection with confirmation"
+    ],
+    "always_denied": [
+      "entire repository",
+      "automatic full file content",
+      "terminal history",
+      "environment variables",
+      "credentials",
+      "private local configuration"
+    ],
+    "selection_share_schema": "personal-os.companion-selection-share.v1",
+    "selection_share_requires": [
+      "confirmed=true",
+      "permission_scope=explicit_user_action",
+      "current context_id",
+      "local authenticated bridge token"
+    ]
+  },
+  "bridge_security": {
+    "bind": "127.0.0.1 only",
+    "authentication": "per-session random Bearer token in user-local runtime session file",
+    "client_identity": [
+      "personal-os-vscode-extension",
+      "personal-os-companion-ui"
+    ],
+    "context_size_limit_bytes": 65536,
+    "selection_size_limit_bytes": 220000,
+    "request_id_replay_window_ms": 300000,
+    "stale_after_ms_default": 30000,
+    "lan_exposure": false,
+    "owner_write_path": "Personal OS API only; bridge never writes Task/Project storage directly"
+  },
+  "typed_link_policy": {
+    "project_ref_source": "R2 ProjectRootRef",
+    "task_ref_source": "R2 TaskRef",
+    "automatic_inference_from_file_branch_or_title": false,
+    "unlinked_display": "Unlinked"
+  },
+  "implemented_adapter": {
+    "application": "vscode",
+    "extension": "apps/cairn/extensions/personal-os-companion",
+    "capabilities": {
+      "read": [
+        "multi-root workspace",
+        "git repository",
+        "branch",
+        "commit",
+        "active editor",
+        "selection range/hash",
+        "dirty state",
+        "diagnostics counts"
+      ],
+      "explicit_user_action": ["shareSelection"],
+      "write": [],
+      "proposeEdit": "unsupported",
+      "applyApprovedEdit": "unavailable"
+    }
+  },
+  "not_implemented": {
+    "word": "NOT_CONNECTED",
+    "premiere_pro": "NOT_CONNECTED",
+    "native_agent_core_adapter": "NOT_CONNECTED"
+  }
+}

@@ -67,32 +67,30 @@ export async function hydrateWallpaper(theme, state, fetchImpl = globalThis.fetc
 
 export function renderShell(content, state, route) {
   const theme = state.preferences.theme || 'p5';
-  const activeRoot = route.page === 'learning' ? 'learning' : route.page === 'projects' || route.page === 'research' ? 'projects' : route.page;
-  const researchActive = route.page === 'research';
+  const activeRoot = route.page === 'learning' || route.page === 'research' ? 'projects' : route.page;
   const nav = [
-    navItem('home', route, 'home', 'Home', activeRoot === 'home'),
-    navItem('projects', route, 'folder', 'Project', activeRoot === 'projects' && !researchActive),
-    navItem('research', route, 'research', 'Research', researchActive),
-    navItem('learning', route, 'learning', 'Learning', activeRoot === 'learning'),
-    navItem('workflow', route, 'workflow', 'Workflow', activeRoot === 'workflow'),
-    navItem('documents', route, 'docs', 'Docs', activeRoot === 'documents'),
+    navItem('today', route, 'home', 'Today', activeRoot === 'today'),
+    navItem('calendar', route, 'sun', 'Calendar', activeRoot === 'calendar'),
+    navItem('projects', route, 'folder', 'Projects', activeRoot === 'projects'),
+    navItem('activity', route, 'bell', 'Activity', activeRoot === 'activity' || activeRoot === 'inbox'),
   ].join('');
   const moreItems = [
-    ['video', 'Video Companion', 'Video'],
-    ['code', 'Code Companion', 'Code'],
-    ['activity', 'Activity + Inbox', 'Activity'],
     ['tasks', 'All Tasks · auxiliary', 'All Tasks'],
+    ['research', 'Research lens', 'Research'],
+    ['learning', 'Learning lens', 'Learning'],
+    ['workflow', 'Workflow capability', 'Workflow'],
+    ['documents', 'Documents · unavailable', 'Documents'],
+    ['video', 'Video Companion · unavailable', 'Video'],
+    ['code', 'Code Companion · unavailable', 'Code'],
     ['domains/unconnected', 'Unconnected domains', 'Domains'],
-    ['calendar', 'Calendar · classic renderer', 'Calendar'],
   ].map(([path, label]) => path === 'calendar'
     ? `<a href="/index.html?classic=1&tab=calendar" data-external-link>${label}</a>`
     : `<a href="#/${path}">${label}</a>`).join('');
   const themeLabel = THEMES[theme]?.label || THEMES.p5.label;
   return `
-    <div id="v13-bg" class="v13-bg" data-theme="${theme}" aria-hidden="true"></div>
     <div class="v13-app-shell" data-theme="${theme}">
       <header class="v13-topbar" role="banner">
-        <a href="#/projects" class="v13-brand" aria-label="Personal OS home">
+        <a href="#/today" class="v13-brand" aria-label="Personal OS Today">
           <span class="v13-brand-mark" aria-hidden="true">◇</span><strong>Personal OS</strong>
         </a>
         <nav class="v13-primary-nav" aria-label="Global navigation">${nav}</nav>
@@ -107,6 +105,7 @@ export function renderShell(content, state, route) {
           <button type="button" class="v13-icon-btn" data-action="notifications" aria-label="Notifications">
             ${icon('bell', 19)}<i class="v13-dot"></i>
           </button>
+          <a class="v13-icon-btn" href="#/settings" data-action="open-settings" aria-label="Settings" title="Settings">⚙</a>
           <button type="button" class="v13-profile-btn" data-action="toggle-theme" title="Switch theme · ${themeLabel}" aria-label="Switch visual theme">
             <span class="v13-avatar">U</span>${icon('sun', 16)}<span class="v13-theme-tag">${THEMES[theme]?.short || 'P5'}</span>
           </button>
@@ -140,7 +139,16 @@ export function renderSearchOverlay(state) {
     ...ROUTES.map(([id, hash, label]) => ({ kind: 'Page', label, hash, meta: id })),
     ...courses.map((course) => ({ kind: 'Course', label: course.title, hash: `#/learning/courses/${course.id}`, meta: course.goal })),
     ...state.projects.map((project) => ({ kind: 'Project', label: project.title, hash: `#/projects/${project.kind}:${project.id}`, meta: project.summary })),
-    ...state.tasks.map((task) => ({ kind: 'Task', label: task.title, hash: `#/projects/research_project:${task.projectId}/tasks/${task.id}`, meta: `${task.domain} · ${task.status}` })),
+    ...state.tasks.map((task) => ({
+      kind: 'Task',
+      label: task.title,
+      hash: task.sample !== false && !task.projectKind
+        ? `#/projects/research_project:${task.projectId}/tasks/${task.id}`
+        : task.projectId
+          ? `#/projects/${task.projectKind || 'project'}:${task.projectId}/tasks/${task.id}`
+          : `#/projects/unassigned/tasks/${task.id}`,
+      meta: `${task.domain} · ${task.status}`,
+    })),
   ];
   return `<div class="v13-modal-backdrop" data-action="close-overlay">
     <section class="v13-command-palette" role="dialog" aria-modal="true" aria-label="Search Personal OS">

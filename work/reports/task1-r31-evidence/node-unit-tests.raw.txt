@@ -1,0 +1,24 @@
+✔ context includes multi-root metadata and diagnostics counts but never automatic selection content (13.0325ms)
+✔ no workspace and unsupported active editor produce truthful nulls (0.2508ms)
+✔ Premiere context runtime-probes official objects and never guesses missing members (11.1323ms)
+✔ timeline share is a separate explicit confirmation payload with no media bytes (6.3994ms)
+✔ Premiere bridge client pins approved identity and rejects non-loopback sessions (31.0634ms)
+✔ UXP manifest is valid JSON and network permission is least-privilege loopback only (1.7186ms)
+✔ Word context reads bounded metadata and never serializes automatic selection text (8.063ms)
+✔ selection sharing requires explicit confirmation and produces a separate bounded payload (12.1728ms)
+✔ Word bridge client pins approved client identity, loopback URL and request IDs (32.7263ms)
+✔ R3 VS Code v1 is normalized into the v2 observation view without selection content (1.496ms)
+✔ three adapters keep distinct typed contracts, capability declarations and non-writing boundaries (2.0933ms)
+✔ adapter capability profiles are not conflated (1.6373ms)
+✔ bridge v2 isolates three application clients, explicit shares and active target state (309.0714ms)
+✔ validators reject cross-application schemas, automatic content and non-object common fields (0.3764ms)
+✔ authenticated client rate limit is bounded and emits no session material (56.561ms)
+✔ authenticated loopback bridge enforces context privacy, replay, size, disconnect, stale and selection sharing (201.0893ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 701.6669

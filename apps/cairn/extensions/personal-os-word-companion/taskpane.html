@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal OS Word Bridge</title>
+  <link rel="stylesheet" href="/word-companion/taskpane.css">
+</head>
+<body>
+  <main>
+    <header>
+      <span class="mark">◇</span>
+      <div><b>Personal OS</b><small>WORD BRIDGE · OBSERVATION ONLY</small></div>
+    </header>
+    <p id="host-state" class="pill">CHECKING WORD HOST…</p>
+    <form id="connect-form">
+      <label>Loopback bridge URL
+        <input id="bridge-url" value="http://127.0.0.1:38974" spellcheck="false" autocomplete="off">
+      </label>
+      <label>One-time session token
+        <input id="bridge-token" type="password" autocomplete="new-password" required>
+      </label>
+      <button type="submit">Connect Word Bridge</button>
+    </form>
+    <section>
+      <button id="refresh" type="button" disabled>Refresh metadata</button>
+      <button id="share" type="button" disabled>Share Selection with Personal OS…</button>
+      <button id="disconnect" type="button" disabled>Disconnect</button>
+    </section>
+    <dl>
+      <dt>Document</dt><dd id="document">—</dd>
+      <dt>Selection</dt><dd id="selection">—</dd>
+      <dt>Freshness</dt><dd id="freshness">disconnected</dd>
+    </dl>
+    <p class="note">This small pane is only a bridge host. The real Companion UI is the independent Personal OS native window. Word content is never written, the full document is never uploaded, and selection text leaves Word only after the explicit confirmation below.</p>
+    <p id="status" role="status">Connect through the authenticated loopback bridge.</p>
+  </main>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="/word-companion/src/context-provider.js"></script>
+  <script src="/word-companion/src/bridge-client.js"></script>
+  <script src="/word-companion/taskpane.js"></script>
+</body>
+</html>

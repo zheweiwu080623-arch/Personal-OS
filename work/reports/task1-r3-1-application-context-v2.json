@@ -1,0 +1,105 @@
+{
+  "schema": "personal-os.application-context-contract.v2",
+  "common_context_schema": "personal-os.application-context.v2",
+  "bridge_schema": "personal-os.companion-bridge.v2",
+  "legacy_read_compatibility": [
+    "personal-os.companion-context.v1 remains accepted for the retained VS Code extension and is normalized by VSCodeContextAdapter."
+  ],
+  "required_common_fields": {
+    "context_id": "ctx_<opaque-id>",
+    "schema_version": "2.0",
+    "application_id": "vscode | microsoft-word | adobe-premiere-pro",
+    "application_instance_id": "host/session-reported opaque identity",
+    "typed_context_schema": "must match application_id",
+    "process_identity": "object; product, executable, pid when reported, instance_id",
+    "document_or_project_identity": "object; application-specific real identity",
+    "active_resource": "object or null; never guessed from title/name/branch",
+    "selection_metadata": "object or null; normal context must not contain selection content",
+    "observed_at": "ISO timestamp",
+    "freshness": "host observation state",
+    "permissions": "object; explicit grants/denials",
+    "provenance": "array of real source API/actions",
+    "linked_project_ref": "typed ProjectRootRef or null",
+    "linked_task_ref": "typed TaskRef or null"
+  },
+  "applications": {
+    "vscode": {
+      "typed_context_schema": "personal-os.code-context.v1",
+      "client_id": "personal-os-vscode-extension",
+      "process": "Code.exe",
+      "typed_fields": ["workspace_roots", "repository", "git_branch", "git_commit", "active_file_uri", "active_file_language", "active_file_dirty", "selection start/end/length/hash", "diagnostics_summary"],
+      "automatic_selection_text": "denied",
+      "explicit_share": "Share Selection",
+      "write": "unsupported"
+    },
+    "microsoft-word": {
+      "typed_context_schema": "personal-os.document-context.v1",
+      "client_id": "personal-os-word-extension",
+      "process": "WINWORD.EXE",
+      "typed_fields": ["document_name", "document_uri", "document_identity", "file_cloud_source", "document_mode if supported", "modified_state if supported", "selection length/hash/paragraph_count", "paragraph_context", "heading_outline only when explicitly probed", "document_freshness", "read_support"],
+      "automatic_selection_text": "denied",
+      "full_document_content": "denied",
+      "explicit_share": "Share Selection with Personal OS with second confirmation",
+      "write": "unsupported"
+    },
+    "adobe-premiere-pro": {
+      "typed_context_schema": "personal-os.video-context.v1",
+      "client_id": "personal-os-premiere-uxp",
+      "process": "Adobe Premiere Pro.exe",
+      "typed_fields": ["active_project name/path/identity/dirty", "active_sequence name/identity/settings", "playhead", "in_point", "out_point", "video_track_count", "audio_track_count", "selection_count", "selected clip id/name/timing/media_type", "host_api.probe", "media_status"],
+      "unknown_member_rule": "Each official member is runtime-probed; failure becomes null plus false probe and is never guessed.",
+      "automatic_media_bytes": "denied",
+      "explicit_share": "Share Timeline Context with second confirmation",
+      "write": "unsupported"
+    }
+  },
+  "capability_declaration_fields": [
+    "read",
+    "event_subscriptions",
+    "explicit_user_action",
+    "write",
+    "proposeEdit",
+    "applyApprovedEdit",
+    "revision_model",
+    "conflict_handling",
+    "freshness",
+    "permission_scopes",
+    "unavailable_reason"
+  ],
+  "adapter_methods": ["connect", "disconnect", "health", "getContext", "subscribeContextChanges", "shareSelection", "openResource", "revealLocation", "capabilities", "dispose"],
+  "typed_extension_methods": {
+    "VideoContextAdapter": ["shareTimelineContext"],
+    "proposeEdit": "future contract only; unsupported in R3.1",
+    "applyApprovedEdit": "future contract only; unsupported in R3.1"
+  },
+  "bridge_routes": {
+    "GET /v1/health": "bridge v2 schema, allowed clients/applications and independent client capability declarations",
+    "POST /v1/context": "published only by an approved application adapter; client and application must match",
+    "POST /v1/disconnect": "per-application disconnect",
+    "POST /v1/selection/share": "VS Code or Word only; explicit_user_action + confirmed=true + current context",
+    "POST /v1/timeline/share": "Premiere only; explicit_user_action + confirmed=true + current context",
+    "GET /v1/extension/control": "per-application refresh sequence",
+    "POST /v1/context/refresh-request": "Companion UI only",
+    "POST /v1/overlay/target": "Companion UI only; active target or standalone",
+    "GET /v1/state": "active application view, per-adapter status, safe metadata, explicit shares only"
+  },
+  "z_order_and_lifecycle": {
+    "modes": ["reserved", "overlay", "compact", "expanded", "standalone"],
+    "default_mode": "reserved",
+    "reserved_layout": {
+      "side": "right",
+      "working_area_fraction": 0.22,
+      "min_width_px": 300,
+      "max_width_px": 600,
+      "target_window": "left remaining working area",
+      "restore": "saved WINDOWPLACEMENT on target switch, mode exit, hide or graceful exit",
+      "external_document_or_zoom_mutation": false
+    },
+    "legacy_modes_retained": ["floating", "docked", "focus"],
+    "primary_modes_global_topmost": false,
+    "target_processes": ["Code.exe", "WINWORD.EXE", "Adobe Premiere Pro.exe"],
+    "client_rate_limit_per_minute_default": 300,
+    "stale_timeout_default_ms": 30000,
+    "request_replay_window_ms": 300000
+  }
+}

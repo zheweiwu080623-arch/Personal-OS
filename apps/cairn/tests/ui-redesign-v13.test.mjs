@@ -20,6 +20,12 @@ import {
 } from '../public/v13/model.js';
 import { renderProjectCatalog, renderProgressMastery, renderWorkflowStudio } from '../public/v13/pages.js';
 import { renderLearningCanvas, vectorFieldSvgMarkup } from '../public/v13/learning-canvas.js';
+import {
+  actionInboxFromView,
+  isDemoMode,
+  projectCardsFromHierarchy,
+  tasksFromHierarchy,
+} from '../public/v13/live.js';
 
 function memoryStorage() {
   const values = new Map();
@@ -193,4 +199,65 @@ test('course lookup does not synthesize missing owners', () => {
   const state = createDefaultState();
   assert.equal(courseById(state, 'course_calc').title, 'Multivariable Calculus');
   assert.equal(courseById(state, 'course_missing'), null);
+});
+
+test('live hierarchy adapter preserves owner-native roots and explicit Task axes', () => {
+  const view = {
+    domains: {
+      research: {
+        status: 'ok',
+        freshness: 'available',
+        revision: 3,
+        roots: [{
+          node_ref: { kind: 'research_project', id: 'rproj_live' },
+          node_kind: 'research_project',
+          title: 'Live Research', objective: 'Question from owner', status: 'active',
+          source: 'university-os.research', freshness: 'available', revision: 3,
+          children: [],
+        }],
+        unassigned: [{
+          node_ref: { kind: 'task', id: 'task_live' },
+          node_kind: 'task', title: 'Explicit research task',
+          project_ref: { kind: 'research_project', id: 'rproj_live' },
+          task_status: 'ready', execution_status: 'Pending',
+          verification_status: 'unverified', acceptance_status: 'pending',
+          source: 'schedule-loop.tasks', freshness: 'available', revision: 9,
+          needs_context: true, is_blocked_by_dependencies: false,
+          children: [],
+        }],
+      },
+      learning: { status: 'ok', freshness: 'available', roots: [], unassigned: [] },
+    },
+  };
+  const projects = projectCardsFromHierarchy(view);
+  assert.equal(projects.length, 1);
+  assert.equal(projects[0].owner, 'University OS · Research');
+  assert.equal(projects[0].counts, '1 explicitly linked task');
+  const tasks = tasksFromHierarchy(view);
+  assert.equal(tasks.length, 1);
+  assert.deepEqual(
+    [tasks[0].status, tasks[0].execution, tasks[0].verification, tasks[0].acceptance],
+    ['ready', 'Pending', 'unverified', 'pending'],
+  );
+  assert.equal(tasks[0].needsContext, true);
+  assert.equal(tasks[0].requiresUserAction, null);
+});
+
+test('live inbox adapter only projects explicit owner action items', () => {
+  const rows = actionInboxFromView({
+    items: [{
+      action_id: 'approval:change_1', kind: 'approval', title: 'Review proposal',
+      source: 'schedule-loop.projection', source_ref: { kind: 'changeset', id: 'change_1' },
+      required_action: 'review_proposal', reason: 'risk:medium', freshness: 'available',
+    }],
+  });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].action, 'review_proposal');
+  assert.equal(rows[0].sourceRef.kind, 'changeset');
+});
+
+test('design samples require explicit demo query and are never the live default', () => {
+  assert.equal(isDemoMode('?demo=1'), true);
+  assert.equal(isDemoMode('?theme=p3r'), false);
+  assert.equal(isDemoMode(''), false);
 });

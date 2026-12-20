@@ -1,0 +1,172 @@
+{
+  "total": 33,
+  "passed": 33,
+  "failed": 0,
+  "results": [
+    {
+      "label": "Home renders Projects, Tasks and Inbox from owner-backed repositories",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Projects opens the real Research Project and lists its two formal Tasks",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Unlinked project Run stays in Project activity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Research literature Task renders its explicitly bound record and Evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Task side panel shows only its linked Run",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Switching Tasks removes the previous Task Run and shows an explicit empty workflow",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Question Task renders only its explicit question record",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Refresh restores typed ProjectRef and TaskRef",
+      "pass": true,
+      "detail": "{\"hash\":\"#/projects/research_project:rproj_alpha/tasks/task_research02?domain=research&panel=workflow\",\"task\":{\"kind\":\"task\",\"id\":\"task_research02\"},\"project\":{\"kind\":\"research_project\",\"id\":\"rproj_alpha\"}}"
+    },
+    {
+      "label": "Switching Research to Learning changes the lens without clearing ProjectRef or TaskRef",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Verified Research receipt remains pending before user acceptance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Explicit receipt acceptance enters the Relay inbox instead of direct receipt mutation",
+      "pass": true,
+      "detail": "receipt-accept_febcd51251c9663edb019b52.json"
+    },
+    {
+      "label": "Relay accepts the verified Research receipt and leaves Task acceptance pending",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "New Task submits a user-explicit TaskIntent into Cairn intake and does not optimistic-insert a formal Task",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Agent TaskIntent is queued separately from the formal Task list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Inbox renders Intents separately from Proposals and Decisions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Relay validates the explicit Learning Task into the ledger while the Agent Task stays a held Proposal",
+      "pass": true,
+      "detail": "{\"userTask\":true,\"agentPending\":true}"
+    },
+    {
+      "label": "Agent Proposal exposes an explicit HITL approval action",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Approval is queued through the existing decision inbox",
+      "pass": true,
+      "detail": "decision-1797763434862-331692e9-1bd4-4553-b3c4-755fd9e80e9b.json"
+    },
+    {
+      "label": "Relay applies the ChangeSet and only then adds the Agent Task to the formal repository",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Learning effectuator binds a preparation Artifact and Pending receipt to the approved Task",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Learning Task Canvas shows segmented blocks, preparation Artifact and read-only guides boundary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Rollback decision is accepted only with the real owner snapshot",
+      "pass": true,
+      "detail": "{\"status\":200,\"body\":{\"ok\":true,\"decision_id\":\"decision-1797763439882-25a4027c-3de3-41f9-b733-d8ff0692b684\",\"queued\":true}}"
+    },
+    {
+      "label": "Rollback removes the current Task projection but retains old receipt and Artifact as Stale audit records",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Repeated Home/Tasks entry aborts old modules and leaves no duplicate mounted view",
+      "pass": true,
+      "detail": "{\"before\":{\"aborts\":0,\"size\":1},\"after\":{\"aborts\":50,\"hostSize\":1,\"viewportChildren\":1,\"workbenches\":1,\"homes\":0}}"
+    },
+    {
+      "label": "Workbench responds from three columns to tablet two columns to phone single column without horizontal overflow",
+      "pass": true,
+      "detail": "{\"desktopColumns\":3,\"tablet\":{\"columns\":2,\"overflow\":false},\"phone\":{\"columns\":1,\"overflow\":false}}"
+    },
+    {
+      "label": "R2 Project Workspace renders owner detail, task counts and structured context",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "R2 Project edit exposes only Owner-supported fields",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "R2 TaskIntent remains explicitly blocked from formal Task creation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "R2 Task Workspace renders Current Situation, next action, Evidence and receipt context",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "R2 Task Workspace keeps four status axes and owner gap visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "R2 queued Task command receipt is durably listed without claiming applied state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "R2 Task Workspace at 1024 has no page-level horizontal overflow",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "No uncaught browser runtime exceptions or failed module/API requests occurred",
+      "pass": true,
+      "detail": "{\"exceptions\":[],\"failedRequests\":[]}"
+    }
+  ]
+}

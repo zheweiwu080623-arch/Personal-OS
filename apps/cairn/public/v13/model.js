@@ -6,6 +6,8 @@ export const THEMES = Object.freeze({
 });
 
 export const ROUTES = Object.freeze([
+    ['today', '#/today', 'Today'],
+    ['calendar', '#/calendar', 'Calendar'],
   ['home', '#/home', 'Control Room'],
   ['projects', '#/projects', 'Project Catalog'],
   ['research', '#/research', 'Research Workbench'],
@@ -306,12 +308,12 @@ export function setTheme(state, theme) {
 }
 
 export function routeFromHash(hash = '') {
-  const raw = String(hash || '').replace(/^#/, '') || '/projects';
+  const raw = String(hash || '').replace(/^#/, '') || '/today';
   const [pathPart, queryPart = ''] = raw.split('?');
   const path = pathPart.startsWith('/') ? pathPart : `/${pathPart}`;
   const segments = path.split('/').filter(Boolean);
   const query = Object.fromEntries(new URLSearchParams(queryPart).entries());
-  const root = segments[0] || 'projects';
+  const root = segments[0] || 'today';
   if (root === 'learning') {
     return { path, segments, query, page: 'learning', section: segments[1] || 'overview', id: segments[2] || null };
   }

@@ -1,0 +1,58 @@
+{
+  "schema": "personal-os.task1.r31.host-environment-audit.v1",
+  "captured_at": "2026-12-20T22:40:23.7829944+08:00",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "node": "v24.20.0",
+  "monitors": [
+    {
+      "working_area": "{X=0,Y=0,Width=1536,Height=960}",
+      "primary": true,
+      "bounds": "{X=0,Y=0,Width=1536,Height=960}",
+      "device": "\\\\.\\DISPLAY1"
+    }
+  ],
+  "word": {
+    "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+    "exists": true,
+    "version": "16.0.20625.20232"
+  },
+  "premiere": {
+    "path": "C:\\Program Files\\Adobe\\Adobe Premiere Pro 2026\\Adobe Premiere Pro.exe",
+    "exists": true,
+    "version": "26.0.0"
+  },
+  "uxp_developer_tool": {
+    "candidate_paths": [
+      {
+        "exists": false,
+        "path": "C:\\Program Files\\Adobe\\Adobe UXP Developer Tool"
+      },
+      {
+        "exists": true,
+        "path": "C:\\Program Files\\Common Files\\Adobe\\UXP"
+      },
+      {
+        "exists": false,
+        "path": "C:\\Program Files (x86)\\Adobe\\Adobe UXP Developer Tool"
+      }
+    ],
+    "installed_adobe_entries": [
+      {
+        "DisplayName": "Microsoft Office 家庭和学生版 2021 - zh-cn",
+        "DisplayVersion": "16.0.20625.20232",
+        "InstallLocation": "C:\\Program Files\\Microsoft Office"
+      },
+      {
+        "DisplayName": "Adobe Premiere Pro 2026",
+        "DisplayVersion": "26.0",
+        "InstallLocation": "C:\\Program Files\\Adobe"
+      },
+      {
+        "DisplayName": "UXP WebView Support",
+        "DisplayVersion": "1.6.1",
+        "InstallLocation": "C:\\Program Files\\Common Files\\Adobe\\Microsoft\\EdgeWebView"
+      }
+    ],
+    "found": false
+  }
+}

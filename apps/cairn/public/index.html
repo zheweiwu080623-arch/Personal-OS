@@ -21,7 +21,9 @@
           documents: 'documents',
         };
         const domain = String(params.get('domain') || tabDomains[tab] || '').trim();
-        const target = '/redesign.html#/projects' + (domain ? `?domain=${encodeURIComponent(domain)}` : '');
+        const target = domain
+          ? `/redesign.html#/projects?domain=${encodeURIComponent(domain)}`
+          : '/redesign.html#/today';
         location.replace(target);
       } catch {}
     })();

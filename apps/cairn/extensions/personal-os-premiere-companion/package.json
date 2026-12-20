@@ -1,0 +1,9 @@
+{
+  "name": "personal-os-premiere-companion",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Read-only Adobe Premiere Pro UXP bridge for Personal OS Companion R3.1",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

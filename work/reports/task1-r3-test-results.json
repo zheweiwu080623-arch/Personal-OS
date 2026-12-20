@@ -1,0 +1,257 @@
+{
+  "schema": "personal-os.task1.r3.test-results.v1",
+  "generated_at_utc": "2026-12-20T13:53:16.203824Z",
+  "worktree": "<PERSONAL_OS_ROOT>\\work\\task-branches\\desktop-companion-vscode",
+  "branch": "task1/desktop-companion-vscode",
+  "base_commit": "24157818c4c60b91085c5bbbb5d528bad8480def",
+  "status": "PASS_FOR_VSCODE_SIDECAR_MVP",
+  "baseline_preservation": {
+    "status": "PASS",
+    "tracked_files": 17,
+    "untracked_files": 82,
+    "files_compared": 99,
+    "hash_mismatches": 0,
+    "r1_preview_pid": 42668,
+    "r2_preview_pid": 15472,
+    "r1_r2_worktrees_modified": false
+  },
+  "executions": [
+    {
+      "id": "companion-bridge-security",
+      "command": "node tests/companion-bridge.test.mjs",
+      "status": "PASS",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "covers": [
+        "authentication",
+        "client allowlist",
+        "schema validation",
+        "selection privacy",
+        "replay protection",
+        "payload size",
+        "stale context",
+        "disconnect",
+        "selection explicit sharing",
+        "TaskIntent proxy",
+        "no token/text in trace"
+      ]
+    },
+    {
+      "id": "extension-unit",
+      "command": "node --test extensions/personal-os-companion/test/context-provider.test.js",
+      "status": "PASS",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "covers": [
+        "multi-root metadata",
+        "diagnostics counts",
+        "no automatic selection content",
+        "no workspace/active editor nulls"
+      ]
+    },
+    {
+      "id": "native-host-selftest",
+      "command": "PersonalOSCompanion.exe with isolated bridge URL/session",
+      "status": "PASS",
+      "started": true,
+      "webview_ready": true,
+      "single_instance": true,
+      "mode_states": [
+        {
+          "name": "mode-floating",
+          "ok": true,
+          "mode": "floating",
+          "visible": false,
+          "topmost": false,
+          "x": 496,
+          "y": 60,
+          "width": 1040,
+          "height": 760
+        },
+        {
+          "name": "mode-floating",
+          "ok": true,
+          "mode": "floating",
+          "visible": true,
+          "topmost": false,
+          "x": 496,
+          "y": 60,
+          "width": 1040,
+          "height": 760
+        },
+        {
+          "name": "navigation",
+          "ok": true,
+          "mode": "floating",
+          "visible": true,
+          "topmost": false,
+          "x": 496,
+          "y": 60,
+          "width": 1040,
+          "height": 760
+        },
+        {
+          "name": "mode-docked",
+          "ok": true,
+          "mode": "docked",
+          "visible": true,
+          "topmost": true,
+          "x": 1106,
+          "y": 0,
+          "width": 430,
+          "height": 960
+        },
+        {
+          "name": "mode-focus",
+          "ok": true,
+          "mode": "focus",
+          "visible": true,
+          "topmost": true,
+          "x": 1054,
+          "y": 12,
+          "width": 470,
+          "height": 700
+        },
+        {
+          "name": "hidden",
+          "ok": true,
+          "mode": "focus",
+          "visible": false,
+          "topmost": true,
+          "x": 1054,
+          "y": 12,
+          "width": 470,
+          "height": 700
+        },
+        {
+          "name": "mode-floating",
+          "ok": true,
+          "mode": "floating",
+          "visible": true,
+          "topmost": false,
+          "x": 496,
+          "y": 60,
+          "width": 1040,
+          "height": 760
+        }
+      ],
+      "shutdown": true,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\desktop-companion-vscode\\work\\reports\\task1-r3-evidence\\native-host-selftest.json"
+    },
+    {
+      "id": "vscode-extension-development-host",
+      "command": "Code.exe --extensionDevelopmentPath=<personal-os-companion> --folder-uri=<isolated git workspace>",
+      "status": "PASS",
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\desktop-companion-vscode\\work\\reports\\task1-r3-evidence\\vscode-extension-host-results.json",
+      "covers": [
+        "activation",
+        "connect",
+        "workspace/active file",
+        "selection range/hash",
+        "Git repository/branch/commit",
+        "active-file change debounce",
+        "dirty state",
+        "explicit selection share",
+        "refresh",
+        "disconnect",
+        "reconnect"
+      ]
+    },
+    {
+      "id": "r2-unified-regression",
+      "command": "node tests/unified-desktop-r1-browser.mjs",
+      "status": "PASS",
+      "total": 39,
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\desktop-companion-vscode\\work\\reports\\task1-r3-evidence\\r2-unified\\browser-results.json"
+    },
+    {
+      "id": "r2-workbench-regression",
+      "command": "node tests/project-task-workbench-browser.mjs",
+      "status": "PASS",
+      "total": 33,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\desktop-companion-vscode\\work\\reports\\task1-r3-evidence\\r2-workbench-browser-results.json"
+    },
+    {
+      "id": "v13-regression",
+      "command": "node tests/ui-redesign-v13-browser.mjs",
+      "status": "PASS",
+      "total": 47,
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\desktop-companion-vscode\\work\\reports\\task1-r3-evidence\\r2-v13-regression-results.json"
+    },
+    {
+      "id": "r2-unit",
+      "command": "node tests/r2-project-task-closure.test.mjs",
+      "status": "PASS",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "research-phase-c-bridge",
+      "command": "node tests/research-route.test.mjs",
+      "status": "PASS",
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "covers": [
+        "University OS Research fixed bridge and typed project context"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "01-companion-vscode-context.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\desktop-companion-vscode\\work\\reports\\task1-r3-evidence\\screenshots\\01-companion-vscode-context.png",
+      "bytes": 143602,
+      "sha256": "1e98bf54cb6cc4567a2241134bbdaea649b737371a73648b0db0831d034b3dd6"
+    },
+    {
+      "name": "02-companion-project-task-vscode.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\desktop-companion-vscode\\work\\reports\\task1-r3-evidence\\screenshots\\02-companion-project-task-vscode.png",
+      "bytes": 157704,
+      "sha256": "4beb222d2b87e79a032d19fad3bdad97d4c070483adad109190f961e8f2b974f"
+    }
+  ],
+  "trace": {
+    "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\desktop-companion-vscode\\work\\reports\\task1-r3-evidence\\context-bridge-trace.jsonl",
+    "sha256": "108977b3eb5f6fa591942e9f251d131ba2720a33713241ca34f53beebd45f309"
+  },
+  "not_run": [
+    "Word / Office adapter (explicitly outside R3)",
+    "Premiere Pro adapter (explicitly outside R3)",
+    "Task2 Native Agent Core HTTP/UI adapter or Provider call (explicitly forbidden/not connected)",
+    "production databases, credentials, localdirs or port 3210",
+    "full monorepo CI"
+  ],
+  "limitations": [
+    "Docked mode aligns a topmost resizable window to the working-area edge; it is not an AppBar that reserves work area.",
+    "Focus is available from Companion controls/tray; no system-wide RegisterHotKey binding was added.",
+    "Bridge session authentication is user-local token file over loopback, not Windows Named Pipe.",
+    "Application editing remains read-only; proposeEdit/applyApprovedEdit are unsupported/unavailable."
+  ],
+  "previews": {
+    "r1": "http://127.0.0.1:35971/",
+    "r2": "http://127.0.0.1:36971/",
+    "r3_cairn": "http://127.0.0.1:37971/",
+    "r3_bridge": "http://127.0.0.1:37974/"
+  }
+}

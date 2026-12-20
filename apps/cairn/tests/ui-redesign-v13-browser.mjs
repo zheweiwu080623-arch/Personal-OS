@@ -10,6 +10,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const CAIRN = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO = join(CAIRN, '..', '..');
+const UOS_RUN = join(REPO, 'systems', 'university-os', 'run.py');
 const CHROME = process.env.CHROME_PATH || (process.platform === 'win32'
   ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
   : 'google-chrome');
@@ -20,12 +22,20 @@ const DATA = join(TMP, 'cairn-data');
 const UOS = join(TMP, 'uos');
 const PROFILE = join(TMP, 'chrome-profile');
 const SCREENSHOT_DIR = String(process.env.UI_REDESIGN_SCREENSHOT_DIR || '').trim();
+const READABILITY_JSON = String(process.env.UI_REDESIGN_READABILITY_JSON || '').trim();
 const PDF_FIXTURE = join(TMP, 'local-handout.pdf');
 const NOTE_FIXTURE = join(TMP, 'builder-notes.md');
 
 mkdirSync(DATA, { recursive: true });
+mkdirSync(join(DATA, 'capabilities'), { recursive: true });
 mkdirSync(join(UOS, 'store'), { recursive: true });
 mkdirSync(PROFILE, { recursive: true });
+writeFileSync(join(DATA, 'capabilities', '_uos.json'), JSON.stringify({
+  python: process.env.UOS_PYTHON || 'python',
+  run_py: UOS_RUN,
+  data_dir: UOS,
+  flags: ['-X', 'utf8'],
+}, null, 2), 'utf8');
 
 function minimalPdfFixture() {
   const stream = (title, subtitle) => `BT /F1 24 Tf 72 710 Td (${title}) Tj 0 -40 Td /F1 13 Tf (${subtitle}) Tj ET`;
@@ -60,6 +70,7 @@ writeFileSync(PDF_FIXTURE, minimalPdfFixture(), 'ascii');
 writeFileSync(NOTE_FIXTURE, '# Builder source\n\nA local metadata-only fixture.\n', 'utf8');
 
 const results = [];
+const readabilityRows = [];
 let failures = 0;
 function ok(label, condition, detail = '') {
   const pass = Boolean(condition);
@@ -188,6 +199,10 @@ try {
     await sleep(100);
   };
   const navigate = async (hash, waitExpression = 'document.body.dataset.route') => {
+    await call('Page.navigate', { url: `${BASE}/redesign.html?demo=1${hash}` });
+    await waitFor(`document.readyState === "complete" && ${waitExpression}`, 20000);
+  };
+  const navigateLive = async (hash, waitExpression = 'document.body.dataset.route') => {
     await call('Page.navigate', { url: `${BASE}/redesign.html${hash}` });
     await waitFor(`document.readyState === "complete" && ${waitExpression}`, 20000);
   };
@@ -225,6 +240,25 @@ try {
     const shot = await call('Page.captureScreenshot', { format: 'png', fromSurface: true });
     writeFileSync(join(SCREENSHOT_DIR, name), Buffer.from(shot.data, 'base64'));
   };
+  const measureReadability = async (page, fields) => {
+    const measured = await evaluate(`(() => {
+      const fields = ${JSON.stringify(fields)};
+      return Object.entries(fields).map(([element, selector]) => {
+        const node = document.querySelector(selector);
+        if (!node) return { page: ${JSON.stringify(page)}, element, selector, missing: true };
+        const style = getComputedStyle(node);
+        return {
+          page: ${JSON.stringify(page)},
+          element,
+          selector,
+          fontSizePx: Number.parseFloat(style.fontSize),
+          lineHeightPx: Number.parseFloat(style.lineHeight) || null,
+          sample: String(node.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 100),
+        };
+      });
+    })()`);
+    readabilityRows.push(...measured);
+  };
   const theme = () => evaluate('document.body.dataset.theme');
 
   await call('Page.enable');
@@ -233,18 +267,33 @@ try {
   await call('DOM.enable');
   await viewport(1440, 1000);
 
-  // Default entry and Project-first information architecture.
+  // R1 default entry: one unified Shell with Today as the global home.
   await call('Page.navigate', { url: `${BASE}/` });
-  await waitFor('location.pathname === "/redesign.html" && location.hash === "#/projects" && document.body.dataset.route === "projects" && !!document.querySelector(".v13-project-card")', 20000);
-  ok('Root entry redirects to the Project Catalog and the legacy Task-first landing is no longer default',
+  await waitFor('location.pathname === "/redesign.html" && location.hash === "#/today" && document.body.dataset.route === "today" && !!document.querySelector("[data-page=today]")', 20000);
+  ok('Root entry redirects to Unified Today and the legacy Task-first landing is not default',
     await evaluate(`location.pathname === "/redesign.html"
-      && location.hash === "#/projects"
-      && document.querySelector('[data-page="projects"] h1')?.textContent === "Projects"
+      && location.hash === "#/today"
+      && document.querySelector('[data-page="today"] h1')?.textContent === "Today"
       && !document.querySelector("[data-page=tasks]")`));
+  if (await evaluate('!!document.querySelector("[data-onboarding-action=dismiss]")')) {
+    await click('[data-onboarding-action="dismiss"]');
+    await waitFor('!document.querySelector("#unified-onboarding-gate")');
+  }
+  await call('Page.navigate', { url: `${BASE}/redesign.html?demo=1#/projects` });
+  await waitFor('location.pathname === "/redesign.html" && new URLSearchParams(location.search).get("demo") === "1" && !!document.querySelector(".v13-project-card[data-project-card=rproj_alpha]")', 20000);
   ok('Project Catalog exposes Research and Learning roots with owner-native IDs',
     await evaluate(`document.querySelector('[data-project-card="rproj_alpha"]')?.textContent.includes("research_project:rproj_alpha")
       && document.querySelector('[data-project-card="course_stats01"]')?.textContent.includes("course:course_stats01")`));
   await screenshot('p5-01-project-catalog.png');
+  await measureReadability('Project Catalog (design mode)', {
+    pageTitle: '[data-page="projects"] h1',
+    pageSubtitle: '[data-page="projects"] .v13-page-subtitle',
+    nav: '.v13-nav-item.is-active',
+    projectTitle: '.v13-project-card h3',
+    projectBody: '.v13-project-card > p:not(.v13-project-owner)',
+    metadata: '.v13-project-card-foot',
+    primaryButton: '.v13-btn--primary',
+  });
   await navigate('#/home', 'document.querySelector("[data-page=home]")');
   ok('Control Room is available as an auxiliary Home surface without replacing Project-first entry',
     await evaluate('document.querySelector("[data-page=home]")?.textContent.toLowerCase().includes("continue learning") && location.hash === "#/home"'));
@@ -270,6 +319,13 @@ try {
   ok('Selecting a Research Project enters its real Project Workspace context',
     await evaluate('location.hash.includes("research_project:rproj_alpha") && document.querySelector(".v13-project-header-card")?.textContent.includes("Memory Research")'));
   await screenshot('p5-04-research-workspace.png');
+  await measureReadability('Research Workspace', {
+    pageTitle: '[data-page="research"] h1',
+    panelTitle: '[data-page="research"] .v13-panel h2',
+    taskTitle: '.v13-task-row b',
+    taskMetadata: '.v13-task-row small',
+    eyebrow: '.v13-eyebrow',
+  });
 
   await click('a[href="#/projects/research_project:rproj_alpha/tasks/task_lit_alpha"]');
   await waitFor('document.body.dataset.route === "projects" && document.querySelector("[data-page=research-literature]")');
@@ -286,6 +342,13 @@ try {
   ok('Learning Overview separates formal requirements from independent interactive courses',
     await evaluate('document.querySelector("[data-page=learning-overview]")?.textContent.toLowerCase().includes("formal course requirements") && document.querySelector(".v13-learning-subnav")?.textContent.includes("Course Builder")'));
   await screenshot('p5-06-learning-overview.png');
+  await measureReadability('Learning Overview', {
+    pageTitle: '[data-page="learning-overview"] h1',
+    courseTitle: '.v13-learning-course-card h3',
+    courseBody: '.v13-learning-course-card small',
+    requirementTitle: '.v13-requirement-preview b',
+    requirementMetadata: '.v13-requirement-preview small',
+  });
 
   await click('a[data-learning-nav="requirements"]');
   await waitFor('document.querySelector("[data-page=learning-requirements]")');
@@ -357,6 +420,15 @@ try {
   ok('Contextual Tutor responds from the current lesson without contacting an LLM',
     await evaluate('document.querySelector(".lc-tutor-message")?.textContent.includes("divergence is outward/inward flow")'));
   await screenshot('p5-09-learning-canvas.png');
+  await measureReadability('Interactive Learning Canvas', {
+    lessonTitle: '.lc-document-title h1',
+    body: '.lc-document .lc-block p',
+    sourceExcerpt: '.lc-source-excerpt p',
+    checkpointOption: '.lc-option',
+    tutorMessage: '.lc-tutor-message',
+    outlineLesson: '.lc-outline-lesson > a',
+    metadata: '.lc-save-state',
+  });
 
   // Code and complex-number cells.
   await navigate('#/learning/canvas?course=course_python&lesson=lesson_python_map&step=0', '!!document.querySelector("[data-code-cell]")');
@@ -429,6 +501,13 @@ console.log(scaled.join(', '));`);
   ok('Workflow Studio renders an explicit multi-branch graph and node inspection changes with selection',
     await evaluate('document.querySelectorAll(".v13-wf-node").length >= 8 && document.querySelector(".v13-workflow-inspector")?.textContent.includes("maximum attempt count")'));
   await screenshot('p5-14-workflow-studio.png');
+  await measureReadability('Workflow Studio', {
+    pageTitle: '[data-page="workflow"] h1',
+    panelTitle: '.v13-workflow-inspector h2',
+    nodeTitle: '.v13-wf-node b',
+    nodeMetadata: '.v13-wf-node small',
+    inspectorBody: '.v13-workflow-inspector p',
+  });
 
   await navigate('#/documents', 'document.querySelector("[data-page=documents]")');
   ok('Documents is presented as a proposed Companion Sidebar with illustrative native preview and disabled write controls',
@@ -508,6 +587,91 @@ console.log(scaled.join(', '));`);
       && document.querySelector(".v13-brand-mark").getBoundingClientRect().top >= 0`));
   await screenshot('p3r-10-project-catalog-mobile.png');
 
+  // Live owner-backed desktop integration (default mode, no ?demo=1).
+  await viewport(1440, 1000);
+  await navigateLive('#/projects', '!!document.querySelector("[data-page=projects][data-source=owner-live]") && ["ready","partial"].includes(window.__PERSONAL_OS_V13__.getState().runtime.live.status)');
+  ok('Default v1.3 Catalog reads the owner hierarchy instead of sample Projects',
+    await evaluate(`document.querySelector("[data-page=projects]")?.dataset.source === "owner-live"
+      && !document.querySelector('[data-project-card="rproj_alpha"]')
+      && !!document.querySelector('[data-form="live-research-create"]')`));
+  await measureReadability('Project Catalog (live owner mode)', {
+    pageTitle: '[data-page="projects"] h1',
+    pageSubtitle: '[data-page="projects"] .v13-page-subtitle',
+    badge: '[data-page="projects"] .v13-badge',
+    formLabel: '.v13-stack-form label > span',
+    formInput: '.v13-stack-form input',
+  });
+  await screenshot('p3r-12-live-project-catalog.png');
+
+  await setValue('[data-form="live-research-create"] [name="title"]', 'Null Result Methods');
+  await setValue('[data-form="live-research-create"] [name="researchArea"]', 'Agent evaluation');
+  await setValue('[data-form="live-research-create"] [name="motivation"]', 'Trace why a negative result occurred.');
+  await evaluate('document.querySelector("[data-form=live-research-create]").requestSubmit(); true');
+  try {
+    await waitFor('document.querySelector("[data-page=live-project]")?.textContent.includes("Null Result Methods")', 30000);
+  } catch (error) {
+    console.log('RESEARCH_CREATE_DIAGNOSTIC', await evaluate(`JSON.stringify({ hash: location.hash, route: document.body.dataset.route, live: window.__PERSONAL_OS_V13__.getState().runtime.live.status, errors: window.__PERSONAL_OS_V13__.getState().runtime.live.errors, toasts: [...document.querySelectorAll('.v13-toast')].map(node => node.textContent), page: document.querySelector('[data-page]')?.dataset.page })`));
+    throw error;
+  }
+  ok('Creating a Research Project goes through /api/research/projects and returns a real owner-backed route',
+    await evaluate(`document.querySelector("[data-page=live-project] .v13-page-header")?.textContent.includes("RESEARCH")
+      && location.hash.startsWith("#/projects/research_project:rproj_")`));
+  await measureReadability('Live Project Workspace', {
+    pageTitle: '[data-page="live-project"] h1',
+    pageSubtitle: '[data-page="live-project"] .v13-page-subtitle',
+    objective: '.v13-project-goal b',
+    formLabel: '.v13-stack-form label > span',
+    help: '.v13-help',
+  });
+  await screenshot('p3r-13-live-research-project.png');
+
+  await navigateLive('#/projects', '!!document.querySelector("[data-form=live-learning-create]") && ["ready","partial"].includes(window.__PERSONAL_OS_V13__.getState().runtime.live.status)');
+  await setValue('[data-form="live-learning-create"] [name="title"]', 'Evaluation Methods Lab');
+  await setValue('[data-form="live-learning-create"] [name="objective"]', 'Explain and apply evidence-based evaluation.');
+  await setValue('[data-form="live-learning-create"] [name="motivation"]', 'Build a reusable learning project.');
+  await evaluate('document.querySelector("[data-form=live-learning-create]").requestSubmit(); true');
+  await waitFor('document.querySelector("[data-page=live-project]")?.textContent.includes("Evaluation Methods Lab")', 30000);
+  ok('Creating a Learning Project uses the University OS Learning owner API',
+    await evaluate(`document.querySelector("[data-page=live-project] .v13-page-header")?.textContent.includes("LEARNING")
+      && !!document.querySelector('[data-form="live-task-intent"]')`));
+
+  await setValue('[data-form="live-project-update"] [name="title"]', 'Evaluation Methods Lab · Updated');
+  await evaluate('document.querySelector("[data-form=live-project-update]").requestSubmit(); true');
+  await waitFor('document.querySelector("[data-page=live-project] h1")?.textContent === "Evaluation Methods Lab · Updated"', 30000);
+  ok('Project edit persists through PATCH and is re-read from the owner hierarchy',
+    await evaluate('document.querySelector("[data-page=live-project] h1")?.textContent === "Evaluation Methods Lab · Updated"'));
+
+  await setValue('[data-form="live-task-intent"] [name="objective"]', 'Draft an evidence rubric for the lab');
+  await setValue('[data-form="live-task-intent"] [name="constraint"]', 'Keep claims tied to exact evidence ids');
+  await evaluate('document.querySelector("[data-form=live-task-intent]").requestSubmit(); true');
+  await waitFor('[...document.querySelectorAll(".v13-toast")].some(node => node.textContent.includes("TaskIntent") && node.textContent.includes("queued"))', 15000);
+  const intakePath = join(DATA, 'schedule-loop', 'intake.jsonl');
+  ok('New Task form submits a durable user-explicit TaskIntent without optimistic Task insertion',
+    existsSync(intakePath) && readFileSync(intakePath, 'utf8').includes('Draft an evidence rubric for the lab'));
+
+  await navigateLive('#/tasks', '!!document.querySelector("[data-page=tasks][data-source=owner-live]")');
+  await screenshot('p3r-14-live-tasks.png');
+  await navigateLive('#/inbox', '!!document.querySelector("[data-page=activity][data-source=owner-live]")');
+  await screenshot('p3r-15-live-action-inbox.png');
+
+  await navigateLive('#/learning/canvas?course=course_calc&lesson=lesson_div_curl&step=0', '!!document.querySelector("[data-pdf-input]") && !!document.querySelector(".lc-shell")');
+  await setFile('[data-pdf-input]', PDF_FIXTURE);
+  await waitFor('window.__PERSONAL_OS_V13__.getState().learning.cellState["lesson_div_curl:pdf_handout"]?.storageState === "durable-owner-stored"', 30000);
+  const ownerPdfState = await evaluate(`(() => {
+    const row = window.__PERSONAL_OS_V13__.getState().learning.cellState["lesson_div_curl:pdf_handout"];
+    return { materialId: row.materialId, materialRef: row.materialRef, sha: row.contentSha256 };
+  })()`);
+  ok('PDF upload persists through Cairn durable learning-material intake and links to the UOS Learning inbox',
+    /^lm_[a-f0-9]{16}$/.test(ownerPdfState.materialId || '')
+      && String(ownerPdfState.materialRef || '').startsWith('cairn:learning-material:lm_')
+      && /^[A-F0-9]{64}$/.test(ownerPdfState.sha || ''));
+  await call('Page.reload');
+  await waitFor('document.querySelector("[data-pdf-frame]")?.src.includes("/api/learning/materials/lm_") && !!document.querySelector(".lc-shell")', 30000);
+  const ownerPdfReopen = await evaluate(`fetch(document.querySelector("[data-pdf-frame]").src.split("#")[0]).then(async response => ({ status: response.status, type: response.headers.get("content-type"), size: (await response.arrayBuffer()).byteLength }))`);
+  ok('Refresh reopens the stored PDF through a bounded Cairn material-file route instead of a dead blob URL',
+    ownerPdfReopen.status === 200 && ownerPdfReopen.type === 'application/pdf' && ownerPdfReopen.size > 100);
+  await screenshot('p3r-11-live-learning-pdf-owner-stored.png');
+
   ok('No uncaught browser runtime exceptions or failed module/API requests occurred',
     exceptions.length === 0 && failedRequests.length === 0,
     JSON.stringify({ exceptions, failedRequests }).slice(0, 1600));
@@ -525,11 +689,23 @@ console.log(scaled.join(', '));`);
   }
 }
 
+if (READABILITY_JSON) {
+  mkdirSync(dirname(READABILITY_JSON), { recursive: true });
+  writeFileSync(READABILITY_JSON, `${JSON.stringify({
+    schema: 'personal-os.ui-readability-measurements.v1',
+    generated_at: new Date().toISOString(),
+    rows: readabilityRows,
+  }, null, 2)}\n`, 'utf8');
+}
+
 const summary = {
   total: results.length,
   passed: results.length - failures,
   failed: failures,
   results,
 };
+if (process.env.UI_REDESIGN_RESULTS_JSON) {
+  writeFileSync(process.env.UI_REDESIGN_RESULTS_JSON, `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
+}
 console.log(JSON.stringify(summary));
 process.exitCode = failures ? 1 : 0;

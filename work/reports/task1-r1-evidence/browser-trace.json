@@ -1,0 +1,226 @@
+{
+  "schema": "personal-os.task1.r1.browser-trace.v1",
+  "generated_at_utc": "2026-12-20T09:55:21.044597Z",
+  "environment": {
+    "browser": "Google Chrome headless real browser via CDP",
+    "server": "isolated Cairn process",
+    "data_root": "system temp isolated during test",
+    "uos_store": "system temp isolated during test",
+    "music_directory": "system temp empty directory",
+    "production_3210_touched": false
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "label": "default root enters unified Today",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 2,
+      "label": "primary navigation is Today Calendar Projects Activity",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 3,
+      "label": "settings is a corner link, not primary navigation",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 4,
+      "label": "onboarding can be skipped and does not fabricate completion",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 5,
+      "label": "Today renders a real briefing from digest",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 6,
+      "label": "Today renders explicit action inbox items or truthful empty state",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 7,
+      "label": "Today renders owner-backed habit with recording action",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 8,
+      "label": "habit toggle writes to the isolated Owner and refreshes",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 9,
+      "label": "local music is isolated, empty and explicitly local-only",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 10,
+      "label": "Observed System Handled Next are separate",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 11,
+      "label": "wallpaper global service started exactly once",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 12,
+      "label": "P3R theme changes document and global wallpaper theme",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 13,
+      "label": "Calendar renders owner-backed Month event",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 14,
+      "label": "Calendar exposes Month Week Day and explicit truth labels",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 15,
+      "label": "Calendar records timezone and source freshness surface",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 16,
+      "label": "Calendar route does not restart or replace Wallpaper Engine",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 17,
+      "label": "Calendar Week view is interactive",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 18,
+      "label": "Calendar Day view is interactive",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 19,
+      "label": "Projects preserves owner-backed Catalog",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 20,
+      "label": "Projects contains Research and Learning owner fixtures",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 21,
+      "label": "Projects route keeps the same wallpaper service instance",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 22,
+      "label": "Activity / Inbox remains owner-backed and available",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 23,
+      "label": "Activity route does not restart wallpaper",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 24,
+      "label": "Settings mounts existing Cairn Settings module",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 25,
+      "label": "Settings exposes real Wallpaper picker and preferences",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 26,
+      "label": "Wallpaper preference persists through existing API",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 27,
+      "label": "Settings open does not restart wallpaper",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 28,
+      "label": "Wallpaper survives Settings -> Today without duplicate instance",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 29,
+      "label": "Five-step Onboarding can be reopened",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 30,
+      "label": "Calendar source failure is visible as warning/error, not sample data",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 31,
+      "label": "Calendar API failure does not stop Wallpaper Engine",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 32,
+      "label": "1024 responsive has no page-level horizontal overflow",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 33,
+      "label": "768 responsive has no page-level horizontal overflow",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 34,
+      "label": "no runtime exceptions",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "sequence": 35,
+      "label": "no unexpected failed browser requests",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "runtime_exceptions": [],
+  "failed_requests": []
+}

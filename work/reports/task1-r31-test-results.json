@@ -1,0 +1,282 @@
+{
+  "schema": "personal-os.task1.r31.test-results.v1",
+  "generated_at_utc": "2026-12-20T15:51:28.016071Z",
+  "worktree": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay",
+  "branch": "task1/cross-app-peer-overlay",
+  "base_commit": "24157818c4c60b91085c5bbbb5d528bad8480def",
+  "status": "IMPLEMENTED_WITH_BLOCKED_REAL_HOST_ACCEPTANCE",
+  "executions": [
+    {
+      "id": "node-contract-and-package-tests",
+      "command": "node --test companion bridge, v2 bridge, adapter, Word, Premiere and retained VS Code provider tests",
+      "status": "PASS",
+      "total": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "raw": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\node-unit-tests.raw.txt",
+      "sha256": "2ca7c8ac296b67480a4f7a7a9ea80c7b661b8e90ddbb60864243a8ce1fb46699"
+    },
+    {
+      "id": "native-build",
+      "command": "apps/cairn/shell/build-companion.cmd",
+      "status": "PASS",
+      "output": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\tmp\\companion-host\\PersonalOSCompanion.exe",
+      "bytes": 40448
+    },
+    {
+      "id": "native-overlay-selftest",
+      "command": "PersonalOSCompanion.exe with PERSONAL_OS_COMPANION_SELFTEST_JSON",
+      "status": "PASS",
+      "started": true,
+      "webview_ready": true,
+      "single_instance": true,
+      "states": 23,
+      "passed_states": 23,
+      "failed_states": 0,
+      "no_global_topmost_in_primary_modes": true,
+      "monitor_count": 1,
+      "multi_monitor_hardware_exercised": false,
+      "shutdown": true,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\native-host-selftest.json"
+    },
+    {
+      "id": "native-real-vscode-attachment",
+      "command": "PersonalOSCompanion.exe + isolated real VS Code Extension Development Host",
+      "status": "PASS",
+      "native_log_attached": true,
+      "host_topmost": false,
+      "host_within_target_bounds": true,
+      "capture_succeeded": true,
+      "foreground_transition_final_observation": false,
+      "note": "Real target identity, follow bounds, non-topmost window and rendered WebView2 capture passed. Interactive foreground focus transitions were covered separately by the native no-activation/relative-z-order selftest; physical clicks are not automated.",
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\native-vscode-live-trace.json"
+    },
+    {
+      "id": "reserved-right-rail-workspace-layout",
+      "command": "PersonalOSCompanion.exe default reserved mode with real WINWORD.EXE window",
+      "status": "PASS",
+      "rail_percent_pixels": 21.98,
+      "target_rail_overlap_pixels": 0,
+      "host_win32_topmost": false,
+      "target_bounds_pixels": {
+        "height": 1200,
+        "x": 0,
+        "y": 0,
+        "width": 1498
+      },
+      "host_bounds_pixels": {
+        "height": 1200,
+        "x": 1498,
+        "y": 0,
+        "width": 422
+      },
+      "word_document_edited_by_companion": false,
+      "word_zoom_changed_by_companion": false,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\reserved-rail-live.json"
+    },
+    {
+      "id": "unified-companion-ui-browser",
+      "command": "task1_r31_capture_overlay_ui.mjs against isolated R3.1 bridge",
+      "status": "PASS",
+      "total": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\overlay-ui-browser-results.json"
+    },
+    {
+      "id": "vscode-extension-development-host",
+      "command": "Code.exe --extensionDevelopmentPath=<personal-os-companion> --folder-uri=<isolated git workspace>",
+      "status": "PASS",
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\vscode-extension-host-results.json"
+    },
+    {
+      "id": "r2-unified-regression",
+      "status": "PASS",
+      "total": 39,
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\r2-unified\\browser-results.json"
+    },
+    {
+      "id": "r2-workbench-regression",
+      "status": "PASS",
+      "total": 33,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\r2-workbench\\browser-results.json"
+    },
+    {
+      "id": "v13-regression",
+      "status": "PASS",
+      "total": 47,
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\r2-v13\\browser-results.json"
+    },
+    {
+      "id": "r2-unit",
+      "command": "node tests/r2-project-task-closure.test.mjs",
+      "status": "PASS",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "research-route",
+      "command": "node tests/research-route.test.mjs",
+      "status": "PASS",
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "word-package-static-validation",
+      "status": "PASS",
+      "xml_well_formed": true,
+      "permission": "ReadDocument",
+      "writes_document": false,
+      "unit_tests_in_node_suite": 3,
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\word-package-validation.json"
+    },
+    {
+      "id": "word-real-host",
+      "status": "BLOCKED_REAL_HOST_TEST",
+      "installed": true,
+      "installed_version": "16.0.20625.20232",
+      "reason": "The isolated package uses loopback HTTP and no trusted HTTPS Office development origin, signing, or developer catalog was configured. No Office trust or security setting was changed."
+    },
+    {
+      "id": "premiere-package-unit-tests",
+      "status": "PASS",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "note": "Deterministic host-mock tests only; not a real UXP host pass."
+    },
+    {
+      "id": "premiere-real-host",
+      "status": "BLOCKED_BY_MISSING_UXP_DEVELOPER_TOOL",
+      "installed": true,
+      "installed_version": "26.0.0",
+      "uxp_developer_tool_found": false,
+      "reason": "Adobe Premiere Pro 2026 is installed, but UXP Developer Tool was not found in installed applications or candidate paths, so the development package could not be loaded or activated."
+    }
+  ],
+  "diagnostic_attempts": [
+    {
+      "id": "vscode-attempt-1",
+      "status": "FAILED_ENVIRONMENT_INVOCATION",
+      "evidence": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\vscode-extension-host-results-attempt1-failed.json",
+      "reason": "Inherited GIT_CONFIG_* variables produced 'missing config value GIT_CONFIG_VALUE_0', so vscode.git returned no repository. The launch environment was sanitized and the same extension passed 12/12 without product-code change."
+    }
+  ],
+  "not_run": [
+    "Real Microsoft Word Add-in activation, Office.js host events, Word selection explicit-share command and document-state proof",
+    "Real Adobe Premiere Pro UXP activation, official API member probe, selected TrackItem and timeline-share command",
+    "Dual-monitor, mixed-DPI, portrait-monitor and resolution-change physical tests (host audit reports one monitor)",
+    "Physical mouse clicks for all foreground/focus transition permutations across three real applications",
+    "Task2 Native Agent Core/provider integration (NOT_CONNECTED and outside R3.1)",
+    "Any automatic edit, document write, timeline mutation, save, export, commit, push, merge or deploy",
+    "Full monorepo CI"
+  ],
+  "screenshots": [
+    {
+      "name": "00-reserved-vscode-p5.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\00-reserved-vscode-p5.png",
+      "bytes": 75156,
+      "sha256": "0ec5316434c77352eb14e64167bc0b0e826a556df8190c038062a3ce0232cb56"
+    },
+    {
+      "name": "01-overlay-vscode-p5.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\01-overlay-vscode-p5.png",
+      "bytes": 76241,
+      "sha256": "5cf475af62fe643e2c2f05db464b1889a16202069729155d597ceba2dc837bc6"
+    },
+    {
+      "name": "02-overlay-word-p5.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\02-overlay-word-p5.png",
+      "bytes": 69774,
+      "sha256": "4d9111ebc09726023d9d718656e3e000b6e06aeb4fa1a364f2c0dc48d46a9796"
+    },
+    {
+      "name": "03-overlay-word-p3.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\03-overlay-word-p3.png",
+      "bytes": 65735,
+      "sha256": "8b2f03e22a82636611714522b40c45fe8cf9a6130164a3f9e0c91864ef9e1e0e"
+    },
+    {
+      "name": "04-expanded-premiere-p3.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\04-expanded-premiere-p3.png",
+      "bytes": 145415,
+      "sha256": "beff4aec32ccd7741f01a1fe8b4a98eea2ef71a4d1e3ac9a41a33c161bb2c9ed"
+    },
+    {
+      "name": "05-compact-premiere-p3.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\05-compact-premiere-p3.png",
+      "bytes": 48870,
+      "sha256": "398ef0380b813d050e8d3a657951139a43f4e5903e5389e94a6b2515aaf93eae"
+    },
+    {
+      "name": "06-expanded-vscode-p3.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\06-expanded-vscode-p3.png",
+      "bytes": 156250,
+      "sha256": "4f885a24168f7aee96e1b37a0fb5cd38c278f5d367026a6c86fdf735b3635424"
+    },
+    {
+      "name": "07-standalone-no-adapter.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\07-standalone-no-adapter.png",
+      "bytes": 160480,
+      "sha256": "30f4debb04d3b7b9378df8b8d74f0fb874cb15b199a55e85e7b1e92e28663c69"
+    },
+    {
+      "name": "native-vscode-overlay.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\native-vscode-overlay.png",
+      "bytes": 24175,
+      "sha256": "a6ed9b2bf69ee9cf0742750211afa0a9c5e7ae60274d50144213d138d275e15f"
+    },
+    {
+      "name": "native-companion-reserved-rail.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\native-companion-reserved-rail.png",
+      "bytes": 46217,
+      "sha256": "6bd7380ca4454b41222e874d4d20e42fae177056d850a208851f45fa6a97fc2a"
+    },
+    {
+      "name": "native-word-reserved-window.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\native-word-reserved-window.png",
+      "bytes": 247170,
+      "sha256": "4f234f70d7adffa03bf7411f02d6388c7ac84f80c25e04ac5597692d99468ac5"
+    }
+  ],
+  "trace": {
+    "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\context-bridge-trace.jsonl",
+    "bytes": 10506,
+    "sha256": "85bd4e31b33a6af098aa96b2b25cca6a9e5eda4c3d9f77642011d6d3f5edea51"
+  },
+  "packages": {
+    "native_host": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\tmp\\companion-host\\PersonalOSCompanion.exe",
+    "vscode_extension": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\apps\\cairn\\extensions\\personal-os-companion",
+    "word_addin": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\apps\\cairn\\extensions\\personal-os-word-companion",
+    "premiere_uxp": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\apps\\cairn\\extensions\\personal-os-premiere-companion"
+  },
+  "preview": {
+    "cairn": "http://127.0.0.1:38971/",
+    "bridge": "http://127.0.0.1:38974",
+    "word_bridge_page": "http://127.0.0.1:38974/word-companion/taskpane.html",
+    "session_file": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\tmp\\task1-r31-preview\\companion-session.json",
+    "data_root": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\tmp\\task1-r31-preview",
+    "native_host_pid": 25784,
+    "isolated_vscode_pid": null
+  }
+}

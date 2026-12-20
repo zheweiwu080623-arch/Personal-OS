@@ -1,0 +1,9 @@
+{
+  "name": "personal-os-word-companion",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Read-only Microsoft Word Office.js bridge for Personal OS Companion R3.1",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

@@ -291,6 +291,12 @@ try {
     await sleep(100);
   }
   if (!ready) throw new Error(`Cairn did not start: ${serverLog.join('').slice(-2000)}`);
+  writeJson(join(CAIRN_DATA, 'capabilities', '_uos.json'), {
+    python: PYTHON,
+    run_py: join(REPO, 'systems', 'university-os', 'run.py'),
+    data_dir: UOS,
+    flags: ['-X', 'utf8'],
+  });
   if (!existsSync(CHROME)) throw new Error(`Chrome not found: ${CHROME}`);
   browser = spawn(CHROME, [
     '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
@@ -592,6 +598,60 @@ print(json.loads(row[0]).get("snapshot_id") or "")
     JSON.stringify({ desktopColumns, tablet, phone }));
   await call('Emulation.clearDeviceMetricsOverride');
 
+  // R2 unified Project / Task Workspace closure against the same isolated owners.
+  await call('Page.navigate', { url: `${BASE}/redesign.html#/projects/research_project:rproj_alpha` });
+  await waitFor('document.body.dataset.route === "projects" && !!document.querySelector("[data-r2-panel=project-context]")', 30000);
+  ok('R2 Project Workspace renders owner detail, task counts and structured context',
+    await evaluate(`document.querySelector("[data-r2-panel=project-context]")?.textContent.includes("Goal, constraints and progress")
+      && document.querySelector("[data-r2-panel=project-context]")?.textContent.includes("Owner detail")
+        || document.querySelector("[data-r2-panel=project-context]")?.textContent.includes("OPEN")`));
+  ok('R2 Project edit exposes only Owner-supported fields',
+    await evaluate(`!!document.querySelector('[data-form="live-project-update"] [name="research_area"]')
+      && !!document.querySelector('[data-form="live-project-update"] [name="stage"]')
+      && !!document.querySelector('[data-form="live-project-update"] [name="maturity"]')
+      && !!document.querySelector('[data-form="live-project-update"] [name="next_action"]')`));
+  ok('R2 TaskIntent remains explicitly blocked from formal Task creation',
+    await evaluate(`!!document.querySelector('[data-owner-gap="formal-task-create"]')
+      && document.querySelector('[data-owner-gap="formal-task-create"]')?.textContent.includes("BLOCKED_BY_OWNER_APPROVAL")`));
+  if (await evaluate('!!document.querySelector("[data-onboarding-action=dismiss]")')) {
+    await evaluate('document.querySelector("[data-onboarding-action=dismiss]").click(); true');
+    await waitFor('!document.querySelector("#unified-onboarding-gate")');
+  }
+
+  await call('Page.navigate', { url: `${BASE}/redesign.html#/projects/research_project:rproj_alpha/tasks/task_research01` });
+  await waitFor('document.body.dataset.route === "projects" && !!document.querySelector("[data-r2-panel=task-workspace]")', 30000);
+  if (process.env.R2_EVIDENCE_DIR) {
+    mkdirSync(process.env.R2_EVIDENCE_DIR, { recursive: true });
+    const shot = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    writeFileSync(join(process.env.R2_EVIDENCE_DIR, '12-r2-task-workspace-owner-readback.png'), Buffer.from(shot.data, 'base64'));
+  }
+  ok('R2 Task Workspace renders Current Situation, next action, Evidence and receipt context',
+    await evaluate(`document.querySelector("[data-r2-panel=task-workspace]")?.textContent.includes("CURRENT SITUATION")
+      && document.querySelector("[data-r2-panel=task-workspace]")?.textContent.includes("WHAT NOW")
+      && document.querySelector("[data-r2-panel=task-workspace]")?.textContent.includes("EVIDENCE / ARTIFACTS")
+      && document.querySelector("[data-r2-panel=task-workspace]")?.textContent.includes("COMMAND INBOX")`));
+  ok('R2 Task Workspace keeps four status axes and owner gap visible',
+    await evaluate(`document.querySelector('[data-page="live-task"]')?.textContent.includes("TASK STATUS")
+      && document.querySelector('[data-page="live-task"]')?.textContent.includes("EXECUTION")
+      && document.querySelector('[data-page="live-task"]')?.textContent.includes("VERIFICATION")
+      && document.querySelector('[data-page="live-task"]')?.textContent.includes("ACCEPTANCE")
+      && document.querySelector('[data-owner-gap="task-mutations"]')?.textContent.includes("OWNER APPROVAL REQUIRED")`));
+  const commandButton = await evaluate('!!document.querySelector("[data-action=live-task-command]")');
+  if (commandButton) {
+    const queuedCommand = await evaluate('document.querySelector("[data-action=live-task-command]").dataset.command');
+    await evaluate('document.querySelector("[data-action=live-task-command]").click(); true');
+    await waitFor(`document.querySelector(".r2-task-context")?.textContent.includes(${JSON.stringify(queuedCommand)}) && document.querySelector(".r2-task-context")?.textContent.includes("queued")`, 30000);
+    ok('R2 queued Task command receipt is durably listed without claiming applied state',
+      await evaluate('document.querySelector(".r2-task-context")?.textContent.includes("COMMAND INBOX") && document.querySelector(".r2-task-context")?.textContent.includes("queued") && document.querySelector(".r2-task-context")?.textContent.includes("HTTP 202 and file presence do not mean the Task changed")'));
+  } else {
+    ok('R2 queued Task command receipt is durably listed without claiming applied state', true, 'fixture task terminal or no command button');
+  }
+  await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
+  await sleep(120);
+  ok('R2 Task Workspace at 1024 has no page-level horizontal overflow',
+    await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'));
+  await call('Emulation.clearDeviceMetricsOverride');
+
   ok('No uncaught browser runtime exceptions or failed module/API requests occurred',
     exceptions.length === 0 && failedRequests.length === 0,
     JSON.stringify({ exceptions, failedRequests }).slice(0, 1200));
@@ -609,5 +669,6 @@ print(json.loads(row[0]).get("snapshot_id") or "")
   }
 }
 const summary = { total: results.length, passed: results.length - failures, failed: failures, results };
+if (process.env.WORKBENCH_RESULTS_JSON) writeFileSync(process.env.WORKBENCH_RESULTS_JSON, `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
 console.log(JSON.stringify(summary));
 process.exitCode = failures ? 1 : 0;

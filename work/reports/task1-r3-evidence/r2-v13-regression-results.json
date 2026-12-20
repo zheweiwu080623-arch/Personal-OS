@@ -1,0 +1,242 @@
+{
+  "total": 47,
+  "passed": 47,
+  "failed": 0,
+  "results": [
+    {
+      "label": "Root entry redirects to Unified Today and the legacy Task-first landing is not default",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Project Catalog exposes Research and Learning roots with owner-native IDs",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Control Room is available as an auxiliary Home surface without replacing Project-first entry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Research domain lens filters Projects rather than opening a global Task list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Learning domain lens presents Course Offerings as Projects",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Selecting a Research Project enters its real Project Workspace context",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Project task selection opens the literature Task Workspace with exact TaskRef context",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Explicit prototype boundaries respond with a visible toast",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Learning Overview separates formal requirements from independent interactive courses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Course Requirements checkbox persists user-confirmed completion locally",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Unchecking a requirement restores its previous local status",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Course Detail renders Track → Course → Module → Unit → Lesson hierarchy from authoritative sample course",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Interactive Learning Canvas mounts a three-rail notebook, textbook and Tutor layout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Divergence lesson contains source, editable code/PDF slots, derivation, live field and checkpoint cells",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Vector-field sliders recompute the live SVG model and numeric readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Math derivation reveals one step at a time and persists the reveal count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Local PDF source preview stays browser-only and records page, zoom and annotation state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Wrong checkpoint answers preserve the attempt, explain the misconception and record a weak concept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Correct retry demonstrates the concept while retaining attempt history",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Contextual Tutor responds from the current lesson without contacting an LLM",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Editable teaching code runs in the controlled interpreter and renders output directly beneath the cell",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Complex-plane visualization responds directly to modulus/angle manipulation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Final lesson step exposes a three-question checkpoint tied to the lesson concepts",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Three-question checkpoint gives a score, weak-point diagnosis and durable attempt history",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Retesting can demonstrate all concepts without erasing earlier attempts",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Native file control stays visually hidden behind the themed chooser label",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Course Builder turns local metadata and a goal into a transparent deterministic editable outline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Accepted generated course persists in local state, preserves material provenance and opens its real route",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Workflow Studio renders an explicit multi-branch graph and node inspection changes with selection",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Documents is presented as a proposed Companion Sidebar with illustrative native preview and disabled write controls",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Command search filters across pages, courses, Projects and Tasks",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Notifications and More destinations are auxiliary overlays, not competing landing pages",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Reload restores interactive cell values, generated course and learning evidence from versioned localStorage",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Theme switch preserves page structure, route, state and persists P3R preference",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "P3R keeps the same Learning Canvas cells and interaction state as P5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "At 1024px the Learning Canvas keeps content within the viewport and moves Tutor into an on-demand drawer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Tutor drawer opens predictably at tablet width",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "At 768px Outline and Tutor become drawers and the page has no horizontal overflow",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Project Catalog collapses cleanly on mobile without horizontal page overflow",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Default v1.3 Catalog reads the owner hierarchy instead of sample Projects",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Creating a Research Project goes through /api/research/projects and returns a real owner-backed route",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Creating a Learning Project uses the University OS Learning owner API",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Project edit persists through PATCH and is re-read from the owner hierarchy",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "New Task form submits a durable user-explicit TaskIntent without optimistic Task insertion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "PDF upload persists through Cairn durable learning-material intake and links to the UOS Learning inbox",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Refresh reopens the stored PDF through a bounded Cairn material-file route instead of a dead blob URL",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "No uncaught browser runtime exceptions or failed module/API requests occurred",
+      "pass": true,
+      "detail": "{\"exceptions\":[],\"failedRequests\":[]}"
+    }
+  ]
+}

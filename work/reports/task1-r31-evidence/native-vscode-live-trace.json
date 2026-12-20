@@ -1,0 +1,35 @@
+{
+  "schema": "personal-os.task1.r31.native-vscode-live-trace.v1",
+  "captured_at": "2026-12-20T22:45:04.1036143+08:00",
+  "host_pid": 39116,
+  "vscode_pid": 5796,
+  "vscode_process": "Code",
+  "vscode_title": "[Extension Development Host] companion-context-sample.js - task1-r31-vscode-workspace - Visual Studio Code",
+  "host_topmost": false,
+  "foreground_is_vscode": false,
+  "host_bounds": {
+    "x": 1031,
+    "height": 576,
+    "y": 58,
+    "width": 448
+  },
+  "target_bounds": {
+    "x": 41,
+    "height": 914,
+    "y": 30,
+    "width": 1458
+  },
+  "host_within_target_bounds": true,
+  "native_log_attached": true,
+  "capture_method": "PrintWindow(PW_RENDERFULLCONTENT)",
+  "capture_succeeded": true,
+  "screenshot": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\native-vscode-overlay.png",
+  "screenshot_bytes": 24175,
+  "log_tail": [
+    "2026-12-20 22:45:00  CompanionShell R3.1 start",
+    "2026-12-20 22:45:01  mode=overlay bounds={X=0,Y=0,Width=620,Height=760} target= tracker=no_supported_target",
+    "2026-12-20 22:45:01  target attached process=Code.exe pid=5796 bounds={X=51,Y=38,Width=1823,Height=1142}",
+    "2026-12-20 22:45:01  navigating loopback origin http://127.0.0.1:38974",
+    "2026-12-20 22:45:01  WebView navigation completed"
+  ]
+}

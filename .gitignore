@@ -5,6 +5,7 @@
 /.scratch/
 /.tmp-test/
 /.tmp-vendor-g1e/
+/work/tmp/
 
 # Cairn runtime and local browser/test output
 /apps/cairn/data/

@@ -1,0 +1,67 @@
+{
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "label": "Extension activates in a real VS Code Extension Development Host",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Connect publishes a personal-os.companion-context.v1 context through the bridge",
+      "pass": true,
+      "detail": "{\"schema\":\"personal-os.companion-context.v1\",\"context_id\":\"ctx_184aa428-7346-4968-b737-83c47515c863\",\"schema_version\":\"1.0\",\"application_id\":\"vscode\",\"application_instance_id\":\"0192e9d1-b30a-437e-8712-c69092e871f7\",\"workspace_roots\":[\"<PERSONAL_OS_ROOT>\\\\work\\\\task-branches\\\\cross-app-peer-overlay\\\\work\\\\tmp\\\\task1-r31-vscode-workspace\"],\"repository\":null,\"git_branch\":null,\"git_commit\":null,\"active_file_uri\":\"file:///fixtures/work/task-branches/cross-app-peer-overlay/work/tmp/task1-r31-vscode-workspace/companion-context-sample.js\",\"active_file_language\":\"javascript\",\"active_file_dirty\":false,\"selection\":{\"start\":[0,0],\"end\":[0,15],\"length\":15,\"content\":null,\"content_hash\":\"54ac4faad54a87e4c6f56ad2aa6d8081d19a816150709dda1f97d41265a06492\"},\"diagnostics_summary\":{\"errors\":0,\"warnings\":0,\"infos\":0,\"hints\":0},\"linked_project_ref\":null,\"linked_task_ref\":null,\"observed_at\":\"2026-12-20T14:39:59.249Z\",\"freshness\":\"live\",\"permissions\":{\"workspace_metadata\":\"allowed\",\"selection_range\":\"allowed\",\"selection_content\":\"explicit_user_action_only\",\"full_file_upload\":\"denied\",\"terminal_output\":\"denied\",\"environment_variables\":\"denied\",\"credentials\":\"denied\"},\"provenance\":[\"vscode.workspace.workspaceFolders\",\"vscode.git API repository state\",\"vscode.window.activeTextEditor.document metadata\",\"vscode.languages.getDiagnostics counts only\"]}"
+    },
+    {
+      "label": "Workspace and active file metadata come from real VS Code APIs",
+      "pass": true,
+      "detail": "{\"schema\":\"personal-os.companion-context.v1\",\"context_id\":\"ctx_184aa428-7346-4968-b737-83c47515c863\",\"schema_version\":\"1.0\",\"application_id\":\"vscode\",\"application_instance_id\":\"0192e9d1-b30a-437e-8712-c69092e871f7\",\"workspace_roots\":[\"<PERSONAL_OS_ROOT>\\\\work\\\\task-branches\\\\cross-app-peer-overlay\\\\work\\\\tmp\\\\task1-r31-vscode-workspace\"],\"repository\":\"<PERSONAL_OS_ROOT>\\\\work\\\\task-branches\\\\cross-app-peer-overlay\\\\work\\\\tmp\\\\task1-r31-vscode-workspace\",\"git_branch\":\"companion-test-branch\",\"git_commit\":\"4f7ae35b1faa1654ff8ec11b6277bc75dfcc66a1\",\"active_file_uri\":\"file:///fixtures/work/task-branches/cross-app-peer-overlay/work/tmp/task1-r31-vscode-workspace/companion-context-sample.js\",\"active_file_language\":\"javascript\",\"active_file_dirty\":false,\"selection\":{\"start\":[0,0],\"end\":[0,15],\"length\":15,\"content_hash\":\"54ac4faad54a87e4c6f56ad2aa6d8081d19a816150709dda1f97d41265a06492\"},\"diagnostics_summary\":{\"errors\":0,\"warnings\":0,\"infos\":0,\"hints\":0},\"linked_project_ref\":null,\"linked_task_ref\":null,\"observed_at\":\"2026-12-20T14:40:01.690Z\",\"freshness\":\"live\",\"permissions\":{\"workspace_metadata\":\"allowed\",\"selection_range\":\"allowed\",\"selection_content\":\"explicit_user_action_only\",\"full_file_upload\":\"denied\",\"terminal_output\":\"denied\",\"environment_variables\":\"denied\",\"credentials\":\"denied\"},\"provenance\":[\"vscode.workspace.workspaceFolders\",\"vscode.git API repository state\",\"vscode.window.activeTextEditor.document metadata\",\"vscode.languages.getDiagnostics counts only\"]}"
+    },
+    {
+      "label": "Selection range metadata is present without selection content",
+      "pass": true,
+      "detail": "{\"start\":[0,0],\"end\":[0,15],\"length\":15,\"content_hash\":\"54ac4faad54a87e4c6f56ad2aa6d8081d19a816150709dda1f97d41265a06492\"}"
+    },
+    {
+      "label": "Git repository, branch and commit are detected",
+      "pass": true,
+      "detail": "{\"repository\":\"<PERSONAL_OS_ROOT>\\\\work\\\\task-branches\\\\cross-app-peer-overlay\\\\work\\\\tmp\\\\task1-r31-vscode-workspace\",\"branch\":\"companion-test-branch\",\"commit\":\"4f7ae35b1faa1654ff8ec11b6277bc75dfcc66a1\"}"
+    },
+    {
+      "label": "Active editor change is debounced then reflected in Companion context",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Dirty state is reported without uploading file content",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Explicit shareSelection command sends selected text only after confirmation",
+      "pass": true,
+      "detail": "{\"ok\":true,\"share_id\":\"share_dbeb27eb-879b-4f8b-8689-a12d85534877\",\"application_id\":\"vscode\",\"status\":\"shared\"}"
+    },
+    {
+      "label": "Bridge exposes shared selection with source and hash",
+      "pass": true,
+      "detail": "{\"schema\":\"personal-os.companion-selection-share.v1\",\"share_id\":\"share_dbeb27eb-879b-4f8b-8689-a12d85534877\",\"context_id\":\"ctx_184aa428-7346-4968-b737-83c47515c863\",\"application_id\":\"vscode\",\"active_resource\":\"file:///fixtures/work/task-branches/cross-app-peer-overlay/work/tmp/task1-r31-vscode-workspace/companion-context-other.md\",\"workspace_root\":\"<PERSONAL_OS_ROOT>\\\\work\\\\task-branches\\\\cross-app-peer-overlay\\\\work\\\\tmp\\\\task1-r31-vscode-workspace\",\"repository\":\"<PERSONAL_OS_ROOT>\\\\work\\\\task-branches\\\\cross-app-peer-overlay\\\\work\\\\tmp\\\\task1-r31-vscode-workspace\",\"git_branch\":\"companion-test-branch\",\"active_file_uri\":\"file:///fixtures/work/task-branches/cross-app-peer-overlay/work/tmp/task1-r31-vscode-workspace/companion-context-other.md\",\"range\":{\"start\":[0,0],\"end\":[0,15]},\"text\":\"# Companion con\",\"length\":15,\"content_sha256\":\"48fa4f612afe92393bae58fa9a5c95616a2b99aed3923f55ab7aa1edb12b94e6\",\"permission_scope\":\"explicit_user_action\",\"provenance\":[\"vscode.activeTextEditor.selection\",\"explicit user Share Selection command\"],\"shared_at\":\"2026-12-20T14:40:04.330Z\"}"
+    },
+    {
+      "label": "Refresh Context keeps the same typed context identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Disconnect is reflected by the authenticated bridge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Reconnect works without restarting Companion or VS Code",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

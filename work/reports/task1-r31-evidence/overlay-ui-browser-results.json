@@ -1,0 +1,148 @@
+{
+  "schema": "personal-os.task1.r31-overlay-ui-browser-results.v1",
+  "executed_at": "2026-12-20T15:50:51.812Z",
+  "platform": "Chrome CDP against isolated R3.1 loopback bridge; native WebView2 selftest is separate",
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "results": [
+    {
+      "label": "Unified Companion page reaches connected VS Code state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Only one Companion page is used for all application profiles",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Isolated preview catalog exposes the Owner-backed Research Project",
+      "pass": true,
+      "detail": "[{\"value\":\"\",\"text\":\"Select Project…\"},{\"value\":\"research_project:rproj_1bd0d2c162bd\",\"text\":\"R3.1 Cross-Application Companion Fixture · Research\"}]"
+    },
+    {
+      "label": "Unassigned Task remains linked by explicit project_ref and can be manually selected",
+      "pass": true,
+      "detail": "[{\"value\":\"\",\"text\":\"Select Task…\"},{\"value\":\"task_r31_companion_fixture\",\"text\":\"Verify cross-application Companion context · ready\"}]"
+    },
+    {
+      "label": "Task workspace uses the same typed TaskRef",
+      "pass": true,
+      "detail": "Verify cross-application Companion context"
+    },
+    {
+      "label": "Default window mode is the right-side Reserved rail",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Word target switches the shared frontend to the document profile",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Word profile shows document and selection metadata without automatic text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Manual Task pin survives VS Code to Word target switch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Premiere target uses the video profile with no Word context leakage",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Premiere profile shows project, sequence, playhead, tracks and selected clips",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Manual Task pin survives Word to Premiere target switch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Compact mode exposes application, pinned task and Needs You without a second window",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Premiere to VS Code switches profiles without stale context reuse",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Expanded mode exposes the full shared collaboration workspace",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Standalone clears live application context while retaining the manual Project/Task pin",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "00-reserved-vscode-p5.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\00-reserved-vscode-p5.png",
+      "bytes": 75156,
+      "width": 760,
+      "height": 940
+    },
+    {
+      "name": "01-overlay-vscode-p5.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\01-overlay-vscode-p5.png",
+      "bytes": 76241,
+      "width": 760,
+      "height": 940
+    },
+    {
+      "name": "02-overlay-word-p5.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\02-overlay-word-p5.png",
+      "bytes": 69774,
+      "width": 760,
+      "height": 940
+    },
+    {
+      "name": "03-overlay-word-p3.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\03-overlay-word-p3.png",
+      "bytes": 65735,
+      "width": 760,
+      "height": 940
+    },
+    {
+      "name": "04-expanded-premiere-p3.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\04-expanded-premiere-p3.png",
+      "bytes": 145415,
+      "width": 1320,
+      "height": 940
+    },
+    {
+      "name": "05-compact-premiere-p3.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\05-compact-premiere-p3.png",
+      "bytes": 48870,
+      "width": 520,
+      "height": 176
+    },
+    {
+      "name": "06-expanded-vscode-p3.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\06-expanded-vscode-p3.png",
+      "bytes": 156250,
+      "width": 1320,
+      "height": 940
+    },
+    {
+      "name": "07-standalone-no-adapter.png",
+      "path": "<PERSONAL_OS_ROOT>\\work\\task-branches\\cross-app-peer-overlay\\work\\reports\\task1-r31-evidence\\screenshots\\07-standalone-no-adapter.png",
+      "bytes": 160480,
+      "width": 1320,
+      "height": 940
+    }
+  ]
+}
